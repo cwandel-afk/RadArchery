@@ -1,0 +1,13 @@
+-- Accept function for the quivers: only mod arrows may go into a quiver. PZ accept
+-- functions return TRUE to ACCEPT an item (see vanilla AcceptItemFunction.lua). Referenced
+-- from the quiver scripts as: AcceptItemFunction = AcceptItemFunction.RadGunMod_Arrows.
+AcceptItemFunction = AcceptItemFunction or {}
+
+local ALLOWED = {
+    WoodenArrow        = true,
+    CarbonHuntingArrow = true,
+}
+
+function AcceptItemFunction.RadGunMod_Arrows(container, item)
+    return item ~= nil and ALLOWED[item:getType()] == true
+end

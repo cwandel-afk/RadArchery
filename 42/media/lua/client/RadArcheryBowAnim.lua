@@ -1,0 +1,51 @@
+-- Bow animation redirect.
+--
+-- Some bow animations cannot be selected by the item script alone; the player animation graph
+-- picks a node by matching anim-variable conditions. This handler sets a mod anim variable,
+-- RadGunModRangedType, to "bow" while a bow is in the primary hand and "none" otherwise. The bow
+-- aim node (media/AnimSets/player/aim/aim_bow.xml) is gated on RadGunModRangedType == bow, so bows
+-- (and only bows) play the custom draw pose while aiming. Parallel to RadGunModBowReload.lua (nock).
+--
+-- Data-driven by RadGunMod.Bows in RadGunModRegistry.lua; adding a bow there needs no change here.
+
+require "RadGunModRegistry"
+
+-- Debug: set true to trace variable changes in console.txt; false for release.
+local DEBUG = false
+
+local RANGED_VAR = "RadGunModRangedType"
+
+-- Per-player cache of the last value we wrote, so we only call setVariable on an actual change
+-- (OnPlayerUpdate runs every tick; a redundant set every tick is wasteful).
+local lastSet = {}
+
+-- "bow" when the player's primary-hand item is one of the mod's bows, else "none".
+local function wantedValue(player)
+    local item = player and player:getPrimaryHandItem()
+    if item and item.getType and RadGunMod.Bows[item:getType()] then
+        return "bow"
+    end
+    return "none"
+end
+
+local function sync(player)
+    if player ~= getPlayer() then return end
+    local want = wantedValue(player)
+    if lastSet[player] ~= want then
+        player:setVariable(RANGED_VAR, want)
+        lastSet[player] = want
+        if DEBUG then print("[RadGunMod] " .. RANGED_VAR .. " -> " .. want) end
+    end
+end
+
+local function onEquip(player, item)
+    sync(player)
+end
+
+local function onPlayerUpdate(player)
+    sync(player)
+end
+
+Events.OnEquipPrimary.Add(onEquip)
+Events.OnEquipSecondary.Add(onEquip)
+Events.OnPlayerUpdate.Add(onPlayerUpdate)

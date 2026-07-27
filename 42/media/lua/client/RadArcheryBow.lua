@@ -1,0 +1,152 @@
+-- Bow behavior the engine does not provide on its own:
+--   1. Dynamic ammo binding: a bow's AmmoType is a single value, but any bow must be able
+--      to load either arrow. While the bow is EMPTY this rebinds its live AmmoType to the
+--      preferred arrow the player is carrying (RadGunMod.BowArrowPreference order). It never
+--      rebinds while an arrow is nocked, so a loaded arrow keeps its identity.
+--   2. Hunting-arrow damage bonus: reset-then-apply on every tick -- reset Min/MaxDamage to
+--      the bow's script base, then add the currently-bound arrow's bonus. Removal (switching
+--      back to wooden) cleanly restores the base.
+--   3. Arrow recovery: on a zombie hit, roll the fired arrow's recoverChance and drop it back
+--      on the zombie's square. The fired arrow is snapshotted on the swing (into weapon
+--      modData) so recovery credits the right arrow even after the bow rebinds when it empties.
+-- Data-driven by RadGunMod.Bows / .BowArrows / .BowArrowPreference in RadGunModRegistry.lua.
+--
+-- IMPORTANT (engine API): the weapon's ammo binding is an AmmoType *object*, not a string.
+-- weapon:getAmmoType() returns an AmmoType (or nil); weapon:setAmmoType() REQUIRES an AmmoType
+-- (passing a String throws a hard Java exception every tick and kills the game). We resolve the
+-- object once via AmmoType.get(ResourceLocation.of(id)) -- the SAME call the engine uses to resolve a
+-- script's AmmoType field (see Documentation/vanilla/ammo-and-magazines.md) -- keyed by the registered
+-- ammo id ("radgunmod:wooden_arrow"), then use AmmoType:getItemKey() ("Base.WoodenArrow") as the stable
+-- string identity for lookups.
+--
+-- Two resolution pitfalls, both hit here before landing on the line above:
+--   * AmmoType.get(id) with a bare STRING throws "expected argument of type ResourceLocation, got
+--     String" -- it needs a ResourceLocation, so wrap the id with ResourceLocation.of(id).
+--   * AmmoType.getByItemKey(itemKey) returns a java.util.Optional, and PZ's Kahlua does not expose
+--     Optional as an indexable object, so ANY access on it (.orElse / .isPresent / :get()) throws
+--     "attempted index ... of non-table" every tick. Don't use it.
+-- Every engine call here is nil-guarded so a failed resolution degrades to "bow stays on its script
+-- default arrow", never a crash.
+
+require "RadGunModRegistry"
+
+-- Debug: set true to log recovery rolls to console.txt; false for release.
+local DEBUG = true
+
+-- Reverse lookup: item key ("Base.WoodenArrow") -> arrow entry, for damage bonus + recovery.
+local byItemKey = {}
+for _, e in pairs(RadGunMod.BowArrows) do
+    byItemKey[e.item] = e
+end
+
+-- The AmmoType object for an arrow entry, resolved from its registered ammo id and cached on the
+-- entry. This mirrors exactly how the engine resolves a script's AmmoType field (per
+-- Documentation/vanilla/ammo-and-magazines.md): AmmoType.get(ResourceLocation.of(id)). AmmoType.get
+-- takes a ResourceLocation, NOT a String -- passing the bare id string throws "expected argument of
+-- type ResourceLocation, got String". ResourceLocation.of(id) wraps the string; AmmoType.get returns
+-- the bare AmmoType (or nil if the id was never registered in registries.lua). Callers must nil-check.
+local function ammoObjFor(entry)
+    if entry._ammoObj == nil then
+        entry._ammoObj = AmmoType.get(ResourceLocation.of(entry.ammoType)) or false
+    end
+    if entry._ammoObj == false then return nil end
+    return entry._ammoObj
+end
+
+-- The item key of the weapon's currently-bound AmmoType, or nil.
+local function currentArrowKey(weapon)
+    local at = weapon:getAmmoType()
+    if at == nil then return nil end
+    return at:getItemKey()
+end
+
+local function isBow(weapon)
+    return weapon and weapon.getType and RadGunMod.Bows[weapon:getType()] ~= nil
+end
+
+-- First arrow (by preference order) the player is actually carrying; falls back to the
+-- last preference entry when they carry none.
+local function preferredArrow(character)
+    local inv = character and character:getInventory()
+    if inv then
+        for _, key in ipairs(RadGunMod.BowArrowPreference) do
+            local e = RadGunMod.BowArrows[key]
+            if e and inv:getItemCountRecurse(e.item) > 0 then
+                return e
+            end
+        end
+    end
+    local fallbackKey = RadGunMod.BowArrowPreference[#RadGunMod.BowArrowPreference]
+    return RadGunMod.BowArrows[fallbackKey]
+end
+
+local function syncBow(weapon, character)
+    if not isBow(weapon) then return end
+
+    -- Rebind ammo type only when empty, so a nocked arrow is never silently reclassified.
+    -- setAmmoType takes an AmmoType object; only call it when we have a resolved object AND
+    -- the binding actually needs to change (avoids a no-op set every tick).
+    if weapon:getCurrentAmmoCount() <= 0 then
+        local arrow = preferredArrow(character)
+        if arrow then
+            local obj = ammoObjFor(arrow)
+            if obj ~= nil and currentArrowKey(weapon) ~= arrow.item then
+                weapon:setAmmoType(obj)
+            end
+        end
+    end
+
+    -- Reset-then-apply damage from the script base + the bound arrow's bonus.
+    local script = weapon:getScriptItem()
+    if not script then return end
+    local baseMin, baseMax = script:getMinDamage(), script:getMaxDamage()
+    local key = currentArrowKey(weapon)
+    local active = key and byItemKey[key] or nil
+    local minB = active and active.minBonus or 0.0
+    local maxB = active and active.maxBonus or 0.0
+    weapon:setMinDamage(baseMin + minB)
+    weapon:setMaxDamage(baseMax + maxB)
+end
+
+local function onEquip(player, item)
+    syncBow(item, player)
+end
+
+local function onPlayerUpdate(player)
+    if player ~= getPlayer() then return end
+    syncBow(player:getPrimaryHandItem(), player)
+end
+
+-- Snapshot the fired arrow (by item key) so recovery is correct even after the bow rebinds
+-- on empty. Stored as a plain string in per-instance modData.
+local function onSwing(attacker, weapon)
+    if attacker ~= getPlayer() or not isBow(weapon) then return end
+    local key = currentArrowKey(weapon)
+    if key then
+        weapon:getModData().RadGunMod_firedArrow = key
+    end
+end
+
+local function onHitZombie(zombie, attacker, bodyPart, weapon)
+    if attacker ~= getPlayer() or not isBow(weapon) then return end
+
+    local key = weapon:getModData().RadGunMod_firedArrow or currentArrowKey(weapon)
+    local arrow = key and byItemKey[key] or nil
+    if not arrow then return end
+
+    if ZombRand(100) >= arrow.recoverChance then
+        if DEBUG then print("[RadGunMod] bow hit: arrow not recovered") end
+        return
+    end
+
+    local square = zombie and zombie:getSquare()
+    if not square then return end
+    square:AddWorldInventoryItem(arrow.item, square:getX(), square:getY(), square:getZ())
+    if DEBUG then print("[RadGunMod] bow hit: dropped " .. arrow.item) end
+end
+
+Events.OnEquipPrimary.Add(onEquip)
+Events.OnEquipSecondary.Add(onEquip)
+Events.OnPlayerUpdate.Add(onPlayerUpdate)
+Events.OnWeaponSwing.Add(onSwing)
+Events.OnHitZombie.Add(onHitZombie)

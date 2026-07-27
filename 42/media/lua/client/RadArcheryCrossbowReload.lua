@@ -14,11 +14,11 @@
 -- vanilla start() has set it to "handgun". Net effect: identical reload mechanics, but the
 -- crossbow plays our clip while vanilla pistols still match LoadHandgun.xml.
 --
--- Data-driven by RadGunMod.Crossbows[...].reloadAnim in RadGunModRegistry.lua; add a future
+-- Data-driven by RadArchery.Crossbows[...].reloadAnim in RadArcheryRegistry.lua; add a future
 -- crossbow there and it is picked up automatically with no change to this file.
 
 require "TimedActions/ISReloadWeaponAction"
-require "RadGunModRegistry"
+require "RadArcheryRegistry"
 
 -- Debug: set true to trace the redirect in console.txt; false for release.
 local DEBUG = false
@@ -30,9 +30,9 @@ function ISReloadWeaponAction:start()
 
     local gun = self.gun
     local gunType = gun and gun:getType()
-    local profile = gunType and RadGunMod.Crossbows[gunType]
+    local profile = gunType and RadArchery.Crossbows[gunType]
     if DEBUG then
-        print(string.format("[RadGunMod] reload start: gun=%s profile=%s reloadAnim=%s",
+        print(string.format("[RadArchery] reload start: gun=%s profile=%s reloadAnim=%s",
             tostring(gunType), tostring(profile ~= nil), tostring(profile and profile.reloadAnim)))
     end
     if profile and profile.reloadAnim then
@@ -40,7 +40,7 @@ function ISReloadWeaponAction:start()
         -- The reload logic never re-reads this variable, so only the played clip changes.
         self:setAnimVariable("WeaponReloadType", profile.reloadAnim)
         if DEBUG then
-            print("[RadGunMod] reload: set WeaponReloadType anim var -> " .. profile.reloadAnim
+            print("[RadArchery] reload: set WeaponReloadType anim var -> " .. profile.reloadAnim
                 .. " (char reads: " .. tostring(self.character:getVariableString("WeaponReloadType")) .. ")")
         end
     end

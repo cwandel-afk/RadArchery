@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RadGunMod: bow aim node. SELF-CONTAINED merge of vanilla aim/aim.xml + aim/aim_rifle.xml,
+<!-- RadArchery: bow aim node. SELF-CONTAINED merge of vanilla aim/aim.xml + aim/aim_rifle.xml,
      repointed to the full-draw hold pose Bob_BowDraw. No x_extends (it resolves against the mod
      folder, and the mod does not ship aim.xml or aim_rifle.xml, so extending would FileNotFound).
      The aim state samples a POSE (blended by aim angle); it does NOT play a clip forward in time.
      So Bob_BowDraw must be a clip whose held/first frame IS the fully-drawn stance; the m_BlendTime
      (0.30s) interpolation from idle into that pose is the "raise". Selected when Weapon == firearm
-     (bows aim on the rifle path) AND RadGunModRangedType == bow (set by RadGunModBowAnim.lua);
-     m_Priority 10 outranks vanilla aim_rifle so bows win. Non-bow firearms have RadGunModRangedType
+     (bows aim on the rifle path) AND RadArcheryRangedType == bow (set by RadArcheryBowAnim.lua);
+     m_Priority 10 outranks vanilla aim_rifle so bows win. Non-bow firearms have RadArcheryRangedType
      == none, fail the condition, and play the vanilla rifle aim. All six aim-angle blend slots use
      Bob_BowDraw (no up/down aim blend on bows, intended). Aim-out plays Bob_BowDraw reversed
      (m_AnimReverse) so the lower mirrors the raise; note m_AnimReverse is vanilla-attested on NODES
@@ -65,7 +65,7 @@
 		<m_Value>firearm</m_Value>
 	</m_Conditions>
 	<m_Conditions x_name="d5f0e1a2-b0c3-4d44-9e55-6f77aa88bb01">
-		<m_Name>RadGunModRangedType</m_Name>
+		<m_Name>RadArcheryRangedType</m_Name>
 		<m_Type>STRING</m_Type>
 		<m_Value>bow</m_Value>
 	</m_Conditions>

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RadGunMod: bow EMPTY (dry) fire node. Self-contained merge of vanilla ranged/firearm/FirearmEmpty.xml
+<!-- RadArchery: bow EMPTY (dry) fire node. Self-contained merge of vanilla ranged/firearm/FirearmEmpty.xml
      + FirearmEmptySingle.xml. Plays when you click to fire a bow with NO arrow loaded
      (RangedWeaponEmpty==true). Vanilla plays small Bob_AttackRifle recoil clips (the "tiny animation");
      here all six blend slots are repointed to Bob_BowDraw so an empty bow shows the draw pose instead.
      Everything else is kept verbatim from vanilla: the upper-body m_SubStateBoneWeights mask, the
      WeaponEmptyCheck / ShotDone / playClickSound / AttackAnim events, blend slots and triangles.
      Selected when Weapon==firearm AND FireMode==Single AND RangedWeaponEmpty==true AND
-     RadGunModRangedType==bow (set by RadGunModBowAnim.lua); m_Priority 10 outranks vanilla
+     RadArcheryRangedType==bow (set by RadArcheryBowAnim.lua); m_Priority 10 outranks vanilla
      FirearmEmptySingle so bows win. Revert by deleting this file. -->
 <animNode>
 	<m_Name>FirearmEmptySingle_Bow</m_Name>
@@ -75,7 +75,7 @@
 		<m_Value>firearm</m_Value>
 	</m_Conditions>
 	<m_Conditions x_name="c9f22e20-1b30-4d41-9b52-000000000005">
-		<m_Name>RadGunModRangedType</m_Name>
+		<m_Name>RadArcheryRangedType</m_Name>
 		<m_Type>STRING</m_Type>
 		<m_Value>bow</m_Value>
 	</m_Conditions>

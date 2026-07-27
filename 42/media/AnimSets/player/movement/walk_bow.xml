@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RadGunMod: bow walk node. SELF-CONTAINED merge of vanilla movement/defaultWalk.xml +
+<!-- RadArchery: bow walk node. SELF-CONTAINED merge of vanilla movement/defaultWalk.xml +
      movement/walkrifle.xml, with the walk clip + all six blend slots pointed at the custom bow-carry
      walk Bob_BowWalk. That clip MUST have a Bip01 (root) translation channel with a proper stride
      cycle (~0.667s, loopable); an earlier in-place clip with no root channel left the character
      unable to walk. If bow-walking ever stalls again, re-check Bob_BowWalk's root/translation channel.
      No x_extends (it resolves against the mod folder, and the mod does not ship defaultWalk.xml or
      walkrifle.xml). Selected when isTurningAround == false AND Weapon == firearm (bows walk on the
-     rifle path) AND RadGunModRangedType == bow (set by lua/client/RadGunModBowAnim.lua); m_Priority
-     10 outranks vanilla walkrifle so bows win. Non-bow firearms have RadGunModRangedType == none,
+     rifle path) AND RadArcheryRangedType == bow (set by lua/client/RadArcheryBowAnim.lua); m_Priority
+     10 outranks vanilla walkrifle so bows win. Non-bow firearms have RadArcheryRangedType == none,
      fail the condition, and play the vanilla rifle walk. Transitions keep the RIFLE-state targets
      (IdleRifle / runRifle / sprintRifle / strafeRifle / sneak) verbatim so, by priority, they redirect
      to the bow nodes (idle_bow, etc.) and locomotion + footstep sounds behave EXACTLY as vanilla; only
@@ -67,7 +67,7 @@
 		<m_Value>firearm</m_Value>
 	</m_Conditions>
 	<m_Conditions x_name="d5f0e1a2-b0c3-4d44-9e55-6f77aa88bb03">
-		<m_Name>RadGunModRangedType</m_Name>
+		<m_Name>RadArcheryRangedType</m_Name>
 		<m_Type>STRING</m_Type>
 		<m_Value>bow</m_Value>
 	</m_Conditions>

@@ -14,7 +14,7 @@ module Base
         BodyLocation      = base:fannypackback,
         CanBeEquipped     = base:fannypackback,
         ClothingItem      = Bag_FannyPackBack,
-        AcceptItemFunction = AcceptItemFunction.RadGunMod_Arrows,
+        AcceptItemFunction = AcceptItemFunction.RadArchery_Arrows,
         RunSpeedModifier  = 1.0,
         WorldStaticModel  = FannyPack_Ground,
     }

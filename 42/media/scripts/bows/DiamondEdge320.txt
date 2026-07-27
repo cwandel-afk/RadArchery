@@ -13,7 +13,7 @@ module Base
         Tooltip          = Tooltip_DiamondEdge320,
         Weight           = 2.0,
 
-        AmmoType         = radgunmod:wooden_arrow,
+        AmmoType         = radarchery:wooden_arrow,
         MaxAmmo          = 1,
         ClipSize         = 1,
         HaveChamber      = FALSE,

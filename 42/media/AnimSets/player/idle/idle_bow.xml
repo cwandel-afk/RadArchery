@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RadGunMod: bow idle node. SELF-CONTAINED merge of vanilla idle/Idle.xml + idle/IdleRifle.xml
+<!-- RadArchery: bow idle node. SELF-CONTAINED merge of vanilla idle/Idle.xml + idle/IdleRifle.xml
      with the idle clip + all three blend slots repointed to Bob_BowIdle. No x_extends (it resolves
      against the mod folder, and the mod does not ship Idle.xml/IdleRifle.xml, so extending would
      FileNotFound). Selected when Weapon == firearm (bows idle on the rifle path) AND
-     RadGunModRangedType == bow (set by lua/client/RadGunModBowAnim.lua); m_Priority 10 outranks
-     vanilla IdleRifle so bows win. Non-bow firearms have RadGunModRangedType == none, fail the
+     RadArcheryRangedType == bow (set by lua/client/RadArcheryBowAnim.lua); m_Priority 10 outranks
+     vanilla IdleRifle so bows win. Non-bow firearms have RadArcheryRangedType == none, fail the
      condition, and play the vanilla rifle idle. Every transition below (aim / walk / run / sprint /
      climb / turn / sneak, plus the injured + over-encumbered run/sprint variants) is copied verbatim
      from vanilla IdleRifle's effective set so locomotion behaves EXACTLY as vanilla; only the idle
@@ -52,7 +52,7 @@
 		<m_Value>firearm</m_Value>
 	</m_Conditions>
 	<m_Conditions x_name="d5f0e1a2-b0c3-4d44-9e55-6f77aa88bb02">
-		<m_Name>RadGunModRangedType</m_Name>
+		<m_Name>RadArcheryRangedType</m_Name>
 		<m_Type>STRING</m_Type>
 		<m_Value>bow</m_Value>
 	</m_Conditions>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RadGunMod: TEST node - bow crouch-idle upper-body override. Self-contained merge of vanilla
+<!-- RadArchery: TEST node - bow crouch-idle upper-body override. Self-contained merge of vanilla
      idle/sneakIdle.xml + idle/sneakidleRifle.xml. Problem: crouched (bow lowered, NOT aiming) the
      character holds the bow like a rifle, because the vanilla crouch clips (Bob_IdleSneak_Shotgun)
      bake rifle arms into a full-body pose. Unlike standing aim-walk there is no free engine arm-overlay
@@ -15,7 +15,7 @@
      five crouch nodes (sneakIdleLowRifle, sneakWalkRifle, sneakWalkLowRifle, sneakRunRifle,
      sneakRunLowRifle). If legs go to bind/T-pose -> masked nodes do not composite over the crouch base
      here and we need a different approach. If the character partly un-crouches -> the mask reaches too
-     far down; trim it. Selected when sneaking==true AND Weapon==firearm AND RadGunModRangedType==bow;
+     far down; trim it. Selected when sneaking==true AND Weapon==firearm AND RadArcheryRangedType==bow;
      m_Priority 10 outranks vanilla sneakidleRifle. Revert by deleting this file. -->
 <animNode>
 	<m_Name>sneakidleRifle_bow</m_Name>
@@ -65,7 +65,7 @@
 		<m_Value>firearm</m_Value>
 	</m_Conditions>
 	<m_Conditions x_name="e4d1c8a0-77b2-4e19-9a30-000000000005">
-		<m_Name>RadGunModRangedType</m_Name>
+		<m_Name>RadArcheryRangedType</m_Name>
 		<m_Type>STRING</m_Type>
 		<m_Value>bow</m_Value>
 	</m_Conditions>

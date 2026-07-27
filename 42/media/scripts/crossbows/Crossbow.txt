@@ -15,7 +15,7 @@ module Base
         Weight          = 2.5,
 
         
-        AmmoType        = radgunmod:crossbow_bolt,
+        AmmoType        = radarchery:crossbow_bolt,
         MaxAmmo         = 1,
         ClipSize        = 1,
         HaveChamber     = FALSE,

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RadGunMod: crossbow UNLOAD anim node. Parallel to vanilla UnloadHandgun.xml, which
+<!-- RadArchery: crossbow UNLOAD anim node. Parallel to vanilla UnloadHandgun.xml, which
      x_extends its Load node and plays the reload clip in REVERSE via m_AnimReverse no
      separate unload clip exists in vanilla, and none is needed here. This extends
      LoadCrossbow.xml the same way, so pulling a loaded bolt plays Bob_Reload_Crossbow
      backwards. Selected only when WeaponReloadType == crossbow AND isUnloading == true
-     (ISUnloadBulletsFromFirearm sets isUnloading; lua/client/RadGunModCrossbowUnload.lua
+     (ISUnloadBulletsFromFirearm sets isUnloading; lua/client/RadArcheryCrossbowUnload.lua
      redirects WeaponReloadType to "crossbow" for the crossbow). Vanilla pistols still match
      UnloadHandgun.xml. Overrides three inherited members by their LoadCrossbow x_names:
      the isLoading condition -> isUnloading, loadFinished -> unloadFinished, and the two

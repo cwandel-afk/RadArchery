@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RadGunMod: crossbow reload anim node. A parallel to vanilla LoadHandgun.xml that plays
+<!-- RadArchery: crossbow reload anim node. A parallel to vanilla LoadHandgun.xml that plays
      the mod's Bob_Reload_Crossbow clip. Selected only when the "WeaponReloadType" anim
-     variable equals "crossbow", which lua/client/RadGunModCrossbowReload.lua sets while a
+     variable equals "crossbow", which lua/client/RadArcheryCrossbowReload.lua sets while a
      crossbow is being reloaded. The crossbow keeps WeaponReloadType = handgun on its item
      script, so the reload LOGIC (timing/ammo/sounds) is unchanged; only the clip differs,
      and only for the crossbow. Vanilla pistols still match LoadHandgun.xml. Events mirror

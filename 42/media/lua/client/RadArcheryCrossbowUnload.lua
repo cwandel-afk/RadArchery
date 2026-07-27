@@ -1,4 +1,4 @@
--- Crossbow-only UNLOAD animation. Mirror of RadGunModCrossbowReload.lua for the unload path.
+-- Crossbow-only UNLOAD animation. Mirror of RadArcheryCrossbowReload.lua for the unload path.
 --
 -- Unloading a directly-loaded firearm runs ISUnloadBulletsFromFirearm, whose start() sets the
 -- "WeaponReloadType" anim variable (to the gun's script value -- "handgun" for the crossbow) and
@@ -13,13 +13,13 @@
 -- Net effect: identical unload mechanics, but the crossbow plays UnloadCrossbow (the reload
 -- clip reversed via m_AnimReverse) while vanilla pistols still match UnloadHandgun.xml.
 --
--- Data-driven by the same RadGunMod.Crossbows[...].reloadAnim used for reload: the "crossbow"
+-- Data-driven by the same RadArchery.Crossbows[...].reloadAnim used for reload: the "crossbow"
 -- value selects BOTH LoadCrossbow.xml (isLoading) and UnloadCrossbow.xml (isUnloading), which
 -- differ only on that load/unload discriminator. Add a future crossbow's reloadAnim once and it
--- is picked up by both this file and RadGunModCrossbowReload.lua with no code change.
+-- is picked up by both this file and RadArcheryCrossbowReload.lua with no code change.
 
 require "TimedActions/ISUnloadBulletsFromFirearm"
-require "RadGunModRegistry"
+require "RadArcheryRegistry"
 
 -- Debug: set true to trace the redirect in console.txt; false for release.
 local DEBUG = false
@@ -31,9 +31,9 @@ function ISUnloadBulletsFromFirearm:start()
 
     local gun = self.gun
     local gunType = gun and gun:getType()
-    local profile = gunType and RadGunMod.Crossbows[gunType]
+    local profile = gunType and RadArchery.Crossbows[gunType]
     if DEBUG then
-        print(string.format("[RadGunMod] unload start: gun=%s profile=%s reloadAnim=%s",
+        print(string.format("[RadArchery] unload start: gun=%s profile=%s reloadAnim=%s",
             tostring(gunType), tostring(profile ~= nil), tostring(profile and profile.reloadAnim)))
     end
     if profile and profile.reloadAnim then
@@ -41,7 +41,7 @@ function ISUnloadBulletsFromFirearm:start()
         -- re-reads this variable, so only the played clip changes.
         self:setAnimVariable("WeaponReloadType", profile.reloadAnim)
         if DEBUG then
-            print("[RadGunMod] unload: set WeaponReloadType anim var -> " .. profile.reloadAnim
+            print("[RadArchery] unload: set WeaponReloadType anim var -> " .. profile.reloadAnim
                 .. " (char reads: " .. tostring(self.character:getVariableString("WeaponReloadType")) .. ")")
         end
     end

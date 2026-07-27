@@ -13,11 +13,11 @@
 -- it to "handgun". Net effect: identical reload mechanics, but bows play the nock clip while vanilla
 -- pistols still match LoadHandgun.xml.
 --
--- Data-driven by RadGunMod.BowReloadAnim in RadGunModRegistry.lua; add a future bow there and it is
+-- Data-driven by RadArchery.BowReloadAnim in RadArcheryRegistry.lua; add a future bow there and it is
 -- picked up automatically with no change to this file.
 
 require "TimedActions/ISReloadWeaponAction"
-require "RadGunModRegistry"
+require "RadArcheryRegistry"
 
 -- Debug: set true to trace the redirect in console.txt; false for release.
 local DEBUG = false
@@ -29,9 +29,9 @@ function ISReloadWeaponAction:start()
 
     local gun = self.gun
     local gunType = gun and gun:getType()
-    local reloadAnim = gunType and RadGunMod.BowReloadAnim[gunType]
+    local reloadAnim = gunType and RadArchery.BowReloadAnim[gunType]
     if DEBUG then
-        print(string.format("[RadGunMod] bow reload start: gun=%s reloadAnim=%s",
+        print(string.format("[RadArchery] bow reload start: gun=%s reloadAnim=%s",
             tostring(gunType), tostring(reloadAnim)))
     end
     if reloadAnim then

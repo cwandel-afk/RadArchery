@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RadGunMod: bow UNLOAD anim node. SELF-CONTAINED copy of LoadBow.xml (NOT x_extends; this mod's
+<!-- RadArchery: bow UNLOAD anim node. SELF-CONTAINED copy of LoadBow.xml (NOT x_extends; this mod's
      node loading is unreliable with x_extends, so every mod node is written out in full) with three
      differences vs the load node: (1) m_AnimReverse=true, so un-nocking plays Bob_BowReload BACKWARDS;
      (2) the isLoading condition -> isUnloading; (3) loadFinished -> unloadFinished and the insert sound
      cues -> the unload / eject cues (mirrors vanilla UnloadHandgun). Selected when PerformingAction==
      Reload AND WeaponReloadType==bownock AND isUnloading==true. ISUnloadBulletsFromFirearm sets
-     isUnloading; lua/client/RadGunModBowUnload.lua redirects WeaponReloadType to "bownock" for bows
+     isUnloading; lua/client/RadArcheryBowUnload.lua redirects WeaponReloadType to "bownock" for bows
      (else it stays "handgun" and vanilla UnloadHandgun plays, the "still vanilla unload" symptom). -->
 <animNode>
 	<m_Name>UnloadBow</m_Name>

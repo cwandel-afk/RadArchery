@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RadGunMod: bow MOVING-aim (aim-strafe) upper-body overlay. This is the sibling of the stationary
+<!-- RadArchery: bow MOVING-aim (aim-strafe) upper-body overlay. This is the sibling of the stationary
      aim/aim_bow.xml, but for the aim-strafe LAYER: while aiming AND moving, the engine plays the base
      locomotion node (strafe/strafe_bow.xml -> legs/head/root) and layers an aim overlay from THIS
      folder on top to drive the arms + torso toward the target. Without a bow entry here, the overlay
@@ -8,7 +8,7 @@
      verticalAimAngle slots repointed to Bob_BowStrafe, a STRAFE-SPECIFIC variant of the drawn hold pose
      (tuned for the moving-aim upper body; the stationary aim/aim_bow.xml still uses Bob_BowDraw). No
      up/down arm blend on bows (all six slots identical). No x_extends (mod ships no aim.xml/aim_rifle.xml). Selected
-     when Weapon==firearm AND RadGunModRangedType==bow (set by lua/client/RadGunModBowAnim.lua);
+     when Weapon==firearm AND RadArcheryRangedType==bow (set by lua/client/RadArcheryBowAnim.lua);
      m_Priority 10 outranks vanilla aim_rifle so bows win. Node name "aim_bow" intentionally matches
      the stationary aim/aim_bow.xml (vanilla reuses "aim_rifle" across both folders the same way).
      Requires 42/media/anims_X/Bob/Bob_BowStrafe.glb. -->
@@ -63,7 +63,7 @@
 		<m_Value>firearm</m_Value>
 	</m_Conditions>
 	<m_Conditions x_name="e7b19c40-2a51-4c88-9f3a-1d0e5b6677a2">
-		<m_Name>RadGunModRangedType</m_Name>
+		<m_Name>RadArcheryRangedType</m_Name>
 		<m_Type>STRING</m_Type>
 		<m_Value>bow</m_Value>
 	</m_Conditions>

@@ -1,0 +1,21 @@
+module Base
+{
+	item MakeshiftQuiver
+    {
+        DisplayCategory   = Container,
+        Type              = Container,
+        ItemType          = base:container,
+        DisplayName       = Makeshift Quiver,
+        IconsForTexture   = FannyPack,
+        Tooltip           = Tooltip_MakeshiftQuiver,
+        Weight            = 0.6,
+        Capacity          = 3,
+        WeightReduction   = 70,
+        BodyLocation      = base:fannypackback,
+        CanBeEquipped     = base:fannypackback,
+        ClothingItem      = Bag_FannyPackBack,
+        AcceptItemFunction = AcceptItemFunction.RadGunMod_Arrows,
+        RunSpeedModifier  = 1.0,
+        WorldStaticModel  = FannyPack_Ground,
+    }
+}

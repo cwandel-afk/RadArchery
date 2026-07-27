@@ -1,0 +1,22 @@
+module Base
+{
+    /* RadArchery custom sounds.
+
+       CrossbowFire — the crossbow's release/thwip, ALSO reused as the bow release cue
+       (lua/client/RadArcheryBowFireSound.lua plays it on the arrow-release frame).
+       Points at media/sound/CrossbowFire.ogg, which does not exist yet; until the .ogg is
+       dropped in, the event resolves to no audio (harmless). Custom file= clips must be
+       played with character:playSoundLocal(), not the world-emitter path. distanceMax is
+       short: a bow/crossbow is quiet and should not carry like a gunshot. */
+    sound CrossbowFire
+    {
+        category = Item,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/CrossbowFire.ogg,
+            volume = 0.6,
+            distanceMax = 40,
+        }
+    }
+}

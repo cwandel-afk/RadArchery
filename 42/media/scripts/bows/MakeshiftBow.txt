@@ -1,0 +1,99 @@
+module Base
+{
+	item MakeshiftBow
+    {
+        DisplayCategory  = Weapon,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Makeshift Bow,
+        Icon             = Crossbow,
+        WeaponSprite     = MakeshiftBow,
+        StaticModel      = MakeshiftBow,
+        WorldStaticModel = MakeshiftBow,
+        Tooltip          = Tooltip_MakeshiftBow,
+        Weight           = 1.5,
+
+        AmmoType         = radgunmod:wooden_arrow,
+        MaxAmmo          = 1,
+        ClipSize         = 1,
+        HaveChamber      = FALSE,
+        ManuallyRemoveSpentRounds = FALSE,
+        InsertAllBulletsReload = FALSE,
+
+        MinDamage        = 0.7,
+        MaxDamage        = 1.1,
+        MinRange         = 0.61,
+        MaxRange         = 12.0,
+        CritDmgMultiplier = 3.0,
+
+        SoundRadius      = 8,
+        SoundVolume      = 6,
+        SoundGain        = 0.6,
+        NPCSoundBoost    = 1.0,
+
+        FireMode              = Single,
+        FireModePossibilities = Single,
+
+        ReloadTime       = 30,
+        AimingTime       = 40,
+        RecoilDelay      = 25,
+
+        HitChance        = 30,
+        CriticalChance   = 20,
+        MinAngle         = 0.90,
+        KnockdownMod     = 2,
+        AimingPerkCritModifier = 6,
+        AimingPerkHitChanceModifier = 4,
+        AimingPerkMinAngleModifier = 0.05,
+        AimingPerkRangeModifier = 1,
+
+        JamGunChance     = 0,
+        ConditionLowerChanceOneIn = 20,
+        ConditionMax     = 4,
+
+        Tags             = Firearm,
+        IsAimedFirearm   = TRUE,
+        ProjectileCount  = 1,
+        MultipleHitConditionAffected = FALSE,
+        Ranged           = TRUE,
+        SubCategory      = Firearm,
+        SwingAnim        = Rifle,
+        WeaponReloadType = handgun,
+        RequiresEquippedBothHands = TRUE,
+        TwoHandWeapon    = TRUE,
+
+        SwingSound       = null,
+        HitSound         = BulletImpact,
+        ImpactSound      = null,
+    }
+	model MakeshiftBow
+    {
+        mesh    = MakeshiftBow,
+        texture = MakeshiftBow,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.1000 0.0087 0.0448,
+            rotate = -100.9539 0.0001 0.0000,
+        }
+
+        attachment muzzle
+        {
+            offset = 0.0000 0.4756 0.0318,
+            rotate = -90.0000 0.0000 0.0000,
+        }
+
+        /* Bind the bow mesh to the LEFT-hand grip bone (Bip01_Prop1) instead of the engine
+           default right hand (Bip01_Prop2). Step 1 of the left-hand-bow change: identity transform
+           just to confirm the mesh relocates to the left hand; offset/rotate (a mirror across X of
+           the right-hand values) get tuned once the mesh + animations are adjusted. If the bow does
+           NOT move to the left hand in-game, the engine forces primary weapons onto the right hand
+           and this approach won't work model-side alone. */
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+}

@@ -1,0 +1,18 @@
+module Base
+{
+    craftRecipe MakeCrossbowBolts
+    {
+        time = 150,
+        category = Weaponry,
+        inputs
+        {
+            item 1 [Base.ScrapMetal] mode:destroy,
+            item 2 [Base.Twigs] mode:destroy,
+            item 1 tags[base:sharpknife] mode:keep flags[MayDegradeLight],
+        }
+        outputs
+        {
+            item 5 Base.CrossbowBolt,
+        }
+    }
+}

@@ -1,0 +1,51 @@
+module Base
+{
+    craftRecipe MakeMakeshiftBow
+    {
+        time = 250,
+        category = Weaponry,
+        inputs
+        {
+            item 1 [Base.Plank] mode:destroy,
+            item 2 [Base.Twine] mode:destroy,
+            item 1 [Base.DuctTape] mode:destroy,
+            item 1 tags[base:sharpknife] mode:keep flags[MayDegradeLight],
+        }
+        outputs
+        {
+            item 1 Base.MakeshiftBow,
+        }
+    }
+
+    craftRecipe MakeWoodenArrows
+    {
+        time = 150,
+        category = Weaponry,
+        inputs
+        {
+            item 1 [Base.ScrapMetal] mode:destroy,
+            item 2 [Base.Twigs] mode:destroy,
+            item 1 tags[base:sharpknife] mode:keep flags[MayDegradeLight],
+        }
+        outputs
+        {
+            item 5 Base.WoodenArrow,
+        }
+    }
+
+    craftRecipe MakeMakeshiftQuiver
+    {
+        time = 200,
+        category = Weaponry,
+        inputs
+        {
+            item 3 [Base.LeatherStrips] mode:destroy,
+            item 1 [Base.Thread] mode:destroy,
+            item 1 [Base.Needle] mode:keep flags[MayDegradeLight],
+        }
+        outputs
+        {
+            item 1 Base.MakeshiftQuiver,
+        }
+    }
+}

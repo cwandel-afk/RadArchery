@@ -1,0 +1,99 @@
+module Base
+{
+	item Crossbow
+    {
+        DisplayCategory = Weapon,
+        Type            = Weapon,
+        ItemType        = base:weapon,
+        DisplayName     = Crossbow,
+        Icon            = Crossbow,
+        WeaponSprite    = Crossbow,
+        StaticModel     = Crossbow,
+        WorldStaticModel = Crossbow,
+        AttachmentType  = Rifle,
+        Tooltip         = Tooltip_Crossbow,
+        Weight          = 2.5,
+
+        
+        AmmoType        = radgunmod:crossbow_bolt,
+        MaxAmmo         = 1,
+        ClipSize        = 1,
+        HaveChamber     = FALSE,
+        ManuallyRemoveSpentRounds = FALSE,
+        InsertAllBulletsReload = FALSE,
+
+        
+        MinDamage       = 1.2,
+        MaxDamage       = 1.9,
+        MinRange        = 0.61,
+        MaxRange        = 18.0,
+        CritDmgMultiplier = 4.0,
+
+        
+        SoundRadius     = 10,
+        SoundVolume     = 8,
+        SoundGain       = 0.6,
+        NPCSoundBoost   = 1.0,
+
+        FireMode              = Single,
+        FireModePossibilities = Single,
+
+        
+        ReloadTime      = 45,
+        AimingTime      = 35,
+        RecoilDelay     = 20,
+
+        HitChance       = 45,
+        CriticalChance  = 35,
+        MinAngle        = 0.92,
+        KnockdownMod    = 3,
+        AimingPerkCritModifier = 8,
+        AimingPerkHitChanceModifier = 5,
+        AimingPerkMinAngleModifier = 0.05,
+        AimingPerkRangeModifier = 1,
+
+        JamGunChance    = 0,
+        ConditionLowerChanceOneIn = 40,
+        ConditionMax    = 8,
+
+        Tags            = Firearm,
+        IsAimedFirearm  = TRUE,
+        ProjectileCount = 1,
+        MultipleHitConditionAffected = FALSE,
+        Ranged          = TRUE,
+        SubCategory     = Firearm,
+        SwingAnim       = Rifle,
+        WeaponReloadType = handgun,
+        RequiresEquippedBothHands = TRUE,
+        TwoHandWeapon   = TRUE,
+
+        SwingSound      = CrossbowFire,
+        HitSound        = BulletImpact,
+        ImpactSound     = null,
+    }
+	model Crossbow
+    {
+        mesh = Crossbow,
+        texture = Crossbow,
+        scale = 0.01,
+
+        attachment world
+        {
+            offset = 0.1000 0.0087 0.0448,
+            rotate = -100.9539 0.0001 0.0000,
+        }
+
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0299 0.0000,
+            rotate = 0.0000 180.0000 0.0000,
+        }
+
+        attachment muzzle
+        {
+            offset = 0.0000 0.3266 -0.0686,
+            rotate = -90.0000 0.0000 0.0000,
+            scale = 1.9632,
+        }
+    }
+}

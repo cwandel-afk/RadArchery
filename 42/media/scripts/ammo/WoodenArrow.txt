@@ -1,0 +1,28 @@
+module Base
+{
+	item WoodenArrow
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Wooden Arrow,
+        Icon             = CrossbowBolt,
+        Weight           = 0.1,
+        count            = 1,
+        MetalValue       = 0.2,
+        WorldStaticModel = MakeshiftArrow,
+        Tags             = base:ammo,
+    }
+	model MakeshiftArrow
+    {
+        mesh    = MakeshiftArrow,
+        texture = MakeshiftArrow,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0069,
+            rotate = 89.9072 0.0073 0.0000,
+        }
+    }
+}

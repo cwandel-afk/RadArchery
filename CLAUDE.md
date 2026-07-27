@@ -1,0 +1,37 @@
+# CLAUDE.md — RadArchery
+
+Standalone Build 42 archery mod (id: `RadArchery`), extracted from RadGunMod on 2026-07-27.
+No dependency on RadGunMod. Item IDs stay in `module Base`.
+
+## Contents
+Three bows, one crossbow, two arrows, crossbow bolts, two arrow-only quivers. Data-driven by
+`RadArchery.Bows` / `RadArchery.BowArrows` / `RadArchery.BowArrowPreference` /
+`RadArchery.BowReloadAnim` / `RadArchery.Crossbows` in `lua/shared/RadArcheryRegistry.lua`.
+AmmoTypes registered in `42/media/registries.lua` under the `radarchery:` namespace.
+
+## Key mechanics
+- **Dynamic arrow binding:** `lua/client/RadArcheryBow.lua` binds an AmmoType to the bow from
+  inventory (prefers the hunting arrow) and applies the hunting-arrow damage bonus (reset-then-apply).
+- **Recovery:** arrows/bolts have a per-hit `recoverChance`; the recovered item is the same one fired.
+- **Quivers:** worn on `base:fannypackback` (coexists with a backpack), restricted to arrows via
+  `AcceptItemFunction.RadArchery_Arrows` in `lua/shared/RadArcheryQuiver.lua`.
+- **Anim redirects:** bows/crossbows keep `WeaponReloadType = handgun` on the item script; the
+  reload/unload handlers force a `WeaponReloadType` value (`bownock` / `crossbow`) that selects the
+  matching `AnimSets/player/actions` node (`LoadBow.xml` / `LoadCrossbow.xml` and their Unload
+  siblings, which play the reload clip reversed via `m_AnimReverse`).
+- **Anim state variables:** `RadArcheryRangedType` (set by `RadArcheryBowAnim.lua`, gates the bow
+  idle/walk/run/aim/fire nodes), `RadArcheryFiring` (fire lock, `RadArcheryBowFireLock.lua`),
+  `RadArcheryBowShot` (release cue, `RadArcheryBowFireSound.lua`). Each is set in the AnimSets XML
+  and read in Lua — rename in both places together if ever changed.
+- **Sound quirk:** the bow fire sound REUSES the `CrossbowFire` sound event (defined in
+  `scripts/sounds/radarchery_sounds.txt`). Custom `file=` clips must be played with
+  `player:playSoundLocal()`. `CrossbowFire.ogg` does not exist yet → silent until supplied.
+
+## Crossbow has no optics
+The crossbow is iron-sighted by design; the firearm scopes it once mounted stayed in RadGunMod.
+Do not add `ModelWeaponPart … Scope` lines back unless building an archery-native optic system.
+
+## Testing
+No build step. Symlink/copy into `ProjectZomboid/mods/`, enable, spawn via the debug spawner (`` ` ``),
+check `%USERPROFILE%\Zomboid\console.txt` for parse/Lua errors. `/reloadlua` reloads Lua (not scripts
+or translations — translations load at startup only).

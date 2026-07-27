@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RadGunMod: bow UNLOAD anim node. SELF-CONTAINED copy of LoadBow.xml (NOT x_extends; this mod's
+     node loading is unreliable with x_extends, so every mod node is written out in full) with three
+     differences vs the load node: (1) m_AnimReverse=true, so un-nocking plays Bob_BowReload BACKWARDS;
+     (2) the isLoading condition -> isUnloading; (3) loadFinished -> unloadFinished and the insert sound
+     cues -> the unload / eject cues (mirrors vanilla UnloadHandgun). Selected when PerformingAction==
+     Reload AND WeaponReloadType==bownock AND isUnloading==true. ISUnloadBulletsFromFirearm sets
+     isUnloading; lua/client/RadGunModBowUnload.lua redirects WeaponReloadType to "bownock" for bows
+     (else it stays "handgun" and vanilla UnloadHandgun plays, the "still vanilla unload" symptom). -->
+<animNode>
+	<m_Name>UnloadBow</m_Name>
+	<m_AnimName>Bob_BowReload</m_AnimName>
+	<m_AnimReverse>true</m_AnimReverse>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_EarlyTransitionOut>true</m_EarlyTransitionOut>
+	<m_SpeedScale>ReloadSpeed</m_SpeedScale>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions x_name="c3a7d0e2-9b44-4f81-8a10-2e6b2c9f0b01">
+		<m_Name>PerformingAction</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>Reload</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="c3a7d0e2-9b44-4f81-8a10-2e6b2c9f0b02">
+		<m_Name>WeaponReloadType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>bownock</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="c3a7d0e2-9b44-4f81-8a10-2e6b2c9f0b03">
+		<m_Name>isUnloading</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Events x_name="c3a7d0e2-9b44-4f81-8a10-2e6b2c9f0b04">
+		<m_EventName>unloadFinished</m_EventName>
+		<m_Time>End</m_Time>
+		<m_ParameterValue></m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="c3a7d0e2-9b44-4f81-8a10-2e6b2c9f0b05">
+		<m_EventName>playReloadSound</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue>unload</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="c3a7d0e2-9b44-4f81-8a10-2e6b2c9f0b06">
+		<m_EventName>playReloadSound</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue>ejectAmmoStart</m_ParameterValue>
+	</m_Events>
+</animNode>

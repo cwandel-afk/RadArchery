@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RadGunMod: crossbow reload anim node. A parallel to vanilla LoadHandgun.xml that plays
+     the mod's Bob_Reload_Crossbow clip. Selected only when the "WeaponReloadType" anim
+     variable equals "crossbow", which lua/client/RadGunModCrossbowReload.lua sets while a
+     crossbow is being reloaded. The crossbow keeps WeaponReloadType = handgun on its item
+     script, so the reload LOGIC (timing/ammo/sounds) is unchanged; only the clip differs,
+     and only for the crossbow. Vanilla pistols still match LoadHandgun.xml. Events mirror
+     the handgun node so ammo loads (loadFinished) and insert sounds fire (playReloadSound). -->
+<animNode>
+	<m_Name>LoadCrossbow</m_Name>
+	<m_AnimName>Bob_Reload_Crossbow</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_EarlyTransitionOut>true</m_EarlyTransitionOut>
+	<m_SpeedScale>ReloadSpeed</m_SpeedScale>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions x_name="c1a7d0e2-9b44-4f81-8a10-1e6b2c9f0a01">
+		<m_Name>PerformingAction</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>Reload</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="c1a7d0e2-9b44-4f81-8a10-1e6b2c9f0a02">
+		<m_Name>WeaponReloadType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>crossbow</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="c1a7d0e2-9b44-4f81-8a10-1e6b2c9f0a03">
+		<m_Name>isLoading</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Events x_name="c1a7d0e2-9b44-4f81-8a10-1e6b2c9f0a04">
+		<m_EventName>loadFinished</m_EventName>
+		<m_Time>End</m_Time>
+		<m_ParameterValue></m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="c1a7d0e2-9b44-4f81-8a10-1e6b2c9f0a05">
+		<m_EventName>playReloadSound</m_EventName>
+		<m_TimePc>0.3</m_TimePc>
+		<m_ParameterValue>load</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="c1a7d0e2-9b44-4f81-8a10-1e6b2c9f0a06">
+		<m_EventName>playReloadSound</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue>insertAmmoStart</m_ParameterValue>
+	</m_Events>
+</animNode>

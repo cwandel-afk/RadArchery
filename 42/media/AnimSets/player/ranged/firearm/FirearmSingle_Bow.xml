@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RadGunMod: FULL-BODY bow fire node. Self-contained merge of vanilla ranged/firearm/FirearmDefault.xml
+     + FirearmSingle.xml, changed for bows in four ways:
+       1. NO m_SubStateBoneWeights  => the clip drives the WHOLE body (vanilla masks it to the upper
+          body so you can shoot on the move; a bow is a committed, rooted shot instead).
+       2. AttackCollisionCheck "Shot" moved from TimePc 0.001 (vanilla, instant) to 0.95. This is the
+          SHOT-RESOLUTION event: the engine spawns the projectile, plays SwingSound, and spawns the
+          MuzzleFlashModelKey all AT THIS EVENT. TimePc is a FRACTION of the clip, so 0.95 == 95% in,
+          which auto-tracks a release-at-the-very-end regardless of clip length (Bob_BowFire is ~2.5s,
+          so 0.95 == ~2.375s). Retune only if the release moves relative to the clip: TimePc = release_s / clip_length_s.
+       3. SetVariable events bracket the clip: RadGunModFiring=true at Start, =false at End (read by
+          RadGunModBowFireLock.lua to root the player). RadGunModBowShot=false at Start, =true at 0.84
+          (ahead of the 0.95 shot so the thwip is not perceptibly late through the lua tick) marks
+          the release cue (read by RadGunModBowFireSound.lua to play the CrossbowFire thwip,
+          since the engine SwingSound is nulled and fired at clip start, not at the release).
+       4. m_EarlyTransitionOut=false and a fixed m_SpeedScale so the full draw clip always plays.
+     Clip Bob_BowFire (~2.5s: stance->nock->draw->release) drives the shot. Selected when Weapon==firearm AND FireMode==Single AND
+     RangedWeaponEmpty==false AND RadGunModRangedType==bow (set by RadGunModBowAnim.lua); m_Priority 10
+     outranks vanilla FirearmSingle so bows win. Revert by deleting this file. -->
+<animNode>
+	<m_Name>FirearmSingle_Bow</m_Name>
+	<m_Priority>10</m_Priority>
+	<m_AnimName>Bob_BowFire</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.05</m_BlendTime>
+	<m_BlendOutTime>0.8</m_BlendOutTime>
+	<m_EarlyTransitionOut>false</m_EarlyTransitionOut>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_Scalar>verticalAimAngle</m_Scalar>
+	<m_Scalar2>recoilVarY</m_Scalar2>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_2DBlends referenceID="1">
+		<m_AnimName>Bob_BowFire</m_AnimName>
+		<m_XPos>75.00</m_XPos>
+		<m_YPos>0.00</m_YPos>
+		<m_SpeedScale>1.00</m_SpeedScale>
+	</m_2DBlends>
+	<m_2DBlends referenceID="2">
+		<m_AnimName>Bob_BowFire</m_AnimName>
+		<m_XPos>45.00</m_XPos>
+		<m_YPos>0.00</m_YPos>
+		<m_SpeedScale>1.00</m_SpeedScale>
+	</m_2DBlends>
+	<m_2DBlends referenceID="3">
+		<m_AnimName>Bob_BowFire</m_AnimName>
+		<m_XPos>0.00</m_XPos>
+		<m_YPos>0.00</m_YPos>
+		<m_SpeedScale>1.00</m_SpeedScale>
+	</m_2DBlends>
+	<m_2DBlends referenceID="4">
+		<m_AnimName>Bob_BowFire</m_AnimName>
+		<m_XPos>-45.00</m_XPos>
+		<m_YPos>0.00</m_YPos>
+		<m_SpeedScale>1.00</m_SpeedScale>
+	</m_2DBlends>
+	<m_2DBlends referenceID="5">
+		<m_AnimName>Bob_BowFire</m_AnimName>
+		<m_XPos>-75.00</m_XPos>
+		<m_YPos>0.00</m_YPos>
+		<m_SpeedScale>1.00</m_SpeedScale>
+	</m_2DBlends>
+	<m_2DBlends referenceID="6">
+		<m_AnimName>Bob_BowFire</m_AnimName>
+		<m_XPos>0.00</m_XPos>
+		<m_YPos>1.00</m_YPos>
+		<m_SpeedScale>1.00</m_SpeedScale>
+	</m_2DBlends>
+	<m_Conditions x_name="b8e11f10-0a20-4c31-8a41-000000000001">
+		<m_Name>bDoShove</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="b8e11f10-0a20-4c31-8a41-000000000002">
+		<m_Name>Weapon</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>firearm</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="b8e11f10-0a20-4c31-8a41-000000000003">
+		<m_Name>RangedWeaponEmpty</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="b8e11f10-0a20-4c31-8a41-000000000004">
+		<m_Name>FireMode</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>Single</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="b8e11f10-0a20-4c31-8a41-000000000005">
+		<m_Name>RadGunModRangedType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>bow</m_Value>
+	</m_Conditions>
+	<m_Events x_name="b8e11f10-0a20-4c31-8a41-000000000101">
+		<m_EventName>SetVariable</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue>RadGunModFiring=true</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="b8e11f10-0a20-4c31-8a41-000000000108">
+		<m_EventName>SetVariable</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue>RadGunModBowShot=false</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="b8e11f10-0a20-4c31-8a41-000000000102">
+		<m_EventName>SetVariable</m_EventName>
+		<m_TimePc>0.0001</m_TimePc>
+		<m_ParameterValue>ZombieHitReaction=Shot</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="b8e11f10-0a20-4c31-8a41-000000000103">
+		<m_EventName>AttackCollisionCheck</m_EventName>
+		<m_TimePc>0.95</m_TimePc>
+		<m_ParameterValue>Shot</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="b8e11f10-0a20-4c31-8a41-000000000109">
+		<m_EventName>SetVariable</m_EventName>
+		<m_TimePc>0.84</m_TimePc>
+		<m_ParameterValue>RadGunModBowShot=true</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="b8e11f10-0a20-4c31-8a41-000000000104">
+		<m_EventName>SetVariable</m_EventName>
+		<m_TimePc>0.98</m_TimePc>
+		<m_ParameterValue>ShotDone=true</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="b8e11f10-0a20-4c31-8a41-000000000105">
+		<m_EventName>AttackAnim</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue>TRUE</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="b8e11f10-0a20-4c31-8a41-000000000106">
+		<m_EventName>AttackAnim</m_EventName>
+		<m_Time>End</m_Time>
+		<m_ParameterValue>FALSE</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="b8e11f10-0a20-4c31-8a41-000000000107">
+		<m_EventName>SetVariable</m_EventName>
+		<m_Time>End</m_Time>
+		<m_ParameterValue>RadGunModFiring=false</m_ParameterValue>
+	</m_Events>
+	<m_2DBlendTri>
+		<node1>6</node1>
+		<node2>5</node2>
+		<node3>4</node3>
+	</m_2DBlendTri>
+	<m_2DBlendTri>
+		<node1>6</node1>
+		<node2>4</node2>
+		<node3>3</node3>
+	</m_2DBlendTri>
+	<m_2DBlendTri>
+		<node1>1</node1>
+		<node2>6</node2>
+		<node3>2</node3>
+	</m_2DBlendTri>
+	<m_2DBlendTri>
+		<node1>3</node1>
+		<node2>2</node2>
+		<node3>6</node3>
+	</m_2DBlendTri>
+	<m_Transitions>
+		<m_Target>IdleRifle</m_Target>
+		<m_AnimName>Bob_AimToIdle_Rifle</m_AnimName>
+		<m_blendInTime>0.5</m_blendInTime>
+		<m_blendOutTime>0.5</m_blendOutTime>
+		<m_speedScale>1.3</m_speedScale>
+	</m_Transitions>
+</animNode>

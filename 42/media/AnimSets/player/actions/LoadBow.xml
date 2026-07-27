@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RadGunMod: bow "nock" reload anim node. Parallel to LoadCrossbow.xml. Selected only when
+     the "WeaponReloadType" anim variable equals "bownock", which lua/client/RadGunModBowReload.lua
+     sets while a bow is being reloaded. Bows keep WeaponReloadType = handgun on their item script,
+     so the reload LOGIC (timing/ammo/sounds) is unchanged; only the clip differs, and only for bows.
+     Events mirror the handgun node so ammo loads (loadFinished) and insert sounds fire (playReloadSound).
+     Plays Bob_BowReload (the authored grab-arrow / nock clip); events are relative (loadFinished at End,
+     playReloadSound at Start + 0.3) so they track the clip regardless of its length.
+     NOTE: reloads play via the engine ACTION-ANIM system (ISReloadWeaponAction:setActionAnim), whose
+     entry/exit blend is engine-fixed and NOT governed by m_BlendTime / m_BlendOutTime here (verified:
+     raising them did nothing; vanilla reload nodes don't even set m_BlendOutTime). Any start/end "snap"
+     is a POSE discontinuity -> fix by authoring Bob_BowReload to start AND end on the resting bow-hold
+     pose, not by blend fields. -->
+
+<animNode>
+	<m_Name>LoadBow</m_Name>
+	<m_AnimName>Bob_BowReload</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_EarlyTransitionOut>true</m_EarlyTransitionOut>
+	<m_SpeedScale>ReloadSpeed</m_SpeedScale>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions x_name="b2f8e1a3-4c55-4d91-9a20-2e7b3c0f1b01">
+		<m_Name>PerformingAction</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>Reload</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="b2f8e1a3-4c55-4d91-9a20-2e7b3c0f1b02">
+		<m_Name>WeaponReloadType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>bownock</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="b2f8e1a3-4c55-4d91-9a20-2e7b3c0f1b03">
+		<m_Name>isLoading</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Events x_name="b2f8e1a3-4c55-4d91-9a20-2e7b3c0f1b04">
+		<m_EventName>loadFinished</m_EventName>
+		<m_Time>End</m_Time>
+		<m_ParameterValue></m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="b2f8e1a3-4c55-4d91-9a20-2e7b3c0f1b05">
+		<m_EventName>playReloadSound</m_EventName>
+		<m_TimePc>0.3</m_TimePc>
+		<m_ParameterValue>load</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="b2f8e1a3-4c55-4d91-9a20-2e7b3c0f1b06">
+		<m_EventName>playReloadSound</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue>insertAmmoStart</m_ParameterValue>
+	</m_Events>
+</animNode>

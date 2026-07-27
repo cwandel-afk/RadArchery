@@ -12,7 +12,7 @@
 -- On the rising edge of (firing AND shot) we play the clip once. Gating on RadArcheryFiring means a
 -- stale RadArcheryBowShot==true left over between shots (or on re-equip) never spuriously replays.
 --
--- IMPORTANT: CrossbowFire is a custom file= clip (scripts/sounds/radgunmod_sounds.txt ->
+-- IMPORTANT: CrossbowFire is a custom file= clip (scripts/sounds/radarchery_sounds.txt ->
 -- media/sound/CrossbowFire.ogg). Custom file= clips must be played with character:playSoundLocal(),
 -- NOT the world-emitter character:playSound() path, which does not reliably resolve mod clips --
 -- same reason RadArcheryReloadSound.lua and RadArcheryLight.lua use playSoundLocal. playSoundLocal is

@@ -1,66 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RadArchery: FULL-BODY bow fire node. Self-contained merge of vanilla ranged/firearm/FirearmDefault.xml
-     + FirearmSingle.xml, changed for bows in four ways:
-       1. NO m_SubStateBoneWeights  => the clip drives the WHOLE body (vanilla masks it to the upper
-          body so you can shoot on the move; a bow is a committed, rooted shot instead).
-       2. AttackCollisionCheck "Shot" moved from TimePc 0.001 (vanilla, instant) to 0.95. This is the
-          SHOT-RESOLUTION event: the engine spawns the projectile, plays SwingSound, and spawns the
-          MuzzleFlashModelKey all AT THIS EVENT. TimePc is a FRACTION of the clip, so 0.95 == 95% in,
-          which auto-tracks a release-at-the-very-end regardless of clip length (Bob_BowFire is ~2.5s,
-          so 0.95 == ~2.375s). Retune only if the release moves relative to the clip: TimePc = release_s / clip_length_s.
-       3. SetVariable events bracket the clip: RadArcheryFiring=true at Start, =false at End (read by
-          RadArcheryBowFireLock.lua to root the player). RadArcheryBowShot=false at Start, =true at 0.84
-          (ahead of the 0.95 shot so the thwip is not perceptibly late through the lua tick) marks
-          the release cue (read by RadArcheryBowFireSound.lua to play the CrossbowFire thwip,
-          since the engine SwingSound is nulled and fired at clip start, not at the release).
-       4. m_EarlyTransitionOut=false and a fixed m_SpeedScale so the full draw clip always plays.
-     Clip Bob_BowFire (~2.5s: stance->nock->draw->release) drives the shot. Selected when Weapon==firearm AND FireMode==Single AND
-     RangedWeaponEmpty==false AND RadArcheryRangedType==bow (set by RadArcheryBowAnim.lua); m_Priority 10
-     outranks vanilla FirearmSingle so bows win. Revert by deleting this file. -->
+<!-- RadArchery: bow fire node. Self-contained merge of vanilla ranged/firearm/FirearmDefault.xml +
+     FirearmSingle.xml, changed for bows in three ways:
+       1. Clip is Bob_RadBow_Release (0.667s), which contains ONLY the loose - the nock and draw are
+          held by the aim node (aim/aim_bow.xml), not replayed on every shot.
+       2. AttackCollisionCheck "Shot" sits at TimePc 0.15 and the RadArcheryBowShot sound cue at
+          0.10. TimePc is a FRACTION of the clip, so these track the release regardless of clip
+          length. Both are derived from clip length, not from the actual release frame; retune with
+          TimePc = release_seconds / 0.667 once seen in-game. The sound cue leads the collision
+          check so the thwip is not perceptibly late through the lua polling tick.
+       3. m_EarlyTransitionOut=false with a fixed m_SpeedScale, so the release always plays in full.
+     The m_SubStateBoneWeights mask is vanilla's, verbatim from FirearmDefault.xml: the release
+     composes over whatever locomotion is playing instead of driving the whole body. An earlier
+     version deliberately omitted it and rooted the player via RadArcheryBowFireLock.lua, on the
+     reasoning that a 2.5s draw-and-loose is a committed action. That does not survive a 0.667s
+     release clip, and rooting would prevent the strafe-aim clips from ever being seen - so the lock
+     file is gone. If Bob_RadBow_Release turns out to carry meaningful lower-body motion that the
+     mask discards, the revert is to restore that file and drop this block.
+     SetVariable events still bracket the clip: RadArcheryFiring=true at Start / =false at End, and
+     RadArcheryBowShot=false at Start / =true at 0.10, both read by RadArcheryBowFireSound.lua, which
+     plays the release thwip (the engine SwingSound is nulled on the bow item scripts because the
+     engine fires it at clip start, not at the release).
+     Selected when Weapon==firearm AND FireMode==Single AND RangedWeaponEmpty==false AND
+     RadArcheryRangedType==bow (set by RadArcheryBowAnim.lua); m_Priority 10 outranks vanilla
+     FirearmSingle. Revert by deleting this file. -->
 <animNode>
 	<m_Name>FirearmSingle_Bow</m_Name>
 	<m_Priority>10</m_Priority>
-	<m_AnimName>Bob_BowFire</m_AnimName>
+	<m_AnimName>Bob_RadBow_Release</m_AnimName>
 	<m_Looped>false</m_Looped>
 	<m_BlendTime>0.05</m_BlendTime>
-	<m_BlendOutTime>0.8</m_BlendOutTime>
+	<m_BlendOutTime>0.15</m_BlendOutTime>
 	<m_EarlyTransitionOut>false</m_EarlyTransitionOut>
 	<m_SpeedScale>1.00</m_SpeedScale>
 	<m_Scalar>verticalAimAngle</m_Scalar>
 	<m_Scalar2>recoilVarY</m_Scalar2>
 	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
 	<m_2DBlends referenceID="1">
-		<m_AnimName>Bob_BowFire</m_AnimName>
+		<m_AnimName>Bob_RadBow_Release</m_AnimName>
 		<m_XPos>75.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="2">
-		<m_AnimName>Bob_BowFire</m_AnimName>
+		<m_AnimName>Bob_RadBow_Release</m_AnimName>
 		<m_XPos>45.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="3">
-		<m_AnimName>Bob_BowFire</m_AnimName>
+		<m_AnimName>Bob_RadBow_Release</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="4">
-		<m_AnimName>Bob_BowFire</m_AnimName>
+		<m_AnimName>Bob_RadBow_Release</m_AnimName>
 		<m_XPos>-45.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="5">
-		<m_AnimName>Bob_BowFire</m_AnimName>
+		<m_AnimName>Bob_RadBow_Release</m_AnimName>
 		<m_XPos>-75.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="6">
-		<m_AnimName>Bob_BowFire</m_AnimName>
+		<m_AnimName>Bob_RadBow_Release</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
@@ -107,12 +113,12 @@
 	</m_Events>
 	<m_Events x_name="b8e11f10-0a20-4c31-8a41-000000000103">
 		<m_EventName>AttackCollisionCheck</m_EventName>
-		<m_TimePc>0.95</m_TimePc>
+		<m_TimePc>0.15</m_TimePc>
 		<m_ParameterValue>Shot</m_ParameterValue>
 	</m_Events>
 	<m_Events x_name="b8e11f10-0a20-4c31-8a41-000000000109">
 		<m_EventName>SetVariable</m_EventName>
-		<m_TimePc>0.84</m_TimePc>
+		<m_TimePc>0.10</m_TimePc>
 		<m_ParameterValue>RadArcheryBowShot=true</m_ParameterValue>
 	</m_Events>
 	<m_Events x_name="b8e11f10-0a20-4c31-8a41-000000000104">
@@ -162,4 +168,29 @@
 		<m_blendOutTime>0.5</m_blendOutTime>
 		<m_speedScale>1.3</m_speedScale>
 	</m_Transitions>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Spine1</boneName>
+	</m_SubStateBoneWeights>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Neck</boneName>
+	</m_SubStateBoneWeights>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_BackPack</boneName>
+	</m_SubStateBoneWeights>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Prop1</boneName>
+	</m_SubStateBoneWeights>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Prop2</boneName>
+	</m_SubStateBoneWeights>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Spine</boneName>
+		<weight>0.40</weight>
+		<includeDescendants>false</includeDescendants>
+	</m_SubStateBoneWeights>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01</boneName>
+		<weight>0.20</weight>
+		<includeDescendants>false</includeDescendants>
+	</m_SubStateBoneWeights>
 </animNode>

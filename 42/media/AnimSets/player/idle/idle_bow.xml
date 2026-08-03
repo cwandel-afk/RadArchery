@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- RadArchery: bow idle node. SELF-CONTAINED merge of vanilla idle/Idle.xml + idle/IdleRifle.xml
-     with the idle clip + all three blend slots repointed to Bob_BowIdle. No x_extends (it resolves
+     with the idle clip + all three blend slots repointed to Bob_RadIdle_Bow. No x_extends (it resolves
      against the mod folder, and the mod does not ship Idle.xml/IdleRifle.xml, so extending would
      FileNotFound). Selected when Weapon == firearm (bows idle on the rifle path) AND
      RadArcheryRangedType == bow (set by lua/client/RadArcheryBowAnim.lua); m_Priority 10 outranks
@@ -8,30 +8,29 @@
      condition, and play the vanilla rifle idle. Every transition below (aim / walk / run / sprint /
      climb / turn / sneak, plus the injured + over-encumbered run/sprint variants) is copied verbatim
      from vanilla IdleRifle's effective set so locomotion behaves EXACTLY as vanilla; only the idle
-     POSE clip changes. Requires 42/media/anims_X/Bob/Bob_BowIdle.glb (batch-exported so DEF bones
-     are baked). To revert: delete this file and bows fall back to the vanilla rifle idle. -->
+     POSE clip changes. Requires 42/media/anims_X/Bob/Bob_RadIdle_Bow.glb. To revert: delete this file and bows fall back to the vanilla rifle idle. -->
 <animNode>
 	<m_Name>idle_bow</m_Name>
 	<m_Priority>10</m_Priority>
-	<m_AnimName>Bob_BowIdle</m_AnimName>
+	<m_AnimName>Bob_RadIdle_Bow</m_AnimName>
 	<m_BlendTime>0.20</m_BlendTime>
 	<m_SpeedScale>0.48</m_SpeedScale>
 	<m_Scalar>IdleSpeed</m_Scalar>
 	<m_Scalar2>IdleSpeed</m_Scalar2>
 	<m_2DBlends referenceID="1">
-		<m_AnimName>Bob_BowIdle</m_AnimName>
+		<m_AnimName>Bob_RadIdle_Bow</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="2">
-		<m_AnimName>Bob_BowIdle</m_AnimName>
+		<m_AnimName>Bob_RadIdle_Bow</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="3">
-		<m_AnimName>Bob_BowIdle</m_AnimName>
+		<m_AnimName>Bob_RadIdle_Bow</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>0.04</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>

@@ -4,10 +4,16 @@ Standalone Build 42 archery mod (id: `RadArchery`), extracted from RadGunMod on 
 No dependency on RadGunMod. Item IDs stay in `module Base`.
 
 ## Contents
-Three bows, one crossbow, two arrows, crossbow bolts, two arrow-only quivers. Data-driven by
-`RadArchery.Bows` / `RadArchery.BowArrows` / `RadArchery.BowArrowPreference` /
-`RadArchery.BowReloadAnim` / `RadArchery.Crossbows` in `lua/shared/RadArcheryRegistry.lua`.
-AmmoTypes registered in `42/media/registries.lua` under the `radarchery:` namespace.
+Three bows, two arrows, two arrow-only quivers. Data-driven by `RadArchery.Bows` /
+`RadArchery.BowArrows` / `RadArchery.BowArrowPreference` / `RadArchery.BowReloadAnim` in
+`lua/shared/RadArcheryRegistry.lua`. AmmoTypes registered in `42/media/registries.lua` under the
+`radarchery:` namespace.
+
+**The crossbow was removed on 2026-08-03** to return later as its own update. Gone with it: the
+`Crossbow` and `CrossbowBolt` items, `Load`/`UnloadCrossbow.xml`, `Bob_Reload_Crossbow.glb`, the
+three `RadArcheryCrossbow*.lua` handlers, `RadArchery.Crossbows`, the `radarchery:crossbow_bolt`
+AmmoType, the bolt recipe, its loot and tooltips, and the `CrossbowFire` sound event. Its **art
+stayed**, because the bows and arrows borrow it — see the model note below.
 
 ## Key mechanics
 - **Dynamic arrow binding:** `lua/client/RadArcheryBow.lua` binds an AmmoType to the bow from
@@ -15,10 +21,15 @@ AmmoTypes registered in `42/media/registries.lua` under the `radarchery:` namesp
 - **Recovery:** arrows/bolts have a per-hit `recoverChance`; the recovered item is the same one fired.
 - **Quivers:** worn on `base:fannypackback` (coexists with a backpack), restricted to arrows via
   `AcceptItemFunction.RadArchery_Arrows` in `lua/shared/RadArcheryQuiver.lua`.
-- **Anim redirects:** bows/crossbows keep `WeaponReloadType = handgun` on the item script; the
-  reload/unload handlers force a `WeaponReloadType` value (`bownock` / `crossbow`) that selects the
-  matching `AnimSets/player/actions` node (`LoadBow.xml` / `LoadCrossbow.xml` and their Unload
-  siblings, which play the reload clip reversed via `m_AnimReverse`).
+- **Anim redirects:** bows keep `WeaponReloadType = handgun` on the item script; the reload/unload
+  handlers force `WeaponReloadType = bownock`, which selects `AnimSets/player/actions/LoadBow.xml`
+  and `UnloadBow.xml` (the unload plays the reload clip reversed via `m_AnimReverse`).
+- **Shared art keeps crossbow names:** `model Crossbow` and `model CrossbowBolt` live in
+  `scripts/models/RadArcheryModels.txt`, moved there when the crossbow items were deleted. Two bows
+  use `model Crossbow` and all three use the `Item_Crossbow` icon; `CarbonHuntingArrow` uses
+  `model CrossbowBolt` and both arrows use the `Item_CrossbowBolt` icon. They are art identifiers
+  now, not evidence a crossbow exists. When the crossbow returns, reuse those blocks — redefining
+  them in its own script would collide.
 - **Bow node names shadow vanilla:** every bow node under `AnimSets/player/` (idle, walk, run,
   sprint, the four sneak states, both strafe nodes, aim, aim-strafe and both fire nodes) sets
   `<m_Name>` to the **exact** vanilla node name it shadows — `IdleRifle`, `walkrifle`, `runRifle`,
@@ -57,14 +68,13 @@ AmmoTypes registered in `42/media/registries.lua` under the `radarchery:` namesp
   world-emitter `playSound()` path, which does not reliably resolve mod clips. That is why every bow
   sets `SwingSound = null` and routes its thwip through `RadArcheryBowFireSound.lua` instead — the
   engine would also fire `SwingSound` at the animation's start rather than a chosen frame. Sounds
-  live in `scripts/sounds/radarchery_sounds.txt`: `BowRelease` → `media/sound/BowReleaseSound.ogg`
-  (bows, working), `CrossbowFire` → `media/sound/CrossbowFire.ogg` (the crossbow's `SwingSound`;
-  **the .ogg does not exist**, so crossbow fire is silent until one is supplied). Keep the two
-  events separate — do not point `CrossbowFire` at the bow clip.
+  live in `scripts/sounds/radarchery_sounds.txt`: `BowRelease` → `media/sound/BowReleaseSound.ogg`.
 
-## Crossbow has no optics
-The crossbow is iron-sighted by design; the firearm scopes it once mounted stayed in RadGunMod.
-Do not add `ModelWeaponPart … Scope` lines back unless building an archery-native optic system.
+## When the crossbow comes back
+It was iron-sighted by design; the firearm scopes it once mounted stayed in RadGunMod. Do not add
+`ModelWeaponPart … Scope` lines unless building an archery-native optic system. Give it its own
+fire sound rather than reusing `BowRelease`, and reuse the existing `model Crossbow` /
+`model CrossbowBolt` blocks instead of redefining them.
 
 ## Testing
 No build step. Symlink/copy into `ProjectZomboid/mods/`, enable, spawn via the debug spawner (`` ` ``),

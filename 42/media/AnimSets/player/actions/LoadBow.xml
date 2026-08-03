@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RadArchery: bow "nock" reload anim node. Parallel to LoadCrossbow.xml. Selected only when
+<!-- RadArchery: bow "nock" reload anim node. Selected only when
      the "WeaponReloadType" anim variable equals "bownock", which lua/client/RadArcheryBowReload.lua
      sets while a bow is being reloaded. Bows keep WeaponReloadType = handgun on their item script,
      so the reload LOGIC (timing/ammo/sounds) is unchanged; only the clip differs, and only for bows.

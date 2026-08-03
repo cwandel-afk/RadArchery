@@ -1,22 +1,11 @@
 -- Shared registry for RadArchery. The archery client handlers read these tables and
--- never need to change when you add a bow/crossbow/arrow — just edit the data here.
+-- never need to change when you add a bow or arrow — just edit the data here.
+--
+-- The crossbow was removed from the mod on 2026-08-03, to return later as its own update.
+-- RadArchery.Crossbows and its three client handlers went with it; see that commit for the
+-- profile shape (recoverChance / bolt / reloadAnim) if you are restoring it.
 
 RadArchery = RadArchery or {}
-
--- Crossbows: gun item type (getType()) -> per-crossbow profile.
---   * lua/client/RadArcheryCrossbow.lua rolls bolt recovery on each zombie hit:
---       recoverChance -> % chance the fired bolt is recoverable from that hit
---       bolt          -> full item key of the bolt dropped on recovery
---   * lua/client/RadArcheryCrossbowReload.lua + RadArcheryCrossbowUnload.lua give the
---     crossbow custom reload/unload anims via the "WeaponReloadType" redirect ("crossbow"
---     -> AnimSets/player/actions/LoadCrossbow.xml / UnloadCrossbow.xml).
-RadArchery.Crossbows = {
-    Crossbow = {
-        recoverChance = 35,
-        bolt          = "Base.CrossbowBolt",
-        reloadAnim    = "crossbow",
-    },
-}
 
 -- Bows: arrow types the dynamic-binding handler (lua/client/RadArcheryBow.lua) can load.
 --   ammoType      -> the registered AmmoType id (see registries.lua)

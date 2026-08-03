@@ -11,14 +11,8 @@ local function addItem(listName, itemName, weight)
 end
 
 local function injectLoot()
-    -- Crossbow — a civilian/survivalist stealth arm, NOT military (no ArmyStorageGuns).
-    addItem("PawnShopGuns",    "Base.Crossbow", 3)
-    addItem("GunStoreCases",   "Base.Crossbow", 2)
-
-    -- Crossbow bolts — weighted higher than the crossbow (players want a supply).
-    addItem("PawnShopGuns",    "Base.CrossbowBolt", 5)
-    addItem("GunStoreMagsAmmo","Base.CrossbowBolt", 5)
-    addItem("GunStoreCases",   "Base.CrossbowBolt", 4)
+    -- The crossbow and its bolts were removed on 2026-08-03 and took their entries with
+    -- them (PawnShopGuns / GunStoreCases / GunStoreMagsAmmo). Restore them with the item.
 
     -- Bows — civilian/survivalist arms. Compound bows are rarer than the Makeshift Bow.
     addItem("PawnShopGuns",    "Base.MakeshiftBow",   3)

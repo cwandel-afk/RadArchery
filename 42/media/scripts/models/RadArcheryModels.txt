@@ -1,0 +1,62 @@
+module Base
+{
+    /* RadArchery shared model blocks.
+
+       These two blocks used to live inside crossbows/Crossbow.txt and ammo/CrossbowBolt.txt.
+       The crossbow was pulled out of the mod on 2026-08-03 to come back later as its own
+       update, but the bows and arrows borrow its art, so the model blocks were moved here
+       rather than deleted with the items:
+
+         model Crossbow      <- StaticModel / WorldStaticModel on DiamondEdge320 and
+                                HoytCarbonRX7, whose own model blocks also use
+                                mesh = Crossbow, texture = Crossbow.
+         model CrossbowBolt  <- WorldStaticModel on CarbonHuntingArrow, whose model block
+                                also uses mesh = CrossbowBolt, texture = CrossbowBolt.
+
+       The names are kept as-is so no bow or arrow script had to change. They are art
+       identifiers now, not evidence that a crossbow item exists. Backing files:
+       models_x/Crossbow.fbx + textures/Crossbow.png, models_x/CrossbowBolt.fbx +
+       textures/CrossbowBolt.png, plus the textures/Item_Crossbow*.png inventory icons.
+
+       When the crossbow returns, it can reuse these blocks directly; do NOT redefine them
+       in the crossbow's own script or the duplicate will collide. */
+
+	model Crossbow
+    {
+        mesh = Crossbow,
+        texture = Crossbow,
+        scale = 0.01,
+
+        attachment world
+        {
+            offset = 0.1000 0.0087 0.0448,
+            rotate = -100.9539 0.0001 0.0000,
+        }
+
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0299 0.0000,
+            rotate = 0.0000 180.0000 0.0000,
+        }
+
+        attachment muzzle
+        {
+            offset = 0.0000 0.3266 -0.0686,
+            rotate = -90.0000 0.0000 0.0000,
+            scale = 1.9632,
+        }
+    }
+
+	model CrossbowBolt
+    {
+        mesh    = CrossbowBolt,
+        texture = CrossbowBolt,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0069,
+            rotate = 89.9072 0.0073 0.0000,
+        }
+    }
+}

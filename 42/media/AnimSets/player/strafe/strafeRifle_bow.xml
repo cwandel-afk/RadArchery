@@ -3,10 +3,13 @@
      strafe/strafeDefault.xml + strafe/strafeRifle.xml. The mod never overrode strafe/ before, so
      bows strafed with vanilla rifle clips (Bob_StrafeAimRifle_Left/Right). The nine m_XPos/m_YPos
      pairs and eight blend triangles are copied verbatim from strafeDefault.xml so the blend
-     triangles stay valid; only the clips change. Slots without a dedicated authored clip borrow
-     the nearest one on hand: forward and backward walk both take Bob_RadWalk_Bow, and each diagonal
-     takes the cardinal strafe clip on its side. The centre slot holds the drawn-bow pose
-     Bob_RadBow_Aim, the same clip aim/aim_bow.xml uses.
+     triangles stay valid; only the clips change. Four slots are authored: centre holds the drawn-bow
+     pose Bob_RadBow_Aim (the same clip aim/aim_bow.xml uses), forward walk takes Bob_RadWalk_Bow,
+     backward walk takes Bob_RadWalkBwdAimRifle_Bow, and left/right take the two
+     Bob_RadStrafeAimRifle_*_Bow clips. The four DIAGONAL slots have no dedicated clip and borrow the
+     cardinal strafe clip on their side, so a backward diagonal currently reads as a pure sideways
+     step. Vanilla authors those separately (Bob_WalkBwdAimShotgun_DiagL/DiagR,
+     Bob_WalkAimShotgun_DiagL/DiagR); if diagonals ever look wrong, that is the gap to fill.
      EVERY CLIP IN THIS BLEND SPACE MUST HAVE A NON-ZERO DURATION, including the static centre pose.
      This node leaves m_SyncTrackingEnabled at its default (true), so AnimLayer.findSyncTrack
      (AnimLayer.java:1047) picks whichever slot currently has the highest blend weight as the sync
@@ -45,7 +48,7 @@
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="3">
-		<m_AnimName>Bob_RadWalk_Bow</m_AnimName>
+		<m_AnimName>Bob_RadWalkBwdAimRifle_Bow</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>-1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>

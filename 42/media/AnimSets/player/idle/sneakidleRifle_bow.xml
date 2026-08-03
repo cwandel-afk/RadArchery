@@ -6,11 +6,18 @@
      clip existed. Bob_RadIdleSneak_Bow contains the crouch itself, so the mask is gone - adding
      one back would discard the authored legs and re-expose the vanilla rifle lower body.
      Selected when sneaking==true AND Weapon==firearm AND RadArcheryRangedType==bow (set by
-     lua/client/RadArcheryBowAnim.lua); m_Priority 10 outranks vanilla sneakidleRifle. Transition
-     targets are the vanilla RIFLE state names, so priority routes them back to the bow nodes.
+     lua/client/RadArcheryBowAnim.lua); m_Priority 10 outranks vanilla sneakidleRifle, so bows get
+     this node and every other firearm keeps the vanilla one.
+     NODE NAME: m_Name is deliberately "sneakidleRifle", byte-for-byte the vanilla node's own m_Name
+     (read from vanilla idle/sneakidleRifle.xml, note the lowercase i), because transitions resolve
+     against the DESTINATION NODE'S name (AnimNode.java:224), so a uniquely named node would be
+     unreachable by any transition. Full reasoning in idle/idle_bow.xml. Filename is unchanged.
+     Transition targets are vanilla's verbatim, including the isTurningAround==false condition on
+     the sneakWalkRifle transition that vanilla inherits from sneakIdle.xml (without it, starting to
+     move mid 180 degree turn snaps straight into crouch walk instead of playing the turn).
      Revert by deleting this file. -->
 <animNode>
-	<m_Name>sneakidleRifle_bow</m_Name>
+	<m_Name>sneakidleRifle</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_AnimName>Bob_RadIdleSneak_Bow</m_AnimName>
 	<m_BlendTime>0.20</m_BlendTime>
@@ -70,6 +77,11 @@
 		<m_Target>sneakWalkRifle</m_Target>
 		<m_blendInTime>0.3</m_blendInTime>
 		<m_blendOutTime>0.3</m_blendOutTime>
+		<m_Conditions x_name="e4d1c8a0-77b2-4e19-9a30-000000000100">
+			<m_Name>isTurningAround</m_Name>
+			<m_Type>BOOL</m_Type>
+			<m_Value>false</m_Value>
+		</m_Conditions>
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>sneakRunRifle</m_Target>

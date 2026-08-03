@@ -6,12 +6,19 @@
      walkrifle.xml). Selected when isTurningAround == false AND Weapon == firearm (bows walk on the
      rifle path) AND RadArcheryRangedType == bow (set by lua/client/RadArcheryBowAnim.lua); m_Priority
      10 outranks vanilla walkrifle so bows win. Non-bow firearms have RadArcheryRangedType == none,
-     fail the condition, and play the vanilla rifle walk. Transitions keep the RIFLE-state targets
-     (IdleRifle / runRifle / sprintRifle / strafeRifle / sneak) verbatim so, by priority, they redirect
-     to the bow nodes (idle_bow, etc.) and locomotion + footstep sounds behave EXACTLY as vanilla; only
+     fail the condition, and play the vanilla rifle walk.
+     NODE NAME: m_Name is deliberately "walkrifle", byte-for-byte the vanilla node's own m_Name read
+     from vanilla movement/walkrifle.xml (all lowercase after "walk" - vanilla's own name, not the
+     mixed-case "walkRifle" that other files' transition targets happen to spell), because
+     transitions resolve against the DESTINATION NODE'S name (AnimNode.java:224); a uniquely named
+     node would be unreachable by any transition. Full reasoning in idle/idle_bow.xml. Filename is
+     unchanged. Transitions keep the vanilla RIFLE-state targets
+     (IdleRifle / runRifle / sprintRifle / strafeRifle / sneak) verbatim, and because the bow nodes
+     now share those names, those transitions resolve to the bow nodes with their clips, blend times
+     and speed scales intact; locomotion + footstep sounds behave EXACTLY as vanilla; only
      the walk pose clip changes. Revert by deleting this file; bows fall back to the vanilla rifle walk. -->
 <animNode>
-	<m_Name>walk_bow</m_Name>
+	<m_Name>walkrifle</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_AnimName>Bob_RadWalk_Bow</m_AnimName>
 	<m_BlendTime>0.20</m_BlendTime>

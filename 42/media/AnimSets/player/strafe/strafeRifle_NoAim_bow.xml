@@ -10,9 +10,14 @@
      OR branches identical. This node collapses that to a single AND-group - same effective gate,
      and the bow condition does not have to be duplicated into both branches.
      Selected when Weapon==firearm AND Aim==false AND RadArcheryRangedType==bow; m_Priority 10
-     outranks vanilla strafeRifle_NoAim. Revert by deleting this file. -->
+     outranks vanilla strafeRifle_NoAim.
+     NODE NAME: m_Name is deliberately "strafeRifle_NoAim", byte-for-byte the vanilla node's own m_Name
+     (read from vanilla strafe/strafeRifle_NoAim.xml), because a transition is matched against the DESTINATION
+     NODE'S name (AnimNode.java:224); a uniquely named node would be unreachable by every
+     transition in the game. Full reasoning in idle/idle_bow.xml. The FILENAME is unchanged.
+     Revert by deleting this file. -->
 <animNode>
-	<m_Name>strafeRifle_NoAim_bow</m_Name>
+	<m_Name>strafeRifle_NoAim</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_AnimName>Bob_RadIdle_Bow</m_AnimName>
 	<m_BlendTime>0.20</m_BlendTime>

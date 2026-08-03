@@ -5,9 +5,14 @@
      m_XPos/m_YPos pairs and six blend triangles are verbatim from sneakRun.xml so the blend space
      stays valid. Selected when sneaking==true AND inTrees==false AND isTurningAround==false AND
      Weapon==firearm AND RadArcheryRangedType==bow; m_Priority 10 outranks vanilla sneakRunRifle.
-     Transition targets are the vanilla RIFLE state names. Revert by deleting this file. -->
+     NODE NAME: m_Name is deliberately "sneakRunRifle", byte-for-byte the vanilla node's own m_Name
+     (read from vanilla run/sneakRunRifle.xml), because a transition is matched against the DESTINATION
+     NODE'S name (AnimNode.java:224); a uniquely named node would be unreachable by every
+     transition in the game. Full reasoning in idle/idle_bow.xml. The FILENAME is unchanged.
+     Transition targets are the vanilla RIFLE state names, verbatim, and now resolve to the bow
+     nodes that share them. Revert by deleting this file. -->
 <animNode>
-	<m_Name>sneakRunRifle_bow</m_Name>
+	<m_Name>sneakRunRifle</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_AnimName>Bob_RadRunSneak_Bow</m_AnimName>
 	<m_BlendTime>0.50</m_BlendTime>

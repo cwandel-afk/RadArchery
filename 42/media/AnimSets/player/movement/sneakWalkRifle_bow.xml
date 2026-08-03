@@ -6,10 +6,16 @@
      root motion, so no m_SubStateBoneWeights mask. m_XPos/m_YPos and the blend triangles are
      verbatim from sneakWalk.xml so the blend space stays valid. Selected when sneaking==true AND
      inTrees==false AND isTurningAround==false AND Weapon==firearm AND RadArcheryRangedType==bow;
-     m_Priority 10 outranks vanilla sneakWalkRifle. Transition targets are the vanilla RIFLE state
-     names, so priority routes them back to the bow nodes. Revert by deleting this file. -->
+     m_Priority 10 outranks vanilla sneakWalkRifle, so bows get this node and every other firearm
+     keeps the vanilla one.
+     NODE NAME: m_Name is deliberately "sneakWalkRifle", byte-for-byte the vanilla node's own m_Name
+     (read from vanilla movement/sneakWalkRifle.xml), because transitions resolve against the
+     DESTINATION NODE'S name (AnimNode.java:224); a uniquely named node would be unreachable by any
+     transition. Full reasoning in idle/idle_bow.xml. Filename is unchanged. Transition targets are
+     the vanilla RIFLE state names, verbatim, and now resolve to the bow nodes that share them.
+     Revert by deleting this file. -->
 <animNode>
-	<m_Name>sneakWalkRifle_bow</m_Name>
+	<m_Name>sneakWalkRifle</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_AnimName>Bob_RadWalkSneak</m_AnimName>
 	<m_BlendTime>0.50</m_BlendTime>

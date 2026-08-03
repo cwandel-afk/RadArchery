@@ -4,12 +4,20 @@
      42/media/anims_X/Bob/Bob_RadSprint_Bow.glb exists, sprinting with a bow shows the bind pose and
      logs one "Anim Clip not found" warning per session. It must carry forward root motion; an
      in-place clip would sprint on the spot. No x_extends.
+     While the clip is missing this node's two Footstep events CANNOT FIRE either: with no clip there
+     is no AnimationTrack (AnimationPlayer.java:427) and LiveAnimNode gets no anim callbacks
+     (LiveAnimNode.java:519), so bow sprinting is SILENT until Bob_RadSprint_Bow lands. Unlike the
+     reload nodes this degrades harmlessly, which is why the node stays pointed at the missing clip.
+     NODE NAME: m_Name is deliberately "sprintFirearm", the vanilla node's own name (read from
+     vanilla sprint/sprintFirearm.xml), not a unique one, because AnimNode.findTransitionTo matches a
+     transition's m_Target against the DESTINATION NODE'S name (AnimNode.java:224). See
+     idle/idle_bow.xml for the full reasoning. The FILENAME stays sprint_bow.xml.
      Selected when Weapon==firearm AND RadArcheryRangedType==bow (set by lua/client/RadArcheryBowAnim.lua);
-     m_Priority 10 outranks vanilla sprintFirearm. Transitions keep the RIFLE-state targets verbatim so
-     by priority they redirect to the bow nodes (idle_bow, walk_bow, run_bow, aim_bow); footstep sounds
-     match vanilla; only the sprint pose clip changes. Revert by deleting this file. -->
+     m_Priority 10 outranks vanilla sprintFirearm, so bows get this node and every other firearm gets
+     the vanilla one. Transition targets are vanilla's verbatim; footstep sounds match vanilla; only
+     the sprint pose clip changes. Revert by deleting this file. -->
 <animNode>
-	<m_Name>sprint_bow</m_Name>
+	<m_Name>sprintFirearm</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_AnimName>Bob_RadSprint_Bow</m_AnimName>
 	<m_BlendTime>0.15</m_BlendTime>

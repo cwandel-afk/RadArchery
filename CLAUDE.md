@@ -19,6 +19,22 @@ AmmoTypes registered in `42/media/registries.lua` under the `radarchery:` namesp
   reload/unload handlers force a `WeaponReloadType` value (`bownock` / `crossbow`) that selects the
   matching `AnimSets/player/actions` node (`LoadBow.xml` / `LoadCrossbow.xml` and their Unload
   siblings, which play the reload clip reversed via `m_AnimReverse`).
+- **Bow node names shadow vanilla:** every bow node under `AnimSets/player/` (idle, walk, run,
+  sprint, the four sneak states, both strafe nodes, aim, aim-strafe and both fire nodes) sets
+  `<m_Name>` to the **exact** vanilla node name it shadows — `IdleRifle`, `walkrifle`, `runRifle`,
+  `strafeRifle`, `FirearmSingle` and so on — while keeping its own `*_bow.xml` **filename**. This is
+  required, not cosmetic: `AnimNode.findTransitionTo` matches a transition's `m_Target` against the
+  **destination node's `m_Name`** (`AnimNode.java:224`), not against a state or a folder. A bow node
+  with a unique name would never be the target of any transition, so every state change into it
+  would silently degrade to a raw crossfade at `m_BlendTime` and each transition's clip, blend times
+  and speed scale would be discarded. Sharing the name is safe because node identity is
+  `parentState` + `name` (vanilla itself reuses `aim_rifle` in both `aim/` and `aim-strafe/`), and
+  selection is priority then condition count (`AnimNode.compareSelectionConditions`), so `m_Priority
+  10` + `RadArcheryRangedType == bow` wins for bows and the vanilla node stays the fallback for
+  every other firearm. When adding a bow node, read the target `<m_Name>` out of the vanilla XML —
+  several vanilla names differ in case from their filename. The `actions/` reload nodes are the
+  exception: they are picked by a `WeaponReloadType` condition, never by a transition target, so
+  their distinct names (`LoadBow`, `UnloadBow`, …) are load-bearing and must stay unique.
 - **Anim state variables:** `RadArcheryRangedType` (set by `RadArcheryBowAnim.lua`, gates every bow
   node: idle, walk, run, sprint, the four sneak states, both strafe nodes, aim and fire),
   `RadArcheryFiring` and `RadArcheryBowShot` (fire bracket + release cue, both read by

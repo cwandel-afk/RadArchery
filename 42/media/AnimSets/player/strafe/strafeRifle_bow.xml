@@ -8,10 +8,15 @@
      takes the cardinal strafe clip on its side. The centre slot holds the drawn-bow pose
      Bob_RadBow_Aim, the same clip aim/aim_bow.xml uses. Selected when Weapon==firearm AND
      RadArcheryRangedType==bow (set by lua/client/RadArcheryBowAnim.lua); m_Priority 10 outranks
-     vanilla strafeRifle. Transition targets are the vanilla RIFLE state names, so priority routes
-     them back to the bow nodes. Revert by deleting this file. -->
+     vanilla strafeRifle.
+     NODE NAME: m_Name is deliberately "strafeRifle", byte-for-byte the vanilla node's own m_Name
+     (read from vanilla strafe/strafeRifle.xml), because a transition is matched against the DESTINATION
+     NODE'S name (AnimNode.java:224); a uniquely named node would be unreachable by every
+     transition in the game. Full reasoning in idle/idle_bow.xml. The FILENAME is unchanged.
+     Transition targets are the vanilla RIFLE state names, verbatim, and now resolve to the bow
+     nodes that share them. Revert by deleting this file. -->
 <animNode>
-	<m_Name>strafeRifle_bow</m_Name>
+	<m_Name>strafeRifle</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 	<m_BlendTime>0.20</m_BlendTime>

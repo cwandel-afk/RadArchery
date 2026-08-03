@@ -4,15 +4,26 @@
      Sibling of idle/sneakidleRifle_bow.xml one crouch level down: the extra nearWallCrouching==true
      condition and the longer 0.40 blend come from sneakIdleLow, and the walk transition targets
      sneakWalkLowRifle. Full-body clip, so no m_SubStateBoneWeights mask.
-     ONE DELIBERATE DEVIATION from vanilla: the aim transition targets aim_rifle via
-     Bob_IdleToAim_Rifle rather than aim_default via Bob_IdleToAim_1Hand. Vanilla sneakIdleLowRifle
-     never overrides that transition, so it still inherits the one-handed raise from sneakIdle -
-     but a bow raises on the rifle path, and this matches what vanilla sneakidleRifle (the non-low
-     sibling) does override it to. Selected when
+     TWO DELIBERATE DEVIATIONS from vanilla, both in the transition list. Vanilla sneakIdleLowRifle
+     overrides only the sneakWalkLowRifle transition and leaves the rest empty, so flattened vanilla
+     inherits the DEFAULT (non firearm) targets from sneakIdle.xml for both of these:
+       1. The aim transition targets aim_rifle via Bob_IdleToAim_Rifle rather than the inherited
+          aim_default via Bob_IdleToAim_1Hand. A bow raises on the rifle path, and this matches what
+          vanilla sneakidleRifle (the non low sibling) does override its aim transition to.
+       2. The sneak run transition targets sneakRunRifle via Bob_SneakToSneakRun_Sgun rather than
+          the inherited sneakRun via Bob_SneakToSneakRun. sneakRunRifle is the node a bow player
+          actually reaches (RadArchery ships run/sneakRunRifle_bow.xml under that name), so the
+          inherited sneakRun target would name a node this mod never lands on.
+     Both deviations became load-bearing once the bow nodes took the vanilla node names: transitions
+     are matched by DESTINATION NODE NAME (AnimNode.java:224), so a target that names the wrong node
+     simply never fires.
+     NODE NAME: m_Name is deliberately "sneakIdleLowRifle", byte-for-byte the vanilla node's own
+     m_Name (read from vanilla idle/sneakIdleLowRifle.xml). Full reasoning in idle/idle_bow.xml.
+     Filename is unchanged. Selected when
      sneaking==true AND nearWallCrouching==true AND Weapon==firearm AND RadArcheryRangedType==bow;
      m_Priority 10 outranks vanilla sneakIdleLowRifle. Revert by deleting this file. -->
 <animNode>
-	<m_Name>sneakIdleLowRifle_bow</m_Name>
+	<m_Name>sneakIdleLowRifle</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_AnimName>Bob_RadIdleLowSneak_Bow</m_AnimName>
 	<m_BlendTime>0.40</m_BlendTime>

@@ -8,11 +8,17 @@
      - the same pose the stationary aim node uses; the old design had a separate strafe-tuned pose
      and the new clip set does not. No up/down arm blend on bows (all six slots identical). Aim-out
      plays vanilla Bob_AimToIdle_Rifle, not this clip reversed (Bob_RadBow_Aim is zero-duration; see
-     aim/aim_bow.xml). Node name "aim_bow" intentionally matches the stationary node (vanilla reuses
-     "aim_rifle" across both folders the same way). Selected when Weapon==firearm AND
-     RadArcheryRangedType==bow; m_Priority 10 outranks vanilla aim_rifle. -->
+     aim/aim_bow.xml). Selected when Weapon==firearm AND RadArcheryRangedType==bow; m_Priority 10
+     outranks vanilla aim_rifle.
+     NODE NAME: m_Name is deliberately "aim_rifle", byte-for-byte the vanilla node's own m_Name
+     (read from vanilla aim-strafe/aim_rifle.xml), because a transition is matched against the DESTINATION
+     NODE'S name (AnimNode.java:224); a uniquely named node would be unreachable by every
+     transition in the game. Full reasoning in idle/idle_bow.xml. The FILENAME is unchanged.
+     Sharing the name with aim/aim_bow.xml is fine and mirrors vanilla, which reuses "aim_rifle"
+     across both folders: node identity is parentState + name, and these two live in different
+     states (aim and aim-strafe). -->
 <animNode>
-	<m_Name>aim_bow</m_Name>
+	<m_Name>aim_rifle</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 	<m_BlendTime>0.30</m_BlendTime>

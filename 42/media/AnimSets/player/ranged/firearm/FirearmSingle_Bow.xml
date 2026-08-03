@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RadArchery: bow fire node. Self-contained merge of vanilla ranged/firearm/FirearmDefault.xml +
-     FirearmSingle.xml, changed for bows in three ways:
+<!-- RadArchery: bow fire node. Self-contained node built from vanilla ranged/firearm/FirearmDefault.xml
+     ONLY, plus FirearmSingle's FireMode==Single condition. It is NOT a full merge of FirearmDefault +
+     FirearmSingle, and deliberately so: vanilla FirearmSingle (which x_extends FirearmDefault) also
+     moves blend slot 4 to m_YPos -0.22 and slot 5 to m_YPos 0.25, replaces the four inherited blend
+     triangles with six, and sets m_SpeedScaleRandomMultiplierMin/Max to 2.50. None of that is carried
+     here. All six slots point at the SAME clip, so the blend space is degenerate and the slot
+     positions and triangle count cannot change the sampled pose; and the 2.50 speed multiplier was
+     dropped on purpose so the release always plays at a fixed, predictable rate (see point 3 below,
+     the TimePc event cues are tuned against that). Do not "restore" the vanilla geometry expecting a
+     visual change; there is none to gain.
+     Changed for bows in three ways:
        1. Clip is Bob_RadBow_Release (0.667s), which contains ONLY the loose - the nock and draw are
           held by the aim node (aim/aim_bow.xml), not replayed on every shot.
        2. AttackCollisionCheck "Shot" sits at TimePc 0.15 and the RadArcheryBowShot sound cue at
@@ -22,9 +31,14 @@
      engine fires it at clip start, not at the release).
      Selected when Weapon==firearm AND FireMode==Single AND RangedWeaponEmpty==false AND
      RadArcheryRangedType==bow (set by RadArcheryBowAnim.lua); m_Priority 10 outranks vanilla
-     FirearmSingle. Revert by deleting this file. -->
+     FirearmSingle.
+     NODE NAME: m_Name is deliberately "FirearmSingle", byte-for-byte the vanilla node's own m_Name
+     (read from vanilla ranged/firearm/FirearmSingle.xml), because a transition is matched against
+     the DESTINATION NODE'S name (AnimNode.java:224); a uniquely named node would be unreachable by
+     every transition in the game. Full reasoning in idle/idle_bow.xml. The FILENAME is unchanged.
+     Revert by deleting this file. -->
 <animNode>
-	<m_Name>FirearmSingle_Bow</m_Name>
+	<m_Name>FirearmSingle</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_AnimName>Bob_RadBow_Release</m_AnimName>
 	<m_Looped>false</m_Looped>

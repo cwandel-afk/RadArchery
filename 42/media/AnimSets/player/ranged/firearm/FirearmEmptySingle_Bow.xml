@@ -7,9 +7,14 @@
      WeaponEmptyCheck / ShotDone / playClickSound / AttackAnim events, blend slots and triangles.
      Selected when Weapon==firearm AND FireMode==Single AND RangedWeaponEmpty==true AND
      RadArcheryRangedType==bow (set by RadArcheryBowAnim.lua); m_Priority 10 outranks vanilla
-     FirearmEmptySingle so bows win. Revert by deleting this file. -->
+     FirearmEmptySingle so bows win.
+     NODE NAME: m_Name is deliberately "FirearmEmptySingle", byte-for-byte the vanilla node's own m_Name
+     (read from vanilla ranged/firearm/FirearmEmptySingle.xml), because a transition is matched against the DESTINATION
+     NODE'S name (AnimNode.java:224); a uniquely named node would be unreachable by every
+     transition in the game. Full reasoning in idle/idle_bow.xml. The FILENAME is unchanged.
+     Revert by deleting this file. -->
 <animNode>
-	<m_Name>FirearmEmptySingle_Bow</m_Name>
+	<m_Name>FirearmEmptySingle</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 	<m_Looped>false</m_Looped>

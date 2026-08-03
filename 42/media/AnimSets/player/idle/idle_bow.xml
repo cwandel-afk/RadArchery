@@ -8,9 +8,29 @@
      condition, and play the vanilla rifle idle. Every transition below (aim / walk / run / sprint /
      climb / turn / sneak, plus the injured + over-encumbered run/sprint variants) is copied verbatim
      from vanilla IdleRifle's effective set so locomotion behaves EXACTLY as vanilla; only the idle
-     POSE clip changes. Requires 42/media/anims_X/Bob/Bob_RadIdle_Bow.glb. To revert: delete this file and bows fall back to the vanilla rifle idle. -->
+     POSE clip changes. Requires 42/media/anims_X/Bob/Bob_RadIdle_Bow.glb. To revert: delete this file and bows fall back to the vanilla rifle idle.
+
+     NODE NAME (canonical explanation for every bow node in this mod, referenced from the others):
+     m_Name here is "IdleRifle", byte-for-byte the vanilla node's own m_Name read from vanilla
+     idle/IdleRifle.xml. That is deliberate and load-bearing. AnimNode.findTransitionTo resolves a
+     transition by comparing its m_Target against the DESTINATION NODE'S m_Name
+     (AnimNode.java:224, StringUtils.equalsIgnoreCase(trans.target, toNode.name)) rather than
+     against a state, a folder or a filename. With a bow equipped the selected destination is always
+     the BOW node, so if these nodes carried unique names such as "idle_bow" NO transition anywhere
+     would ever match them: every state change would silently degrade to a raw crossfade at the
+     destination's m_BlendTime and each transition's clip, blend times and speed scale would be
+     thrown away. An earlier revision of these comments claimed the opposite, that vanilla-named
+     targets get "redirected by priority to the bow nodes". That was wrong; priority selects the
+     node, it never rewrites a transition target.
+     Sharing the vanilla name is safe because node identity is parentState + name, not name alone:
+     AnimState.Parse loads every .xml in the state folder and AnimState.addNode simply inserts, so
+     two same-named nodes coexist in one state (vanilla itself does this, aim/aim_rifle.xml and
+     aim-strafe/aim_rifle.xml). Selection is priority first, then condition count
+     (AnimNode.compareSelectionConditions), so m_Priority 10 plus the RadArcheryRangedType==bow
+     condition wins for bows while the vanilla node remains the fallback for every other firearm.
+     FILENAMES are unchanged (*_bow.xml) so the mod file never collides with the vanilla file. -->
 <animNode>
-	<m_Name>idle_bow</m_Name>
+	<m_Name>IdleRifle</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_AnimName>Bob_RadIdle_Bow</m_AnimName>
 	<m_BlendTime>0.20</m_BlendTime>

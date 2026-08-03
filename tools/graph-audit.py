@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Structural audit of the RadArchery player animation graph.
+
+anim-audit.py answers "does every clip a node names actually exist and load?".
+This answers "is the node itself wired so the engine can ever reach it?" -- the
+class of defect that is silent at parse time and invisible in game except as
+wrong-looking movement. It checks, per node:
+
+  * m_Name matches a vanilla node in the same state directory. Transitions are
+    matched against the DESTINATION NODE name (AnimNode.java:224), so a uniquely
+    named node is unreachable by every transition in the game.
+  * m_Priority 10 and both gating conditions, so it outranks the vanilla node it
+    shadows without hijacking non-bow firearms.
+  * no x_extends against a file the mod does not ship.
+  * every m_2DBlendTri references a blend slot that exists.
+  * no looping node plays a zero-duration clip (currentTimeValue %= 0 -> NaN
+    every tick, which collapses the skeleton).
+  * no two nodes in one state share a name.
+
+Usage:  python RadArchery/tools/graph-audit.py
+"""
+import json
+import struct
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from collections import defaultdict
+
+MOD = Path(__file__).resolve().parent.parent
+SETS = MOD / '42/media/AnimSets/player'
+ANIMS = MOD / '42/media/anims_X/Bob'
+VAN = Path(r'D:/SteamLibrary/steamapps/common/ProjectZomboid/media/AnimSets/player')
+
+# Nodes that are mod-only by design (selected by a WeaponReloadType condition,
+# never reached by a transition target), so they must NOT shadow a vanilla name.
+MOD_ONLY = {'LoadBow', 'UnloadBow', 'LoadCrossbow', 'UnloadCrossbow'}
+
+problems, notes = [], []
+
+def clip_duration(name):
+    p = ANIMS / (name + '.glb')
+    if not p.is_file():
+        return None
+    d = p.read_bytes()
+    off, n = 12, len(d)
+    g = None
+    while off < n:
+        clen, ctype = struct.unpack_from('<I4s', d, off)
+        if ctype == b'JSON':
+            g = json.loads(d[off+8:off+8+clen].decode('utf-8')); break
+        off += 8 + clen
+    if not g:
+        return None
+    for a in g.get('animations', []):
+        if a.get('name') == name:
+            dur = 0.0
+            for s in a.get('samplers', []):
+                acc = g['accessors'][s['input']]
+                dur = max(dur, float((acc.get('max') or [0])[0]))
+            return dur
+    return None
+
+# vanilla node names per state directory
+van_names = defaultdict(set)
+for p in VAN.rglob('*.xml'):
+    try:
+        r = ET.parse(p).getroot()
+    except ET.ParseError:
+        continue
+    nm = r.findtext('m_Name')
+    if nm:
+        van_names[p.parent.name].add(nm)
+
+seen = defaultdict(list)
+print("%-42s %-22s %-4s %-5s %-5s %s" %
+      ("file", "m_Name", "pri", "loop", "sync", "gates"))
+print("-" * 104)
+
+for path in sorted(SETS.rglob('*.xml')):
+    rel = str(path.relative_to(SETS)).replace('\\', '/')
+    root = ET.parse(path).getroot()
+    state = path.parent.name
+    name = root.findtext('m_Name') or '(none)'
+    pri = root.findtext('m_Priority') or '-'
+    loop = root.findtext('m_Looped') or 'true*'
+    sync = root.findtext('m_SyncTrackingEnabled') or 'true*'
+    seen[(state, name.lower())].append(rel)
+
+    conds = {(c.findtext('m_Name'), c.findtext('m_Value'))
+             for c in root.findall('m_Conditions')}
+    gates = []
+    if ('Weapon', 'firearm') in conds:
+        gates.append('weapon')
+    if ('RadArcheryRangedType', 'bow') in conds:
+        gates.append('bow')
+    print("%-42s %-22s %-4s %-5s %-5s %s" %
+          (rel, name, pri, loop, sync, ",".join(gates) or "-"))
+
+    # x_extends resolves against the MOD folder, so it only works when the mod
+    # ships the file being extended. Extending a vanilla base the mod does not
+    # ship is a FileNotFound and the node silently never loads.
+    ext = root.get('x_extends')
+    if ext:
+        if (path.parent / ext).is_file():
+            notes.append("%s: x_extends %s, which the mod does ship alongside it, so it "
+                         "resolves. Every other node here is a flattened self-contained "
+                         "merge; this one is the exception." % (rel, ext))
+        else:
+            problems.append("%s: x_extends %s, which the mod does NOT ship -- resolves "
+                            "against the mod folder, so this node never loads" % (rel, ext))
+
+    is_crossbow = 'Crossbow' in name
+    if name in MOD_ONLY:
+        if name in van_names.get(state, set()):
+            problems.append("%s: mod-only node '%s' collides with a vanilla name" % (rel, name))
+    else:
+        if name not in van_names.get(state, set()):
+            problems.append("%s: m_Name '%s' matches no vanilla node in state '%s' -- "
+                            "transitions target node names, so it is unreachable" % (rel, name, state))
+        if pri != '10':
+            problems.append("%s: m_Priority is %s, expected 10 (must outrank the vanilla node it shadows)" % (rel, pri))
+        if 'bow' not in gates and not is_crossbow:
+            problems.append("%s: missing RadArcheryRangedType==bow gate -- would hijack non-bow firearms" % rel)
+        if 'weapon' not in gates and not is_crossbow:
+            problems.append("%s: missing Weapon==firearm gate" % rel)
+
+    # blend-space integrity
+    slots = {}
+    for b in root.findall('m_2DBlends'):
+        rid = b.get('referenceID')
+        if rid is None:
+            problems.append("%s: an m_2DBlends has no referenceID" % rel)
+            continue
+        slots[rid] = b.findtext('m_AnimName')
+        if b.findtext('m_XPos') is None or b.findtext('m_YPos') is None:
+            problems.append("%s: blend slot %s missing m_XPos/m_YPos" % (rel, rid))
+    for tri in root.findall('m_2DBlendTri'):
+        for tag in ('node1', 'node2', 'node3'):
+            v = tri.findtext(tag)
+            if v is None:
+                problems.append("%s: an m_2DBlendTri is missing %s" % (rel, tag))
+            elif v not in slots:
+                problems.append("%s: m_2DBlendTri references slot %s which does not exist" % (rel, v))
+
+    # duplicate coordinates would make a degenerate triangle
+    coords = defaultdict(list)
+    for b in root.findall('m_2DBlends'):
+        coords[(b.findtext('m_XPos'), b.findtext('m_YPos'))].append(b.get('referenceID'))
+    for c, ids in coords.items():
+        if len(ids) > 1:
+            notes.append("%s: slots %s share coordinate %s" % (rel, "+".join(ids), c))
+
+    # zero-duration clip in a looping node = NaN
+    looping = (root.findtext('m_Looped') or 'true') != 'false'
+    for clip in {root.findtext('m_AnimName')} | set(slots.values()):
+        if not clip:
+            continue
+        dur = clip_duration(clip)
+        if dur is not None and dur <= 0.0 and looping:
+            problems.append("%s: looping node plays zero-duration clip '%s' -- "
+                            "currentTimeValue %%= 0 gives NaN every tick" % (rel, clip))
+
+for (state, lname), files in sorted(seen.items()):
+    if len(files) > 1:
+        problems.append("state '%s' has %d nodes named '%s': %s" %
+                        (state, len(files), lname, ", ".join(files)))
+
+print("\n=== PROBLEMS (%d)" % len(problems))
+for p in problems:
+    print(" ! " + p)
+print("\n=== NOTES (%d)" % len(notes))
+for n in notes:
+    print(" - " + n)
+
+import sys
+sys.exit(1 if problems else 0)

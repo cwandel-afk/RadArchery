@@ -49,10 +49,6 @@ EXPECTED_MISSING = {
     # stays so the allowance is already correct when the clip lands and those two
     # m_AnimName lines are swapped back.
     "Bob_RadBow_Reload",
-    # Not authored yet, and sprint/sprint_bow.xml still points at it: a missing
-    # sprint clip degrades harmlessly (bind pose, and the node's two Footstep
-    # events cannot fire, so bow sprinting is silent).
-    "Bob_RadSprint_Bow",
 }
 
 DEFAULT_VANILLA_ANIMS = (

@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- RadArchery: bow sprint node. SELF-CONTAINED merge of vanilla sprint/defaultSprint.xml +
-     sprint/sprintFirearm.xml, clip + all blend slots pointed at Bob_RadSprint_Bow. THAT CLIP IS NOT AUTHORED YET: until
-     42/media/anims_X/Bob/Bob_RadSprint_Bow.glb exists, sprinting with a bow shows the bind pose and
-     logs one "Anim Clip not found" warning per session. It must carry forward root motion; an
-     in-place clip would sprint on the spot. No x_extends.
-     While the clip is missing this node's two Footstep events CANNOT FIRE either: with no clip there
-     is no AnimationTrack (AnimationPlayer.java:427) and LiveAnimNode gets no anim callbacks
-     (LiveAnimNode.java:519), so bow sprinting is SILENT until Bob_RadSprint_Bow lands. Unlike the
-     reload nodes this degrades harmlessly, which is why the node stays pointed at the missing clip.
+     sprint/sprintFirearm.xml, clip + all blend slots pointed at Bob_RadSprint_Bow. That clip carries
+     forward root motion, as this node requires; an in-place clip would sprint on the spot. The two
+     Footstep events below only fire because a real clip is wired here: with no clip there is no
+     AnimationTrack (AnimationPlayer.java:427) and LiveAnimNode receives no anim callbacks
+     (LiveAnimNode.java:519), so a missing sprint clip is not just a bind pose, it is also silent.
+     No x_extends.
      NODE NAME: m_Name is deliberately "sprintFirearm", the vanilla node's own name (read from
      vanilla sprint/sprintFirearm.xml), not a unique one, because AnimNode.findTransitionTo matches a
      transition's m_Target against the DESTINATION NODE'S name (AnimNode.java:224). See

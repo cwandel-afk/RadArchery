@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- RadArchery: bow UNLOAD anim node. SELF-CONTAINED copy of LoadBow.xml (NOT x_extends; this mod's
      node loading is unreliable with x_extends, so every mod node is written out in full) with three
-     differences vs the load node: (1) m_AnimReverse=true, so un-nocking plays Bob_BowReload BACKWARDS;
+     differences vs the load node: (1) m_AnimReverse=true, so un-nocking plays Bob_RadBow_Reload BACKWARDS;
      (2) the isLoading condition -> isUnloading; (3) loadFinished -> unloadFinished and the insert sound
      cues -> the unload / eject cues (mirrors vanilla UnloadHandgun). Selected when PerformingAction==
      Reload AND WeaponReloadType==bownock AND isUnloading==true. ISUnloadBulletsFromFirearm sets
@@ -9,7 +9,7 @@
      (else it stays "handgun" and vanilla UnloadHandgun plays, the "still vanilla unload" symptom). -->
 <animNode>
 	<m_Name>UnloadBow</m_Name>
-	<m_AnimName>Bob_BowReload</m_AnimName>
+	<m_AnimName>Bob_RadBow_Reload</m_AnimName>
 	<m_AnimReverse>true</m_AnimReverse>
 	<m_Looped>false</m_Looped>
 	<m_BlendTime>0.20</m_BlendTime>

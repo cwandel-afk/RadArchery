@@ -19,10 +19,16 @@ AmmoTypes registered in `42/media/registries.lua` under the `radarchery:` namesp
   reload/unload handlers force a `WeaponReloadType` value (`bownock` / `crossbow`) that selects the
   matching `AnimSets/player/actions` node (`LoadBow.xml` / `LoadCrossbow.xml` and their Unload
   siblings, which play the reload clip reversed via `m_AnimReverse`).
-- **Anim state variables:** `RadArcheryRangedType` (set by `RadArcheryBowAnim.lua`, gates the bow
-  idle/walk/run/aim/fire nodes), `RadArcheryFiring` (fire lock, `RadArcheryBowFireLock.lua`),
-  `RadArcheryBowShot` (release cue, `RadArcheryBowFireSound.lua`). Each is set in the AnimSets XML
-  and read in Lua — rename in both places together if ever changed.
+- **Anim state variables:** `RadArcheryRangedType` (set by `RadArcheryBowAnim.lua`, gates every bow
+  node: idle, walk, run, sprint, the four sneak states, both strafe nodes, aim and fire),
+  `RadArcheryFiring` and `RadArcheryBowShot` (fire bracket + release cue, both read by
+  `RadArcheryBowFireSound.lua`). Each is set in the AnimSets XML and read in Lua — rename in both
+  places together if ever changed.
+- **Anim clips:** the `Bob_Rad*` set in `42/media/anims_X/Bob/`. The engine resolves a clip by its
+  INTERNAL action name, not its filename, and merges every clip in a `.glb` into one global map — so
+  internal name must equal filename on every export. `RadArcheryBowFireLock.lua` was deleted on
+  2026-08-03 when the fire node moved to an upper-body mask. Run `python tools/anim-audit.py` to
+  check every node reference resolves without launching the game.
 - **Sound quirk:** the bow fire sound REUSES the `CrossbowFire` sound event (defined in
   `scripts/sounds/radarchery_sounds.txt`). Custom `file=` clips must be played with
   `player:playSoundLocal()`. `CrossbowFire.ogg` does not exist yet → silent until supplied.

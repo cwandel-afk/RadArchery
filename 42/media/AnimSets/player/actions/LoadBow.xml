@@ -4,17 +4,17 @@
      sets while a bow is being reloaded. Bows keep WeaponReloadType = handgun on their item script,
      so the reload LOGIC (timing/ammo/sounds) is unchanged; only the clip differs, and only for bows.
      Events mirror the handgun node so ammo loads (loadFinished) and insert sounds fire (playReloadSound).
-     Plays Bob_BowReload (the authored grab-arrow / nock clip); events are relative (loadFinished at End,
+     Plays Bob_RadBow_Reload (the grab-arrow / nock clip; NOT AUTHORED YET - until the .glb lands, reloading a bow shows the bind pose and logs one 'Anim Clip not found' warning per session); events are relative (loadFinished at End,
      playReloadSound at Start + 0.3) so they track the clip regardless of its length.
      NOTE: reloads play via the engine ACTION-ANIM system (ISReloadWeaponAction:setActionAnim), whose
      entry/exit blend is engine-fixed and NOT governed by m_BlendTime / m_BlendOutTime here (verified:
      raising them did nothing; vanilla reload nodes don't even set m_BlendOutTime). Any start/end "snap"
-     is a POSE discontinuity -> fix by authoring Bob_BowReload to start AND end on the resting bow-hold
+     is a POSE discontinuity -> fix by authoring Bob_RadBow_Reload to start AND end on the resting bow-hold
      pose, not by blend fields. -->
 
 <animNode>
 	<m_Name>LoadBow</m_Name>
-	<m_AnimName>Bob_BowReload</m_AnimName>
+	<m_AnimName>Bob_RadBow_Reload</m_AnimName>
 	<m_Looped>false</m_Looped>
 	<m_BlendTime>0.20</m_BlendTime>
 	<m_EarlyTransitionOut>true</m_EarlyTransitionOut>

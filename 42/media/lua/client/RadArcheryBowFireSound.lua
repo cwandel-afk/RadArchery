@@ -4,11 +4,12 @@
 -- engine plays SwingSound at the START of the fire animation, not at the release. Instead we play
 -- the release "thwip" from here, timed to the actual loose.
 --
--- The full-body bow fire node (AnimSets/player/ranged/firearm/FirearmSingle_Bow.xml) fires the shot
--- (projectile + this sound cue) at TimePc 0.95, the release frame. It brackets the shot with two
--- anim variables this handler reads:
+-- The bow fire node (AnimSets/player/ranged/firearm/FirearmSingle_Bow.xml) plays the release clip
+-- Bob_RadBow_Release masked to the upper body, so firing composes over locomotion instead of
+-- rooting the player. It fires the shot (projectile + this sound cue) near the start of that clip
+-- and brackets it with two anim variables this handler reads:
 --   RadArcheryFiring   = true for the whole clip (Start..End) -- gates us to an actual fire
---   RadArcheryBowShot  = false at Start, true at 0.95 -- marks the release moment
+--   RadArcheryBowShot  = false at Start, true at TimePc 0.10 -- marks the release moment
 -- On the rising edge of (firing AND shot) we play the clip once. Gating on RadArcheryFiring means a
 -- stale RadArcheryBowShot==true left over between shots (or on re-equip) never spuriously replays.
 --

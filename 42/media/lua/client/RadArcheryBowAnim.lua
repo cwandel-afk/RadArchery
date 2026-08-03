@@ -2,9 +2,10 @@
 --
 -- Some bow animations cannot be selected by the item script alone; the player animation graph
 -- picks a node by matching anim-variable conditions. This handler sets a mod anim variable,
--- RadArcheryRangedType, to "bow" while a bow is in the primary hand and "none" otherwise. The bow
--- aim node (media/AnimSets/player/aim/aim_bow.xml) is gated on RadArcheryRangedType == bow, so bows
--- (and only bows) play the custom draw pose while aiming. Parallel to RadArcheryBowReload.lua (nock).
+-- RadArcheryRangedType, to "bow" while a bow is in the primary hand and "none" otherwise. Every
+-- bow node in media/AnimSets/player/ -- idle, walk, run, sprint, the four sneak states, both strafe
+-- nodes, aim, and fire -- is gated on RadArcheryRangedType == bow, so bows (and only bows) get the
+-- bow clip set. Parallel to RadArcheryBowReload.lua (nock).
 --
 -- Data-driven by RadArchery.Bows in RadArcheryRegistry.lua; adding a bow there needs no change here.
 

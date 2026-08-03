@@ -2,14 +2,19 @@
 <!-- RadArchery: bow aim node. SELF-CONTAINED merge of vanilla aim/aim.xml + aim/aim_rifle.xml,
      repointed to the full-draw hold pose Bob_RadBow_Aim. No x_extends (it resolves against the mod
      folder, and the mod does not ship aim.xml or aim_rifle.xml, so extending would FileNotFound).
-     The aim state samples a POSE blended by aim angle; it does NOT play a clip forward in time, so
-     a single-keyframe zero-duration clip is correct here: AnimationTrack.advance clamps on the
-     non-looping path and isFinished() requires getDuration() > 0, so the pose holds indefinitely.
+     The aim state samples a POSE blended by aim angle; it does NOT play a clip forward in time.
      The m_BlendTime interpolation from idle into that pose is the "raise". All six aim-angle blend
      slots use the same clip (no up/down aim blend on bows, intended).
+     Bob_RadBow_Aim is a STATIC pose held across two identical keyframes spanning 0.667s. It must
+     never go back to a single keyframe: a zero-duration clip in a blend space is picked as the sync
+     track by AnimLayer.findSyncTrack (AnimLayer.java:1047, which does not check duration), its
+     getCurrentTimeFraction() returns 0/0 = NaN, and AnimLayer.java:340 then forces every other
+     looping track in the layer to NaN time, collapsing the skeleton. That is what broke
+     strafe-while-aiming. m_Looped is left at its default (true), matching vanilla aim.xml: a static
+     pose loops invisibly, and looping keeps the node from ever reporting finished mid-aim.
      AIM-OUT: the three lowering transitions play vanilla Bob_AimToIdle_Rifle, NOT this clip
-     reversed. Reversing a zero-duration clip yields nothing. To get a bow-specific lower, re-export
-     the aim pose with at least two keyframes and restore m_AnimReverse on those transitions.
+     reversed - reversing a static pose just yields the same static pose. A bow-specific lower needs
+     an actual authored lowering clip, not m_AnimReverse on this one.
      Selected when Weapon==firearm AND RadArcheryRangedType==bow (set by RadArcheryBowAnim.lua);
      m_Priority 10 outranks vanilla aim_rifle.
      NODE NAME: m_Name is deliberately "aim_rifle", byte-for-byte the vanilla node's own m_Name
@@ -21,7 +26,6 @@
 	<m_Name>aim_rifle</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_AnimName>Bob_RadBow_Aim</m_AnimName>
-	<m_Looped>false</m_Looped>
 	<m_BlendTime>1.00</m_BlendTime>
 	<m_SpeedScale>IdleSpeed</m_SpeedScale>
 	<m_maxTorsoTwist>45.00</m_maxTorsoTwist>

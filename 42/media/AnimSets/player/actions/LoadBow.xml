@@ -13,8 +13,8 @@
      onNonLoopedAnimFinished / onNonLoopedAnimFadeOut (LiveAnimNode.java:519), so the loadFinished
      event at m_Time = End never fires and ISReloadWeaponAction waits on it forever: nocking sticks
      at zero progress and the character is stuck in the Reload action until the bow is unequipped.
-     Do NOT substitute Bob_RadBow_Aim either. It is zero-duration, and a zero-duration non-looping
-     track never reports finished, so it would hang in exactly the same way.
+     Do NOT substitute Bob_RadBow_Aim either. It is a STATIC held pose, so the nock would complete
+     but show the character standing motionless for the whole reload.
      Events are relative (loadFinished at End, playReloadSound at Start + 0.3) so they track
      whichever clip is wired in, regardless of its length.
      NOTE: reloads play via the engine ACTION-ANIM system (ISReloadWeaponAction:setActionAnim), whose

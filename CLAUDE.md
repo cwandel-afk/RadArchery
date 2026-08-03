@@ -44,7 +44,15 @@ AmmoTypes registered in `42/media/registries.lua` under the `radarchery:` namesp
   INTERNAL action name, not its filename, and merges every clip in a `.glb` into one global map — so
   internal name must equal filename on every export. `RadArcheryBowFireLock.lua` was deleted on
   2026-08-03 when the fire node moved to an upper-body mask. Run `python tools/anim-audit.py` to
-  check every node reference resolves without launching the game.
+  check every node reference resolves without launching the game; it also verifies each mod clip's
+  internal name and duration.
+- **Never export a held pose as a single keyframe.** A zero-duration clip breaks any blend space it
+  sits in: `AnimLayer.findSyncTrack` (`AnimLayer.java:1047`) picks the highest-weight track as the
+  sync track without checking duration, `getCurrentTimeFraction()` then returns `0/0 = NaN`, and
+  `AnimLayer.java:340` forces every other looping track in the layer to that NaN time — the skeleton
+  collapses. Give a static pose two identical keyframes spanning the usual 0.667s. `Bob_RadBow_Aim`
+  shipped with one keyframe and collapsed the character's upper body when strafing while aiming;
+  `tools/anim-audit.py` now fails on any zero-duration clip.
 - **Sound quirk:** the bow fire sound REUSES the `CrossbowFire` sound event (defined in
   `scripts/sounds/radarchery_sounds.txt`). Custom `file=` clips must be played with
   `player:playSoundLocal()`. `CrossbowFire.ogg` does not exist yet → silent until supplied.

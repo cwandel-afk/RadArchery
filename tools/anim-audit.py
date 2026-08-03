@@ -11,18 +11,33 @@ Usage:  python RadArchery/tools/anim-audit.py
         RADARCHERY_VANILLA_ANIMS=<path> python RadArchery/tools/anim-audit.py
 """
 
+import json
 import os
+import struct
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-# WHAT THIS CANNOT CHECK: the engine keys its clip map by each clip's INTERNAL
-# action name (ModelManager.addAnimationClip -> the HashMap that
-# AnimationPlayer.play() at AnimationPlayer.java:427 reads), not by filename. This
-# script only proves that a FILE with a matching name exists. An export whose
-# internal action name drifted from its filename would pass here and still warn
-# 'Anim Clip not found' at runtime. Keeping internal name == filename on every
-# export is the invariant that makes this check meaningful.
+# For MOD clips this also opens the .glb and checks two things a filename cannot
+# tell you:
+#
+#   1. INTERNAL ACTION NAME. The engine keys its clip map by each clip's internal
+#      action name (ModelManager merges every clip in a file into one map, which
+#      AnimationPlayer.java:427 reads), not by filename. An export whose internal
+#      name drifted from its filename would still warn 'Anim Clip not found'.
+#
+#   2. NON-ZERO DURATION. A zero-duration clip (a single keyframe) is a landmine
+#      in any blend space. AnimLayer.findSyncTrack (AnimLayer.java:1047) picks the
+#      highest-blend-weight track as the sync track without checking duration; then
+#      AnimLayer.java:328 takes syncTrack.getCurrentTimeFraction(), which is
+#      currentTime / duration -> 0.0/0.0 -> NaN, and AnimLayer.java:340 forces every
+#      other looping track in the layer to that NaN fraction. PZMath.wrap guards a
+#      zero range but not a NaN value, so every clip in the blend space ends up
+#      sampling at NaN and the skeleton collapses. This is exactly what a
+#      single-keyframe Bob_RadBow_Aim did to strafe-while-aiming: a held pose still
+#      needs two keyframes.
+#
+# Vanilla .x clips are not parsed; only their presence is checked.
 
 # Clips the user has not authored yet. Nodes are wired to them on purpose; these
 # are the only tolerated 'Anim Clip not found' warnings. Remove a name from here
@@ -71,6 +86,37 @@ def clip_index(directory, fold_case):
     return index
 
 
+def glb_animations(path):
+    """Map internal animation name -> duration in seconds, for one .glb.
+
+    Reads only the glTF JSON chunk; durations come from each sampler's input
+    accessor 'max', so the binary chunk never has to be decoded.
+    """
+    data = path.read_bytes()
+    if data[:4] != b"glTF":
+        return None
+    offset, end, gltf = 12, len(data), None
+    while offset < end:
+        chunk_len, chunk_type = struct.unpack_from("<I4s", data, offset)
+        if chunk_type == b"JSON":
+            gltf = json.loads(data[offset + 8:offset + 8 + chunk_len].decode("utf-8"))
+            break
+        offset += 8 + chunk_len
+    if gltf is None:
+        return None
+
+    accessors = gltf.get("accessors", [])
+    durations = {}
+    for anim in gltf.get("animations", []):
+        longest = 0.0
+        for sampler in anim.get("samplers", []):
+            accessor = accessors[sampler["input"]] if sampler.get("input") is not None else {}
+            bounds = accessor.get("max") or [0.0]
+            longest = max(longest, float(bounds[0]))
+        durations[anim.get("name", "")] = longest
+    return durations
+
+
 def referenced_names():
     """Every non-empty m_AnimName in every mod AnimSets XML, with its source file."""
     found = {}
@@ -115,9 +161,37 @@ def main():
     print("resolved {} / referenced {}".format(
         len(references) - len(unresolved), len(references)))
 
+    # Mod clips only: verify the internal action name and a usable duration.
+    defects = []
+    for name in sorted(references):
+        if name not in mod_index:
+            continue
+        animations = glb_animations(MOD_ANIMS / mod_index[name])
+        if animations is None:
+            defects.append("UNREADABLE {} -- not a parseable .glb".format(name))
+            continue
+        if name not in animations:
+            defects.append(
+                "NO-INTERNAL-CLIP {} -- file exists but contains no animation of "
+                "that name (has: {}). The engine looks clips up by internal action "
+                "name, so this warns 'Anim Clip not found' at runtime.".format(
+                    name, ", ".join(sorted(animations)[:4]) or "none"))
+        elif animations[name] <= 0.0:
+            defects.append(
+                "ZERO-DURATION {} -- single keyframe. In a blend space this becomes "
+                "the sync track, getCurrentTimeFraction() returns 0/0 = NaN, and "
+                "every other clip in the layer is forced to NaN time: the skeleton "
+                "collapses. A held pose needs two keyframes.".format(name))
+
+    for defect in defects:
+        print(defect)
+
     unexpected = [n for n in unresolved if n not in EXPECTED_MISSING]
     if unexpected:
         print("FAIL {} unexpected missing clip(s)".format(len(unexpected)))
+        return 1
+    if defects:
+        print("FAIL {} unusable clip(s)".format(len(defects)))
         return 1
     print("OK")
     return 0

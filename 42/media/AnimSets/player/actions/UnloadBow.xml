@@ -13,8 +13,9 @@
      not exist HANGS THE PLAYER: a missing clip makes AnimationPlayer.play() return null
      (AnimationPlayer.java:427), no AnimationTrack means LiveAnimNode fires no anim callbacks
      (LiveAnimNode.java:519), so unloadFinished at m_Time = End never fires and the unload action
-     never completes. Bob_RadBow_Aim is not a valid substitute either: it is zero-duration, a
-     zero-duration non-looping track never reports finished, and reversing nothing yields nothing. -->
+     never completes. Bob_RadBow_Aim is not a valid substitute either: it is a STATIC held pose, so
+     the un-nock would complete but show the character standing motionless, and reversing a static
+     pose yields the same static pose. -->
 <animNode>
 	<m_Name>UnloadBow</m_Name>
 	<m_AnimName>Bob_Reload_Crossbow</m_AnimName>

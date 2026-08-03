@@ -6,7 +6,16 @@
      triangles stay valid; only the clips change. Slots without a dedicated authored clip borrow
      the nearest one on hand: forward and backward walk both take Bob_RadWalk_Bow, and each diagonal
      takes the cardinal strafe clip on its side. The centre slot holds the drawn-bow pose
-     Bob_RadBow_Aim, the same clip aim/aim_bow.xml uses. Selected when Weapon==firearm AND
+     Bob_RadBow_Aim, the same clip aim/aim_bow.xml uses.
+     EVERY CLIP IN THIS BLEND SPACE MUST HAVE A NON-ZERO DURATION, including the static centre pose.
+     This node leaves m_SyncTrackingEnabled at its default (true), so AnimLayer.findSyncTrack
+     (AnimLayer.java:1047) picks whichever slot currently has the highest blend weight as the sync
+     track WITHOUT checking its duration, and AnimLayer.java:340 then forces every other looping
+     track here to that track's time fraction. A zero-duration slot yields 0/0 = NaN and every clip
+     in the space samples at NaN: the whole skeleton collapses. This node is where that bug showed
+     up, because the centre slot wins the weight the moment you aim while barely moving; the
+     unaimed sibling was fine only because its centre slot happened to be a real 0.667s clip.
+     Selected when Weapon==firearm AND
      RadArcheryRangedType==bow (set by lua/client/RadArcheryBowAnim.lua); m_Priority 10 outranks
      vanilla strafeRifle.
      NODE NAME: m_Name is deliberately "strafeRifle", byte-for-byte the vanilla node's own m_Name

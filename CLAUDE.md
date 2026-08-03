@@ -53,9 +53,14 @@ AmmoTypes registered in `42/media/registries.lua` under the `radarchery:` namesp
   collapses. Give a static pose two identical keyframes spanning the usual 0.667s. `Bob_RadBow_Aim`
   shipped with one keyframe and collapsed the character's upper body when strafing while aiming;
   `tools/anim-audit.py` now fails on any zero-duration clip.
-- **Sound quirk:** the bow fire sound REUSES the `CrossbowFire` sound event (defined in
-  `scripts/sounds/radarchery_sounds.txt`). Custom `file=` clips must be played with
-  `player:playSoundLocal()`. `CrossbowFire.ogg` does not exist yet → silent until supplied.
+- **Sound quirk:** custom `file=` clips must be played with `player:playSoundLocal()`, never the
+  world-emitter `playSound()` path, which does not reliably resolve mod clips. That is why every bow
+  sets `SwingSound = null` and routes its thwip through `RadArcheryBowFireSound.lua` instead — the
+  engine would also fire `SwingSound` at the animation's start rather than a chosen frame. Sounds
+  live in `scripts/sounds/radarchery_sounds.txt`: `BowRelease` → `media/sound/BowReleaseSound.ogg`
+  (bows, working), `CrossbowFire` → `media/sound/CrossbowFire.ogg` (the crossbow's `SwingSound`;
+  **the .ogg does not exist**, so crossbow fire is silent until one is supplied). Keep the two
+  events separate — do not point `CrossbowFire` at the bow clip.
 
 ## Crossbow has no optics
 The crossbow is iron-sighted by design; the firearm scopes it once mounted stayed in RadGunMod.

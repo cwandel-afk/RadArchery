@@ -12,11 +12,13 @@
      Changed for bows in three ways:
        1. Clip is Bob_RadBow_Release (0.667s), which contains ONLY the loose - the nock and draw are
           held by the aim node (aim/aim_bow.xml), not replayed on every shot.
-       2. AttackCollisionCheck "Shot" sits at TimePc 0.15 and the RadArcheryBowShot sound cue at
-          0.10. TimePc is a FRACTION of the clip, so these track the release regardless of clip
-          length. Both are derived from clip length, not from the actual release frame; retune with
-          TimePc = release_seconds / 0.667 once seen in-game. The sound cue leads the collision
-          check so the thwip is not perceptibly late through the lua polling tick.
+       2. AttackCollisionCheck "Shot" sits at TimePc 0.15; it is derived from clip length, not from
+          the actual release frame, so retune with TimePc = release_seconds / 0.667 once seen
+          in-game. TimePc is a FRACTION of the clip, so it tracks regardless of clip length.
+          The RadArcheryBowShot sound cue sits at 0.0001, i.e. the first frame, because the clip
+          IS the loose: the thwip should land the instant the player fires. Leave the paired
+          RadArcheryBowShot=false at Start in place; that is what re-arms the sound handler's
+          rising edge for the NEXT shot, so rapid fire keeps making noise.
        3. m_EarlyTransitionOut=false with a fixed m_SpeedScale, so the release always plays in full.
      The m_SubStateBoneWeights mask is vanilla's, verbatim from FirearmDefault.xml: the release
      composes over whatever locomotion is playing instead of driving the whole body. An earlier
@@ -26,7 +28,7 @@
      file is gone. If Bob_RadBow_Release turns out to carry meaningful lower-body motion that the
      mask discards, the revert is to restore that file and drop this block.
      SetVariable events still bracket the clip: RadArcheryFiring=true at Start / =false at End, and
-     RadArcheryBowShot=false at Start / =true at 0.10, both read by RadArcheryBowFireSound.lua, which
+     RadArcheryBowShot=false at Start / =true at 0.0001, both read by RadArcheryBowFireSound.lua, which
      plays the release thwip (the engine SwingSound is nulled on the bow item scripts because the
      engine fires it at clip start, not at the release).
      Selected when Weapon==firearm AND FireMode==Single AND RangedWeaponEmpty==false AND
@@ -132,7 +134,7 @@
 	</m_Events>
 	<m_Events x_name="b8e11f10-0a20-4c31-8a41-000000000109">
 		<m_EventName>SetVariable</m_EventName>
-		<m_TimePc>0.10</m_TimePc>
+		<m_TimePc>0.0001</m_TimePc>
 		<m_ParameterValue>RadArcheryBowShot=true</m_ParameterValue>
 	</m_Events>
 	<m_Events x_name="b8e11f10-0a20-4c31-8a41-000000000104">

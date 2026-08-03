@@ -1,20 +1,23 @@
 -- Bow fire sound.
 --
--- The bow's engine SwingSound is nulled (SwingSound = null on the bow item scripts) because the
--- engine plays SwingSound at the START of the fire animation, not at the release. Instead we play
--- the release "thwip" from here, timed to the actual loose.
+-- Every bow sets SwingSound = null on its item script and routes the thwip through here instead.
+-- Two independent reasons, both still true: the engine fires SwingSound through the world-emitter
+-- path, which does not reliably resolve custom file= clips, and it fires it at the START of the
+-- fire animation rather than at a chosen frame.
 --
 -- The bow fire node (AnimSets/player/ranged/firearm/FirearmSingle_Bow.xml) plays the release clip
 -- Bob_RadBow_Release masked to the upper body, so firing composes over locomotion instead of
--- rooting the player. It fires the shot (projectile + this sound cue) near the start of that clip
--- and brackets it with two anim variables this handler reads:
+-- rooting the player. It brackets the shot with two anim variables this handler reads:
 --   RadArcheryFiring   = true for the whole clip (Start..End) -- gates us to an actual fire
---   RadArcheryBowShot  = false at Start, true at TimePc 0.10 -- marks the release moment
+--   RadArcheryBowShot  = false at Start, true at TimePc 0.0001 -- the release moment
+-- The cue sits on the first frame because that clip IS the loose: the nock and draw are held by the
+-- aim node, so the sound belongs at the instant the player fires, not partway in.
 -- On the rising edge of (firing AND shot) we play the clip once. Gating on RadArcheryFiring means a
--- stale RadArcheryBowShot==true left over between shots (or on re-equip) never spuriously replays.
+-- stale RadArcheryBowShot==true left over between shots (or on re-equip) never spuriously replays,
+-- and the =false at Start is what re-arms this edge so rapid fire keeps making noise.
 --
--- IMPORTANT: CrossbowFire is a custom file= clip (scripts/sounds/radarchery_sounds.txt ->
--- media/sound/CrossbowFire.ogg). Custom file= clips must be played with character:playSoundLocal(),
+-- IMPORTANT: BowRelease is a custom file= clip (scripts/sounds/radarchery_sounds.txt ->
+-- media/sound/BowReleaseSound.ogg). Custom file= clips must be played with character:playSoundLocal(),
 -- NOT the world-emitter character:playSound() path, which does not reliably resolve mod clips --
 -- same reason RadArcheryReloadSound.lua and RadArcheryLight.lua use playSoundLocal. playSoundLocal is
 -- local player feedback and does not itself draw zombies; the shot's SoundRadius handles attraction.
@@ -28,7 +31,7 @@ local DEBUG = false
 
 local FIRING_VAR = "RadArcheryFiring"
 local SHOT_VAR = "RadArcheryBowShot"
-local BOW_FIRE_SOUND = "CrossbowFire"
+local BOW_FIRE_SOUND = "BowRelease"
 
 -- Local-player-only edge flag: true once we've played the clip for the current shot.
 local playedThisShot = false

@@ -2,12 +2,32 @@ module Base
 {
     /* RadArchery custom sounds.
 
-       CrossbowFire — the crossbow's release/thwip, ALSO reused as the bow release cue
-       (lua/client/RadArcheryBowFireSound.lua plays it on the arrow-release frame).
-       Points at media/sound/CrossbowFire.ogg, which does not exist yet; until the .ogg is
-       dropped in, the event resolves to no audio (harmless). Custom file= clips must be
-       played with character:playSoundLocal(), not the world-emitter path. distanceMax is
-       short: a bow/crossbow is quiet and should not carry like a gunshot. */
+       Custom file= clips must be played with character:playSoundLocal(), NOT the
+       world-emitter character:playSound() path, which does not reliably resolve mod clips.
+       distanceMax is short on both: a bow or crossbow is quiet and should not carry like a
+       gunshot. The shot's own SoundRadius, not these clips, is what attracts zombies.
+
+       BowRelease — the bow's release thwip, played by lua/client/RadArcheryBowFireSound.lua
+       at the moment of firing. The bows deliberately set SwingSound = null on their item
+       scripts and route the sound through Lua instead, because the engine fires SwingSound
+       through the emitter path that does not resolve custom file= clips.
+
+       CrossbowFire — the CROSSBOW's release, used as its SwingSound in crossbows/Crossbow.txt.
+       Points at media/sound/CrossbowFire.ogg, which does not exist yet, so the crossbow is
+       currently silent on fire. Supply that .ogg to fix it; do not point this event at
+       BowReleaseSound.ogg, the two weapons should not share a clip. */
+    sound BowRelease
+    {
+        category = Item,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/BowReleaseSound.ogg,
+            volume = 0.6,
+            distanceMax = 40,
+        }
+    }
+
     sound CrossbowFire
     {
         category = Item,

@@ -23,7 +23,7 @@ module Base
         MinDamage        = 0.7,
         MaxDamage        = 1.1,
         MinRange         = 0.61,
-        MaxRange         = 12.0,
+        MaxRange         = 16.0,
         CritDmgMultiplier = 3.0,
 
         SoundRadius      = 8,
@@ -80,20 +80,14 @@ module Base
 
         attachment muzzle
         {
-            offset = 0.0000 0.4756 0.0318,
-            rotate = -90.0000 0.0000 0.0000,
+            offset = -0.0263 0.0507 0.3505,
+            rotate = 0.0000 0.0000 0.0000,
         }
 
-        /* Bind the bow mesh to the LEFT-hand grip bone (Bip01_Prop1) instead of the engine
-           default right hand (Bip01_Prop2). Step 1 of the left-hand-bow change: identity transform
-           just to confirm the mesh relocates to the left hand; offset/rotate (a mirror across X of
-           the right-hand values) get tuned once the mesh + animations are adjusted. If the bow does
-           NOT move to the left hand in-game, the engine forces primary weapons onto the right hand
-           and this approach won't work model-side alone. */
         attachment Bip01_Prop1
         {
-            offset = 0.0000 0.0000 0.0000,
-            rotate = 0.0000 0.0000 0.0000,
+            offset = 0.0000 0.0099 0.0230,
+            rotate = -90.3748 0.0000 0.0000,
         }
     }
 }

@@ -39,17 +39,16 @@ from pathlib import Path
 #
 # Vanilla .x clips are not parsed; only their presence is checked.
 
-# Clips the user has not authored yet. Nodes are wired to them on purpose; these
-# are the only tolerated 'Anim Clip not found' warnings. Remove a name from here
-# once its .glb lands.
-EXPECTED_MISSING = {
-    # Not authored yet. NO node currently references it: LoadBow.xml and
-    # UnloadBow.xml were temporarily pointed at Bob_Reload_Crossbow because a
-    # missing clip on a reload node hangs the Reload action forever. This entry
-    # stays so the allowance is already correct when the clip lands and those two
-    # m_AnimName lines are swapped back.
-    "Bob_RadBow_Reload",
-}
+# Clips deliberately referenced before they are authored. Every such name is a
+# tolerated 'Anim Clip not found' warning at runtime.
+#
+# EMPTY, and it should stay that way: the whole bow clip set is authored. Before
+# adding a name here, check what kind of node references it. A missing clip on a
+# LOCOMOTION node degrades harmlessly (bind pose, and its events cannot fire). A
+# missing clip on an ACTION node such as actions/LoadBow.xml HANGS THE PLAYER,
+# because the action waits on a loadFinished event that a non-existent
+# AnimationTrack can never deliver.
+EXPECTED_MISSING = set()
 
 DEFAULT_VANILLA_ANIMS = (
     r"D:/SteamLibrary/steamapps/common/ProjectZomboid/media/anims_X/Bob"

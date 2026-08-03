@@ -4,9 +4,10 @@
      sets while a bow is being reloaded. Bows keep WeaponReloadType = handgun on their item script,
      so the reload LOGIC (timing/ammo/sounds) is unchanged; only the clip differs, and only for bows.
      Events mirror the handgun node so ammo loads (loadFinished) and insert sounds fire (playReloadSound).
-     STAND-IN CLIP: this node plays Bob_Reload_Crossbow (2.767s, the closest surviving motion) as a
-     STAND-IN until the bow's own Bob_RadBow_Reload is authored. Swapping back is a ONE-LINE change:
-     the m_AnimName element below (and the matching one line in UnloadBow.xml).
+     CLIP NAME: Bob_RadReload_Bow follows the LOCOMOTION naming pattern (Bob_Rad<State>_Bow) rather
+     than the Bob_RadBow_<Action> pattern its sibling actions use (Bob_RadBow_Aim, Bob_RadBow_Release).
+     That is cosmetic and deliberate to leave alone: the engine resolves a clip by its INTERNAL action
+     name, so renaming the file without re-exporting would stop it resolving entirely.
      Pointing this node at a clip that does not exist is NOT merely cosmetic, it HANGS THE PLAYER.
      AnimationPlayer.play() returns null for a missing clip (AnimationPlayer.java:427), so no
      AnimationTrack is created, so LiveAnimNode never receives onAnimStarted / onLoopedAnim /
@@ -20,12 +21,12 @@
      NOTE: reloads play via the engine ACTION-ANIM system (ISReloadWeaponAction:setActionAnim), whose
      entry/exit blend is engine-fixed and NOT governed by m_BlendTime / m_BlendOutTime here (verified:
      raising them did nothing; vanilla reload nodes don't even set m_BlendOutTime). Any start/end "snap"
-     is a POSE discontinuity -> fix by authoring Bob_RadBow_Reload to start AND end on the resting bow-hold
+     is a POSE discontinuity -> fix by authoring Bob_RadReload_Bow to start AND end on the resting bow-hold
      pose, not by blend fields. -->
 
 <animNode>
 	<m_Name>LoadBow</m_Name>
-	<m_AnimName>Bob_Reload_Crossbow</m_AnimName>
+	<m_AnimName>Bob_RadReload_Bow</m_AnimName>
 	<m_Looped>false</m_Looped>
 	<m_BlendTime>0.20</m_BlendTime>
 	<m_EarlyTransitionOut>true</m_EarlyTransitionOut>

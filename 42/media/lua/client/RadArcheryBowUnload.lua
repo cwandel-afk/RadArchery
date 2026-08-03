@@ -5,10 +5,9 @@
 -- "isUnloading" = true, then plays the Reload action anim. The animation graph picks the unload
 -- CLIP by matching those variables against the Unload* nodes in media/AnimSets/player/actions/.
 -- We add our own node (UnloadBow.xml, matched on WeaponReloadType == "bownock" AND isUnloading --
--- it is a self-contained copy of LoadBow.xml that plays the same clip REVERSED via m_AnimReverse;
--- both currently play Bob_Reload_Crossbow as a stand-in until Bob_RadBow_Reload is authored)
--- and here redirect bows
--- to it, exactly as RadArcheryBowReload.lua does for the reload path.
+-- it is a self-contained copy of LoadBow.xml that plays the same clip, Bob_RadReload_Bow, REVERSED
+-- via m_AnimReverse) and here redirect bows to it, exactly as RadArcheryBowReload.lua does for the
+-- reload path.
 --
 -- Bows keep WeaponReloadType = handgun on their item script, so the unload LOGIC (ammo removal,
 -- timing, server sync in ISUnloadBulletsFromFirearm) is left completely unchanged. We override ONLY

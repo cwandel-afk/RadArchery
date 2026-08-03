@@ -7,10 +7,10 @@
      Reload AND WeaponReloadType==bownock AND isUnloading==true. ISUnloadBulletsFromFirearm sets
      isUnloading; lua/client/RadArcheryBowUnload.lua redirects WeaponReloadType to "bownock" for bows
      (else it stays "handgun" and vanilla UnloadHandgun plays, the "still vanilla unload" symptom).
-     STAND-IN CLIP: like LoadBow.xml this plays Bob_Reload_Crossbow (2.767s) as a STAND-IN until the
-     bow's own Bob_RadBow_Reload is authored; swapping back is a ONE-LINE change, the m_AnimName
-     element below. Keep m_AnimReverse=true across that swap. Wiring this node to a clip that does
-     not exist HANGS THE PLAYER: a missing clip makes AnimationPlayer.play() return null
+     Plays Bob_RadReload_Bow, the same clip LoadBow.xml uses, reversed. Reversing works here only
+     because that clip has a real duration and real motion; keep m_AnimReverse=true.
+     Wiring this node to a clip that does not exist HANGS THE PLAYER: a missing clip makes
+     AnimationPlayer.play() return null
      (AnimationPlayer.java:427), no AnimationTrack means LiveAnimNode fires no anim callbacks
      (LiveAnimNode.java:519), so unloadFinished at m_Time = End never fires and the unload action
      never completes. Bob_RadBow_Aim is not a valid substitute either: it is a STATIC held pose, so
@@ -18,7 +18,7 @@
      pose yields the same static pose. -->
 <animNode>
 	<m_Name>UnloadBow</m_Name>
-	<m_AnimName>Bob_Reload_Crossbow</m_AnimName>
+	<m_AnimName>Bob_RadReload_Bow</m_AnimName>
 	<m_AnimReverse>true</m_AnimReverse>
 	<m_Looped>false</m_Looped>
 	<m_BlendTime>0.20</m_BlendTime>

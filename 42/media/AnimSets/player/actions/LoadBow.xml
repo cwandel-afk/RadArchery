@@ -4,8 +4,19 @@
      sets while a bow is being reloaded. Bows keep WeaponReloadType = handgun on their item script,
      so the reload LOGIC (timing/ammo/sounds) is unchanged; only the clip differs, and only for bows.
      Events mirror the handgun node so ammo loads (loadFinished) and insert sounds fire (playReloadSound).
-     Plays Bob_RadBow_Reload (the grab-arrow / nock clip; NOT AUTHORED YET - until the .glb lands, reloading a bow shows the bind pose and logs one 'Anim Clip not found' warning per session); events are relative (loadFinished at End,
-     playReloadSound at Start + 0.3) so they track the clip regardless of its length.
+     STAND-IN CLIP: this node plays Bob_Reload_Crossbow (2.767s, the closest surviving motion) as a
+     STAND-IN until the bow's own Bob_RadBow_Reload is authored. Swapping back is a ONE-LINE change:
+     the m_AnimName element below (and the matching one line in UnloadBow.xml).
+     Pointing this node at a clip that does not exist is NOT merely cosmetic, it HANGS THE PLAYER.
+     AnimationPlayer.play() returns null for a missing clip (AnimationPlayer.java:427), so no
+     AnimationTrack is created, so LiveAnimNode never receives onAnimStarted / onLoopedAnim /
+     onNonLoopedAnimFinished / onNonLoopedAnimFadeOut (LiveAnimNode.java:519), so the loadFinished
+     event at m_Time = End never fires and ISReloadWeaponAction waits on it forever: nocking sticks
+     at zero progress and the character is stuck in the Reload action until the bow is unequipped.
+     Do NOT substitute Bob_RadBow_Aim either. It is zero-duration, and a zero-duration non-looping
+     track never reports finished, so it would hang in exactly the same way.
+     Events are relative (loadFinished at End, playReloadSound at Start + 0.3) so they track
+     whichever clip is wired in, regardless of its length.
      NOTE: reloads play via the engine ACTION-ANIM system (ISReloadWeaponAction:setActionAnim), whose
      entry/exit blend is engine-fixed and NOT governed by m_BlendTime / m_BlendOutTime here (verified:
      raising them did nothing; vanilla reload nodes don't even set m_BlendOutTime). Any start/end "snap"
@@ -14,7 +25,7 @@
 
 <animNode>
 	<m_Name>LoadBow</m_Name>
-	<m_AnimName>Bob_RadBow_Reload</m_AnimName>
+	<m_AnimName>Bob_Reload_Crossbow</m_AnimName>
 	<m_Looped>false</m_Looped>
 	<m_BlendTime>0.20</m_BlendTime>
 	<m_EarlyTransitionOut>true</m_EarlyTransitionOut>

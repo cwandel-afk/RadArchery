@@ -9,9 +9,11 @@
 -- Bob_RadBow_Release masked to the upper body, so firing composes over locomotion instead of
 -- rooting the player. It brackets the shot with two anim variables this handler reads:
 --   RadArcheryFiring   = true for the whole clip (Start..End) -- gates us to an actual fire
---   RadArcheryBowShot  = false at Start, true at TimePc 0.0001 -- the release moment
--- The cue sits on the first frame because that clip IS the loose: the nock and draw are held by the
--- aim node, so the sound belongs at the instant the player fires, not partway in.
+--   RadArcheryBowShot  = false at Start, true at TimePc 0.15 -- the release moment
+-- That 0.15 is the same frame as the node's AttackCollisionCheck, so the thwip and the arrow
+-- leaving are one event. If you retune the shot frame, move this cue with it. Firing on frame 1
+-- was tried and read as slightly early. Expect about one extra tick of latency on top, since this
+-- handler polls from OnPlayerUpdate rather than being driven by the event directly.
 -- On the rising edge of (firing AND shot) we play the clip once. Gating on RadArcheryFiring means a
 -- stale RadArcheryBowShot==true left over between shots (or on re-equip) never spuriously replays,
 -- and the =false at Start is what re-arms this edge so rapid fire keeps making noise.

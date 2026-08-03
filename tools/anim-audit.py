@@ -72,6 +72,10 @@ def main():
               "reported as MISSING. Set RADARCHERY_VANILLA_ANIMS.".format(vanilla_dir))
 
     references = referenced_names()
+    if not references:
+        print("FAIL no m_AnimName references found under {} -- "
+              "the scan is broken, not the graph".format(ANIMSETS))
+        return 1
     unresolved = []
     for name in sorted(references):
         key = name.lower()

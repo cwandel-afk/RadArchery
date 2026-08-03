@@ -1,58 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RadArchery: bow MOVING-aim (aim-strafe) upper-body overlay. This is the sibling of the stationary
-     aim/aim_bow.xml, but for the aim-strafe LAYER: while aiming AND moving, the engine plays the base
-     locomotion node (strafe/strafe_bow.xml -> legs/head/root) and layers an aim overlay from THIS
-     folder on top to drive the arms + torso toward the target. Without a bow entry here, the overlay
-     falls to vanilla aim-strafe/aim_rifle.xml -> rifle arms on a drawn bow (legs/head correct, arms
-     wrong). SELF-CONTAINED merge of vanilla aim-strafe/aim.xml + aim-strafe/aim_rifle.xml, all six
-     verticalAimAngle slots repointed to Bob_BowStrafe, a STRAFE-SPECIFIC variant of the drawn hold pose
-     (tuned for the moving-aim upper body; the stationary aim/aim_bow.xml still uses Bob_BowDraw). No
-     up/down arm blend on bows (all six slots identical). No x_extends (mod ships no aim.xml/aim_rifle.xml). Selected
-     when Weapon==firearm AND RadArcheryRangedType==bow (set by lua/client/RadArcheryBowAnim.lua);
-     m_Priority 10 outranks vanilla aim_rifle so bows win. Node name "aim_bow" intentionally matches
-     the stationary aim/aim_bow.xml (vanilla reuses "aim_rifle" across both folders the same way).
-     Requires 42/media/anims_X/Bob/Bob_BowStrafe.glb. -->
+<!-- RadArchery: bow MOVING-aim (aim-strafe) upper-body overlay. Sibling of aim/aim_bow.xml for the
+     aim-strafe LAYER: while aiming AND moving, the engine plays the base locomotion node
+     (strafe/strafeRifle_bow.xml -> legs/head/root) and layers this overlay on top to drive the arms
+     and torso toward the target. Without a bow entry here the overlay falls back to vanilla
+     aim-strafe/aim_rifle.xml -> rifle arms on a drawn bow. SELF-CONTAINED merge of vanilla
+     aim-strafe/aim.xml + aim-strafe/aim_rifle.xml, all six verticalAimAngle slots on Bob_RadBow_Aim
+     - the same pose the stationary aim node uses; the old design had a separate strafe-tuned pose
+     and the new clip set does not. No up/down arm blend on bows (all six slots identical). Aim-out
+     plays vanilla Bob_AimToIdle_Rifle, not this clip reversed (Bob_RadBow_Aim is zero-duration; see
+     aim/aim_bow.xml). Node name "aim_bow" intentionally matches the stationary node (vanilla reuses
+     "aim_rifle" across both folders the same way). Selected when Weapon==firearm AND
+     RadArcheryRangedType==bow; m_Priority 10 outranks vanilla aim_rifle. -->
 <animNode>
 	<m_Name>aim_bow</m_Name>
 	<m_Priority>10</m_Priority>
-	<m_AnimName>Bob_BowStrafe</m_AnimName>
+	<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 	<m_BlendTime>0.30</m_BlendTime>
 	<m_SpeedScale>IdleSpeed</m_SpeedScale>
 	<m_maxTorsoTwist>45.00</m_maxTorsoTwist>
 	<m_Scalar>verticalAimAngle</m_Scalar>
 	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
 	<m_2DBlends referenceID="1">
-		<m_AnimName>Bob_BowStrafe</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>75.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="2">
-		<m_AnimName>Bob_BowStrafe</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>45.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="3">
-		<m_AnimName>Bob_BowStrafe</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="4">
-		<m_AnimName>Bob_BowStrafe</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>-45.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="5">
-		<m_AnimName>Bob_BowStrafe</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>-75.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="6">
-		<m_AnimName>Bob_BowStrafe</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
@@ -89,24 +88,21 @@
 	</m_2DBlendTri>
 	<m_Transitions>
 		<m_Target>IdleRifle</m_Target>
-		<m_AnimName>Bob_BowStrafe</m_AnimName>
-		<m_AnimReverse>true</m_AnimReverse>
+		<m_AnimName>Bob_AimToIdle_Rifle</m_AnimName>
 		<m_blendInTime>0.3</m_blendInTime>
 		<m_blendOutTime>0.3</m_blendOutTime>
 		<m_speedScale>1.2</m_speedScale>
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>sneakIdle</m_Target>
-		<m_AnimName>Bob_BowStrafe</m_AnimName>
-		<m_AnimReverse>true</m_AnimReverse>
+		<m_AnimName>Bob_AimToIdle_Rifle</m_AnimName>
 		<m_blendInTime>0.3</m_blendInTime>
 		<m_blendOutTime>0.6</m_blendOutTime>
 		<m_speedScale>1.2</m_speedScale>
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>sneakIdleLow</m_Target>
-		<m_AnimName>Bob_BowStrafe</m_AnimName>
-		<m_AnimReverse>true</m_AnimReverse>
+		<m_AnimName>Bob_AimToIdle_Rifle</m_AnimName>
 		<m_blendInTime>0.3</m_blendInTime>
 		<m_blendOutTime>0.6</m_blendOutTime>
 		<m_speedScale>1.2</m_speedScale>

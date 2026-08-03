@@ -1,22 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- RadArchery: bow aim node. SELF-CONTAINED merge of vanilla aim/aim.xml + aim/aim_rifle.xml,
-     repointed to the full-draw hold pose Bob_BowDraw. No x_extends (it resolves against the mod
+     repointed to the full-draw hold pose Bob_RadBow_Aim. No x_extends (it resolves against the mod
      folder, and the mod does not ship aim.xml or aim_rifle.xml, so extending would FileNotFound).
-     The aim state samples a POSE (blended by aim angle); it does NOT play a clip forward in time.
-     So Bob_BowDraw must be a clip whose held/first frame IS the fully-drawn stance; the m_BlendTime
-     (0.30s) interpolation from idle into that pose is the "raise". Selected when Weapon == firearm
-     (bows aim on the rifle path) AND RadArcheryRangedType == bow (set by RadArcheryBowAnim.lua);
-     m_Priority 10 outranks vanilla aim_rifle so bows win. Non-bow firearms have RadArcheryRangedType
-     == none, fail the condition, and play the vanilla rifle aim. All six aim-angle blend slots use
-     Bob_BowDraw (no up/down aim blend on bows, intended). Aim-out plays Bob_BowDraw reversed
-     (m_AnimReverse) so the lower mirrors the raise; note m_AnimReverse is vanilla-attested on NODES
-     (Unload actions), so if the engine ignores it on a transition the lower plays forward instead.
-     Requires 42/media/anims_X/Bob/Bob_BowDraw.glb (batch-exported so DEF bones are baked); until
-     that asset exists, aiming a bow shows the arms-down bind pose. -->
+     The aim state samples a POSE blended by aim angle; it does NOT play a clip forward in time, so
+     a single-keyframe zero-duration clip is correct here: AnimationTrack.advance clamps on the
+     non-looping path and isFinished() requires getDuration() > 0, so the pose holds indefinitely.
+     The m_BlendTime interpolation from idle into that pose is the "raise". All six aim-angle blend
+     slots use the same clip (no up/down aim blend on bows, intended).
+     AIM-OUT: the three lowering transitions play vanilla Bob_AimToIdle_Rifle, NOT this clip
+     reversed. Reversing a zero-duration clip yields nothing. To get a bow-specific lower, re-export
+     the aim pose with at least two keyframes and restore m_AnimReverse on those transitions.
+     Selected when Weapon==firearm AND RadArcheryRangedType==bow (set by RadArcheryBowAnim.lua);
+     m_Priority 10 outranks vanilla aim_rifle. Revert by deleting this file. -->
 <animNode>
 	<m_Name>aim_bow</m_Name>
 	<m_Priority>10</m_Priority>
-	<m_AnimName>Bob_BowDraw</m_AnimName>
+	<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 	<m_Looped>false</m_Looped>
 	<m_BlendTime>1.00</m_BlendTime>
 	<m_SpeedScale>IdleSpeed</m_SpeedScale>
@@ -24,37 +23,37 @@
 	<m_Scalar>verticalAimAngle</m_Scalar>
 	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
 	<m_2DBlends referenceID="1">
-		<m_AnimName>Bob_BowDraw</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>75.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="2">
-		<m_AnimName>Bob_BowDraw</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>45.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="3">
-		<m_AnimName>Bob_BowDraw</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="4">
-		<m_AnimName>Bob_BowDraw</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>-45.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="5">
-		<m_AnimName>Bob_BowDraw</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>-75.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="6">
-		<m_AnimName>Bob_BowDraw</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
@@ -91,24 +90,21 @@
 	</m_2DBlendTri>
 	<m_Transitions>
 		<m_Target>IdleRifle</m_Target>
-		<m_AnimName>Bob_BowDraw</m_AnimName>
-		<m_AnimReverse>true</m_AnimReverse>
+		<m_AnimName>Bob_AimToIdle_Rifle</m_AnimName>
 		<m_blendInTime>0.3</m_blendInTime>
 		<m_blendOutTime>0.3</m_blendOutTime>
 		<m_speedScale>1.2</m_speedScale>
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>sneakIdle</m_Target>
-		<m_AnimName>Bob_BowDraw</m_AnimName>
-		<m_AnimReverse>true</m_AnimReverse>
+		<m_AnimName>Bob_AimToIdle_Rifle</m_AnimName>
 		<m_blendInTime>0.3</m_blendInTime>
 		<m_blendOutTime>0.6</m_blendOutTime>
 		<m_speedScale>1.2</m_speedScale>
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>sneakIdleLow</m_Target>
-		<m_AnimName>Bob_BowDraw</m_AnimName>
-		<m_AnimReverse>true</m_AnimReverse>
+		<m_AnimName>Bob_AimToIdle_Rifle</m_AnimName>
 		<m_blendInTime>0.3</m_blendInTime>
 		<m_blendOutTime>0.6</m_blendOutTime>
 		<m_speedScale>1.2</m_speedScale>

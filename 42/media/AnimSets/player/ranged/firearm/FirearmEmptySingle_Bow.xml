@@ -2,7 +2,7 @@
 <!-- RadArchery: bow EMPTY (dry) fire node. Self-contained merge of vanilla ranged/firearm/FirearmEmpty.xml
      + FirearmEmptySingle.xml. Plays when you click to fire a bow with NO arrow loaded
      (RangedWeaponEmpty==true). Vanilla plays small Bob_AttackRifle recoil clips (the "tiny animation");
-     here all six blend slots are repointed to Bob_BowDraw so an empty bow shows the draw pose instead.
+     here all six blend slots are repointed to Bob_RadBow_Aim so an empty bow shows the drawn-bow pose instead.
      Everything else is kept verbatim from vanilla: the upper-body m_SubStateBoneWeights mask, the
      WeaponEmptyCheck / ShotDone / playClickSound / AttackAnim events, blend slots and triangles.
      Selected when Weapon==firearm AND FireMode==Single AND RangedWeaponEmpty==true AND
@@ -11,7 +11,7 @@
 <animNode>
 	<m_Name>FirearmEmptySingle_Bow</m_Name>
 	<m_Priority>10</m_Priority>
-	<m_AnimName>Bob_BowDraw</m_AnimName>
+	<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 	<m_Looped>false</m_Looped>
 	<m_BlendTime>0.05</m_BlendTime>
 	<m_BlendOutTime>0.15</m_BlendOutTime>
@@ -19,37 +19,37 @@
 	<m_Scalar2>recoilVarY</m_Scalar2>
 	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
 	<m_2DBlends referenceID="1">
-		<m_AnimName>Bob_BowDraw</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>75.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="2">
-		<m_AnimName>Bob_BowDraw</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>45.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="3">
-		<m_AnimName>Bob_BowDraw</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="4">
-		<m_AnimName>Bob_BowDraw</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>-45.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="5">
-		<m_AnimName>Bob_BowDraw</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>-75.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="6">
-		<m_AnimName>Bob_BowDraw</m_AnimName>
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>

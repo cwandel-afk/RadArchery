@@ -1,45 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RadArchery: TEST node - bow crouch-idle upper-body override. Self-contained merge of vanilla
-     idle/sneakIdle.xml + idle/sneakidleRifle.xml. Problem: crouched (bow lowered, NOT aiming) the
-     character holds the bow like a rifle, because the vanilla crouch clips (Bob_IdleSneak_Shotgun)
-     bake rifle arms into a full-body pose. Unlike standing aim-walk there is no free engine arm-overlay
-     layer for crouch, so we recreate it by hand: this node plays Bob_BowStrafe but is MASKED via
-     m_SubStateBoneWeights to the UPPER BODY only (Bip01_Spine1 + descendants = torso/neck/head/arms/
-     hands, plus the Prop grip bones), so Bob_BowStrafe drives the arms while the vanilla crouch legs/
-     pelvis/root show through underneath. Root, pelvis, lower spine and thighs are deliberately NOT
-     masked so crouch height is preserved.
-
-     THIS IS A TEST of the arm-mask-overlay approach for crouch. On restart, check crouch-idle with a
-     bow lowered: (a) does the crouch stance stay low (legs/height unaffected)? (b) do the arms show
-     the Bob_BowStrafe draw instead of a rifle hold? If yes -> replicate the same mask to the other
-     five crouch nodes (sneakIdleLowRifle, sneakWalkRifle, sneakWalkLowRifle, sneakRunRifle,
-     sneakRunLowRifle). If legs go to bind/T-pose -> masked nodes do not composite over the crouch base
-     here and we need a different approach. If the character partly un-crouches -> the mask reaches too
-     far down; trim it. Selected when sneaking==true AND Weapon==firearm AND RadArcheryRangedType==bow;
-     m_Priority 10 outranks vanilla sneakidleRifle. Revert by deleting this file. -->
+<!-- RadArchery: bow crouch-idle node. Self-contained merge of vanilla idle/sneakIdle.xml +
+     idle/sneakidleRifle.xml with the pose repointed to the authored full-body crouch clip
+     Bob_RadIdleSneak_Bow. This node used to play Bob_BowStrafe masked to the upper body
+     (m_SubStateBoneWeights) so bow arms composed over vanilla crouch legs, because no bow crouch
+     clip existed. Bob_RadIdleSneak_Bow contains the crouch itself, so the mask is gone - adding
+     one back would discard the authored legs and re-expose the vanilla rifle lower body.
+     Selected when sneaking==true AND Weapon==firearm AND RadArcheryRangedType==bow (set by
+     lua/client/RadArcheryBowAnim.lua); m_Priority 10 outranks vanilla sneakidleRifle. Transition
+     targets are the vanilla RIFLE state names, so priority routes them back to the bow nodes.
+     Revert by deleting this file. -->
 <animNode>
 	<m_Name>sneakidleRifle_bow</m_Name>
 	<m_Priority>10</m_Priority>
-	<m_AnimName>Bob_BowStrafe</m_AnimName>
+	<m_AnimName>Bob_RadIdleSneak_Bow</m_AnimName>
 	<m_BlendTime>0.20</m_BlendTime>
 	<m_SpeedScale>0.48</m_SpeedScale>
 	<m_maxTorsoTwist>70.00</m_maxTorsoTwist>
 	<m_Scalar>IdleSpeed</m_Scalar>
 	<m_Scalar2>IdleSpeed</m_Scalar2>
 	<m_2DBlends referenceID="1">
-		<m_AnimName>Bob_BowStrafe</m_AnimName>
+		<m_AnimName>Bob_RadIdleSneak_Bow</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="2">
-		<m_AnimName>Bob_BowStrafe</m_AnimName>
+		<m_AnimName>Bob_RadIdleSneak_Bow</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="3">
-		<m_AnimName>Bob_BowStrafe</m_AnimName>
+		<m_AnimName>Bob_RadIdleSneak_Bow</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>0.04</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
@@ -113,16 +105,4 @@
 		<m_blendInTime>0.35</m_blendInTime>
 		<m_blendOutTime>0.35</m_blendOutTime>
 	</m_Transitions>
-	<m_SubStateBoneWeights>
-		<boneName>Bip01_Spine1</boneName>
-	</m_SubStateBoneWeights>
-	<m_SubStateBoneWeights>
-		<boneName>Bip01_BackPack</boneName>
-	</m_SubStateBoneWeights>
-	<m_SubStateBoneWeights>
-		<boneName>Bip01_Prop1</boneName>
-	</m_SubStateBoneWeights>
-	<m_SubStateBoneWeights>
-		<boneName>Bip01_Prop2</boneName>
-	</m_SubStateBoneWeights>
 </animNode>

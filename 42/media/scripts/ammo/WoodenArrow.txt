@@ -21,8 +21,8 @@ module Base
 
         attachment world
         {
-            offset = 0.0000 -0.0000 -0.0069,
-            rotate = 89.9072 0.0073 0.0000,
+            offset = 0.0000 -0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
         }
     }
 }

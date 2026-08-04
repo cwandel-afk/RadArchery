@@ -1,5 +1,13 @@
 # Nocked Arrow in the Off-Hand — Design Spec
 
+> **Diverged from during implementation (2026-08-03):** two corrections. (1) The item template
+> below is missing `WeaponSprite` — for a `Type = Weapon` item that field, not `StaticModel`, is
+> what `HandWeapon.getStaticModel()` actually reads; omitting it NPEs every render frame and
+> crashed the game. (2) Arrow placement was **not** solved by tuning `attachment Bip01_Prop2` as
+> planned — it stayed zeroed, and fit was instead achieved by re-exporting the 18 `Bob_Rad*_Bow`
+> animation clips so the hand meets the arrow at the bone origin. See `RadArchery/CLAUDE.md`'s
+> "Nocked arrow in the off-hand" bullet for the current, load-bearing explanation.
+
 _Date: 2026-08-03 · Branch: `bow-nocked-arrow-offhand` · Status: approved, pre-implementation_
 
 ## Goal

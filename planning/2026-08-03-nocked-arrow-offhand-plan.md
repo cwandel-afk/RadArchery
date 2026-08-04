@@ -1,5 +1,15 @@
 # Nocked Arrow in the Off-Hand — Implementation Plan
 
+> **Superseded by the shipped result (2026-08-03):** this plan's Task 2 and Task 5 describe the
+> `attachment Bip01_Prop2` zeros in `RadArcheryNockedArrows.txt` as "placeholders" that get
+> in-game tuning later. That never happened, and it was never going to work: the zeros are final,
+> and alignment lives entirely in the re-exported `Bob_Rad*` animation clips instead (see
+> `RadArchery/CLAUDE.md`'s "Nocked arrow in the off-hand" bullet). Separately, the item template
+> in Task 2 omitted `WeaponSprite`, which crashed the game — `Type = Weapon` items read
+> `getStaticModel()` from `WeaponSprite`, not `StaticModel`. Both corrections are recorded in
+> `2026-08-03-nocked-arrow-offhand-design.md`'s own header note. The body below is left as the
+> historical record of what was planned; do not read the "placeholder" wording as current.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Render the loaded arrow at the character's off-hand bone (`Bip01_Prop2`) whenever a RadArchery bow has an arrow nocked, matched to whichever arrow is actually loaded.

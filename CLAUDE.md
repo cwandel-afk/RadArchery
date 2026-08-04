@@ -27,7 +27,8 @@ stayed**, because the bows and arrows borrow it — see the model note below.
   every reflection global is `Core.debug`-gated (`LuaManager.java:6588`). **Occupying the off-hand
   breaks `WeaponType`'s `inv1 == inv2` identity check and demotes the bow to `HANDGUN`
   (`WeaponType.java:105-109`), which fails the `Weapon == firearm` gate on all 16 bow nodes**, so
-  the handler forces `Weapon` back to `firearm` every tick; that holds because the variable is
+  the handler compares and, only when it has drifted, sets `Weapon` back to `firearm` (never an
+  unconditional per-tick write); that holds because the variable is
   backed by the stored field `weaponT` and is recomputed only on hand-item changes, `BaseAction`
   start/stop, save load and teleport (`IsoPlayer.java:3812`). Accepted side effects: melee
   `calculateCombatSpeed()` ×0.77 and retained vehicle steering while aiming. The arrow hides on the
@@ -46,7 +47,9 @@ stayed**, because the bows and arrows borrow it — see the model note below.
   instead. This is a deliberate exception to the workspace's usual "fix fit on the attachment,
   never by re-exporting" rule: a static offset can't fit idle, aim and run at once when the hand's
   position relative to the bone moves throughout the clip, so only re-exporting the clips could fix
-  it. Do not "correct" those zeros back toward tuned values. Run `python tools/nocked-arrow-audit.py`
+  it. Do not "correct" those zeros back toward tuned values for these two arrows. (A future third
+  arrow with a different mesh origin is the one case where a non-zero `Bip01_Prop2` is correct —
+  tune it on that arrow's own model block, which cannot disturb these two.) Run `python tools/nocked-arrow-audit.py`
   after touching the registry — a bad `nockedDisplay` name fails silently. MULTIPLAYER UNVERIFIED.
 - **Recovery:** arrows/bolts have a per-hit `recoverChance`; the recovered item is the same one fired.
 - **Quivers:** worn on `base:fannypackback` (coexists with a backpack), restricted to arrows via

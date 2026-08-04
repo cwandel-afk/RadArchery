@@ -85,12 +85,20 @@ private void   setWeaponType(String val) { this.weaponT = val; }
 override" lever `RadArcheryBowReload.lua` already uses for `WeaponReloadType`.
 
 **6. Residual cost.** Code that calls `WeaponType.getWeaponType()` *directly* still sees
-`HANDGUN`. Every caller was traced; only two change behavior:
+`HANDGUN`. Every caller was traced; the two below change behavior most visibly, plus two further
+deltas found on a later review pass, both real but negligible in magnitude:
 
 - `calculateCombatSpeed()` × 0.77 (`IsoGameCharacter.java:10340`) — reached only from the melee
   attack path (`CombatManager.java:3196`), so it applies only if you melee with the bow.
 - Vehicle steering is retained while aiming (`IsoPlayer.java:4372` locks controls only for
   `FIREARM`).
+- `Thermoregulator.java:681,701-705` selects the `Metabolics.UsingTools` calorie/heat rate (2.5)
+  instead of `LightWork` (3.2) while attacking, since that selection also keys off the demoted
+  `HANDGUN` type.
+- `IsoGameCharacter.java:17000`'s `addCombatMuscleStrain` skips `UpperArm_R` / `Hand_L` /
+  `ForeArm_L` stiffness accrual because its `getSecondaryHandItem() != weapon` check reads the
+  arrow, not the bow, in the off-hand — so firing a nocked bow accrues slightly less muscle strain
+  than an otherwise-identical firearm attack would.
 
 All other callers compare against `UNARMED`, `KNIFE`, or `SPEAR` only
 (`IsoPlayer.java:3667`, `IsoGameCharacter.java:11848`, `:17010`, `CombatManager.java:1354`,
@@ -294,3 +302,20 @@ Delete `42/media/lua/client/RadArcheryNockedArrow.lua` and
 `42/media/scripts/ammo/RadArcheryNockedArrows.txt`, and drop the two `nockedDisplay` fields from
 `RadArcheryRegistry.lua`. Nothing else is modified, so bows return to vanilla two-hand behavior
 with the full `Bob_RadBow_*` suite intact.
+
+## Known follow-ups
+
+**`RadArcheryNockedArrow.lua`'s restore branch assumes the primary hand is the bow or nil.** The
+`elseif ours` branch calls `player:setSecondaryHandItem(primary)`, which is only correct if
+`primary` is either the bow itself (re-establishing the vanilla two-hand grip) or `nil` (clearing
+the slot). If a primary-hand transition ever went bow → some other item *without* passing through
+`nil` in between, that call would put the foreign item into both hand slots at once. A final
+review traced every replacement path reachable in vanilla today and found none reachable: they all
+set the primary hand to `nil` first, which synchronously fires `OnEquipPrimary` and clears the
+off-hand in that window before the new item is ever assigned. So this is not a live bug — it is
+deliberately left unguarded to avoid touching the human-verified build. If it is ever taken, the
+one-line guard is:
+
+```lua
+player:setSecondaryHandItem((primary == nil or isBow(primary)) and primary or nil)
+```

@@ -28,8 +28,10 @@
 --
 -- This file is the SOLE owner of the off-hand slot and of the "Weapon" variable. Nothing else in
 -- the mod touches either. Data-driven by RadArchery.BowArrows[*].nockedDisplay; a third arrow needs
--- no change here. Run tools/nocked-arrow-audit.py after editing the registry -- a bad name here
--- fails silently.
+-- no change HERE -- this file is mesh-agnostic. (If its mesh origin differs from the existing two,
+-- it may need its own attachment Bip01_Prop2 tuning on its model block in
+-- RadArcheryNockedArrows.txt; that is a script-side concern this handler never touches.) Run
+-- tools/nocked-arrow-audit.py after editing the registry -- a bad name here fails silently.
 
 require "RadArcheryRegistry"
 

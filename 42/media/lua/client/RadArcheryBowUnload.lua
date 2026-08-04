@@ -21,7 +21,7 @@ require "TimedActions/ISUnloadBulletsFromFirearm"
 require "RadArcheryRegistry"
 
 -- Debug: set true to trace the redirect in console.txt; false for release.
-local DEBUG = true
+local DEBUG = false
 
 local original_start = ISUnloadBulletsFromFirearm.start
 

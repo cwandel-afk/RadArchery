@@ -31,7 +31,7 @@
 require "RadArcheryRegistry"
 
 -- Debug: set true to log recovery rolls to console.txt; false for release.
-local DEBUG = true
+local DEBUG = false
 
 -- Reverse lookup: item key ("Base.WoodenArrow") -> arrow entry, for damage bonus + recovery.
 local byItemKey = {}

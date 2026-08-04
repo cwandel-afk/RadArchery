@@ -1,0 +1,85 @@
+module Base
+{
+    /* Display-only arrows for the off-hand nock, driven by
+       lua/client/RadArcheryNockedArrow.lua. These are NEVER lootable, never craftable,
+       and never enter any container -- the handler creates an instance with instanceItem()
+       and puts it straight into the secondary hand slot. Same engine-managed-part pattern
+       as RadGunMod's FNSCARHMag / HKG36CMag.
+
+       Type = Weapon is MANDATORY and is not a stylistic choice. ModelManager's
+       addEquippedModelInstance renders a HandWeapon in the off-hand unconditionally, but
+       renders a non-weapon only when overrideHandModels is set (ModelManager.java:746),
+       which never happens in normal play. A Type = Normal arrow here renders NOTHING.
+
+       Art is shared with the existing arrows: mesh/texture MakeshiftArrow (wooden) and
+       CrossbowBolt (carbon hunting). No new assets.
+
+       The attachment Bip01_Prop2 block is what positions and rotates the arrow in the
+       hand. Tune fit HERE, never by re-exporting the FBX. */
+
+	item NockedArrowWooden
+    {
+        DisplayCategory  = Ammo,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Nocked Arrow,
+        Icon             = CrossbowBolt,
+        Weight           = 0.0,
+        StaticModel      = NockedArrowWooden,
+        WorldStaticModel = NockedArrowWooden,
+        SwingAnim        = Rifle,
+        Ranged           = FALSE,
+        TwoHandWeapon    = FALSE,
+    }
+	model NockedArrowWooden
+    {
+        mesh    = MakeshiftArrow,
+        texture = MakeshiftArrow,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0069,
+            rotate = 89.9072 0.0073 0.0000,
+        }
+
+        attachment Bip01_Prop2
+        {
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+
+	item NockedArrowHunting
+    {
+        DisplayCategory  = Ammo,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Nocked Arrow,
+        Icon             = CrossbowBolt,
+        Weight           = 0.0,
+        StaticModel      = NockedArrowHunting,
+        WorldStaticModel = NockedArrowHunting,
+        SwingAnim        = Rifle,
+        Ranged           = FALSE,
+        TwoHandWeapon    = FALSE,
+    }
+	model NockedArrowHunting
+    {
+        mesh    = CrossbowBolt,
+        texture = CrossbowBolt,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0069,
+            rotate = 89.9072 0.0073 0.0000,
+        }
+
+        attachment Bip01_Prop2
+        {
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+}

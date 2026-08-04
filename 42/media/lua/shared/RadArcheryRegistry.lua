@@ -12,9 +12,12 @@ RadArchery = RadArchery or {}
 --   item          -> full item key dropped on recovery / counted in inventory
 --   recoverChance -> % chance the fired arrow is recoverable from a zombie hit
 --   minBonus/maxBonus -> flat damage added to the bow's Min/MaxDamage while this arrow is bound
+--   nockedDisplay -> display-only Type = Weapon item shown in the OFF-HAND while this arrow is
+--                    nocked (lua/client/RadArcheryNockedArrow.lua). Never lootable, never in a
+--                    container. A typo here fails silently -- run tools/nocked-arrow-audit.py.
 RadArchery.BowArrows = {
-    wooden  = { ammoType = "radarchery:wooden_arrow",  item = "Base.WoodenArrow",        recoverChance = 20, minBonus = 0.0, maxBonus = 0.0 },
-    hunting = { ammoType = "radarchery:hunting_arrow", item = "Base.CarbonHuntingArrow", recoverChance = 45, minBonus = 0.3, maxBonus = 0.5 },
+    wooden  = { ammoType = "radarchery:wooden_arrow",  item = "Base.WoodenArrow",        recoverChance = 20, minBonus = 0.0, maxBonus = 0.0, nockedDisplay = "Base.NockedArrowWooden" },
+    hunting = { ammoType = "radarchery:hunting_arrow", item = "Base.CarbonHuntingArrow", recoverChance = 45, minBonus = 0.3, maxBonus = 0.5, nockedDisplay = "Base.NockedArrowHunting" },
 }
 
 -- Order the handler tries when auto-picking which arrow to bind while the bow is empty:

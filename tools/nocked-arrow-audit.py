@@ -12,7 +12,16 @@ Checks, for each RadArchery.BowArrows entry:
   * that "Base.X" resolves to an `item X` block in 42/media/scripts
   * that item is Type = Weapon -- ModelManager.java:746 renders a non-weapon in the
     off-hand only when overrideHandModels is set, which never happens in play
-  * its StaticModel names a `model` block that exists
+  * it declares a WeaponSprite naming a `model` block that exists -- for a
+    Type = Weapon item this is the field the engine actually renders from.
+    HandWeapon.getStaticModel() is `staticModel != null ? staticModel : weaponSprite`,
+    and HandWeapon.staticModel is never assigned anywhere in the class (Item.java's
+    HandWeapon-creation block calls setWeaponSprite() but never setStaticModel()), so
+    StaticModel is silently ignored for weapons and getStaticModel() returns null if
+    WeaponSprite is missing -- an NPE in ModelManager.addStaticForcedTex on every
+    render frame once the item is equipped.
+  * its StaticModel names a `model` block that exists -- harmless to also set, and
+    still read for the world/inventory paths, but on its own is not enough
   * that model declares an `attachment Bip01_Prop2` -- without it the arrow renders
     at the bone origin with identity rotation, i.e. visibly wrong
   * the model's mesh and texture files exist on disk
@@ -149,6 +158,16 @@ for arrow, full in sorted(entries.items()):
     if item_type != 'Weapon':
         problems.append('%s: Type is %r, must be Weapon -- a non-weapon renders nothing in the '
                         'off-hand (ModelManager.java:746)' % (item_name, item_type))
+    weapon_sprite = field(ib, 'WeaponSprite')
+    if not weapon_sprite:
+        problems.append('%s: no WeaponSprite field -- Type = Weapon items render from '
+                        'WeaponSprite; StaticModel is ignored by HandWeapon.getStaticModel()'
+                        % item_name)
+    else:
+        wb = block('model', weapon_sprite)
+        if wb is None:
+            problems.append('%s: WeaponSprite = %s but no `model %s` block exists'
+                            % (item_name, weapon_sprite, weapon_sprite))
     model_name = field(ib, 'StaticModel')
     if not model_name:
         problems.append('%s: no StaticModel field' % item_name)

@@ -11,6 +11,17 @@ module Base
        renders a non-weapon only when overrideHandModels is set (ModelManager.java:746),
        which never happens in normal play. A Type = Normal arrow here renders NOTHING.
 
+       WeaponSprite is likewise MANDATORY on a Type = Weapon item, and StaticModel alone
+       is silently insufficient. HandWeapon.getStaticModel() is
+       `staticModel != null ? staticModel : weaponSprite`, but HandWeapon.staticModel is
+       never assigned anywhere in the class -- Item.java's HandWeapon-creation block calls
+       setWeaponSprite() but never setStaticModel(). So for a weapon, only WeaponSprite is
+       ever read; StaticModel here exists for the world/inventory render paths only. Omit
+       WeaponSprite and getStaticModel() returns null, which NPEs in
+       ModelManager.addStaticForcedTex on every render frame once the item is equipped --
+       this crashed the game in testing before WeaponSprite was added. Always set
+       WeaponSprite = StaticModel's value, matching the bow scripts' field ordering.
+
        Art is shared with the existing arrows: mesh/texture MakeshiftArrow (wooden) and
        CrossbowBolt (carbon hunting). No new assets.
 
@@ -25,6 +36,7 @@ module Base
         DisplayName      = Nocked Arrow,
         Icon             = CrossbowBolt,
         Weight           = 0.0,
+        WeaponSprite     = NockedArrowWooden,
         StaticModel      = NockedArrowWooden,
         WorldStaticModel = NockedArrowWooden,
         SwingAnim        = Rifle,
@@ -58,6 +70,7 @@ module Base
         DisplayName      = Nocked Arrow,
         Icon             = CrossbowBolt,
         Weight           = 0.0,
+        WeaponSprite     = NockedArrowHunting,
         StaticModel      = NockedArrowHunting,
         WorldStaticModel = NockedArrowHunting,
         SwingAnim        = Rifle,

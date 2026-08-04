@@ -133,6 +133,25 @@ local function onPlayerUpdate(player)
     sync(player)
 end
 
+-- Leak guard. dropHandItems() (IsoGameCharacter.java:12003) force-drops BOTH hand items into the
+-- world and would strand a display arrow on the ground as a pickup-able fake item. It is reachable
+-- from a fall above a light one (IsoGameCharacter.java:2508), tripping over a fence (:14522), a
+-- botched sprint-vault landing (ClimbOverFenceState.java:359) and death (IsoPlayer.java:6607).
+-- Every dropped item fires onItemFall, so catch ours there and delete the world item. The next
+-- sync() re-creates a fresh one if the bow is somehow still nocked -- after a fence trip it will
+-- not be, because the bow was dropped too.
+local function onItemFall(item)
+    if not isDisplayItem(item) then return end
+    local world = item:getWorldItem()
+    if world then
+        local square = world:getSquare()
+        if square then square:transmitRemoveItemFromSquare(world) end
+    end
+    if DEBUG then print("[RadArchery] discarded dropped off-hand arrow") end
+end
+
+Events.onItemFall.Add(onItemFall)
+
 Events.OnEquipPrimary.Add(onEquip)
 Events.OnEquipSecondary.Add(onEquip)
 Events.OnPlayerUpdate.Add(onPlayerUpdate)

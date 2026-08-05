@@ -233,6 +233,44 @@ def script_fields(path):
     return dict(re.findall(r"^\s*(\w+)\s*=\s*([-\d.]+)\s*,", text, flags=re.M))
 
 
+def nocked_display_types(text):
+    """Bare getType() names of every RadArchery.BowArrows[*].nockedDisplay entry.
+
+    ("Base.NockedArrowWooden" -> "NockedArrowWooden"; RadArchery.Bows and
+    RadArchery.BowArcheryScaling both key on the bare type name, with no module prefix.)
+    """
+    match = re.search(r"RadArchery\.BowArrows\s*=\s*\{(.*?)\n\}", text, flags=re.S)
+    if match is None:
+        return set()
+    return {full_key.rsplit(".", 1)[-1]
+            for full_key in re.findall(r'nockedDisplay\s*=\s*"([^"]+)"', match.group(1))}
+
+
+def check_nocked_arrows_not_bows(text, bow_names, scaling, defects):
+    """A nocked-arrow display item must never be treated as a bow.
+
+    NockedArrowWooden / NockedArrowHunting (42/media/scripts/ammo/RadArcheryNockedArrows.txt)
+    are `Type = Weapon` items, same as a real bow. RadArcheryXP.lua's isBow() test is exactly
+    `RadArchery.Bows[weapon:getType()] ~= nil` -- it has no other way to distinguish a bow from
+    any other Weapon-type item -- so a stray entry in RadArchery.Bows would make a hit with the
+    nocked arrow displayed in the off-hand award Archery XP as if it were a bow shot. A stray
+    entry in RadArchery.BowArcheryScaling is the same mistake one step removed: it would give
+    RadArcheryAiming.lua's scaleBow() something to match on getType() and start rewriting the
+    display item's HitChance/CriticalChance/MaxRange fields every tick.
+    """
+    nocked_types = nocked_display_types(text)
+    for name in sorted(nocked_types & bow_names):
+        defects.append("{!r} is a nocked-arrow display item's getType() (see "
+                       "RadArcheryNockedArrows.txt) but is ALSO in RadArchery.Bows. It is "
+                       "Type = Weapon, so RadArcheryXP.lua's isBow() check would treat a hit "
+                       "with it in the off-hand as a bow hit and award Archery XP for "
+                       "it.".format(name))
+    for name in sorted(nocked_types & set(scaling)):
+        defects.append("{!r} is a nocked-arrow display item's getType() (see "
+                       "RadArcheryNockedArrows.txt) but is ALSO in "
+                       "RadArchery.BowArcheryScaling.".format(name))
+
+
 def check_scaling(defects):
     if not REGISTRY_FILE.exists():
         defects.append("MISSING {}".format(REGISTRY_FILE))
@@ -247,6 +285,8 @@ def check_scaling(defects):
     # RadArchery.Bows rows are `Name = true`, not sub-tables, so read the names directly.
     match = re.search(r"RadArchery\.Bows\s*=\s*\{(.*?)\n\}", text, flags=re.S)
     bow_names = set(re.findall(r"(\w+)\s*=\s*true", match.group(1))) if match else set()
+
+    check_nocked_arrows_not_bows(text, bow_names, scaling, defects)
 
     for name in sorted(bow_names - set(scaling)):
         defects.append("Bow {!r} is in RadArchery.Bows but has no BowArcheryScaling row, so "

@@ -102,6 +102,48 @@ stayed**, because the bows and arrows borrow it — see the model note below.
   sets `SwingSound = null` and routes its thwip through `RadArcheryBowFireSound.lua` instead — the
   engine would also fire `SwingSound` at the animation's start rather than a chosen frame. Sounds
   live in `scripts/sounds/radarchery_sounds.txt`: `BowRelease` → `media/sound/BowReleaseSound.ogg`.
+- **Archery skill:** a custom ten-level perk declared in `42/media/perks.txt`, the only entry
+  point the engine offers (`CustomPerks.init` reads `<mod>/<version>/media/perks.txt`,
+  `CustomPerks.java:25-42`, then publishes it to the Lua `Perks` table, `:64-71`). `parent =
+  Firearm` is what groups it beside Aiming and Reloading — `ISCharacterInfo.loadPerk` buckets
+  by `getParent()`. XP persists by perk id with no save code (`IsoGameCharacter.java:18316`).
+  **It fully replaces Aiming for bows**, in two halves. (1) `lua/server/RadArcheryXP.lua`
+  removes vanilla's `xpUpdate.onWeaponHitXp` listener and registers a wrapper: bows award
+  Archery, everything else is delegated to the original function untouched. Vanilla awards
+  ranged XP from **Lua**, not Java — `XP.AddXP(HandWeapon, int)` is `@Deprecated` and empty
+  (`IsoGameCharacter.java:18309`) — which is the only reason this is interceptable. Do not
+  "simplify" it to subtracting the Aiming XP back: vanilla's award can cross a level
+  threshold and fire `LevelPerk` plus the level-up sound (`:18239-18250`), so a compensating
+  negative award produces a phantom Aiming level-up on every bow hit near a threshold.
+  Removal is by stored reference (`RadArchery._xpWrapper`), never a boolean guard, because
+  `/reloadlua` re-runs vanilla's `XpUpdate.lua` and re-adds its listener — a guard that made
+  us skip would leave both registered and double every gun's Aiming XP. (2)
+  `lua/client/RadArcheryAiming.lua` zeroes the bow's four `AimingPerk*` fields and folds an
+  Archery-scaled bonus into `HitChance` / `CriticalChance` / `MaxRange` instead. Only those
+  three Aiming effects route through per-weapon fields (`CombatManager.java:2652`,
+  `IsoPlayer.java:3854`, `HandWeapon.java:966`); recoil, sway, sight range and the wind
+  penalty read Aiming off the **character** and cannot be reached from Lua, so a
+  rifle-trained character still holds a bow marginally steadier — accepted, not a bug.
+  `AimingPerkMinAngleModifier` is zeroed but is cosmetic either way: only
+  `IsoGameCharacter.java:8643-8644` reads it, to draw the aim outline, while real target selection
+  uses raw `getMinAngle()` (`CombatManager.java:1407`). **Hit chance caps at 95** —
+  `CombatManager.java:2651` clamps `min(getHitChance(), 95)` *before* adding the perk
+  modifier, so a base-folded bonus saturates where vanilla's would not; the Hoyt reaches it at
+  Archery 8. `getHitChance()` still reads the raw `105` (`HandWeapon.java:1543`), which is
+  expected, not a bug to fix. **`42/media/sandbox-options.txt` is load-bearing:** `AddXP`
+  dereferences `getOptionByName("MultiplierConfig." + perk)` with no null check
+  (`IsoGameCharacter.java:18212`), so without a `MultiplierConfig.Archery` option every
+  Archery XP award NPEs on a game with the global XP multiplier toggle off. Custom perks also
+  always train at 0.25× — `AddXP` applies that to any perk absent from the character's
+  XP-boost map (`:18169`), which only professions populate (`SurvivorDesc.java:151`) — the
+  same rate Aiming trains at for a character with no firearm profession. **Interaction with the
+  nocked arrow, checked:** when `RadArcheryNockedArrow.lua` puts the display arrow in the
+  off-hand, that also fires `OnEquipSecondary`, so `RadArcheryAiming.lua`'s handler runs
+  `scaleBow` on the arrow item too — but `RadArchery.BowArcheryScaling[item:getType()]` is nil
+  for `NockedArrow{Wooden,Hunting}`, so it returns before touching any field, and
+  `onPlayerUpdate` only ever reads `getPrimaryHandItem()`, never the off-hand. `RadArcheryAiming.lua`
+  and `RadArcheryBow.lua` write disjoint weapon fields (accuracy vs. damage/ammo), which is why
+  both can tick every frame on the same bow instance without interfering.
 
 ## When the crossbow comes back
 It was iron-sighted by design; the firearm scopes it once mounted stayed in RadGunMod. Do not add
@@ -117,3 +159,11 @@ or translations — translations load at startup only).
 `python tools/nocked-arrow-audit.py` cross-checks each `nockedDisplay` against its item and model
 blocks, the `WeaponSprite`/`StaticModel` fields, the `attachment Bip01_Prop2` block, and the
 mesh/texture files on disk.
+
+`python tools/archery-skill-audit.py` checks the Archery data files offline: `perks.txt`
+parses with all ten XP levels and `parent = Firearm`, `sandbox-options.txt` declares
+`MultiplierConfig.Archery`, and `IG_UI.json` has `IGUI_perks_Archery`. Every one of those
+failures is silent at runtime. Note `perks.txt`, `sandbox-options.txt` and `IG_UI.json` load
+at startup only — `/reloadlua` does not re-read them. It also fails on any drift between
+RadArchery.BowArcheryScaling and the bow scripts' HitChance / CriticalChance / MaxRange /
+AimingPerk* fields.

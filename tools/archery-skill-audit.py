@@ -37,25 +37,51 @@ EXPECTED_XP = [50, 100, 200, 500, 1000, 2000, 3000, 4000, 5000, 6000]
 
 
 def strip_comments(text):
-    """PZ's ScriptParser.stripComments equivalent: /* */ and // forms."""
+    """Strip comments for THIS TOOL's own regex checks -- deliberately more
+    lenient than the engine, not a port of it.
+
+    ScriptParser.stripComments (ScriptParser.java:52-87) only ever looks for
+    '/*' / '*/' pairs; it has no '//' handling at all, so it is not correct to
+    call this function an equivalent of it. The '//' stripping below exists
+    purely so that check_perks/check_sandbox's own VERSION/block_body/
+    block_values regexes don't get confused by stray '//' text sitting in the
+    file (e.g. a trailing "// note" after a value). It has no bearing on what
+    the real engine does with that text -- check_no_line_comments is what
+    actually enforces the engine-accurate rule and is what makes a stray '//'
+    a hard defect regardless of what this function does with it.
+    """
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
     return re.sub(r"//[^\n]*", "", text)
 
 
 def check_no_line_comments(path, defects):
-    """A '//' comment destroys these files, so reject them outright.
+    """A '//' comment corrupts these files, so reject them outright.
 
-    CustomPerks.readFile / CustomSandboxOptions.readFile build the content with
-    stringBuilder.append(str) per line and NEVER append a newline
-    (CustomPerks.java:84-86, CustomSandboxOptions.java:62-64). The file is therefore
-    one single line by the time ScriptParser.stripComments sees it, so one '//'
-    swallows the entire remainder of the file -- including the block it precedes.
-    Use block comments instead.
+    ScriptParser.stripComments (ScriptParser.java:52-87) recognizes ONLY
+    '/* ... */' pairs -- there is no '//' form in the engine at all. A stray
+    '//' outside a block comment is therefore never treated as a comment: it
+    is not stripped, and it does not stop parsing. It survives as literal
+    text inside whichever token it lands in.
 
-    A '//' that already sits inside a well-formed /* ... */ block is harmless --
-    the whole block is one comment either way, stripped as a unit by
-    strip_comments -- so block-comment bodies are masked to blank space (keeping
-    line numbers intact) before scanning for stray '//' outside them.
+    Concretely, ScriptParser.Block.getValue/Value.getValue (ScriptParser.java
+    ~218-302) locate a value's key/value split on the first '=' in
+    Value.string, where Value.string is just the raw substring between the
+    surrounding ',' / '{' / '}' delimiters (ScriptParser.readBlock,
+    ScriptParser.java:12-42). A stray '//' does not introduce one of those
+    delimiters, so it is absorbed into the current value or block-header
+    text verbatim -- e.g. "xp1 = 50 // fifty" parses as the single value
+    " 50 // fifty", which fails int parsing and silently corrupts that one
+    field, rather than "swallowing" anything past it. CustomPerks.readFile /
+    CustomSandboxOptions.readFile concatenating lines without a newline
+    separator (CustomPerks.java:84-86, CustomSandboxOptions.java:62-64) is
+    irrelevant to this failure mode -- it only matters for where a '/*'
+    block comment is allowed to start and end, not for '//'.
+
+    A '//' that already sits inside a well-formed /* ... */ block is
+    harmless -- the whole block is one comment either way, stripped as a
+    unit by stripComments -- so block-comment bodies are masked to blank
+    space (keeping line numbers intact) before scanning for stray '//'
+    outside them.
     """
     text = path.read_text(encoding="utf-8")
     masked = re.sub(r"/\*.*?\*/",
@@ -63,9 +89,13 @@ def check_no_line_comments(path, defects):
                     text, flags=re.S)
     for number, line in enumerate(masked.splitlines(), start=1):
         if "//" in line:
-            defects.append("{}:{} uses a '//' comment. The engine concatenates this file "
-                           "without newlines, so everything after it is swallowed and the "
-                           "whole file is lost. Use /* ... */ instead.".format(path.name, number))
+            defects.append("{}:{} uses a '//' comment. ScriptParser.stripComments "
+                           "(ScriptParser.java:52-87) has no '//' handling, so this text is "
+                           "never recognized as a comment -- it survives as literal text "
+                           "inside whichever value or block header it lands in (e.g. "
+                           "'xp1 = 50 // fifty' parses as value ' 50 // fifty', silently "
+                           "failing int parsing), corrupting that one field. It does not "
+                           "get skipped or stripped. Use /* ... */ instead.".format(path.name, number))
 
 
 def block_body(text, header):

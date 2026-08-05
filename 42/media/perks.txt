@@ -1,0 +1,29 @@
+VERSION = 1,
+
+/* The Archery character skill. Read at mod load by CustomPerks.init
+   (CustomPerks.java:25-42), which looks for <mod>/<version>/media/perks.txt --
+   this file's location is fixed by the engine and cannot move.
+
+   parent = Firearm places it beside Aiming and Reloading: ISCharacterInfo.loadPerk
+   (client/XpSystem/ISUI/ISCharacterInfo.lua:265-283) buckets perks by getParent().
+
+   The xp values are verbatim from Aiming's AddPerk call (PerkFactory.java:108).
+   AddPerk multiplies each by 1.5 internally (:79-88), so do NOT pre-apply that. */
+
+perk Archery
+{
+    parent      = Firearm,
+    translation = Archery,
+    passive     = false,
+
+    xp1  = 50,
+    xp2  = 100,
+    xp3  = 200,
+    xp4  = 500,
+    xp5  = 1000,
+    xp6  = 2000,
+    xp7  = 3000,
+    xp8  = 4000,
+    xp9  = 5000,
+    xp10 = 6000,
+}

@@ -1,0 +1,26 @@
+VERSION = 1,
+
+/* NOT optional -- this prevents a hard crash.
+
+   IsoGameCharacter.XP.AddXP does this on every XP award, with no null check:
+
+       SandboxOptions.instance.getOptionByName("MultiplierConfig." + perk.getType())
+                              .asConfigOption().getValueAsString()      // :18212
+
+   Perk.toString() returns the perk id (PerkFactory.java:322-325), so for our skill
+   the lookup key is "MultiplierConfig.Archery" -- which is absent from the hard-coded
+   MultiplierConfig.* options in SandboxOptions.java:1784+. The branch is only reached
+   when MultiplierConfig.GlobalToggle is false (it defaults true, :1786), but in that
+   configuration every Archery XP award would NPE.
+
+   SandboxOptions.newCustomOption (:1115-1122) uses the block id verbatim as the option
+   name, so declaring it here closes the hole -- and gives players the same per-skill XP
+   slider every vanilla skill has. Shape copied from MultiplierConfig.Fitness (:1787). */
+
+option MultiplierConfig.Archery
+{
+    type    = double,
+    min     = 0,
+    max     = 1000,
+    default = 1,
+}

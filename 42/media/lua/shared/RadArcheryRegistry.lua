@@ -39,3 +39,22 @@ RadArchery.BowReloadAnim = {
     DiamondEdge320 = "bownock",
     HoytCarbonRX7  = "bownock",
 }
+
+-- Archery-skill accuracy scaling, one row per bow.
+--
+-- These numbers are DUPLICATED from each bow's own script fields, because
+-- scripting/objects/Item.java declares hitChance, criticalChance and the aimingPerk*
+-- fields as bare public fields (:214-218) with no getters, and PZ's Kahlua does not
+-- expose them for reading -- unlike getMinDamage()/getMaxDamage(), which
+-- RadArcheryBow.lua reads straight off getScriptItem().
+--
+--   hitChance / crit / maxRange -> the bow's HitChance / CriticalChance / MaxRange
+--   *PerLevel                   -> the bow's AimingPerk{HitChance,Crit,Range}Modifier
+--
+-- Drift here is silent. ALWAYS run `python tools/archery-skill-audit.py` after editing
+-- either this table or a bow script. ADD EVERY NEW BOW.
+RadArchery.BowArcheryScaling = {
+    MakeshiftBow   = { hitChance = 30, hitChancePerLevel = 4, crit = 20, critPerLevel = 6, maxRange = 16.0, rangePerLevel = 1 },
+    DiamondEdge320 = { hitChance = 45, hitChancePerLevel = 5, crit = 35, critPerLevel = 8, maxRange = 20.0, rangePerLevel = 1 },
+    HoytCarbonRX7  = { hitChance = 55, hitChancePerLevel = 5, crit = 40, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
+}

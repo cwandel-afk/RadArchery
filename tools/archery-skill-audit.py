@@ -30,6 +30,18 @@ MEDIA = ROOT / "42" / "media"
 PERKS_FILE = MEDIA / "perks.txt"
 SANDBOX_FILE = MEDIA / "sandbox-options.txt"
 IGUI_FILE = MEDIA / "lua" / "shared" / "Translate" / "EN" / "IG_UI.json"
+BOWS_DIR = MEDIA / "scripts" / "bows"
+REGISTRY_FILE = MEDIA / "lua" / "shared" / "RadArcheryRegistry.lua"
+
+# Registry key -> the bow script field it must mirror.
+SCALING_FIELDS = {
+    "hitChance": "HitChance",
+    "hitChancePerLevel": "AimingPerkHitChanceModifier",
+    "crit": "CriticalChance",
+    "critPerLevel": "AimingPerkCritModifier",
+    "maxRange": "MaxRange",
+    "rangePerLevel": "AimingPerkRangeModifier",
+}
 
 # Verbatim from Aiming's AddPerk call, PerkFactory.java:108. PerkFactory.AddPerk
 # multiplies each by 1.5 internally (:79-88) -- these are the pre-multiplier values.
@@ -205,11 +217,70 @@ def check_translation(defects):
                        "translation categories across mods and expects one.".format(IGUI_FILE))
 
 
+def lua_table_rows(text, table_name):
+    """{ Key = { a = 1, b = 2 }, ... } -> {"Key": {"a": "1", "b": "2"}}."""
+    match = re.search(re.escape(table_name) + r"\s*=\s*\{(.*?)\n\}", text, flags=re.S)
+    if match is None:
+        return None
+    rows = {}
+    for name, body in re.findall(r"(\w+)\s*=\s*\{([^}]*)\}", match.group(1)):
+        rows[name] = dict(re.findall(r"(\w+)\s*=\s*([-\d.]+)", body))
+    return rows
+
+
+def script_fields(path):
+    text = strip_comments(path.read_text(encoding="utf-8"))
+    return dict(re.findall(r"^\s*(\w+)\s*=\s*([-\d.]+)\s*,", text, flags=re.M))
+
+
+def check_scaling(defects):
+    if not REGISTRY_FILE.exists():
+        defects.append("MISSING {}".format(REGISTRY_FILE))
+        return
+    text = REGISTRY_FILE.read_text(encoding="utf-8")
+
+    scaling = lua_table_rows(text, "RadArchery.BowArcheryScaling")
+    if scaling is None:
+        defects.append("RadArcheryRegistry.lua has no RadArchery.BowArcheryScaling table.")
+        return
+
+    # RadArchery.Bows rows are `Name = true`, not sub-tables, so read the names directly.
+    match = re.search(r"RadArchery\.Bows\s*=\s*\{(.*?)\n\}", text, flags=re.S)
+    bow_names = set(re.findall(r"(\w+)\s*=\s*true", match.group(1))) if match else set()
+
+    for name in sorted(bow_names - set(scaling)):
+        defects.append("Bow {!r} is in RadArchery.Bows but has no BowArcheryScaling row, so "
+                       "it silently gets no Archery benefit at all.".format(name))
+    for name in sorted(set(scaling) - bow_names):
+        defects.append("BowArcheryScaling has a row for {!r}, which is not in "
+                       "RadArchery.Bows.".format(name))
+
+    for name in sorted(set(scaling) & bow_names):
+        script_path = BOWS_DIR / "{}.txt".format(name)
+        if not script_path.exists():
+            defects.append("No bow script at {}".format(script_path))
+            continue
+        fields = script_fields(script_path)
+        for registry_key, script_key in SCALING_FIELDS.items():
+            registry_value = scaling[name].get(registry_key)
+            script_value = fields.get(script_key)
+            if registry_value is None:
+                defects.append("{} scaling row is missing {!r}.".format(name, registry_key))
+            elif script_value is None:
+                defects.append("{}.txt has no {} field.".format(name, script_key))
+            elif float(registry_value) != float(script_value):
+                defects.append("{} DRIFT: registry {}={} but {}.txt {}={}. The Archery curve "
+                               "no longer matches the bow's own script."
+                               .format(name, registry_key, registry_value,
+                                       name, script_key, script_value))
+
+
 def main():
     defects = []
     check_perks(defects)
     check_sandbox(defects)
     check_translation(defects)
+    check_scaling(defects)
 
     for defect in defects:
         print(defect)

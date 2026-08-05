@@ -9,13 +9,15 @@
 -- Because it is Lua, it can be interposed on: we remove vanilla's listener and register a
 -- wrapper. Bows take the Archery path; everything else is delegated to the original
 -- function untouched, which keeps the "favourite weapon" modData bookkeeping and the
--- Fitness/Strength awards working for guns and melee.
+-- Fitness/Strength awards working for guns and melee. Bows do NOT reach that delegated
+-- code, so the favourite-weapon increment (XpUpdate.lua:60-68) is mirrored explicitly in
+-- the bow branch below -- see updateFavouriteWeapon().
 --
 -- WHY NOT simply subtract the Aiming XP back afterwards: vanilla's award can cross a level
 -- threshold, which fires LevelPerk and the level-up sound (IsoGameCharacter.java:18239-18250);
 -- a compensating negative award then takes the level straight back, so the player would get a
 -- phantom Aiming level-up on every bow hit near a threshold. It would also need a special case
--- at Aiming 10, where the newXP > maxXP clamp (:18224-18227) means vanilla awarded nothing but
+-- at Aiming 10, where the newXP > maxXP clamp (:18223-18226) means vanilla awarded nothing but
 -- the subtraction would still bite.
 --
 -- KNOWN LIMITATION: if another mod performs the same Remove+wrap on OnWeaponHitXp, both
@@ -36,6 +38,27 @@ local function awardArchery(owner, hitCount)
         xp = xp * 2.7
     end
     addXp(owner, Perks.Archery, xp)
+end
+
+-- Mirrors XpUpdate.lua:60-68 exactly, key format included ("Fav:" .. displayName), so a bow
+-- kill adds to the SAME counter ISCharacterScreen.lua reads for guns and melee, rather than
+-- creating a second, disconnected one under a slightly different key. Without this, a bow
+-- could never become the player's favourite weapon, because the bow branch below returns
+-- before ever reaching vanilla's delegated call.
+--
+-- Vanilla gates this increment behind `isShove` (true only when a BareHands hit connects with
+-- something not on the floor -- XpUpdate.lua:52-55). That branch can never be true here: this
+-- function is only ever called from the bow branch, and a bow's getType() is never
+-- "BareHands". So the isShove guard is intentionally not reproduced, not silently dropped --
+-- it is structurally unreachable for a bow.
+local function updateFavouriteWeapon(owner, weapon)
+    local modData = owner:getModData()
+    local key = "Fav:" .. weapon:getScriptItem():getDisplayName()
+    if modData[key] == nil then
+        modData[key] = 1
+    else
+        modData[key] = modData[key] + 1
+    end
 end
 
 local function install()
@@ -66,12 +89,14 @@ local function install()
             if not isBow(weapon) then
                 return vanilla(owner, weapon, hitObject, damage, hitCount)
             end
+            updateFavouriteWeapon(owner, weapon)
             awardArchery(owner, hitCount)
         end
         print("[RadArchery] XP hook installed: bow hits award Archery, Aiming untouched.")
     else
         RadArchery._xpWrapper = function(owner, weapon, hitObject, damage, hitCount)
             if isBow(weapon) then
+                updateFavouriteWeapon(owner, weapon)
                 awardArchery(owner, hitCount)
             end
         end

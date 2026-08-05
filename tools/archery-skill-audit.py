@@ -48,6 +48,43 @@ SCALING_FIELDS = {
 EXPECTED_XP = [50, 100, 200, 500, 1000, 2000, 3000, 4000, 5000, 6000]
 
 
+def check_unterminated_block_comment(path, defects):
+    r"""An unterminated '/*' does not corrupt one comment -- it drops the WHOLE file.
+
+    ScriptParser.stripComments (ScriptParser.java:52-87) does not scan forward for a
+    matching '*/'; it starts from `stringBuilder.lastIndexOf("*/")` (:55) and works
+    backwards pairing '/*'/'*/' spans. With no '*/' anywhere in the file, that
+    lastIndexOf returns -1, the while loop at :57 never executes once, and the method
+    returns the text completely UNCHANGED -- not partially stripped, not erroring,
+    just untouched. The raw comment text (block header, braces and all) then reaches
+    CustomPerks.parse / CustomSandboxOptions.parse as if it were live script, that
+    throws on the garbled input, and the ENTIRE FILE is dropped -- exactly as if it
+    did not exist. Perks.Archery (or MultiplierConfig.Archery) ends up nil and the
+    skill is silently absent, with no error visible anywhere in this tool's other
+    checks, because they all operate on `strip_comments()` output that -- for THIS
+    tool's own lenient regex -- looks like the comment was simply very large.
+
+    strip_comments()'s own `re.sub(r"/\*.*?\*/", "", text, flags=re.S)` only ever
+    removes well-formed, already-closed '/* ... */' pairs, non-greedily. So any '/*'
+    still present in its output can only be one that was never closed.
+    """
+    text = path.read_text(encoding="utf-8")
+    remainder = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    index = remainder.find("/*")
+    if index != -1:
+        line = remainder[:index].count("\n") + 1
+        defects.append(
+            "{}:{} has an unterminated '/*' with no matching '*/'. "
+            "ScriptParser.stripComments (ScriptParser.java:52-87) starts from "
+            "lastIndexOf(\"*/\") (:55); finding none, it strips NOTHING and returns "
+            "the file unchanged, so this comment's raw text -- including any '{{' / "
+            "'}}' inside it -- is parsed as script. CustomPerks.parse / "
+            "CustomSandboxOptions.parse then throws and the WHOLE FILE is dropped, "
+            "silently: Perks.Archery (or MultiplierConfig.Archery) becomes nil and "
+            "the skill is silently absent, just like a missing file.".format(path.name, line)
+        )
+
+
 def strip_comments(text):
     """Strip comments for THIS TOOL's own regex checks -- deliberately more
     lenient than the engine, not a port of it.
@@ -132,6 +169,7 @@ def check_perks(defects):
                        "without it Perks.Archery is nil.".format(PERKS_FILE))
         return
     check_no_line_comments(PERKS_FILE, defects)
+    check_unterminated_block_comment(PERKS_FILE, defects)
     text = strip_comments(PERKS_FILE.read_text(encoding="utf-8"))
 
     if not re.search(r"\bVERSION\s*=\s*1\b", text):
@@ -172,6 +210,7 @@ def check_sandbox(defects):
                        "global XP multiplier toggle off.".format(SANDBOX_FILE))
         return
     check_no_line_comments(SANDBOX_FILE, defects)
+    check_unterminated_block_comment(SANDBOX_FILE, defects)
     text = strip_comments(SANDBOX_FILE.read_text(encoding="utf-8"))
 
     if not re.search(r"\bVERSION\s*=\s*1\b", text):
@@ -294,6 +333,20 @@ def check_scaling(defects):
     for name in sorted(set(scaling) - bow_names):
         defects.append("BowArcheryScaling has a row for {!r}, which is not in "
                        "RadArchery.Bows.".format(name))
+
+    # The two checks above only ever look INSIDE RadArchery.Bows / BowArcheryScaling, so a
+    # bow script that was added on disk but never registered in either table is invisible
+    # to both -- it silently trains Aiming forever (RadArcheryXP.lua's isBow() is keyed off
+    # RadArchery.Bows) with no Archery scaling at all, and nothing above would ever flag it.
+    # Enumerate the scripts directory itself to catch that direction of drift too.
+    if BOWS_DIR.exists():
+        for script_path in sorted(BOWS_DIR.glob("*.txt")):
+            stem = script_path.stem
+            if stem not in bow_names:
+                defects.append("{} exists but {!r} is not in RadArchery.Bows -- this bow is "
+                               "invisible to RadArcheryBow.lua, RadArcheryXP.lua's isBow() and "
+                               "the Archery scaling, and will always train (or leak) Aiming, "
+                               "never Archery.".format(script_path, stem))
 
     for name in sorted(set(scaling) & bow_names):
         script_path = BOWS_DIR / "{}.txt".format(name)

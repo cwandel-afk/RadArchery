@@ -11,8 +11,25 @@
 -- Archery-scaled bonus into the weapon's base HitChance / CriticalChance / MaxRange instead.
 -- The base values and per-level rates come from RadArchery.BowArcheryScaling rather than the
 -- script item, because Item.java exposes those fields with no getters -- see the registry
--- comment. They mirror each bow's own script values, so the power curve is unchanged and
--- only the driving skill differs.
+-- comment. They mirror each bow's own script values, so hit chance and crit follow the same
+-- curve Aiming would have produced. MaxRange does NOT: see "RANGE BONUS LEAKS INTO TARGET
+-- ACQUISITION" below -- that divergence is deliberate, not a bug.
+--
+-- RANGE BONUS LEAKS INTO TARGET ACQUISITION -- deliberate, kept on purpose, not a bug.
+-- Vanilla's AimingPerkRangeModifier only ever enters play through the owner-aware
+-- HandWeapon.getMaxRange(owner) overload (HandWeapon.java:966), which CombatManager calls when
+-- actually firing (e.g. CombatManager.java:3584). Target ACQUISITION -- the candidate-target
+-- list CombatManager rebuilds every tick -- instead calls the raw, no-arg weapon.getMaxRange()
+-- multiplied by weapon.getRangeMod(owner) (CombatManager.java:1404). getRangeMod
+-- (HandWeapon.java:516-529) returns 1.0 for anything that isn't a high-level Blunt/Axe/Spear
+-- melee weapon, so for a bow it is always 1.0 -- the raw field is exactly what target
+-- acquisition uses. Because we fold the Archery range bonus into the base MaxRange field
+-- itself, rather than leaving it in AimingPerkRangeModifier where vanilla keeps it, that raw
+-- getMaxRange() sees the scaled value too. So, UNLIKE vanilla Aiming, Archery extends how far a
+-- bow can ACQUIRE targets, not just how far it can fire once aiming: at Archery 10 the Hoyt
+-- (base MaxRange 26, +1/level) acquires targets to 31 tiles instead of vanilla's 26. This has
+-- been reviewed and the buff is being KEPT -- do not "fix" scaleBow() by routing the range
+-- bonus back through AimingPerkRangeModifier.
 --
 -- AimingPerkMinAngleModifier is zeroed too, but it is NOT a lever: it is applied only at
 -- IsoGameCharacter.java:8643-8644, which feeds the LineDrawer calls that draw the aim
@@ -22,17 +39,42 @@
 -- changing it would be a real targeting buff that vanilla never grants.
 --
 -- NOT removable, and knowingly left reading Aiming: recoil variance
--- (IsoGameCharacter.java:1246), recoil delay (HandWeapon.java:1576), aim sway (:11792),
--- effective sight range (HandWeapon.java:1887, :1902), the wind penalty
--- (CombatManager.java:2592) and the (aiming + nimble) / 40 hit-chance penalty scale
--- (CombatManager.java:2536). All read the perk off the CHARACTER, with no weapon field in
--- between. A rifle-trained character therefore still holds a bow marginally steadier.
+-- (IsoGameCharacter.java:1246), recoil delay (HandWeapon.java:1576), aim sway
+-- (IsoGameCharacter.java:11792 -- and a second, distinct Aiming term earlier in that same
+-- updateAimingDelay at IsoGameCharacter.java:11784), effective sight range
+-- (HandWeapon.java:1887, :1902), the wind penalty (CombatManager.java:2592), the
+-- (aiming + nimble) / 40 hit-chance penalty scale (CombatManager.java:2536), a PvP ranged
+-- crit term (CombatManager.java:3312), and animals shot with a bow bleeding out faster
+-- (IsoAnimal.java:1166: dropDeadTimer /= 1 + perkLevel(Aiming) / 10). All read the perk off the
+-- CHARACTER, with no weapon field in between. A rifle-trained character therefore still holds
+-- a bow marginally steadier, and kills animals with it faster too.
+--
+-- Also not removable, and NOT a TODO -- accepted limitation: muscleStrainMod.
+-- HandWeapon.getPerk() (HandWeapon.java:804, ranged branch at :816) returns Perks.Aiming for
+-- ANY ranged weapon category, bows included; that feeds HandWeapon.getWeaponSkill() (:827) and
+-- HandWeapon.muscleStrainMod() (:820: mod = (1 - skill * 0.075) * getStrainModifier()), which
+-- IsoGameCharacter's arm-strain math consumes at :16990, inside the branch gated on
+-- weapon.isAimedFirearm() (:16987), which every bow sets TRUE. (There is a second call to
+-- muscleStrainMod() at :17034, but it sits in the mutually-exclusive `else if` melee branch,
+-- which additionally requires !weapon.isRanged() -- unreachable for a bow, so only :16990
+-- applies here.) So Aiming still reduces arm muscle strain from bow use. There is no clean
+-- lever: the perk comes from weaponCategories, not a per-weapon field we can zero, and
+-- StrainModifier scales the WHOLE term, so no value of it can cancel just the skill factor
+-- without also changing the base strain rate.
 --
 -- HIT CHANCE CAPS AT 95. CombatManager.java:2651 reads min(weapon.getHitChance(), 95)
 -- (MAXIMUM_START_TO_HIT_CHANCE, combat/CombatConfigKey.java:28) BEFORE adding the perk
 -- modifier, so a bonus folded into the base saturates where vanilla's post-clamp modifier
 -- would not. Only the Hoyt is affected: it reaches the cap at Archery 8 and its hit chance
 -- stops improving there, while crit and range keep climbing. Accepted; see the design spec.
+--
+-- SCALED VALUES PERSIST ON THE ITEM -- known, accepted, cosmetic limitation. HandWeapon
+-- serialises maxRange and hitChance, so a bow scaled at Archery 10 keeps e.g. 105 / 31 across
+-- save/load and in inventory until the next OnEquipPrimary/Secondary or OnPlayerUpdate tick
+-- recomputes it. A stashed bow's tooltip can therefore show already-scaled values, and a nil
+-- Perks.Archery does NOT leave an already-scaled bow at its base stats -- it freezes at
+-- whatever was last applied. This self-corrects the moment the bow is next equipped; no
+-- restore-on-unequip path is planned.
 --
 -- Separate file from RadArcheryBow.lua on purpose: that handler already carries three jobs
 -- and touches damage and ammo, which are disjoint from the three fields written here, so

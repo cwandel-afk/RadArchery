@@ -43,10 +43,13 @@ RadArchery.BowReloadAnim = {
 -- Archery-skill accuracy scaling, one row per bow.
 --
 -- These numbers are DUPLICATED from each bow's own script fields, because
--- scripting/objects/Item.java declares hitChance, criticalChance and the aimingPerk*
--- fields as bare public fields (:214-218) with no getters, and PZ's Kahlua does not
--- expose them for reading -- unlike getMinDamage()/getMaxDamage(), which
--- RadArcheryBow.lua reads straight off getScriptItem().
+-- scripting/objects/Item.java declares hitChance and the three aimingPerk* fields as bare
+-- public fields (:214-218) with no getters; criticalChance is declared separately, also with
+-- no getter, at :88. None of these specific fields are readable as public fields from Kahlua
+-- either -- that combination (no getter, not Kahlua-visible) is why the values are duplicated
+-- here rather than read live. This is NOT a blanket "Item has no getters" situation: Item.
+-- getMaxRange() does exist (:790-798), and RadArcheryBow.lua already reads
+-- getMinDamage()/getMaxDamage() straight off getScriptItem() for damage bonuses.
 --
 --   hitChance / crit / maxRange -> the bow's HitChance / CriticalChance / MaxRange
 --   *PerLevel                   -> the bow's AimingPerk{HitChance,Crit,Range}Modifier

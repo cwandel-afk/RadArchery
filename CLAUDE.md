@@ -124,6 +124,27 @@ stayed**, because the bows and arrows borrow it — see the model note below.
   `IsoPlayer.java:3854`, `HandWeapon.java:966`); recoil, sway, sight range and the wind
   penalty read Aiming off the **character** and cannot be reached from Lua, so a
   rifle-trained character still holds a bow marginally steadier — accepted, not a bug.
+  **The `MaxRange` fold also leaks into target ACQUISITION, not just firing range — a
+  deliberate, user-approved divergence from vanilla, not a bug to "fix" later.** Vanilla's
+  `AimingPerkRangeModifier` only ever enters play through the owner-aware
+  `HandWeapon.getMaxRange(owner)` overload used when actually firing
+  (`CombatManager.java:3584`); the candidate-target list `CombatManager` rebuilds every tick
+  instead multiplies the raw, no-arg `weapon.getMaxRange()` by `weapon.getRangeMod(owner)`
+  (`CombatManager.java:1404`), and `getRangeMod` (`HandWeapon.java:516-529`) returns `1.0` for
+  anything but a high-level Blunt/Axe/Spear melee weapon — always `1.0` for a bow. Because we
+  fold the Archery bonus into the base `MaxRange` field itself instead of leaving it in
+  `AimingPerkRangeModifier`, that raw `getMaxRange()` sees the scaled value too, so Archery
+  extends how far a bow can *acquire* targets, not just how far it can fire once aiming. Do
+  not route the range bonus back through `AimingPerkRangeModifier` to "match vanilla" — the
+  buff is intentional and has been reviewed. Additional Aiming effects that still apply to
+  bows, unreachable from Lua for the same reason as above: `muscleStrainMod` still reduces arm
+  strain from bow use (`HandWeapon.java:820`, consumed at `IsoGameCharacter.java:16990` inside
+  the `isAimedFirearm()` branch every bow sets true — there is no per-weapon lever, the perk
+  comes from `weaponCategories`); `updateAimingDelay` reads Aiming twice, not once — the sway
+  reduction already covered above plus a second, distinct term earlier in the same function
+  (`IsoGameCharacter.java:11784`) that scales the recoil-delay threshold aiming has to clear
+  before the delay starts counting down; animals shot with a bow bleed out faster
+  (`IsoAnimal.java:1166`); and a PvP ranged critical-hit term (`CombatManager.java:3312`).
   `AimingPerkMinAngleModifier` is zeroed but is cosmetic either way: only
   `IsoGameCharacter.java:8643-8644` reads it, to draw the aim outline, while real target selection
   uses raw `getMinAngle()` (`CombatManager.java:1407`). **Hit chance caps at 95** —

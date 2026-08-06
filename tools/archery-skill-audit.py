@@ -313,7 +313,7 @@ def script_fields(path):
 def nocked_display_types(text):
     """Bare getType() names of every RadArchery.BowArrows[*].nockedDisplay entry.
 
-    ("Base.NockedArrowWooden" -> "NockedArrowWooden"; RadArchery.Bows and
+    ("Base.NockedArrowCarved" -> "NockedArrowCarved"; RadArchery.Bows and
     RadArchery.BowArcheryScaling both key on the bare type name, with no module prefix.)
     """
     match = re.search(r"RadArchery\.BowArrows\s*=\s*\{(.*?)\n\}", text, flags=re.S)
@@ -326,7 +326,7 @@ def nocked_display_types(text):
 def check_nocked_arrows_not_bows(text, bow_names, scaling, defects):
     """A nocked-arrow display item must never be treated as a bow.
 
-    NockedArrowWooden / NockedArrowHunting (42/media/scripts/ammo/RadArcheryNockedArrows.txt)
+    NockedArrowCarved / NockedArrowHunting (42/media/scripts/ammo/RadArcheryNockedArrows.txt)
     are `Type = Weapon` items, same as a real bow. RadArcheryXP.lua's isBow() test is exactly
     `RadArchery.Bows[weapon:getType()] ~= nil` -- it has no other way to distinguish a bow from
     any other Weapon-type item -- so a stray entry in RadArchery.Bows would make a hit with the

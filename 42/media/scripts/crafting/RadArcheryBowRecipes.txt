@@ -17,7 +17,7 @@ module Base
         }
     }
 
-    craftRecipe MakeWoodenArrows
+    craftRecipe MakeCarvedArrows
     {
         time = 150,
         category = Weaponry,
@@ -29,7 +29,7 @@ module Base
         }
         outputs
         {
-            item 5 Base.WoodenArrow,
+            item 5 Base.CarvedArrow,
         }
     }
 

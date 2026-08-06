@@ -4,7 +4,7 @@
 AcceptItemFunction = AcceptItemFunction or {}
 
 local ALLOWED = {
-    WoodenArrow        = true,
+    CarvedArrow        = true,
     CarbonHuntingArrow = true,
 }
 

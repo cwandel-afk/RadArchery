@@ -13,7 +13,7 @@ module Base
         Tooltip          = Tooltip_HoytCarbonRX7,
         Weight           = 2.2,
 
-        AmmoType         = radarchery:wooden_arrow,
+        AmmoType         = radarchery:carved_arrow,
         MaxAmmo          = 1,
         ClipSize         = 1,
         HaveChamber      = FALSE,

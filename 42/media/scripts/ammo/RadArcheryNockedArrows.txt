@@ -22,7 +22,7 @@ module Base
        this crashed the game in testing before WeaponSprite was added. Always set
        WeaponSprite = StaticModel's value, matching the bow scripts' field ordering.
 
-       Art is shared with the existing arrows: mesh/texture MakeshiftArrow (wooden) and
+       Art is shared with the existing arrows: mesh/texture MakeshiftArrow (carved) and
        CrossbowBolt (carbon hunting). No new assets.
 
        The attachment Bip01_Prop2 block below is intentionally all zeros. Alignment is NOT
@@ -38,7 +38,7 @@ module Base
        block, since it is declared per model and cannot disturb these two, and the 18
        shared clips can't be re-authored per arrow.) */
 
-	item NockedArrowWooden
+	item NockedArrowCarved
     {
         DisplayCategory  = Ammo,
         Type             = Weapon,
@@ -46,14 +46,14 @@ module Base
         DisplayName      = Nocked Arrow,
         Icon             = CrossbowBolt,
         Weight           = 0.0,
-        WeaponSprite     = NockedArrowWooden,
-        StaticModel      = NockedArrowWooden,
-        WorldStaticModel = NockedArrowWooden,
+        WeaponSprite     = NockedArrowCarved,
+        StaticModel      = NockedArrowCarved,
+        WorldStaticModel = NockedArrowCarved,
         SwingAnim        = Rifle,
         Ranged           = FALSE,
         TwoHandWeapon    = FALSE,
     }
-	model NockedArrowWooden
+	model NockedArrowCarved
     {
         mesh    = MakeshiftArrow,
         texture = MakeshiftArrow,

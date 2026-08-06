@@ -16,7 +16,7 @@
 -- (passing a String throws a hard Java exception every tick and kills the game). We resolve the
 -- object once via AmmoType.get(ResourceLocation.of(id)) -- the SAME call the engine uses to resolve a
 -- script's AmmoType field (see Documentation/vanilla/ammo-and-magazines.md) -- keyed by the registered
--- ammo id ("radarchery:wooden_arrow"), then use AmmoType:getItemKey() ("Base.WoodenArrow") as the stable
+-- ammo id ("radarchery:carved_arrow"), then use AmmoType:getItemKey() ("Base.CarvedArrow") as the stable
 -- string identity for lookups.
 --
 -- Two resolution pitfalls, both hit here before landing on the line above:
@@ -33,7 +33,7 @@ require "RadArcheryRegistry"
 -- Debug: set true to log recovery rolls to console.txt; false for release.
 local DEBUG = false
 
--- Reverse lookup: item key ("Base.WoodenArrow") -> arrow entry, for damage bonus + recovery.
+-- Reverse lookup: item key ("Base.CarvedArrow") -> arrow entry, for damage bonus + recovery.
 local byItemKey = {}
 for _, e in pairs(RadArchery.BowArrows) do
     byItemKey[e.item] = e

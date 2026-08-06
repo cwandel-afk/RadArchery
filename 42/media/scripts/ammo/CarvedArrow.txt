@@ -1,0 +1,29 @@
+module Base
+{
+	item CarvedArrow
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Carved Arrow,
+        Icon             = CrossbowBolt,
+        Tooltip          = Tooltip_CarvedArrow,
+        Weight           = 0.1,
+        count            = 1,
+        MetalValue       = 0.2,
+        WorldStaticModel = CarvedArrow,
+        Tags             = base:ammo,
+    }
+	model CarvedArrow
+    {
+        mesh    = MakeshiftArrow,
+        texture = MakeshiftArrow,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+}

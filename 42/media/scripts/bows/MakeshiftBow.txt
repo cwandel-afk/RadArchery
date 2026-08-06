@@ -13,7 +13,7 @@ module Base
         Tooltip          = Tooltip_MakeshiftBow,
         Weight           = 1.5,
 
-        AmmoType         = radarchery:wooden_arrow,
+        AmmoType         = radarchery:carved_arrow,
         MaxAmmo          = 1,
         ClipSize         = 1,
         HaveChamber      = FALSE,

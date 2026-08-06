@@ -16,13 +16,13 @@ RadArchery = RadArchery or {}
 --                    nocked (lua/client/RadArcheryNockedArrow.lua). Never lootable, never in a
 --                    container. A typo here fails silently -- run tools/nocked-arrow-audit.py.
 RadArchery.BowArrows = {
-    wooden  = { ammoType = "radarchery:wooden_arrow",  item = "Base.WoodenArrow",        recoverChance = 20, minBonus = 0.0, maxBonus = 0.0, nockedDisplay = "Base.NockedArrowWooden" },
+    carved  = { ammoType = "radarchery:carved_arrow",  item = "Base.CarvedArrow",        recoverChance = 20, minBonus = 0.0, maxBonus = 0.0, nockedDisplay = "Base.NockedArrowCarved" },
     hunting = { ammoType = "radarchery:hunting_arrow", item = "Base.CarbonHuntingArrow", recoverChance = 45, minBonus = 0.3, maxBonus = 0.5, nockedDisplay = "Base.NockedArrowHunting" },
 }
 
 -- Order the handler tries when auto-picking which arrow to bind while the bow is empty:
 -- first match found in the player's inventory wins. The LAST entry is also the fallback.
-RadArchery.BowArrowPreference = { "hunting", "wooden" }
+RadArchery.BowArrowPreference = { "hunting", "carved" }
 
 -- All bow item types (getType()) handled by RadArcheryBow.lua. ADD EVERY NEW BOW.
 RadArchery.Bows = {

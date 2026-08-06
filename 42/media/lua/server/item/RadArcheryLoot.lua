@@ -24,12 +24,8 @@ local function injectLoot()
     addItem("PawnShopGuns",    "Base.HoytCarbonRX7",  1)
     addItem("GunStoreCases",   "Base.HoytCarbonRX7",  1)
 
-    -- Arrows — weighted higher than the bows. Wooden arrows are also craftable; carbon
-    -- hunting arrows are loot-only and slightly rarer.
-    addItem("PawnShopGuns",     "Base.WoodenArrow",        4)
-    addItem("GunStoreMagsAmmo", "Base.WoodenArrow",        4)
-    addItem("GunStoreCases",    "Base.WoodenArrow",        3)
-
+    -- Arrows -- the carbon hunting arrow is loot-only. Carved arrows are craft-only
+    -- (Carving 1) and deliberately spawn nowhere.
     addItem("PawnShopGuns",     "Base.CarbonHuntingArrow", 3)
     addItem("GunStoreMagsAmmo", "Base.CarbonHuntingArrow", 3)
     addItem("GunStoreCases",    "Base.CarbonHuntingArrow", 2)

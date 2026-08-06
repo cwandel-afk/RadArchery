@@ -43,7 +43,7 @@ local SHOT_VAR   = "RadArcheryBowShot"
 local WEAPON_VAR = "Weapon"
 local WEAPON_BOW = "firearm"
 
--- Arrow item key ("Base.WoodenArrow") -> display item full type ("Base.NockedArrowWooden").
+-- Arrow item key ("Base.CarvedArrow") -> display item full type ("Base.NockedArrowCarved").
 local displayByArrowKey = {}
 -- Set of display item full types, for "is this ours?" tests.
 local isDisplayType = {}

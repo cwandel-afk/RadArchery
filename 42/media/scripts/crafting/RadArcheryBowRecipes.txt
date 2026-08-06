@@ -1,31 +1,101 @@
 module Base
 {
-    craftRecipe MakeMakeshiftBow
+    /* Carved bow line -- gated on the vanilla Carving skill at 1 / 4 / 9.
+       All three are always visible in the Carving tab (NeedToBeLearn = false) and
+       show greyed with their level requirement until the player qualifies, so the
+       progression is discoverable from level 1.
+
+       xpAward follows vanilla's ~10x-level convention for carving recipes
+       (CarveShortBat = Carving:70 at level 7, CarveBat = Carving:90 at level 9,
+       recipes_carving.txt).
+
+       No bowstring item by design: twine stands in for the string, as vanilla does
+       in its own cordage-using carving recipes. */
+
+    craftRecipe CarveCrudeBow
     {
         time = 250,
-        category = Weaponry,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        OnCreate = RecipeCodeOnCreate.minorCondition,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:10,
+        category = Carving,
         inputs
         {
-            item 1 [Base.Plank] mode:destroy,
-            item 2 [Base.Twine] mode:destroy,
-            item 1 [Base.DuctTape] mode:destroy,
-            item 1 tags[base:sharpknife] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.TreeBranch2] flags[Prop2],
+            item 1 [Base.Twine] mode:destroy,
         }
         outputs
         {
-            item 1 Base.MakeshiftBow,
+            item 1 Base.CrudeCarvedBow,
         }
     }
 
-    craftRecipe MakeCarvedArrows
+    craftRecipe CarveBow
     {
-        time = 150,
-        category = Weaponry,
+        time = 400,
+        SkillRequired = Carving:4,
+        NeedToBeLearn = false,
+        OnCreate = RecipeCodeOnCreate.minorCondition,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:40,
+        category = Carving,
         inputs
         {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.LargeBranch] flags[Prop2],
+            item 2 [Base.Twine] mode:destroy,
+        }
+        outputs
+        {
+            item 1 Base.CarvedBow,
+        }
+    }
+
+    /* No minorCondition here, deliberately: a level-9 carver's bow comes out right.
+       Vanilla applies it to both bat tiers; omitting it on Fine is a considered
+       divergence so the top tier feels earned. */
+    craftRecipe CarveFineBow
+    {
+        time = 600,
+        SkillRequired = Carving:9,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:90,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.LargeBranch] flags[Prop2],
+            item 2 [Base.Twine] mode:destroy,
+            item 1 [Base.LeatherStrips] mode:destroy,
+        }
+        outputs
+        {
+            item 1 Base.FineCarvedBow,
+        }
+    }
+
+    /* No Prop2 on the wood: the input is a stack of two twigs, not a single held piece. */
+    craftRecipe CarveArrows
+    {
+        time = 150,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:5,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
             item 1 [Base.ScrapMetal] mode:destroy,
             item 2 [Base.Twigs] mode:destroy,
-            item 1 tags[base:sharpknife] mode:keep flags[MayDegradeLight],
         }
         outputs
         {

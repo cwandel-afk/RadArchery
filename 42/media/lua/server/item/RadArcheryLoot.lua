@@ -22,6 +22,9 @@ local function injectLoot()
     addItem("PawnShopGuns",  "Base.CompoundBowRed", 2)
     addItem("GunStoreCases", "Base.CompoundBowRed", 2)
 
+    addItem("PawnShopGuns",  "Base.CompoundBowHeavyRed", 1)
+    addItem("GunStoreCases", "Base.CompoundBowHeavyRed", 1)
+
     -- Arrows -- the carbon hunting arrow is loot-only. Carved arrows are craft-only
     -- (Carving 1) and deliberately spawn nowhere.
     addItem("PawnShopGuns",     "Base.CarbonHuntingArrow", 3)

@@ -25,6 +25,9 @@ Checks, for each RadArchery.BowArrows entry:
   * that model declares an `attachment Bip01_Prop2` -- without it the arrow renders
     at the bone origin with identity rotation, i.e. visibly wrong
   * the model's mesh and texture files exist on disk
+  * its item key appears in RadArcheryQuiver.lua's ALLOWED table -- that whitelist is
+    a hardcoded parallel list with nothing tying it to the registry, and an arrow
+    missing from it is silently refused by both quivers
 
 Usage:  python RadArchery/tools/nocked-arrow-audit.py
 Exit code 0 = clean, 1 = problems found.
@@ -38,6 +41,7 @@ REGISTRY = MOD / '42/media/lua/shared/RadArcheryRegistry.lua'
 SCRIPTS = MOD / '42/media/scripts'
 MODELS = MOD / '42/media/models_x'
 TEXTURES = MOD / '42/media/textures'
+QUIVER = MOD / '42/media/lua/shared/RadArcheryQuiver.lua'
 
 problems = []
 
@@ -49,6 +53,7 @@ if not body:
     sys.exit(1)
 
 entries = {}
+arrow_items = {}
 i = 0
 text_body = body.group(1)
 
@@ -106,6 +111,8 @@ while i < len(text_body):
     entry_content = text_body[start:i-1]
     d = re.search(r'nockedDisplay\s*=\s*"([^"]+)"', entry_content)
     entries[key] = d.group(1) if d else None
+    it = re.search(r'\bitem\s*=\s*"([^"]+)"', entry_content)
+    arrow_items[key] = it.group(1) if it else None
 
 if not entries:
     problems.append('RadArchery.BowArrows parsed as empty -- registry format changed?')
@@ -192,6 +199,33 @@ for arrow, full in sorted(entries.items()):
     elif not (TEXTURES / (tex + '.png')).is_file():
         problems.append('model %s: texture %s -> textures/%s.png not found'
                         % (model_name, tex, tex))
+
+# --- quiver whitelist ---------------------------------------------------------
+# RadArcheryQuiver.lua's ALLOWED table is a hardcoded parallel list of arrow type
+# names backing AcceptItemFunction.RadArchery_Arrows. Nothing ties it to the
+# registry, and the failure is silent and total: AcceptItemFunction returning
+# false just makes both quivers refuse the arrow, with no error logged anywhere.
+if not QUIVER.is_file():
+    problems.append('MISSING %s' % QUIVER)
+else:
+    quiver_text = QUIVER.read_text(encoding='utf-8')
+    allowed_body = re.search(r'local ALLOWED\s*=\s*\{(.*?)\n\}', quiver_text, re.S)
+    if allowed_body is None:
+        problems.append('RadArcheryQuiver.lua has no `local ALLOWED = { ... }` table '
+                        '-- the quiver whitelist check cannot run.')
+    else:
+        allowed = set(re.findall(r'(\w+)\s*=\s*true', allowed_body.group(1)))
+        for arrow_key in sorted(arrow_items):
+            item_key = arrow_items[arrow_key]
+            if not item_key:
+                problems.append('BowArrows.%s: no item field -- cannot check the quiver '
+                                'whitelist for it.' % arrow_key)
+                continue
+            if item_key.rsplit('.', 1)[-1] not in allowed:
+                problems.append(
+                    'BowArrows.%s -> %s is not in RadArcheryQuiver.lua ALLOWED, so both '
+                    'quivers will silently REFUSE it (AcceptItemFunction returns false '
+                    'with no error).' % (arrow_key, item_key))
 
 for arrow, full in sorted(entries.items()):
     print('%-10s %s' % (arrow, full or '<none>'))

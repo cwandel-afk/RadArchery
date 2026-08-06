@@ -3,4 +3,4 @@ id=RadArchery
 author=cwand
 modversion=1.0
 versionMin=42.12.13
-description=Adds bows and crossbows to Project Zomboid: three bows (Makeshift Bow, Diamond Edge 320, Hoyt Carbon RX-7), a crossbow, wooden and carbon hunting arrows, crossbow bolts, and two arrow quivers. Dynamic arrow binding, recoverable arrows/bolts, custom draw/fire/reload animations, and craftable low-tier gear. Fully standalone.
+description=Adds archery to Project Zomboid: five bows (three carved bows craftable via the Carving skill at levels 1/4/9, plus two loot-only compound bows), carved and carbon hunting arrows, and two arrow quivers. Dynamic arrow binding, recoverable arrows, custom draw/fire/reload animations, and a custom Archery skill. Fully standalone.

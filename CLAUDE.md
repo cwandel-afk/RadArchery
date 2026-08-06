@@ -18,7 +18,7 @@ lose it -- accepted.
 The carved line replaced the single `MakeshiftBow` on
 2026-08-06, along with `WoodenArrow` -> `CarvedArrow` and the AmmoType rename
 `radarchery:wooden_arrow` -> `radarchery:carved_arrow`. The carved curve trades power for
-durability: Fine outlasts the mid compound bow (~400 shots vs ~320) while staying under it on
+durability: Fine outlasts the mid compound bow (~400 shots vs ~360) while staying under it on
 damage, range and accuracy. Data-driven by `RadArchery.Bows` /
 `RadArchery.BowArrows` / `RadArchery.BowArrowPreference` / `RadArchery.BowReloadAnim` in
 `lua/shared/RadArcheryRegistry.lua`. AmmoTypes registered in `42/media/registries.lua` under the
@@ -200,9 +200,10 @@ stayed**, because the bows and arrows borrow it — see the model note below.
   `IsoGameCharacter.java:8643-8644` reads it, to draw the aim outline, while real target selection
   uses raw `getMinAngle()` (`CombatManager.java:1407`). **Hit chance caps at 95** —
   `CombatManager.java:2651` clamps `min(getHitChance(), 95)` *before* adding the perk
-  modifier, so a base-folded bonus saturates where vanilla's would not; the Hoyt reaches it at
-  Archery 8. `getHitChance()` still reads the raw `105` (`HandWeapon.java:1543`), which is
-  expected, not a bug to fix. **`42/media/sandbox-options.txt` is load-bearing:** `AddXP`
+  modifier, so a base-folded bonus saturates where vanilla's would not; CompoundBowRed reaches
+  it at Archery 9 and CompoundBowHeavyRed reaches it at Archery 8. `getHitChance()` still reads
+  the raw `105` (`HandWeapon.java:1543`) for a maxed CompoundBowHeavyRed, which is expected, not
+  a bug to fix. **`42/media/sandbox-options.txt` is load-bearing:** `AddXP`
   dereferences `getOptionByName("MultiplierConfig." + perk)` with no null check
   (`IsoGameCharacter.java:18212`), so without a `MultiplierConfig.Archery` option every
   Archery XP award NPEs on a game with the global XP multiplier toggle off. That option's

@@ -26,8 +26,9 @@
 -- acquisition uses. Because we fold the Archery range bonus into the base MaxRange field
 -- itself, rather than leaving it in AimingPerkRangeModifier where vanilla keeps it, that raw
 -- getMaxRange() sees the scaled value too. So, UNLIKE vanilla Aiming, Archery extends how far a
--- bow can ACQUIRE targets, not just how far it can fire once aiming: at Archery 10 the Hoyt
--- (base MaxRange 26, +1/level) acquires targets to 31 tiles instead of vanilla's 26. This has
+-- bow can ACQUIRE targets, not just how far it can fire once aiming: at Archery 10
+-- CompoundBowHeavyRed (base MaxRange 26, +1/level) acquires targets to 31 tiles instead of
+-- vanilla's 26. This has
 -- been reviewed and the buff is being KEPT -- do not "fix" scaleBow() by routing the range
 -- bonus back through AimingPerkRangeModifier.
 --
@@ -65,8 +66,9 @@
 -- HIT CHANCE CAPS AT 95. CombatManager.java:2651 reads min(weapon.getHitChance(), 95)
 -- (MAXIMUM_START_TO_HIT_CHANCE, combat/CombatConfigKey.java:28) BEFORE adding the perk
 -- modifier, so a bonus folded into the base saturates where vanilla's post-clamp modifier
--- would not. Only the Hoyt is affected: it reaches the cap at Archery 8 and its hit chance
--- stops improving there, while crit and range keep climbing. Accepted; see the design spec.
+-- would not. Two bows are affected: CompoundBowRed reaches the cap at Archery 9 and
+-- CompoundBowHeavyRed reaches it at Archery 8; each stops improving there once capped, while
+-- crit and range keep climbing. Accepted; see the design spec.
 --
 -- SCALED VALUES PERSIST ON THE ITEM -- known, accepted, cosmetic limitation. HandWeapon
 -- serialises maxRange and hitChance, so a bow scaled at Archery 10 keeps e.g. 105 / 31 across

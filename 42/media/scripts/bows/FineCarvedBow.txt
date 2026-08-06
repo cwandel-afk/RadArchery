@@ -1,0 +1,93 @@
+module Base
+{
+	item FineCarvedBow
+    {
+        DisplayCategory  = Weapon,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Fine Carved Bow,
+        Icon             = Crossbow,
+        WeaponSprite     = FineCarvedBow,
+        StaticModel      = FineCarvedBow,
+        WorldStaticModel = FineCarvedBow,
+        Tooltip          = Tooltip_FineCarvedBow,
+        Weight           = 1.8,
+
+        AmmoType         = radarchery:carved_arrow,
+        MaxAmmo          = 1,
+        ClipSize         = 1,
+        HaveChamber      = FALSE,
+        ManuallyRemoveSpentRounds = FALSE,
+        InsertAllBulletsReload = FALSE,
+
+        MinDamage        = 1.0,
+        MaxDamage        = 1.4,
+        MinRange         = 0.61,
+        MaxRange         = 19.0,
+        CritDmgMultiplier = 3.0,
+
+        SoundRadius      = 8,
+        SoundVolume      = 6,
+        SoundGain        = 0.6,
+        NPCSoundBoost    = 1.0,
+
+        FireMode              = Single,
+        FireModePossibilities = Single,
+
+        ReloadTime       = 25,
+        AimingTime       = 32,
+        RecoilDelay      = 22,
+
+        HitChance        = 40,
+        CriticalChance   = 28,
+        MinAngle         = 0.86,
+        KnockdownMod     = 2,
+        AimingPerkCritModifier = 8,
+        AimingPerkHitChanceModifier = 5,
+        AimingPerkMinAngleModifier = 0.05,
+        AimingPerkRangeModifier = 1,
+
+        JamGunChance     = 0,
+        ConditionLowerChanceOneIn = 50,
+        ConditionMax     = 8,
+
+        Tags             = Firearm,
+        IsAimedFirearm   = TRUE,
+        ProjectileCount  = 1,
+        MultipleHitConditionAffected = FALSE,
+        Ranged           = TRUE,
+        SubCategory      = Firearm,
+        SwingAnim        = Rifle,
+        WeaponReloadType = handgun,
+        RequiresEquippedBothHands = TRUE,
+        TwoHandWeapon    = TRUE,
+
+        SwingSound       = null,
+        HitSound         = BulletImpact,
+        ImpactSound      = null,
+    }
+	model FineCarvedBow
+    {
+        mesh    = CarvedBow_Fine,
+        texture = CarvedBow_Fine,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.1000 0.0087 0.0448,
+            rotate = -100.9539 0.0001 0.0000,
+        }
+
+        attachment muzzle
+        {
+            offset = -0.0263 0.0507 0.3505,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0099 0.0230,
+            rotate = -90.3748 0.0000 0.0000,
+        }
+    }
+}

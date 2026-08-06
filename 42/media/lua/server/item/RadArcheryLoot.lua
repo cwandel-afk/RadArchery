@@ -14,10 +14,8 @@ local function injectLoot()
     -- The crossbow and its bolts were removed on 2026-08-03 and took their entries with
     -- them (PawnShopGuns / GunStoreCases / GunStoreMagsAmmo). Restore them with the item.
 
-    -- Bows — civilian/survivalist arms. Compound bows are rarer than the Makeshift Bow.
-    addItem("PawnShopGuns",    "Base.MakeshiftBow",   3)
-    addItem("GunStoreCases",   "Base.MakeshiftBow",   2)
-
+    -- Bows -- compound bows are the only lootable bows. The carved line is craft-only
+    -- (Carving 1/4/9) and deliberately spawns nowhere.
     addItem("PawnShopGuns",    "Base.DiamondEdge320", 2)
     addItem("GunStoreCases",   "Base.DiamondEdge320", 2)
 

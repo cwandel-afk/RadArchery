@@ -1,17 +1,17 @@
 module Base
 {
-	item MakeshiftBow
+	item CrudeCarvedBow
     {
         DisplayCategory  = Weapon,
         Type             = Weapon,
         ItemType         = base:weapon,
-        DisplayName      = Makeshift Bow,
+        DisplayName      = Crude Carved Bow,
         Icon             = Crossbow,
-        WeaponSprite     = MakeshiftBow,
-        StaticModel      = MakeshiftBow,
-        WorldStaticModel = MakeshiftBow,
-        Tooltip          = Tooltip_MakeshiftBow,
-        Weight           = 1.5,
+        WeaponSprite     = CrudeCarvedBow,
+        StaticModel      = CrudeCarvedBow,
+        WorldStaticModel = CrudeCarvedBow,
+        Tooltip          = Tooltip_CrudeCarvedBow,
+        Weight           = 1.4,
 
         AmmoType         = radarchery:carved_arrow,
         MaxAmmo          = 1,
@@ -20,10 +20,10 @@ module Base
         ManuallyRemoveSpentRounds = FALSE,
         InsertAllBulletsReload = FALSE,
 
-        MinDamage        = 0.7,
-        MaxDamage        = 1.1,
+        MinDamage        = 0.6,
+        MaxDamage        = 1.0,
         MinRange         = 0.61,
-        MaxRange         = 16.0,
+        MaxRange         = 15.0,
         CritDmgMultiplier = 3.0,
 
         SoundRadius      = 8,
@@ -34,12 +34,12 @@ module Base
         FireMode              = Single,
         FireModePossibilities = Single,
 
-        ReloadTime       = 30,
-        AimingTime       = 40,
+        ReloadTime       = 32,
+        AimingTime       = 42,
         RecoilDelay      = 25,
 
-        HitChance        = 30,
-        CriticalChance   = 20,
+        HitChance        = 26,
+        CriticalChance   = 18,
         MinAngle         = 0.90,
         KnockdownMod     = 2,
         AimingPerkCritModifier = 6,
@@ -48,8 +48,8 @@ module Base
         AimingPerkRangeModifier = 1,
 
         JamGunChance     = 0,
-        ConditionLowerChanceOneIn = 20,
-        ConditionMax     = 4,
+        ConditionLowerChanceOneIn = 15,
+        ConditionMax     = 3,
 
         Tags             = Firearm,
         IsAimedFirearm   = TRUE,
@@ -66,10 +66,10 @@ module Base
         HitSound         = BulletImpact,
         ImpactSound      = null,
     }
-	model MakeshiftBow
+	model CrudeCarvedBow
     {
-        mesh    = MakeshiftBow,
-        texture = MakeshiftBow,
+        mesh    = CarvedBow_Crude,
+        texture = CarvedBow_Crude,
         scale   = 0.01,
 
         attachment world

@@ -79,11 +79,15 @@ stayed**, because the bows and arrows borrow it — see the model note below.
   handlers force `WeaponReloadType = bownock`, which selects `AnimSets/player/actions/LoadBow.xml`
   and `UnloadBow.xml` (the unload plays the reload clip reversed via `m_AnimReverse`).
 - **Shared art keeps crossbow names:** `model Crossbow` and `model CrossbowBolt` live in
-  `scripts/models/RadArcheryModels.txt`, moved there when the crossbow items were deleted. Two bows
-  use `model Crossbow` and all three use the `Item_Crossbow` icon; `CarbonHuntingArrow` uses
+  `scripts/models/RadArcheryModels.txt`, moved there when the crossbow items were deleted. The two
+  compound bows use `model Crossbow` and the `Item_Crossbow` icon; `CarbonHuntingArrow` uses
   `model CrossbowBolt` and both arrows use the `Item_CrossbowBolt` icon. They are art identifiers
   now, not evidence a crossbow exists. When the crossbow returns, reuse those blocks — redefining
-  them in its own script would collide.
+  them in its own script would collide. The three carved bows are the exception: they carry their
+  own meshes (`CarvedBow_Crude` / `CarvedBow` / `CarvedBow_Fine`) and, since 2026-08-06, their own
+  icons. `Icon = X` resolves to `textures/Item_X.png`, so `Icon = CarvedBow_Crude` reads
+  `Item_CarvedBow_Crude.png` — the `Item_` prefix belongs to the filename only and must never
+  appear in the field. A missing icon file is silent: the item shows a blank slot, no error.
 - **Bow node names shadow vanilla:** every bow node under `AnimSets/player/` (idle, walk, run,
   sprint, the four sneak states, both strafe nodes, aim, aim-strafe and both fire nodes) sets
   `<m_Name>` to the **exact** vanilla node name it shadows — `IdleRifle`, `walkrifle`, `runRifle`,

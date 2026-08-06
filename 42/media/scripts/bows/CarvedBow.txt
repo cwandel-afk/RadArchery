@@ -6,7 +6,7 @@ module Base
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Carved Bow,
-        Icon             = Crossbow,
+        Icon             = CarvedBow,
         WeaponSprite     = CarvedBow,
         StaticModel      = CarvedBow,
         WorldStaticModel = CarvedBow,

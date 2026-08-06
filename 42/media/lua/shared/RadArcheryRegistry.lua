@@ -38,8 +38,6 @@ RadArchery.Bows = {
     CrudeCarvedBow = true,
     CarvedBow      = true,
     FineCarvedBow  = true,
-    DiamondEdge320 = true,
-    HoytCarbonRX7  = true,
 }
 
 -- Bow reload animation redirect: bow item type -> the "WeaponReloadType" anim-variable
@@ -49,8 +47,6 @@ RadArchery.BowReloadAnim = {
     CrudeCarvedBow = "bownock",
     CarvedBow      = "bownock",
     FineCarvedBow  = "bownock",
-    DiamondEdge320 = "bownock",
-    HoytCarbonRX7  = "bownock",
 }
 
 -- Archery-skill accuracy scaling, one row per bow.
@@ -73,6 +69,4 @@ RadArchery.BowArcheryScaling = {
     CrudeCarvedBow = { hitChance = 26, hitChancePerLevel = 4, crit = 18, critPerLevel = 6, maxRange = 15.0, rangePerLevel = 1 },
     CarvedBow      = { hitChance = 34, hitChancePerLevel = 4, crit = 24, critPerLevel = 6, maxRange = 18.0, rangePerLevel = 1 },
     FineCarvedBow  = { hitChance = 40, hitChancePerLevel = 5, crit = 28, critPerLevel = 8, maxRange = 19.0, rangePerLevel = 1 },
-    DiamondEdge320 = { hitChance = 45, hitChancePerLevel = 5, crit = 35, critPerLevel = 8, maxRange = 20.0, rangePerLevel = 1 },
-    HoytCarbonRX7  = { hitChance = 55, hitChancePerLevel = 5, crit = 40, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
 }

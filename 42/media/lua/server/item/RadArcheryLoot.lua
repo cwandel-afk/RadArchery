@@ -16,11 +16,8 @@ local function injectLoot()
 
     -- Bows -- compound bows are the only lootable bows. The carved line is craft-only
     -- (Carving 1/4/9) and deliberately spawns nowhere.
-    addItem("PawnShopGuns",    "Base.DiamondEdge320", 2)
-    addItem("GunStoreCases",   "Base.DiamondEdge320", 2)
-
-    addItem("PawnShopGuns",    "Base.HoytCarbonRX7",  1)
-    addItem("GunStoreCases",   "Base.HoytCarbonRX7",  1)
+    -- DiamondEdge320 and HoytCarbonRX7 were removed on 2026-08-06; the compound bows that
+    -- replace them are added in the next commit.
 
     -- Arrows -- the carbon hunting arrow is loot-only. Carved arrows are craft-only
     -- (Carving 1) and deliberately spawn nowhere.

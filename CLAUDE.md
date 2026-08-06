@@ -4,7 +4,13 @@ Standalone Build 42 archery mod (id: `RadArchery`), extracted from RadGunMod on 
 No dependency on RadGunMod. Item IDs stay in `module Base`.
 
 ## Contents
-Three bows, two arrows, two arrow-only quivers. Data-driven by `RadArchery.Bows` /
+Five bows, two arrows, two arrow-only quivers. Three of the bows are the **carved line** --
+Crude Carved Bow, Carved Bow, Fine Carved Bow -- crafted with the vanilla **Carving** skill at
+levels 1 / 4 / 9 and craft-only, in no loot table. They replaced the single `MakeshiftBow` on
+2026-08-06, along with `WoodenArrow` -> `CarvedArrow` and the AmmoType rename
+`radarchery:wooden_arrow` -> `radarchery:carved_arrow`. The carved curve trades power for
+durability: Fine outlasts the mid compound bow (~400 shots vs ~320) while staying under it on
+damage, range and accuracy. Data-driven by `RadArchery.Bows` /
 `RadArchery.BowArrows` / `RadArchery.BowArrowPreference` / `RadArchery.BowReloadAnim` in
 `lua/shared/RadArcheryRegistry.lua`. AmmoTypes registered in `42/media/registries.lua` under the
 `radarchery:` namespace.
@@ -16,6 +22,16 @@ AmmoType, the bolt recipe, its loot and tooltips, and the `CrossbowFire` sound e
 stayed**, because the bows and arrows borrow it — see the model note below.
 
 ## Key mechanics
+- **The quiver whitelist is a hardcoded parallel list.** `RadArcheryQuiver.lua`'s `ALLOWED` table
+  names arrow types directly, with nothing tying it to `RadArchery.BowArrows`. Renaming an arrow
+  and missing it is silent and total — `AcceptItemFunction` returning false just makes both
+  quivers refuse the arrow, logging nothing. `tools/nocked-arrow-audit.py` now cross-checks the
+  two; that check exists because the rename on 2026-08-06 nearly shipped this bug.
+- **`Recipes.json` is load-bearing for the crafting menu.** `CraftRecipe.Load` resolves a recipe's
+  display name via `Translator.getRecipeName` at parse time (`CraftRecipe.java:363`), which
+  returns the raw key on a miss (`Translator.java:560-571`). The mod shipped without the file
+  until 2026-08-06, so its recipes read as `MakeMakeshiftBow` in-game. Add a key for every new
+  recipe.
 - **Dynamic arrow binding:** `lua/client/RadArcheryBow.lua` binds an AmmoType to the bow from
   inventory (prefers the hunting arrow) and applies the hunting-arrow damage bonus (reset-then-apply).
 - **Nocked arrow in the off-hand:** `lua/client/RadArcheryNockedArrow.lua` puts a display-only

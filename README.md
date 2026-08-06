@@ -7,8 +7,9 @@ arrows and a full set of custom animations. No dependency on any other mod.
 (private — work in progress)
 
 ## Contents
-- **Bows:** Makeshift Bow (craftable, low tier), Diamond Edge 320 (loot, mid), Hoyt Carbon RX-7 (loot, high)
-- **Arrows:** Wooden Arrow (craftable), Carbon Hunting Arrow (loot, damage bonus)
+- **Bows:** Crude Carved Bow, Carved Bow, Fine Carved Bow (carved with the Carving skill at
+  levels 1 / 4 / 9), Diamond Edge 320 (loot, mid), Hoyt Carbon RX-7 (loot, high)
+- **Arrows:** Carved Arrow (carved, Carving 1), Carbon Hunting Arrow (loot, damage bonus)
 - **Quivers:** Makeshift Quiver (craftable), Hunting Quiver (loot) — worn on the fannypack back slot
 
 Bows have their own animation set covering idle, walk, run, sprint, crouch and low-crouch
@@ -16,7 +17,10 @@ movement, directional strafing aimed and unaimed, the aim hold, the release and 
 
 ## Notes
 - The crossbow and its bolts were removed and will return as a separate update.
-- Item IDs live in `module Base` (e.g. `Base.WoodenArrow`).
+- Item IDs live in `module Base` (e.g. `Base.CarvedArrow`).
 - Bows train **Archery**, a skill this mod adds, rather than Aiming. Archery has ten levels on
   the same XP curve as every other skill and improves bow hit chance, critical chance and
   range as it rises. Firearms are unaffected and still train Aiming as normal.
+- The carved bows and arrows are **craft-only** — they spawn in no loot table. Each carved bow
+  tier is tougher than the last; the Fine Carved Bow outlasts every other bow in the mod while
+  giving up some damage, range and accuracy to the compound bows.

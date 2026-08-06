@@ -98,12 +98,36 @@ module Base
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
-            item 1 [Base.ScrapMetal] mode:destroy,
             item 2 [Base.Twigs] mode:destroy,
         }
         outputs
         {
             item 5 Base.CarvedArrow,
+        }
+    }
+
+    /* Same batch size and time as CarveArrows -- the only cost is the scrap. The trade is
+       +0.15/+0.25 damage and a slightly better recovery chance, both of which live in
+       RadArchery.BowArrows, not on the item. Kept at Carving 1 deliberately: scrap metal
+       availability is the gate, not skill. */
+    craftRecipe CarveTippedArrows
+    {
+        time = 150,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:5,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.ScrapMetal] mode:destroy,
+            item 2 [Base.Twigs] mode:destroy,
+        }
+        outputs
+        {
+            item 5 Base.TippedCarvedArrow,
         }
     }
 

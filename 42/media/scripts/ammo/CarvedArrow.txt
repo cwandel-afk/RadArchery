@@ -10,10 +10,12 @@ module Base
         Tooltip          = Tooltip_CarvedArrow,
         Weight           = 0.1,
         count            = 1,
-        MetalValue       = 0.2,
         WorldStaticModel = CarvedArrow,
         Tags             = base:ammo,
     }
+    /* No MetalValue: this arrow is all wood. Base.TippedCarvedArrow is the scrap-headed
+       variant and carries MetalValue = 0.2. Both share this model block and the
+       Item_CrossbowBolt icon -- the art is identical, only the head differs. */
 	model CarvedArrow
     {
         mesh    = MakeshiftArrow,

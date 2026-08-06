@@ -9,7 +9,8 @@ arrows and a full set of custom animations. No dependency on any other mod.
 ## Contents
 - **Bows:** Crude Carved Bow, Carved Bow, Fine Carved Bow (carved with the Carving skill at
   levels 1 / 4 / 9), Diamond Edge 320 (loot, mid), Hoyt Carbon RX-7 (loot, high)
-- **Arrows:** Carved Arrow (carved, Carving 1), Carbon Hunting Arrow (loot, damage bonus)
+- **Arrows:** Carved Arrow (carved, Carving 1, twigs only), Tipped Carved Arrow (carved, Carving 1,
+  adds scrap metal for more damage), Carbon Hunting Arrow (loot, biggest damage bonus)
 - **Quivers:** Makeshift Quiver (craftable), Hunting Quiver (loot) — worn on the fannypack back slot
 
 Bows have their own animation set covering idle, walk, run, sprint, crouch and low-crouch

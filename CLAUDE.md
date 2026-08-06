@@ -4,7 +4,7 @@ Standalone Build 42 archery mod (id: `RadArchery`), extracted from RadGunMod on 
 No dependency on RadGunMod. Item IDs stay in `module Base`.
 
 ## Contents
-Five bows, two arrows, two arrow-only quivers. Three of the bows are the **carved line** --
+Five bows, three arrows, two arrow-only quivers. Three of the bows are the **carved line** --
 Crude Carved Bow, Carved Bow, Fine Carved Bow -- crafted with the vanilla **Carving** skill at
 levels 1 / 4 / 9 and craft-only, in no loot table. They replaced the single `MakeshiftBow` on
 2026-08-06, along with `WoodenArrow` -> `CarvedArrow` and the AmmoType rename

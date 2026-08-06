@@ -7,5 +7,6 @@
     "Tooltip_HoytCarbonRX7": "A top-tier carbon compound bow. The hardest-hitting, longest-reaching, fastest-drawing bow here — a hunter's dream. Silent, with recoverable arrows.",
     "Tooltip_MakeshiftQuiver": "A small improvised quiver of leather strips. Worn on the back and holds a handful of arrows — leaves your backpack slot free.",
     "Tooltip_HuntingQuiver": "A proper hunting quiver. Worn on the back alongside a pack and carries a healthy supply of arrows.",
-    "Tooltip_CarvedArrow": "A straight shaft whittled by hand and tipped with scrap metal. Cheap to make in batches, and it can usually be pulled back out of whatever you shot."
+    "Tooltip_CarvedArrow": "A straight shaft whittled by hand, its point hardened in a fire. Costs nothing but twigs and patience, though a bare wooden tip bites shallow and snaps often.",
+    "Tooltip_TippedCarvedArrow": "A carved shaft with a scrap-metal head bound to the end. Hits harder than bare wood and survives the shot more often — worth the metal if you can spare it."
 }

@@ -16,13 +16,22 @@ RadArchery = RadArchery or {}
 --                    nocked (lua/client/RadArcheryNockedArrow.lua). Never lootable, never in a
 --                    container. A typo here fails silently -- run tools/nocked-arrow-audit.py.
 RadArchery.BowArrows = {
-    carved  = { ammoType = "radarchery:carved_arrow",  item = "Base.CarvedArrow",        recoverChance = 20, minBonus = 0.0, maxBonus = 0.0, nockedDisplay = "Base.NockedArrowCarved" },
-    hunting = { ammoType = "radarchery:hunting_arrow", item = "Base.CarbonHuntingArrow", recoverChance = 45, minBonus = 0.3, maxBonus = 0.5, nockedDisplay = "Base.NockedArrowHunting" },
+    carved  = { ammoType = "radarchery:carved_arrow",        item = "Base.CarvedArrow",        recoverChance = 15, minBonus = 0.00, maxBonus = 0.00, nockedDisplay = "Base.NockedArrowCarved" },
+    tipped  = { ammoType = "radarchery:tipped_carved_arrow", item = "Base.TippedCarvedArrow",  recoverChance = 20, minBonus = 0.15, maxBonus = 0.25, nockedDisplay = "Base.NockedArrowCarved" },
+    hunting = { ammoType = "radarchery:hunting_arrow",       item = "Base.CarbonHuntingArrow", recoverChance = 45, minBonus = 0.30, maxBonus = 0.50, nockedDisplay = "Base.NockedArrowHunting" },
 }
+
+-- `carved` and `tipped` intentionally SHARE nockedDisplay: the two arrows use the same mesh
+-- and texture, so a second display item would be a duplicate with no visual difference. The
+-- display item is render-only and carries no per-arrow behaviour, so sharing is safe.
+--
+-- `carved` is the 0.0 baseline the bow damage tables were designed against; tipping and
+-- looting are both upgrades on top of it. Do not "rebalance" by making carved negative
+-- without also restating every bow's MinDamage/MaxDamage in the spec.
 
 -- Order the handler tries when auto-picking which arrow to bind while the bow is empty:
 -- first match found in the player's inventory wins. The LAST entry is also the fallback.
-RadArchery.BowArrowPreference = { "hunting", "carved" }
+RadArchery.BowArrowPreference = { "hunting", "tipped", "carved" }
 
 -- All bow item types (getType()) handled by RadArcheryBow.lua. ADD EVERY NEW BOW.
 RadArchery.Bows = {

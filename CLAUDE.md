@@ -15,7 +15,7 @@ existed. Their replacements sit on real meshes and are structured for cosmetic *
 variants**: one mesh per tier, one texture per color. Existing saves holding either removed item
 lose it -- accepted.
 
-They replaced the single `MakeshiftBow` on
+The carved line replaced the single `MakeshiftBow` on
 2026-08-06, along with `WoodenArrow` -> `CarvedArrow` and the AmmoType rename
 `radarchery:wooden_arrow` -> `radarchery:carved_arrow`. The carved curve trades power for
 durability: Fine outlasts the mid compound bow (~400 shots vs ~320) while staying under it on

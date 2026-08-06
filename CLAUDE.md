@@ -32,6 +32,11 @@ stayed**, because the bows and arrows borrow it — see the model note below.
   returns the raw key on a miss (`Translator.java:560-571`). The mod shipped without the file
   until 2026-08-06, so its recipes read as `MakeMakeshiftBow` in-game. Add a key for every new
   recipe.
+- **No carve recipe uses `RecipeCodeOnCreate.minorCondition`.** Its `max(ConditionMax *
+  (condPerc/100), ConditionMax/2)` floor (`RecipeCodeOnCreate.java:1061-1064`) dominates at low
+  skill and silently capped a level-1 Crude Carved Bow at 2/3 condition and a level-4 Carved Bow
+  at 3-4/5, both well under the shot counts this line is designed around. Do not add it back for
+  "vanilla flavour" — durability is the carved line's whole identity.
 - **Dynamic arrow binding:** `lua/client/RadArcheryBow.lua` binds an AmmoType to the bow from
   inventory (prefers the hunting arrow) and applies the hunting-arrow damage bonus (reset-then-apply).
 - **Nocked arrow in the off-hand:** `lua/client/RadArcheryNockedArrow.lua` puts a display-only

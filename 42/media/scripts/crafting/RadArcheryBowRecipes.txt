@@ -17,7 +17,6 @@ module Base
         time = 250,
         SkillRequired = Carving:1,
         NeedToBeLearn = false,
-        OnCreate = RecipeCodeOnCreate.minorCondition,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:10,
@@ -39,7 +38,6 @@ module Base
         time = 400,
         SkillRequired = Carving:4,
         NeedToBeLearn = false,
-        OnCreate = RecipeCodeOnCreate.minorCondition,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:40,
@@ -56,9 +54,15 @@ module Base
         }
     }
 
-    /* No minorCondition here, deliberately: a level-9 carver's bow comes out right.
-       Vanilla applies it to both bat tiers; omitting it on Fine is a considered
-       divergence so the top tier feels earned. */
+    /* None of the three tiers use RecipeCodeOnCreate.minorCondition. Its formula
+       (RecipeCodeOnCreate.java:1061-1064) is max(ConditionMax * (condPerc/100), ConditionMax/2)
+       with condPerc = clamp(Rand.Next(5 + skill*10, 10 + skill*20), 5, 100) -- the /2 floor
+       dominates at low skill, so it silently capped a level-1 Crude Carved Bow at 2/3
+       condition (~30 shots) and a level-4 Carved Bow at 3-4/5 (~90-120 shots), both well
+       under the shot counts this line is designed around. Durability is this line's whole
+       identity, so the designed numbers win over the vanilla flavour touch; it was removed
+       from Crude and Carved rather than kept as a considered divergence like this comment
+       used to describe. */
     craftRecipe CarveFineBow
     {
         time = 600,

@@ -29,7 +29,7 @@ tier is rebuilt around the real art, with color as the axis of variety.
 | Variant mechanism | One `item` + one `model` block per color | `ModelScript` holds a single `textureName` (`scripting/objects/ModelScript.java:27`); there is no texture-choice list, so one model = one color, and an item points at one model. |
 | Registry rows | Literal, one line per variant per table | `tools/archery-skill-audit.py` regex-parses these tables as literal rows (`lua_table_rows`, :297). Loop-generating them would break the drift check and hide the values it exists to verify. |
 | File layout | One script file per variant, named `<ItemID>.txt` | The audit globs `scripts/bows/*.txt` and requires each stem to be a key of `RadArchery.Bows` (:380-387), then reads that bow's fields from `BOWS_DIR/<name>.txt` (:390). A multi-item file fails it. |
-| Heavy tier art | Its own mesh, arriving later | Chosen over sharing `CompoundBow.fbx`; the Heavy is meant to read as a visibly different bow. |
+| Heavy tier art | Its own mesh, `CompoundBow_Heavy.fbx` | Chosen over sharing `CompoundBow.fbx`; the Heavy reads as a visibly different bow. Delivered 2026-08-06. |
 | Heavy tier balance | Better power/reach/accuracy, worse weight and draw speed | Keeps the normal compound bow relevant rather than pure filler. |
 | Durability ceiling | Both tiers stay under Fine Carved's ~400 shots | `RadArchery/CLAUDE.md` calls durability the carved line's whole identity. |
 | Crafting | None — both tiers are loot-only | Matches the compound bows they replace; the carved line remains the craftable ladder. |
@@ -143,7 +143,7 @@ model CompoundBowRed
 The three attachment blocks are seeded from `FineCarvedBow`'s tuned values as a starting point.
 **They are placeholders and both bows will need hand-tuning in-game** — `world` positions the
 bow on the ground, `Bip01_Prop1` positions it in the hand, `muzzle` sets where the arrow spawns.
-The Heavy's cannot be tuned at all until its mesh exists.
+The two tiers are different meshes and will almost certainly need different values.
 
 Attachment values are duplicated per color within a tier, since colors share a mesh but each
 needs its own model block. When a second color is added to a tier, copy the tuned values from
@@ -215,20 +215,27 @@ Translation files load at startup only; `/reloadlua` does not re-read them.
 
 ## Art contract
 
-On disk now:
+All six art files are on disk as of 2026-08-06:
 
-- `42/media/models_x/CompoundBow.fbx`
-- `42/media/textures/CompoundBow_Red.png`
-- `42/media/textures/Item_CompoundBow_Red.png`
+| File | Git state |
+| --- | --- |
+| `42/media/models_x/CompoundBow.fbx` | committed, locally modified |
+| `42/media/textures/CompoundBow_Red.png` | committed |
+| `42/media/textures/Item_CompoundBow_Red.png` | untracked |
+| `42/media/models_x/CompoundBow_Heavy.fbx` | untracked |
+| `42/media/textures/CompoundBow_Heavy_Red.png` | untracked |
+| `42/media/textures/Item_CompoundBow_Heavy_Red.png` | untracked |
 
-Required for the Heavy tier, to be supplied:
+All four untracked files, plus the modified `CompoundBow.fbx`, must be `git add`ed with the
+implementation.
 
-- `42/media/models_x/CompoundBow_Heavy.fbx`
-- `42/media/textures/CompoundBow_Heavy_Red.png`
-- `42/media/textures/Item_CompoundBow_Heavy_Red.png`
+`CompoundBow_Heavy_Red.png` is currently byte-identical to `CompoundBow_Red.png` — the two tiers
+share one red material atlas. It is kept as a separate file rather than pointed at
+`CompoundBow_Red` so the tiers can diverge later without a rename touching every script.
 
-`CompoundBow_Red.png` is already committed; `Item_CompoundBow_Red.png` is currently untracked and
-must be `git add`ed with the implementation.
+The stray `textures/CompoundBow_Heavy_Red.png~` editor backup should not be committed; the engine
+ignores it (`activeFileMap` keys on `.png`), but several such files are already tracked in this
+directory and the habit is worth breaking rather than extending.
 
 FBX export must use `Forward = Y Forward`, `Up = Z Up`, per the workspace rule.
 
@@ -276,27 +283,31 @@ registry tables, add two translation keys, and split the tier's loot weights to 
 | `42/media/lua/server/item/RadArcheryLoot.lua` | 4 lines out, 4 lines in |
 | `42/media/lua/shared/Translate/EN/ItemName.json` | 2 keys out, 2 in |
 | `42/media/lua/shared/Translate/EN/Tooltip.json` | 2 keys out, 2 in |
+| `42/media/models_x/CompoundBow.fbx` | modified → committed |
+| `42/media/models_x/CompoundBow_Heavy.fbx` | untracked → tracked |
 | `42/media/textures/Item_CompoundBow_Red.png` | untracked → tracked |
+| `42/media/textures/CompoundBow_Heavy_Red.png` | untracked → tracked |
+| `42/media/textures/Item_CompoundBow_Heavy_Red.png` | untracked → tracked |
 | `CLAUDE.md` | three edits above |
 
-## Shipping ahead of the art
+## Missing-art behaviour, for reference
 
-The Heavy variant's scripts ship before its mesh and textures exist. This is safe, and verified
-against the decompiled engine:
+All art now exists, so this no longer applies to the implementation — but it is the reason the
+Heavy could be specced ahead of its mesh, and it is worth keeping recorded. If a mesh or texture
+a script names is absent:
 
-- At script load, `ModelScript.checkMesh`/`checkTexture` emit
-  `no such mesh "CompoundBow_Heavy"` and `no such texture "compoundbow_heavy_red"` warnings
-  (`scripting/objects/ModelScript.java:251, 262`). Warnings only; the item still parses and
-  registers.
+- At script load, `ModelScript.checkMesh`/`checkTexture` emit `no such mesh "X"` /
+  `no such texture "x"` warnings (`scripting/objects/ModelScript.java:251, 262`). Warnings only;
+  the item still parses and registers.
 - On equip, `ModelManager.newStaticInstance` fails to load the model, logs
-  `Model not found. model:CompoundBow_Heavy tex:CompoundBow_Heavy_Red`, and returns `null`
+  `Model not found. model:X tex:Y`, and returns `null`
   (`core/skinnedmodel/ModelManager.java:1196`). `addStatic` propagates the null to
-  `chr.primaryHandModel`, which is a field the engine already nulls elsewhere.
+  `chr.primaryHandModel`, a field the engine already nulls elsewhere.
 - A missing icon file is silent — the item shows a blank inventory slot, no error.
 
-Net effect until the art lands: the Heavy Compound Bow is spawnable, equippable, and mechanically
-functional, but invisible in hand and blank in the inventory. Those three console lines are
-expected and must not be mistaken for defects.
+Net effect: an item with missing art is spawnable, equippable and mechanically functional, but
+invisible in hand and blank in the inventory. **None of those three lines should appear for the
+compound bows now.** If any does, a name in a script does not match a file on disk.
 
 ## Verification
 
@@ -311,9 +322,9 @@ Offline, no game launch:
 
 In-game, after a full restart (scripts and translations load at startup only):
 
-1. `console.txt` shows no parse errors, and exactly the two expected Heavy load-time warnings
-   above (`no such mesh` and `no such texture`). The third expected line, `Model not found`,
-   appears only when the Heavy is equipped, in step 6.
+1. `console.txt` shows no parse errors and **no** `no such mesh` / `no such texture` /
+   `Model not found` lines for either compound bow. Any of those means a script name and a
+   filename disagree.
 2. Spawn `Base.CompoundBowRed` — inventory icon renders, name reads "Red Compound Bow", tooltip
    text appears rather than the raw key `Tooltip_CompoundBowRed`.
 3. Equip it — red compound mesh renders in hand, correctly oriented. Drop it — mesh renders on
@@ -321,15 +332,17 @@ In-game, after a full restart (scripts and translations load at startup only):
 4. Nock an arrow — the off-hand display arrow appears, the arrow spawns from the `muzzle` point,
    the release sound plays, and the arrow is recoverable.
 5. Confirm Archery XP is awarded, not Aiming, on a hit.
-6. Spawn `Base.CompoundBowHeavyRed` — confirm it is blank/invisible as documented and that
-   nothing throws.
+6. Repeat steps 2–4 for `Base.CompoundBowHeavyRed`, confirming its mesh is visibly the heavy bow
+   and not the normal one — the two tiers share a texture, so the mesh is the only visual
+   difference in hand.
 
 ## Risks
 
 | Risk | Mitigation |
 | --- | --- |
-| Attachment offsets are seeded, not tuned; the bow may sit wrong in hand or on the ground | Explicit in-game tuning step; values recorded back into the script. Not fixable offline. |
-| Heavy tier untestable visually until art arrives | Its stats, registry rows and loot are still verifiable offline and in-game; only rendering is blocked. |
+| Attachment offsets are seeded from `FineCarvedBow`, not tuned; either bow may sit wrong in hand or on the ground | Explicit in-game tuning step; values recorded back into the scripts. Not fixable offline. |
+| The two tiers share a texture, so a mis-set `mesh` on either model block would render the wrong bow with no texture mismatch to give it away | Verification step 6 compares the two meshes in hand directly. |
+| `CompoundBow_Heavy.fbx` is 8.2 MB against the normal bow's 1.65 MB | Not a blocker; flagged for a later poly-count review if load time or render cost becomes a concern. |
 | Existing saves holding a `DiamondEdge320` or `HoytCarbonRX7` lose that item | Accepted — the mod is in active development and both items were placeholder-art. |
 | A future color added to only some of the three registry tables | `archery-skill-audit.py` fails on any bow script whose stem is missing from `RadArchery.Bows`, and on any scaling/Bows mismatch. |
 

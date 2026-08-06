@@ -116,8 +116,9 @@ stayed**, because the bows and arrows borrow it — see the model note below.
   threshold and fire `LevelPerk` plus the level-up sound (`:18239-18250`), so a compensating
   negative award produces a phantom Aiming level-up on every bow hit near a threshold.
   Removal is by stored reference (`RadArchery._xpWrapper`), never a boolean guard, because
-  `/reloadlua` re-runs vanilla's `XpUpdate.lua` and re-adds its listener — a guard that made
-  us skip would leave both registered and double every gun's Aiming XP. (2)
+  reloading vanilla's `XpUpdate.lua` re-adds its listener — a guard that made us skip would
+  leave both registered and double every gun's Aiming XP. (Reloading it takes
+  `/reloadlua "XpUpdate.lua"`; a bare `/reloadlua` cannot do this — see Testing below.) (2)
   `lua/client/RadArcheryAiming.lua` zeroes the bow's four `AimingPerk*` fields and folds an
   Archery-scaled bonus into `HitChance` / `CriticalChance` / `MaxRange` instead. Only those
   three Aiming effects route through per-weapon fields (`CombatManager.java:2652`,
@@ -182,8 +183,17 @@ fire sound rather than reusing `BowRelease`, and reuse the existing `model Cross
 
 ## Testing
 No build step. Symlink/copy into `ProjectZomboid/mods/`, enable, spawn via the debug spawner (`` ` ``),
-check `%USERPROFILE%\Zomboid\console.txt` for parse/Lua errors. `/reloadlua` reloads Lua (not scripts
-or translations — translations load at startup only).
+check `%USERPROFILE%\Zomboid\console.txt` for parse/Lua errors.
+
+**`/reloadlua` takes a filename and a bare `/reloadlua` is a silent no-op.** It is a server
+command declared `@CommandArgs(required = "(\\S+)")` (`commands/serverCommands/ReloadLuaCommand.java`),
+which matches one file by suffix against `LuaManager.loaded` and re-runs just that file — so use
+`/reloadlua "RadArcheryBow.lua"`. `/reloadalllua` (alias `/reloadluaall`) re-runs everything.
+Neither reloads scripts or translations; those load at startup only.
+
+**Server-side Lua does not run at the main menu.** `lua/server/` files (e.g. `RadArcheryXP.lua`)
+execute when a world loads, so their `print` output does not reach `console.txt` until you are
+in-game — expect it deep in the file, among the `WorldGen` warnings, not near the mod-load lines.
 
 `python tools/nocked-arrow-audit.py` cross-checks each `nockedDisplay` against its item and model
 blocks, the `WeaponSprite`/`StaticModel` fields, the `attachment Bip01_Prop2` block, and the

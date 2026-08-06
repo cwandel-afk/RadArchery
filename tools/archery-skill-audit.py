@@ -30,6 +30,7 @@ MEDIA = ROOT / "42" / "media"
 PERKS_FILE = MEDIA / "perks.txt"
 SANDBOX_FILE = MEDIA / "sandbox-options.txt"
 IGUI_FILE = MEDIA / "lua" / "shared" / "Translate" / "EN" / "IG_UI.json"
+SANDBOX_JSON = MEDIA / "lua" / "shared" / "Translate" / "EN" / "Sandbox.json"
 BOWS_DIR = MEDIA / "scripts" / "bows"
 REGISTRY_FILE = MEDIA / "lua" / "shared" / "RadArcheryRegistry.lua"
 
@@ -237,6 +238,18 @@ def check_sandbox(defects):
                            "and default are all present, and the option is then "
                            "dropped.".format(key))
 
+    # Registration and rendering are separate failures. Without 'page' the option still
+    # registers -- so the AddXP NPE stays closed and nothing crashes -- but
+    # ServerSettingsScreen.lua:5135 skips any custom option whose getPageName() is nil,
+    # so no slider is drawn and the miss is invisible until someone opens sandbox settings.
+    if values.get("page") != "Character":
+        defects.append("MultiplierConfig.Archery has page={!r}, expected 'Character'. "
+                       "ServerSettingsScreen.lua:5135 only adds a custom option to the "
+                       "settings UI when getPageName() is non-nil, and 'Character' is the "
+                       "vanilla page holding the XP multipliers "
+                       "(ServerSettingsScreen.lua:4966-5036)."
+                       .format(values.get("page")))
+
 
 def check_translation(defects):
     if not IGUI_FILE.exists():
@@ -254,6 +267,31 @@ def check_translation(defects):
     if not any(key.startswith("HEADER_IG_UI_EN_") for key in data):
         defects.append("{} has no 'HEADER_IG_UI_EN_<modid>' marker key; B42 merges "
                        "translation categories across mods and expects one.".format(IGUI_FILE))
+
+
+def check_sandbox_translation(defects):
+    """The sandbox slider's label.
+
+    SandboxOptions.java:1367 resolves it as Translator.getText("Sandbox_" + shortName),
+    and shortName is the segment after the dot (:1341-1342) -- "Archery". A missing key
+    renders the literal "Sandbox_Archery" in the settings screen.
+    """
+    if not SANDBOX_JSON.exists():
+        defects.append("MISSING {} -- the sandbox settings screen would label the Archery "
+                       "XP multiplier with the raw key 'Sandbox_Archery'.".format(SANDBOX_JSON))
+        return
+    try:
+        data = json.loads(SANDBOX_JSON.read_text(encoding="utf-8"))
+    except ValueError as error:
+        defects.append("{} is not valid JSON: {}".format(SANDBOX_JSON, error))
+        return
+
+    if "Sandbox_Archery" not in data:
+        defects.append("{} has no 'Sandbox_Archery' key.".format(SANDBOX_JSON))
+    if not any(key.startswith("HEADER_Sandbox_EN_") for key in data):
+        defects.append("{} has no 'HEADER_Sandbox_EN_<modid>' marker key; B42 merges "
+                       "translation categories across mods and expects one."
+                       .format(SANDBOX_JSON))
 
 
 def lua_table_rows(text, table_name):
@@ -373,6 +411,7 @@ def main():
     check_perks(defects)
     check_sandbox(defects)
     check_translation(defects)
+    check_sandbox_translation(defects)
     check_scaling(defects)
 
     for defect in defects:

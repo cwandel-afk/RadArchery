@@ -154,7 +154,15 @@ stayed**, because the bows and arrows borrow it — see the model note below.
   expected, not a bug to fix. **`42/media/sandbox-options.txt` is load-bearing:** `AddXP`
   dereferences `getOptionByName("MultiplierConfig." + perk)` with no null check
   (`IsoGameCharacter.java:18212`), so without a `MultiplierConfig.Archery` option every
-  Archery XP award NPEs on a game with the global XP multiplier toggle off. Custom perks also
+  Archery XP award NPEs on a game with the global XP multiplier toggle off. That option's
+  **`page = Character` is separately load-bearing, for the UI rather than the crash**:
+  `ServerSettingsScreen.lua:5135` adds a custom option to the settings screen only when
+  `getPageName()` is non-nil, so a page-less option registers fine — NPE closed, nothing
+  crashes — while rendering no slider at all. `Character` is the vanilla page holding the XP
+  multipliers (`:4966-5036`), and custom options append, so Archery lands after Glassmaking.
+  Its label resolves through `Translator.getText("Sandbox_" + shortName)`
+  (`SandboxOptions.java:1367`) where `shortName` is the segment after the dot (`:1341-1342`),
+  hence `Sandbox_Archery` in `Translate/EN/Sandbox.json`. Custom perks also
   always train at 0.25× — `AddXP` applies that to any perk absent from the character's
   XP-boost map (`:18169`), which only professions populate (`SurvivorDesc.java:151`) — the
   same rate Aiming trains at for a character with no firearm profession. **Interaction with the
@@ -183,8 +191,9 @@ mesh/texture files on disk.
 
 `python tools/archery-skill-audit.py` checks the Archery data files offline: `perks.txt`
 parses with all ten XP levels and `parent = Firearm`, `sandbox-options.txt` declares
-`MultiplierConfig.Archery`, and `IG_UI.json` has `IGUI_perks_Archery`. Every one of those
-failures is silent at runtime. Note `perks.txt`, `sandbox-options.txt` and `IG_UI.json` load
+`MultiplierConfig.Archery` with `page = Character`, `IG_UI.json` has `IGUI_perks_Archery`, and
+`Sandbox.json` has `Sandbox_Archery`. Every one of those failures is silent at runtime. Note
+`perks.txt`, `sandbox-options.txt` and the translation JSONs load
 at startup only — `/reloadlua` does not re-read them. It also fails on any drift between
 RadArchery.BowArcheryScaling and the bow scripts' HitChance / CriticalChance / MaxRange /
 AimingPerk* fields.

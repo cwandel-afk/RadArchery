@@ -15,7 +15,21 @@ VERSION = 1,
 
    SandboxOptions.newCustomOption (:1115-1122) uses the block id verbatim as the option
    name, so declaring it here closes the hole -- and gives players the same per-skill XP
-   slider every vanilla skill has. Shape copied from MultiplierConfig.Fitness (:1787). */
+   slider every vanilla skill has. Shape copied from MultiplierConfig.Fitness (:1787).
+
+   'page' IS LOAD-BEARING for the UI and must not be dropped. ServerSettingsScreen.lua:5135
+   adds a custom option to the settings screen only when
+   `option:isCustom() and option:getPageName() ~= nil` -- with no page the option still
+   registers (so the NPE above stays closed) but renders nowhere, which is exactly what
+   shipping it page-less did. "Character" is the vanilla page that hosts the XP multipliers
+   (ServerSettingsScreen.lua:4966); its settings list ends with MultiplierConfig.Glassmaking
+   (:5036), and custom options are appended, so Archery lands directly after it.
+
+   The row's label comes from Translator.getText("Sandbox_" + shortName) (SandboxOptions.java
+   :1367), and shortName is the part after the dot (:1341-1342) -- so the key is
+   "Sandbox_Archery", supplied by media/lua/shared/Translate/EN/Sandbox.json. Without it the
+   UI renders the raw key. No 'translation' field is needed here: it would only override that
+   shortName, which is already "Archery". */
 
 option MultiplierConfig.Archery
 {
@@ -23,4 +37,5 @@ option MultiplierConfig.Archery
     min     = 0,
     max     = 1000,
     default = 1,
+    page    = Character,
 }

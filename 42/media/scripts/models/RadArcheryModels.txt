@@ -7,9 +7,12 @@ module Base
        update, but the bows and arrows borrow its art, so the model blocks were moved here
        rather than deleted with the items:
 
-         model Crossbow      <- StaticModel / WorldStaticModel on DiamondEdge320 and
-                                HoytCarbonRX7, whose own model blocks also use
-                                mesh = Crossbow, texture = Crossbow.
+         model Crossbow      <- NO LONGER REFERENCED BY ANY ITEM. Its last consumers,
+                                DiamondEdge320 and HoytCarbonRX7, were removed on
+                                2026-08-06 when the compound bows moved to their own
+                                meshes. The block is kept solely for the crossbow's
+                                return; do not delete it as "dead", and do not
+                                redefine it in the crossbow's own script.
          model CrossbowBolt  <- WorldStaticModel on CarbonHuntingArrow, whose model block
                                 also uses mesh = CrossbowBolt, texture = CrossbowBolt.
 

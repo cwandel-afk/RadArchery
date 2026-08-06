@@ -6,7 +6,16 @@ No dependency on RadGunMod. Item IDs stay in `module Base`.
 ## Contents
 Five bows, three arrows, two arrow-only quivers. Three of the bows are the **carved line** --
 Crude Carved Bow, Carved Bow, Fine Carved Bow -- crafted with the vanilla **Carving** skill at
-levels 1 / 4 / 9 and craft-only, in no loot table. They replaced the single `MakeshiftBow` on
+levels 1 / 4 / 9 and craft-only, in no loot table. The other two are the **compound line** --
+Red Compound Bow and Red Heavy Compound Bow -- loot-only, and the only lootable bows.
+
+**The compound line was rebuilt on 2026-08-06.** `DiamondEdge320` and `HoytCarbonRX7` were
+removed entirely; they were stat blocks wearing the crossbow's art because no compound-bow mesh
+existed. Their replacements sit on real meshes and are structured for cosmetic **color
+variants**: one mesh per tier, one texture per color. Existing saves holding either removed item
+lose it -- accepted.
+
+They replaced the single `MakeshiftBow` on
 2026-08-06, along with `WoodenArrow` -> `CarvedArrow` and the AmmoType rename
 `radarchery:wooden_arrow` -> `radarchery:carved_arrow`. The carved curve trades power for
 durability: Fine outlasts the mid compound bow (~400 shots vs ~320) while staying under it on
@@ -79,15 +88,31 @@ stayed**, because the bows and arrows borrow it — see the model note below.
   handlers force `WeaponReloadType = bownock`, which selects `AnimSets/player/actions/LoadBow.xml`
   and `UnloadBow.xml` (the unload plays the reload clip reversed via `m_AnimReverse`).
 - **Shared art keeps crossbow names:** `model Crossbow` and `model CrossbowBolt` live in
-  `scripts/models/RadArcheryModels.txt`, moved there when the crossbow items were deleted. The two
-  compound bows use `model Crossbow` and the `Item_Crossbow` icon; `CarbonHuntingArrow` uses
-  `model CrossbowBolt` and both arrows use the `Item_CrossbowBolt` icon. They are art identifiers
-  now, not evidence a crossbow exists. When the crossbow returns, reuse those blocks — redefining
-  them in its own script would collide. The three carved bows are the exception: they carry their
-  own meshes (`CarvedBow_Crude` / `CarvedBow` / `CarvedBow_Fine`) and, since 2026-08-06, their own
-  icons. `Icon = X` resolves to `textures/Item_X.png`, so `Icon = CarvedBow_Crude` reads
-  `Item_CarvedBow_Crude.png` — the `Item_` prefix belongs to the filename only and must never
-  appear in the field. A missing icon file is silent: the item shows a blank slot, no error.
+  `scripts/models/RadArcheryModels.txt`, moved there when the crossbow items were deleted.
+  `model Crossbow` is no longer referenced by any item as of 2026-08-06 -- the two compound bows
+  that used it were removed -- and is kept only for the crossbow's return. `model CrossbowBolt`
+  is still live: `CarbonHuntingArrow` uses it, and both arrows use the `Item_CrossbowBolt` icon.
+  They are art identifiers now, not evidence a crossbow exists. When the crossbow returns, reuse
+  those blocks — redefining them in its own script would collide. The three carved bows are the
+  exception: they carry their own meshes (`CarvedBow_Crude` / `CarvedBow` / `CarvedBow_Fine`) and,
+  since 2026-08-06, their own icons. `Icon = X` resolves to `textures/Item_X.png`, so
+  `Icon = CarvedBow_Crude` reads `Item_CarvedBow_Crude.png` — the `Item_` prefix belongs to the
+  filename only and must never appear in the field. A missing icon file is silent: the item shows
+  a blank slot, no error.
+- **Compound bow color variants are separate items, one script file each.** `ModelScript` holds a
+  single `textureName` (`scripting/objects/ModelScript.java:27`) -- there is no texture-choice
+  list -- so one color means one `model` block, and one `model` block means one `item`. Colors
+  within a tier share a mesh and differ only by texture, and are mechanically identical;
+  **`tools/archery-skill-audit.py` requires each bow's script file to be named `<ItemID>.txt`**
+  (it globs `scripts/bows/*.txt` and fails on any stem missing from `RadArchery.Bows`, :380-387),
+  so never put two bow items in one file. Naming: item `CompoundBow[Heavy]<Color>`, mesh
+  `CompoundBow[_Heavy]`, texture `CompoundBow[_Heavy]_<Color>`, icon field the same as the
+  texture, display name "`<Color>` \[Heavy\] Compound Bow". **Adding a color:** drop the two
+  PNGs, copy the tier's existing script file and change the item name, display name, tooltip key,
+  icon and texture, add one row to each of `RadArchery.Bows` / `BowReloadAnim` /
+  `BowArcheryScaling`, add the two translation keys, and **split the tier's existing loot weights
+  between the colors** rather than giving each the full weight. Copy the tuned attachment offsets
+  from the tier's existing variant; do not re-derive them.
 - **Bow node names shadow vanilla:** every bow node under `AnimSets/player/` (idle, walk, run,
   sprint, the four sneak states, both strafe nodes, aim, aim-strafe and both fire nodes) sets
   `<m_Name>` to the **exact** vanilla node name it shadows — `IdleRifle`, `walkrifle`, `runRifle`,

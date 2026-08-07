@@ -35,22 +35,46 @@ RadArchery.BowArrowPreference = { "hunting", "tipped", "carved" }
 
 -- All bow item types (getType()) handled by RadArcheryBow.lua. ADD EVERY NEW BOW.
 RadArchery.Bows = {
-    CrudeCarvedBow      = true,
-    CarvedBow           = true,
-    FineCarvedBow       = true,
-    CompoundBowRed      = true,
-    CompoundBowHeavyRed = true,
+    CrudeCarvedBow         = true,
+    CarvedBow              = true,
+    FineCarvedBow          = true,
+    CompoundBowRed         = true,
+    CompoundBowBlue        = true,
+    CompoundBowGreen       = true,
+    CompoundBowTan         = true,
+    CompoundBowWhite       = true,
+    CompoundBowBlack       = true,
+    CompoundBowYellow      = true,
+    CompoundBowHeavyRed    = true,
+    CompoundBowHeavyBlue   = true,
+    CompoundBowHeavyGreen  = true,
+    CompoundBowHeavyTan    = true,
+    CompoundBowHeavyWhite  = true,
+    CompoundBowHeavyBlack  = true,
+    CompoundBowHeavyYellow = true,
 }
 
 -- Bow reload animation redirect: bow item type -> the "WeaponReloadType" anim-variable
 -- value RadArcheryBowReload.lua forces during reload ("bownock" -> LoadBow.xml). Bows keep
 -- WeaponReloadType = handgun on their item script; this parallel table adds the nock anim.
 RadArchery.BowReloadAnim = {
-    CrudeCarvedBow      = "bownock",
-    CarvedBow           = "bownock",
-    FineCarvedBow       = "bownock",
-    CompoundBowRed      = "bownock",
-    CompoundBowHeavyRed = "bownock",
+    CrudeCarvedBow         = "bownock",
+    CarvedBow              = "bownock",
+    FineCarvedBow          = "bownock",
+    CompoundBowRed         = "bownock",
+    CompoundBowBlue        = "bownock",
+    CompoundBowGreen       = "bownock",
+    CompoundBowTan         = "bownock",
+    CompoundBowWhite       = "bownock",
+    CompoundBowBlack       = "bownock",
+    CompoundBowYellow      = "bownock",
+    CompoundBowHeavyRed    = "bownock",
+    CompoundBowHeavyBlue   = "bownock",
+    CompoundBowHeavyGreen  = "bownock",
+    CompoundBowHeavyTan    = "bownock",
+    CompoundBowHeavyWhite  = "bownock",
+    CompoundBowHeavyBlack  = "bownock",
+    CompoundBowHeavyYellow = "bownock",
 }
 
 -- Archery-skill accuracy scaling, one row per bow.
@@ -69,10 +93,28 @@ RadArchery.BowReloadAnim = {
 --
 -- Drift here is silent. ALWAYS run `python tools/archery-skill-audit.py` after editing
 -- either this table or a bow script. ADD EVERY NEW BOW.
+-- Every color variant within a tier is mechanically identical -- the colors differ only by
+-- texture -- so all seven normal rows carry one set of numbers and all seven heavy rows
+-- another. Change a tier's balance in ALL of that tier's rows and in ALL of its scripts, or
+-- the audit will fail on the ones you missed.
 RadArchery.BowArcheryScaling = {
-    CrudeCarvedBow      = { hitChance = 26, hitChancePerLevel = 4, crit = 18, critPerLevel = 6, maxRange = 15.0, rangePerLevel = 1 },
-    CarvedBow           = { hitChance = 34, hitChancePerLevel = 4, crit = 24, critPerLevel = 6, maxRange = 18.0, rangePerLevel = 1 },
-    FineCarvedBow       = { hitChance = 40, hitChancePerLevel = 5, crit = 28, critPerLevel = 8, maxRange = 19.0, rangePerLevel = 1 },
-    CompoundBowRed      = { hitChance = 50, hitChancePerLevel = 5, crit = 38, critPerLevel = 8, maxRange = 23.0, rangePerLevel = 1 },
-    CompoundBowHeavyRed = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
+    CrudeCarvedBow         = { hitChance = 26, hitChancePerLevel = 4, crit = 18, critPerLevel = 6, maxRange = 15.0, rangePerLevel = 1 },
+    CarvedBow              = { hitChance = 34, hitChancePerLevel = 4, crit = 24, critPerLevel = 6, maxRange = 18.0, rangePerLevel = 1 },
+    FineCarvedBow          = { hitChance = 40, hitChancePerLevel = 5, crit = 28, critPerLevel = 8, maxRange = 19.0, rangePerLevel = 1 },
+
+    CompoundBowRed         = { hitChance = 50, hitChancePerLevel = 5, crit = 38, critPerLevel = 8, maxRange = 23.0, rangePerLevel = 1 },
+    CompoundBowBlue        = { hitChance = 50, hitChancePerLevel = 5, crit = 38, critPerLevel = 8, maxRange = 23.0, rangePerLevel = 1 },
+    CompoundBowGreen       = { hitChance = 50, hitChancePerLevel = 5, crit = 38, critPerLevel = 8, maxRange = 23.0, rangePerLevel = 1 },
+    CompoundBowTan         = { hitChance = 50, hitChancePerLevel = 5, crit = 38, critPerLevel = 8, maxRange = 23.0, rangePerLevel = 1 },
+    CompoundBowWhite       = { hitChance = 50, hitChancePerLevel = 5, crit = 38, critPerLevel = 8, maxRange = 23.0, rangePerLevel = 1 },
+    CompoundBowBlack       = { hitChance = 50, hitChancePerLevel = 5, crit = 38, critPerLevel = 8, maxRange = 23.0, rangePerLevel = 1 },
+    CompoundBowYellow      = { hitChance = 50, hitChancePerLevel = 5, crit = 38, critPerLevel = 8, maxRange = 23.0, rangePerLevel = 1 },
+
+    CompoundBowHeavyRed    = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
+    CompoundBowHeavyBlue   = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
+    CompoundBowHeavyGreen  = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
+    CompoundBowHeavyTan    = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
+    CompoundBowHeavyWhite  = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
+    CompoundBowHeavyBlack  = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
+    CompoundBowHeavyYellow = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
 }

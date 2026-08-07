@@ -1,0 +1,93 @@
+module Base
+{
+	item CompoundBowTan
+    {
+        DisplayCategory  = Weapon,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Tan Compound Bow,
+        Icon             = CompoundBow_Tan,
+        WeaponSprite     = CompoundBowTan,
+        StaticModel      = CompoundBowTan,
+        WorldStaticModel = CompoundBowTan,
+        Tooltip          = Tooltip_CompoundBow,
+        Weight           = 2.1,
+
+        AmmoType         = radarchery:carved_arrow,
+        MaxAmmo          = 1,
+        ClipSize         = 1,
+        HaveChamber      = FALSE,
+        ManuallyRemoveSpentRounds = FALSE,
+        InsertAllBulletsReload = FALSE,
+
+        MinDamage        = 1.25,
+        MaxDamage        = 1.9,
+        MinRange         = 0.61,
+        MaxRange         = 23.0,
+        CritDmgMultiplier = 4.0,
+
+        SoundRadius      = 9,
+        SoundVolume      = 7,
+        SoundGain        = 0.6,
+        NPCSoundBoost    = 1.0,
+
+        FireMode              = Single,
+        FireModePossibilities = Single,
+
+        ReloadTime       = 22,
+        AimingTime       = 30,
+        RecoilDelay      = 19,
+
+        HitChance        = 50,
+        CriticalChance   = 38,
+        MinAngle         = 0.93,
+        KnockdownMod     = 3,
+        AimingPerkCritModifier = 8,
+        AimingPerkHitChanceModifier = 5,
+        AimingPerkMinAngleModifier = 0.05,
+        AimingPerkRangeModifier = 1,
+
+        JamGunChance     = 0,
+        ConditionLowerChanceOneIn = 45,
+        ConditionMax     = 8,
+
+        Tags             = Firearm,
+        IsAimedFirearm   = TRUE,
+        ProjectileCount  = 1,
+        MultipleHitConditionAffected = FALSE,
+        Ranged           = TRUE,
+        SubCategory      = Firearm,
+        SwingAnim        = Rifle,
+        WeaponReloadType = handgun,
+        RequiresEquippedBothHands = TRUE,
+        TwoHandWeapon    = TRUE,
+
+        SwingSound       = null,
+        HitSound         = BulletImpact,
+        ImpactSound      = null,
+    }
+	model CompoundBowTan
+    {
+        mesh    = CompoundBow,
+        texture = CompoundBow_Tan,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0219 -0.0190 0.0000,
+            rotate = 0.0000 -0.0000 90.0000,
+        }
+
+        attachment muzzle
+        {
+            offset = -0.0263 0.0507 0.3505,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0099 0.0230,
+            rotate = 90.0000 0.0000 -180.0000,
+        }
+    }
+}

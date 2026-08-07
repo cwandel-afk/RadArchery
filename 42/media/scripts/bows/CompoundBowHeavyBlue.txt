@@ -1,0 +1,93 @@
+module Base
+{
+	item CompoundBowHeavyBlue
+    {
+        DisplayCategory  = Weapon,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Blue Heavy Compound Bow,
+        Icon             = CompoundBow_Heavy_Blue,
+        WeaponSprite     = CompoundBowHeavyBlue,
+        StaticModel      = CompoundBowHeavyBlue,
+        WorldStaticModel = CompoundBowHeavyBlue,
+        Tooltip          = Tooltip_CompoundBowHeavy,
+        Weight           = 2.5,
+
+        AmmoType         = radarchery:carved_arrow,
+        MaxAmmo          = 1,
+        ClipSize         = 1,
+        HaveChamber      = FALSE,
+        ManuallyRemoveSpentRounds = FALSE,
+        InsertAllBulletsReload = FALSE,
+
+        MinDamage        = 1.45,
+        MaxDamage        = 2.2,
+        MinRange         = 0.61,
+        MaxRange         = 26.0,
+        CritDmgMultiplier = 4.0,
+
+        SoundRadius      = 10,
+        SoundVolume      = 7,
+        SoundGain        = 0.6,
+        NPCSoundBoost    = 1.0,
+
+        FireMode              = Single,
+        FireModePossibilities = Single,
+
+        ReloadTime       = 24,
+        AimingTime       = 32,
+        RecoilDelay      = 18,
+
+        HitChance        = 55,
+        CriticalChance   = 42,
+        MinAngle         = 0.95,
+        KnockdownMod     = 3,
+        AimingPerkCritModifier = 8,
+        AimingPerkHitChanceModifier = 5,
+        AimingPerkMinAngleModifier = 0.05,
+        AimingPerkRangeModifier = 1,
+
+        JamGunChance     = 0,
+        ConditionLowerChanceOneIn = 42,
+        ConditionMax     = 9,
+
+        Tags             = Firearm,
+        IsAimedFirearm   = TRUE,
+        ProjectileCount  = 1,
+        MultipleHitConditionAffected = FALSE,
+        Ranged           = TRUE,
+        SubCategory      = Firearm,
+        SwingAnim        = Rifle,
+        WeaponReloadType = handgun,
+        RequiresEquippedBothHands = TRUE,
+        TwoHandWeapon    = TRUE,
+
+        SwingSound       = null,
+        HitSound         = BulletImpact,
+        ImpactSound      = null,
+    }
+	model CompoundBowHeavyBlue
+    {
+        mesh    = CompoundBow_Heavy,
+        texture = CompoundBow_Heavy_Blue,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0219 -0.0190 0.0000,
+            rotate = 0.0000 -0.0000 90.0000,
+        }
+
+        attachment muzzle
+        {
+            offset = -0.0263 0.0507 0.3505,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0099 0.0230,
+            rotate = 90.0000 0.0000 -180.0000,
+        }
+    }
+}

@@ -8,7 +8,9 @@ arrows and a full set of custom animations. No dependency on any other mod.
 
 ## Contents
 - **Bows:** Crude Carved Bow, Carved Bow, Fine Carved Bow (carved with the Carving skill at
-  levels 1 / 4 / 9), Red Compound Bow (loot, mid), Red Heavy Compound Bow (loot, high)
+  levels 1 / 4 / 9), Compound Bow (loot, mid), Heavy Compound Bow (loot, high). Both compound
+  bows come in seven colours — red, blue, green, tan, white, black and yellow — which look
+  different but shoot identically.
 - **Arrows:** Carved Arrow (carved, Carving 1, twigs only), Tipped Carved Arrow (carved, Carving 1,
   adds scrap metal for more damage), Carbon Hunting Arrow (loot, biggest damage bonus)
 - **Quivers:** Makeshift Quiver (craftable), Hunting Quiver (loot) — worn on the fannypack back slot

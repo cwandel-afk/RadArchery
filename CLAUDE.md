@@ -4,10 +4,17 @@ Standalone Build 42 archery mod (id: `RadArchery`), extracted from RadGunMod on 
 No dependency on RadGunMod. Item IDs stay in `module Base`.
 
 ## Contents
-Five bows, three arrows, two arrow-only quivers. Three of the bows are the **carved line** --
-Crude Carved Bow, Carved Bow, Fine Carved Bow -- crafted with the vanilla **Carving** skill at
-levels 1 / 4 / 9 and craft-only, in no loot table. The other two are the **compound line** --
-Red Compound Bow and Red Heavy Compound Bow -- loot-only, and the only lootable bows.
+**Seventeen bow items, but only five distinct bows** -- the two compound tiers each ship in seven
+colors. Plus three arrows and two arrow-only quivers.
+
+Three bows are the **carved line** -- Crude Carved Bow, Carved Bow, Fine Carved Bow -- crafted
+with the vanilla **Carving** skill at levels 1 / 4 / 9 and craft-only, in no loot table. The other
+two are the **compound line** -- Compound Bow and Heavy Compound Bow -- loot-only, and the only
+lootable bows. Each compound tier exists in Red, Blue, Green, Tan, White, Black and Yellow
+(`CompoundBow<Color>` and `CompoundBowHeavy<Color>`, added 2026-08-07). **The colors are purely
+cosmetic** -- every color within a tier is mechanically identical, sharing one mesh and differing
+only by texture. When rebalancing a tier, change every one of its seven scripts and seven registry
+rows together; the audit fails on any you miss.
 
 **The compound line was rebuilt on 2026-08-06.** `DiamondEdge320` and `HoytCarbonRX7` were
 removed entirely; they were stat blocks wearing the crossbow's art because no compound-bow mesh
@@ -107,12 +114,27 @@ stayed**, because the bows and arrows borrow it — see the model note below.
   (it globs `scripts/bows/*.txt` and fails on any stem missing from `RadArchery.Bows`, :380-387),
   so never put two bow items in one file. Naming: item `CompoundBow[Heavy]<Color>`, mesh
   `CompoundBow[_Heavy]`, texture `CompoundBow[_Heavy]_<Color>`, icon field the same as the
-  texture, display name "`<Color>` \[Heavy\] Compound Bow". **Adding a color:** drop the two
-  PNGs, copy the tier's existing script file and change the item name, display name, tooltip key,
-  icon and texture, add one row to each of `RadArchery.Bows` / `BowReloadAnim` /
-  `BowArcheryScaling`, add the two translation keys, and **split the tier's existing loot weights
-  between the colors** rather than giving each the full weight. Copy the tuned attachment offsets
-  from the tier's existing variant; do not re-derive them.
+  texture, display name "`<Color>` \[Heavy\] Compound Bow". Seven colors ship per tier: Red,
+  Blue, Green, Tan, White, Black, Yellow. **Adding a color:** drop the two PNGs, copy the tier's
+  existing script file and change the item name, display name, icon and texture, add one row to
+  each of `RadArchery.Bows` / `BowReloadAnim` / `BowArcheryScaling`, add ONE translation key
+  (`ItemName_Base.<ItemID>`), and add ONE loot line. Copy the tuned attachment offsets from the
+  tier's existing variant; do not re-derive them.
+  - **Tooltips are shared per tier, not per item.** All seven normal colors set
+    `Tooltip = Tooltip_CompoundBow` and all seven heavy colors `Tooltip = Tooltip_CompoundBowHeavy`.
+    The engine only requires the field to match *some* key in `Tooltip.json` — the key need not be
+    named after the item — and the colors are mechanically identical, so per-color tooltips would
+    be fourteen copies of two sentences waiting to drift. Do not "fix" this to match the
+    `Tooltip_<ItemName>` convention the other items use.
+  - **Loot weights cannot be split between colors — put each color in ONE list instead.** A weight
+    is an integer with a floor of 1: `ItemPickerJava.java:437` reads `weightChance` via
+    `rawgetInt` (so `2/7` truncates to `0`) and `:764` clamps anything `<= 0` back up to `1`. Every
+    color therefore costs a whole weight point, and the only lever left is *which* list it appears
+    in. Each color is in exactly one of `PawnShopGuns` (Red, Green, Tan, Black) or `GunStoreCases`
+    (Blue, White, Yellow); adding a color to both doubles it against every other color and inflates
+    the tier. Normal stays weight 2 and heavy weight 1, which preserves the 2:1 ratio making the
+    heavy bow the rarer find. An earlier version of this file told you to split the weights — that
+    advice was impossible to follow and has been removed.
 - **Bow node names shadow vanilla:** every bow node under `AnimSets/player/` (idle, walk, run,
   sprint, the four sneak states, both strafe nodes, aim, aim-strafe and both fire nodes) sets
   `<m_Name>` to the **exact** vanilla node name it shadows — `IdleRifle`, `walkrifle`, `runRifle`,

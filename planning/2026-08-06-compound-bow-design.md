@@ -1,7 +1,7 @@
 # Compound Bow — design
 
 Date: 2026-08-06
-Status: approved, not yet implemented
+Status: implemented — scripted 2026-08-06, tuned in-game and merged 2026-08-07
 
 ## Summary
 

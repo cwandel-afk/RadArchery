@@ -72,14 +72,10 @@ module Base
         texture = CompoundBow_Heavy_Red,
         scale   = 0.01,
 
-        /* Seeded from FineCarvedBow's tuned values -- these are PLACEHOLDERS for a different
-           mesh and are expected to be wrong. The heavy mesh differs from CompoundBow, so these
-           will need DIFFERENT values from CompoundBowRed's. Tune in-game. */
-
         attachment world
         {
-            offset = 0.1000 0.0087 0.0448,
-            rotate = -100.9539 0.0001 0.0000,
+            offset = 0.0219 -0.0190 0.0000,
+            rotate = 0.0000 -0.0000 90.0000,
         }
 
         attachment muzzle
@@ -91,7 +87,7 @@ module Base
         attachment Bip01_Prop1
         {
             offset = 0.0000 0.0099 0.0230,
-            rotate = -90.3748 0.0000 0.0000,
+            rotate = 90.0000 0.0000 -180.0000,
         }
     }
 }

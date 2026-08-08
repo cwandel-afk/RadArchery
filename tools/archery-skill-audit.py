@@ -264,6 +264,26 @@ def check_translation(defects):
 
     if "IGUI_perks_Archery" not in data:
         defects.append("{} has no 'IGUI_perks_Archery' key.".format(IGUI_FILE))
+
+    # The skill-bar tooltip is a SECOND key, and it is not optional the way the
+    # per-level ones are. ISSkillProgressBar:updateTooltip appends
+    # getText("IGUI_perks_" .. perk:getName() .. "_Description") unconditionally
+    # (ISSkillProgressBar.lua:78) -- getText, not getTextOrNull, so a missing key
+    # renders the literal key string in the character screen. The optional
+    # per-level lines on the next line DO use getTextOrNull, so
+    # "..._Description1".."10" may be absent without harm.
+    #
+    # Note the key is built from getName(), not from the perk's `translation`
+    # field: AddPerk sets name = Translator.getText("IGUI_perks_" + translation)
+    # (PerkFactory.java:78, :237-239), i.e. the already-TRANSLATED display name.
+    # It only lands on "IGUI_perks_Archery_Description" because IGUI_perks_Archery
+    # is "Archery" in EN. A localisation that renames the skill must add a
+    # description key spelled with the translated name.
+    if "IGUI_perks_Archery_Description" not in data:
+        defects.append("{} has no 'IGUI_perks_Archery_Description' key -- hovering the "
+                       "Archery skill bar would show the raw string "
+                       "'IGUI_perks_Archery_Description' (ISSkillProgressBar.lua:78 uses "
+                       "getText, which falls back to the key).".format(IGUI_FILE))
     if not any(key.startswith("HEADER_IG_UI_EN_") for key in data):
         defects.append("{} has no 'HEADER_IG_UI_EN_<modid>' marker key; B42 merges "
                        "translation categories across mods and expects one.".format(IGUI_FILE))

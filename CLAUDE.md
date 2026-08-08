@@ -381,8 +381,11 @@ defect class is still detected. See **Loot distribution** above.
 
 `python tools/archery-skill-audit.py` checks the Archery data files offline: `perks.txt`
 parses with all ten XP levels and `parent = Firearm`, `sandbox-options.txt` declares
-`MultiplierConfig.Archery` with `page = Character`, `IG_UI.json` has `IGUI_perks_Archery`, and
-`Sandbox.json` has `Sandbox_Archery`. Every one of those failures is silent at runtime. Note
+`MultiplierConfig.Archery` with `page = Character`, `IG_UI.json` has both `IGUI_perks_Archery`
+(the skill's name in the panel) and `IGUI_perks_Archery_Description` (its hover tooltip —
+`ISSkillProgressBar.lua:78` appends it with `getText`, so a missing key prints the raw key;
+the optional per-level `..._Description1`..`10` lines use `getTextOrNull` and may be absent),
+and `Sandbox.json` has `Sandbox_Archery`. Every one of those failures is silent at runtime. Note
 `perks.txt`, `sandbox-options.txt` and the translation JSONs load
 at startup only — `/reloadlua` does not re-read them. It also fails on any drift between
 RadArchery.BowArcheryScaling and the bow scripts' HitChance / CriticalChance / MaxRange /

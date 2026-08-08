@@ -32,7 +32,7 @@ VAN = Path(r'D:/SteamLibrary/steamapps/common/ProjectZomboid/media/AnimSets/play
 
 # Nodes that are mod-only by design (selected by a WeaponReloadType condition,
 # never reached by a transition target), so they must NOT shadow a vanilla name.
-MOD_ONLY = {'LoadBow', 'UnloadBow', 'LoadCrossbow', 'UnloadCrossbow'}
+MOD_ONLY = {'LoadBow', 'UnloadBow'}
 
 problems, notes = [], []
 
@@ -108,7 +108,6 @@ for path in sorted(SETS.rglob('*.xml')):
             problems.append("%s: x_extends %s, which the mod does NOT ship -- resolves "
                             "against the mod folder, so this node never loads" % (rel, ext))
 
-    is_crossbow = 'Crossbow' in name
     if name in MOD_ONLY:
         if name in van_names.get(state, set()):
             problems.append("%s: mod-only node '%s' collides with a vanilla name" % (rel, name))
@@ -118,9 +117,9 @@ for path in sorted(SETS.rglob('*.xml')):
                             "transitions target node names, so it is unreachable" % (rel, name, state))
         if pri != '10':
             problems.append("%s: m_Priority is %s, expected 10 (must outrank the vanilla node it shadows)" % (rel, pri))
-        if 'bow' not in gates and not is_crossbow:
+        if 'bow' not in gates:
             problems.append("%s: missing RadArcheryRangedType==bow gate -- would hijack non-bow firearms" % rel)
-        if 'weapon' not in gates and not is_crossbow:
+        if 'weapon' not in gates:
             problems.append("%s: missing Weapon==firearm gate" % rel)
 
     # blend-space integrity

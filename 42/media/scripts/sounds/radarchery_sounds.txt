@@ -10,10 +10,7 @@ module Base
        at the moment of firing. The bows deliberately set SwingSound = null on their item
        scripts and route the sound through Lua instead, because the engine fires SwingSound
        through the emitter path that does not resolve custom file= clips.
-
-       The CrossbowFire event was removed with the crossbow on 2026-08-03. Its .ogg never
-       existed, so nothing is lost; define it again alongside the item, and give it its own
-       clip rather than pointing it at BowReleaseSound.ogg. */
+*/
     sound BowRelease
     {
         category = Item,

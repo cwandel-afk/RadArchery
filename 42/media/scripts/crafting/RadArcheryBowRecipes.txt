@@ -130,20 +130,4 @@ module Base
             item 5 Base.TippedCarvedArrow,
         }
     }
-
-    craftRecipe MakeMakeshiftQuiver
-    {
-        time = 200,
-        category = Weaponry,
-        inputs
-        {
-            item 3 [Base.LeatherStrips] mode:destroy,
-            item 1 [Base.Thread] mode:destroy,
-            item 1 [Base.Needle] mode:keep flags[MayDegradeLight],
-        }
-        outputs
-        {
-            item 1 Base.MakeshiftQuiver,
-        }
-    }
 }

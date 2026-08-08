@@ -1,0 +1,378 @@
+-- Loot self-audit — a development tool, inert in normal play.
+--
+-- Walking into a hunting cabin and not finding a bow proves nothing: container loot is
+-- random, so absence is only evidence after dozens of containers. This reads the live
+-- distribution tables back instead, which turns "did the loot land where I intended" into
+-- a deterministic check that runs in one second.
+--
+-- Two ways to run it:
+--   1. Set RadArchery.Debug = true in lua/shared/RadArcheryRegistry.lua. The audit then
+--      runs automatically on world init and writes to console.txt.
+--   2. Call RadArchery.auditLoot() from the in-game Lua console at any time. This works
+--      regardless of the Debug flag and needs no restart.
+--
+-- Read the results with:
+--   Get-Content "$env:USERPROFILE\Zomboid\console.txt" -Wait -Tail 200 | Select-String "RadArchery"
+
+require 'Items/ProceduralDistributions'
+require 'Items/Distributions'
+
+RadArchery = RadArchery or {}
+
+-- ---------------------------------------------------------------------------
+-- Expectations. Deliberately written out here rather than imported from
+-- RadArcheryLoot.lua — a check that reads its expectations from the code under test
+-- passes no matter what that code does.
+-- ---------------------------------------------------------------------------
+
+-- Craft-only. The carved line is gated behind Carving 1/4/9 and its arrows behind
+-- Carving 1; finding one in a container would make the whole crafting tier pointless.
+local NEVER_LOOTABLE = {
+    "CrudeCarvedBow", "CarvedBow", "FineCarvedBow",
+    "CarvedArrow", "TippedCarvedArrow",
+    -- Render-only off-hand items driven by RadArcheryNockedArrow.lua. They are not real
+    -- equipment and must never reach a player's inventory as loot.
+    "NockedArrowCarved", "NockedArrowHunting",
+    -- Parser-only items whose sole job is to make the engine build a bullet-tracer config
+    -- for each custom AmmoType (see scripts/ammo/RadArcheryTracerRegistrars.txt). They hold
+    -- no art and mean nothing in an inventory.
+    "RadArcheryTracerRegistrarCarved", "RadArcheryTracerRegistrarTipped",
+    "RadArcheryTracerRegistrarHunting",
+}
+
+-- The colours of each compound tier are mechanically identical, so no colour may be
+-- easier to find than another. This is the invariant the pre-release loot pass existed to
+-- restore: colours used to be split across two lists, which made three of the seven
+-- reachable only from a gun store's case rack.
+local BOW_COLORS = { "Red", "Blue", "Green", "Tan", "White", "Black", "Yellow" }
+local BOW_TIERS = { normal = "CompoundBow", heavy = "CompoundBowHeavy" }
+
+-- GunStoreCases holds bags and cases and no weapon of any kind, so no bow may be in it.
+-- Named explicitly because putting bows back is the easy mistake: the list sounds like a
+-- weapon rack, and bows did spawn there before v1.
+local NO_WEAPONS_LIST = "GunStoreCases"
+
+local function say(msg)
+    print("[RadArchery] " .. msg)
+end
+
+-- items is a flat {name, weight, name, weight, ...} sequence.
+local function totalWeight(items)
+    local total = 0
+    for i = 2, #items, 2 do
+        total = total + (tonumber(items[i]) or 0)
+    end
+    return total
+end
+
+-- Returns every weight this item was entered at. More than one entry means the item got
+-- injected twice, which is what a broken re-entry guard looks like.
+local function weightsOf(items, fullType)
+    local found = {}
+    for i = 1, #items - 1, 2 do
+        if items[i] == fullType then
+            table.insert(found, tonumber(items[i + 1]) or 0)
+        end
+    end
+    return found
+end
+
+-- A weight is a LITERAL PERCENT CHANCE PER ROLL, independent of every other item in the
+-- list. getActualSpawnChance (ItemPickerJava.java:2118) computes
+--   (weight * 100 * lootModifier + zombieDensity) * overTimeModifier
+-- and compares it to Rand.Next(10000), so weight 8 with the default modifier is a 4.8%
+-- chance per roll. The list's total weight does NOT divide into it — a big list is not a
+-- worse place to be, it just holds more stuff.
+--
+-- lootModifier is the per-category sandbox setting: getLootType (:1563) sorts a bow into
+-- "RangedWeapon" and the carbon arrow into "Ammo" (DisplayCategory = Ammo), and both of
+-- those options default to 0.6 (SandboxOptions.java:89-95). Players who raise or lower
+-- loot settings scale everything below with them.
+local LOOT_MULTIPLIER = 0.6
+
+local function perRollChance(weight)
+    return math.min(weight * LOOT_MULTIPLIER / 100, 1)
+end
+
+-- Chance a container drawing from this list yields the item at least once across its rolls.
+local function containerChance(weight, rolls)
+    return 1 - (1 - perRollChance(weight)) ^ (rolls or 1)
+end
+
+-- Chance at least one item from a set lands, for "any bow" / "any mod item" questions.
+local function anyChance(weights, rolls)
+    local none = 1
+    for _, w in ipairs(weights) do
+        none = none * (1 - perRollChance(w)) ^ (rolls or 1)
+    end
+    return 1 - none
+end
+
+local function sortedKeys(t)
+    local keys = {}
+    for k in pairs(t) do table.insert(keys, k) end
+    table.sort(keys)
+    return keys
+end
+
+-- Both roots the mod injects into, as {label, name -> listTable} pairs, so a sweep covers
+-- container loot and zombie-carried loot in one pass.
+local function scopes()
+    local out = {}
+    if ProceduralDistributions and ProceduralDistributions.list then
+        table.insert(out, { label = "container", lists = ProceduralDistributions.list })
+    end
+    if Distributions and Distributions[1] and Distributions[1].all then
+        table.insert(out, { label = "outfit", lists = Distributions[1].all })
+    end
+    return out
+end
+
+-- Every list an item lives in, searching both roots, each list's junk sub-table, and both
+-- the "Base."-prefixed and bare spellings the engine accepts.
+local function findItemEverywhere(bareType)
+    local hits = {}
+    for _, scope in ipairs(scopes()) do
+        for listName, list in pairs(scope.lists) do
+            if type(list) == "table" then
+                for _, sub in ipairs({ list, list.junk }) do
+                    if type(sub) == "table" and sub.items then
+                        local n = #weightsOf(sub.items, "Base." .. bareType)
+                            + #weightsOf(sub.items, bareType)
+                        if n > 0 then
+                            local key = scope.label .. ":" .. listName
+                            hits[key] = (hits[key] or 0) + n
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return hits
+end
+
+-- Total weight an item carries across every list in both roots. Used for the colour
+-- fairness check, where the absolute number matters less than colours agreeing.
+local function totalWeightEverywhere(bareType)
+    local total = 0
+    for _, scope in ipairs(scopes()) do
+        for _, list in pairs(scope.lists) do
+            if type(list) == "table" then
+                for _, sub in ipairs({ list, list.junk }) do
+                    if type(sub) == "table" and sub.items then
+                        for _, w in ipairs(weightsOf(sub.items, "Base." .. bareType)) do
+                            total = total + w
+                        end
+                        for _, w in ipairs(weightsOf(sub.items, bareType)) do
+                            total = total + w
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return total
+end
+
+local function listFor(entry)
+    if entry.scope == "outfit" then
+        local all = Distributions and Distributions[1] and Distributions[1].all
+        return all and all[entry.list]
+    end
+    local pd = ProceduralDistributions and ProceduralDistributions.list
+    return pd and pd[entry.list]
+end
+
+function RadArchery.auditLoot()
+    local log = _G.__RADARCHERY_LOOT_LOG
+    local failures = {}
+
+    local function fail(msg) table.insert(failures, msg) end
+
+    say("================ LOOT AUDIT ================")
+
+    if not (ProceduralDistributions and ProceduralDistributions.list) then
+        say("FAIL: ProceduralDistributions.list is missing entirely.")
+        return false
+    end
+    if not (Distributions and Distributions[1] and Distributions[1].all) then
+        say("FAIL: Distributions[1].all is missing -- zombie-carried loot cannot be checked.")
+        return false
+    end
+    if not log then
+        say("FAIL: no injection log. RadArcheryLoot.lua did not run -- check console.txt")
+        say("      above this line for a Lua error in the loot script.")
+        return false
+    end
+
+    -- Group the injection log by item so the report reads one line per item.
+    local byItem, order = {}, {}
+    for _, entry in ipairs(log) do
+        if not byItem[entry.item] then
+            byItem[entry.item] = {}
+            table.insert(order, entry.item)
+        end
+        table.insert(byItem[entry.item], entry)
+    end
+    table.sort(order)
+
+    say(#order .. " items, " .. #log .. " injections. Chance is per container (or per")
+    say("zombie), at default sandbox loot settings. One colour of one tier — multiply by")
+    say("the colour count for 'any bow of this tier'. Crowding is reported further down.")
+    say("--------------------------------------------")
+
+    for _, fullType in ipairs(order) do
+        -- The item must exist as a registered script item. A typo here, or a script parse
+        -- error that de-registered the item, leaves a distribution entry pointing at
+        -- nothing.
+        if getScriptManager():getItem(fullType) == nil then
+            fail(fullType .. " is not a registered item (typo, or its script failed to parse)")
+        end
+
+        -- Per-scope rollups: 30-odd lists per item is too many to print one by one, and
+        -- the number that matters is how likely the item is overall.
+        local perScope = {}
+        for _, entry in ipairs(byItem[fullType]) do
+            if not entry.listExists then
+                fail(fullType .. ": " .. entry.scope .. " list '" .. entry.list
+                    .. "' does not exist -- injection was silently skipped")
+            else
+                local list = listFor(entry)
+                local weights = weightsOf(list.items, fullType)
+
+                if #weights == 0 then
+                    fail(fullType .. ": missing from '" .. entry.list .. "' after injection")
+                elseif #weights > 1 then
+                    fail(fullType .. ": present " .. #weights .. " times in '" .. entry.list
+                        .. "' -- double injection, the re-entry guard did not hold")
+                else
+                    local s = perScope[entry.scope] or { lists = 0, best = 0, sum = 0 }
+                    local pct = containerChance(weights[1], list.rolls)
+                    s.lists = s.lists + 1
+                    s.sum = s.sum + pct
+                    if pct > s.best then s.best = pct; s.bestList = entry.list end
+                    perScope[entry.scope] = s
+                end
+            end
+        end
+
+        local parts = {}
+        for _, scopeName in ipairs(sortedKeys(perScope)) do
+            local s = perScope[scopeName]
+            table.insert(parts, string.format("%s: %d lists, avg %.2f%%, best %.2f%% (%s)",
+                scopeName, s.lists, s.sum / s.lists * 100, s.best * 100, s.bestList))
+        end
+        say(string.format("  %-30s %s", fullType, table.concat(parts, "  |  ")))
+    end
+
+    -- Per-list crowding. The per-item numbers above each look tiny, but a list receives
+    -- fourteen bow colours at once, so their sum is what a player actually experiences.
+    --
+    -- Two different numbers, both wanted. "mod share" is mod weight over the list's total:
+    -- since every item rolls independently at its own weight, that ratio is the expected
+    -- fraction of what spawns here that is mod content. "any mod item" is the probability a
+    -- container yields at least one, which comes from the per-roll chances, not the ratio.
+    say("--------------------------------------------")
+    say("Share of each list that is now RadArchery content:")
+    local modWeight, modWeights = {}, {}
+    for _, entry in ipairs(log) do
+        if entry.listExists then
+            local key = entry.scope .. ":" .. entry.list
+            modWeight[key] = (modWeight[key] or 0) + entry.weight
+            modWeights[key] = modWeights[key] or {}
+            table.insert(modWeights[key], entry.weight)
+        end
+    end
+    for _, key in ipairs(sortedKeys(modWeight)) do
+        local scopeName, listName = key:match("^(%a+):(.+)$")
+        local list = listFor({ scope = scopeName, list = listName })
+        local total = totalWeight(list.items)
+        local mine = modWeight[key]
+        local share = total > 0 and (mine / total) or 0
+        local anyMod = anyChance(modWeights[key], list.rolls)
+        local flag = ""
+        if share > 0.25 then
+            flag = "  <-- CROWDED"
+            fail(listName .. " is " .. string.format("%.1f%%", share * 100)
+                .. " RadArchery content -- keep a list at or under 25%")
+        end
+        say(string.format("  %-28s vanilla %6.1f + mod %5.1f = %6.1f  mod share %5.1f%%"
+            .. "  any mod item %5.1f%%%s",
+            listName, total - mine, mine, total, share * 100, anyMod * 100, flag))
+    end
+
+    -- Negative check: craft-only and render-only items must be reachable from nothing.
+    say("--------------------------------------------")
+    for _, itemType in ipairs(NEVER_LOOTABLE) do
+        for key in pairs(findItemEverywhere(itemType)) do
+            fail(itemType .. " is lootable via '" .. key
+                .. "' -- craft-only and render-only items must never spawn")
+        end
+    end
+    say("craft-only / render-only items checked: " .. #NEVER_LOOTABLE .. " (all must be absent)")
+
+    -- Negative check: no colour of a tier may be more findable than its siblings, and no
+    -- colour may be missing. The colours are mechanically identical, so any spread here is
+    -- a distribution bug rather than a design choice.
+    for tier, prefix in pairs(BOW_TIERS) do
+        local reference, referenceColor
+        for _, color in ipairs(BOW_COLORS) do
+            local w = totalWeightEverywhere(prefix .. color)
+            if w == 0 then
+                fail(prefix .. color .. " appears in no list at all")
+            elseif not reference then
+                reference, referenceColor = w, color
+            elseif math.abs(w - reference) > 1e-6 then
+                fail(string.format("%s colours are not evenly distributed: %s totals %.4f"
+                    .. " but %s totals %.4f", tier, color, w, referenceColor, reference))
+            end
+        end
+    end
+    say("bow colour fairness checked: " .. (#BOW_COLORS * 2) .. " variants across 2 tiers")
+
+    -- Negative check: the heavy tier is the rarer find, everywhere and overall.
+    local normalTotal = totalWeightEverywhere("CompoundBow" .. BOW_COLORS[1])
+    local heavyTotal = totalWeightEverywhere("CompoundBowHeavy" .. BOW_COLORS[1])
+    if heavyTotal >= normalTotal then
+        fail(string.format("heavy compound bows are not rarer than normal ones"
+            .. " (heavy %.3f vs normal %.3f total weight)", heavyTotal, normalTotal))
+    end
+    say(string.format("tier ratio: normal %.3f / heavy %.3f total weight per colour",
+        normalTotal, heavyTotal))
+
+    -- Negative check: no bow in the bag-and-case rack.
+    local pd = ProceduralDistributions.list
+    local caseRack = pd[NO_WEAPONS_LIST]
+    if caseRack then
+        local leaks = 0
+        for tier, prefix in pairs(BOW_TIERS) do
+            for _, color in ipairs(BOW_COLORS) do
+                if #weightsOf(caseRack.items, "Base." .. prefix .. color) > 0 then
+                    leaks = leaks + 1
+                    fail(prefix .. color .. " is in " .. NO_WEAPONS_LIST
+                        .. " -- that list holds bags and cases, never a weapon")
+                end
+            end
+        end
+        say(NO_WEAPONS_LIST .. " weapon leaks: " .. leaks .. " (must be 0)")
+    end
+
+    say("--------------------------------------------")
+    if #failures == 0 then
+        say("PASS -- no problems found.")
+    else
+        say("FAILURES (" .. #failures .. "):")
+        for _, msg in ipairs(failures) do say("  ! " .. msg) end
+    end
+    say("============ END LOOT AUDIT ============")
+
+    return #failures == 0
+end
+
+-- Runs after RadArcheryLoot.lua's own OnInitWorld handler: PZ loads this directory
+-- alphabetically, so ...Loot.lua registers before ...LootAudit.lua and handlers fire in
+-- registration order. If that ever changes, the manual RadArchery.auditLoot() call still
+-- works from the console.
+Events.OnInitWorld.Add(function()
+    if RadArchery.Debug then RadArchery.auditLoot() end
+end)

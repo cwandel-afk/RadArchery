@@ -1,11 +1,13 @@
 -- Shared registry for RadArchery. The archery client handlers read these tables and
 -- never need to change when you add a bow or arrow — just edit the data here.
 --
--- The crossbow was removed from the mod on 2026-08-03, to return later as its own update.
--- RadArchery.Crossbows and its three client handlers went with it; see that commit for the
--- profile shape (recoverChance / bolt / reloadAnim) if you are restoring it.
 
 RadArchery = RadArchery or {}
+
+-- Development flag. Ships false. When true, RadArcheryLootAudit.lua runs its loot audit
+-- automatically on world init and writes the report to console.txt. The audit can also be
+-- called by hand as RadArchery.auditLoot() from the in-game Lua console regardless.
+RadArchery.Debug = false
 
 -- Bows: arrow types the dynamic-binding handler (lua/client/RadArcheryBow.lua) can load.
 --   ammoType      -> the registered AmmoType id (see registries.lua)

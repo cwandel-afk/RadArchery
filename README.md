@@ -13,13 +13,15 @@ arrows and a full set of custom animations. No dependency on any other mod.
   different but shoot identically.
 - **Arrows:** Carved Arrow (carved, Carving 1, twigs only), Tipped Carved Arrow (carved, Carving 1,
   adds scrap metal for more damage), Carbon Hunting Arrow (loot, biggest damage bonus)
-- **Quivers:** Makeshift Quiver (craftable), Hunting Quiver (loot) — worn on the fannypack back slot
 
 Bows have their own animation set covering idle, walk, run, sprint, crouch and low-crouch
 movement, directional strafing aimed and unaimed, the aim hold, the release and the nock.
 
+Every bow can be slung across your back from the hotbar, the same as a rifle or a shotgun, and
+it stays visible there whether or not you are wearing a backpack.
+
 ## Notes
-- The crossbow and its bolts were removed and will return as a separate update.
+- A crossbow may follow as a separate update. It is not part of this release.
 - Item IDs live in `module Base` (e.g. `Base.CarvedArrow`).
 - Bows train **Archery**, a skill this mod adds, rather than Aiming. Archery has ten levels on
   the same XP curve as every other skill and improves bow hit chance, critical chance and
@@ -27,3 +29,11 @@ movement, directional strafing aimed and unaimed, the aim hold, the release and 
 - The carved bows and arrows are **craft-only** — they spawn in no loot table. Each carved bow
   tier is tougher than the last; the Fine Carved Bow outlasts every other bow in the mod while
   giving up some damage, range and accuracy to the compound bows.
+- **Where the loot is.** Compound bows and carbon hunting arrows turn up in hunting
+  cabins and ranger stations first, then gun stores, pawn shops, sporting-goods and camping
+  stock, and survivalist and criminal stashes. There is a small chance of finding one in a
+  garage, and a smaller one in ordinary household shelving. Hunter, ranger, ghillie, camper,
+  backpacker, survivalist, redneck and farmer zombies can also be carrying archery gear, so
+  some of it is found out in the world rather than in a container. All seven colours of each
+  compound tier are equally common everywhere; the heavy tier is half as common as the normal
+  one.

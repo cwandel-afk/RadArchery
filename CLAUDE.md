@@ -5,7 +5,13 @@ No dependency on RadGunMod. Item IDs stay in `module Base`.
 
 ## Contents
 **Seventeen bow items, but only five distinct bows** -- the two compound tiers each ship in seven
-colors. Plus three arrows and two arrow-only quivers.
+colors. Plus three arrows.
+
+Two arrow-only **quivers** (Hunting and Makeshift) were built and then cut before v1, untested and
+unreleased. Their scripts, `lua/shared/RadArcheryQuiver.lua` (the `AcceptItemFunction` whitelist),
+the `MakeMakeshiftQuiver` recipe, translations, loot entries and the `nocked-arrow-audit.py`
+whitelist check were all removed on 2026-08-07 — see that commit to restore them. They wore
+`base:fannypackback` so they coexisted with a backpack.
 
 Three bows are the **carved line** -- Crude Carved Bow, Carved Bow, Fine Carved Bow -- crafted
 with the vanilla **Carving** skill at levels 1 / 4 / 9 and craft-only, in no loot table. The other
@@ -17,8 +23,8 @@ only by texture. When rebalancing a tier, change every one of its seven scripts 
 rows together; the audit fails on any you miss.
 
 **The compound line was rebuilt on 2026-08-06.** `DiamondEdge320` and `HoytCarbonRX7` were
-removed entirely; they were stat blocks wearing the crossbow's art because no compound-bow mesh
-existed. Their replacements sit on real meshes and are structured for cosmetic **color
+removed entirely; they were stat blocks with no compound-bow mesh of their own. Their
+replacements sit on real meshes and are structured for cosmetic **color
 variants**: one mesh per tier, one texture per color. Existing saves holding either removed item
 lose it -- accepted.
 
@@ -31,23 +37,28 @@ damage, range and accuracy. Data-driven by `RadArchery.Bows` /
 `lua/shared/RadArcheryRegistry.lua`. AmmoTypes registered in `42/media/registries.lua` under the
 `radarchery:` namespace.
 
-**The crossbow was removed on 2026-08-03** to return later as its own update. Gone with it: the
-`Crossbow` and `CrossbowBolt` items, `Load`/`UnloadCrossbow.xml`, `Bob_Reload_Crossbow.glb`, the
-three `RadArcheryCrossbow*.lua` handlers, `RadArchery.Crossbows`, the `radarchery:crossbow_bolt`
-AmmoType, the bolt recipe, its loot and tooltips, and the `CrossbowFire` sound event. Its **art
-stayed**, because the bows and arrows borrow it — see the model note below.
+**The crossbow is fully gone as of 2026-08-07** and RadArchery ships no reference to one. The
+items, `Load`/`UnloadCrossbow.xml`, `Bob_Reload_Crossbow.glb`, the three `RadArcheryCrossbow*.lua`
+handlers, `RadArchery.Crossbows`, the `radarchery:crossbow_bolt` AmmoType, the bolt recipe, loot,
+tooltips and the `CrossbowFire` sound event went on 2026-08-03; the leftover art followed on
+2026-08-07. `Crossbow.fbx`/`.png`, `Item_Crossbow.png`, `MakeshiftBow.fbx`/`.png` and the
+`model Crossbow` block were deleted outright — all were orphaned. The **bolt** art was not
+deleted but **renamed**, because three arrows and a nocked-arrow display item render with it:
+
+| was | is now | used by |
+|---|---|---|
+| `CrossbowBolt.fbx` / `.png`, `Item_CrossbowBolt.png` | `HuntingArrow.*` | `CarbonHuntingArrow`, `NockedArrowHunting`, and the `Icon` on all three arrows |
+| `MakeshiftArrow.fbx` / `.png` | `CarvedArrow.*` | `CarvedArrow`, `TippedCarvedArrow`, `NockedArrowCarved` |
+
+Restoring the crossbow means new art, not a revert. See that commit for the model block's
+`attachment world` values.
 
 ## Key mechanics
-- **The quiver whitelist is a hardcoded parallel list.** `RadArcheryQuiver.lua`'s `ALLOWED` table
-  names arrow types directly, with nothing tying it to `RadArchery.BowArrows`. Renaming an arrow
-  and missing it is silent and total — `AcceptItemFunction` returning false just makes both
-  quivers refuse the arrow, logging nothing. `tools/nocked-arrow-audit.py` now cross-checks the
-  two; that check exists because the rename on 2026-08-06 nearly shipped this bug.
 - **`Recipes.json` is load-bearing for the crafting menu.** `CraftRecipe.Load` resolves a recipe's
   display name via `Translator.getRecipeName` at parse time (`CraftRecipe.java:363`), which
   returns the raw key on a miss (`Translator.java:560-571`). The mod shipped without the file
-  until 2026-08-06, so its recipes read as `MakeMakeshiftBow` in-game. Add a key for every new
-  recipe.
+  until 2026-08-06, so every recipe read as its raw key in-game (`CarveCrudeBow` rather than
+  "Carve Crude Bow"). Add a key for every new recipe.
 - **No carve recipe uses `RecipeCodeOnCreate.minorCondition`.** Its `max(ConditionMax *
   (condPerc/100), ConditionMax/2)` floor (`RecipeCodeOnCreate.java:1061-1064`) dominates at low
   skill and silently capped a level-1 Crude Carved Bow at 2/3 condition and a level-4 Carved Bow
@@ -55,6 +66,29 @@ stayed**, because the bows and arrows borrow it — see the model note below.
   "vanilla flavour" — durability is the carved line's whole identity.
 - **Dynamic arrow binding:** `lua/client/RadArcheryBow.lua` binds an AmmoType to the bow from
   inventory (prefers the hunting arrow) and applies the hunting-arrow damage bonus (reset-then-apply).
+- **Every custom AmmoType MUST be declared on an item script, or firing it crashes the game.**
+  Each ranged shot runs `CombatManager.fireWeapon` → `addTracerEffect` →
+  `IsoBulletTracerEffects.createEffect`, which looks the weapon's AmmoType up in
+  `isoBulletTracerEffectsConfigOptionsHashMap` and **dereferences the result with no null check**
+  (`IsoBulletTracerEffects.java:204`). A missing entry is an NPE raised on the
+  `AttackCollisionCheck` anim event, thrown out through `IsoWorld.updateWorld` — the frame dies and
+  the game goes down. That map has exactly **one** populator in the whole engine:
+  `Item.resolveItemTypes()` (`scripting/objects/Item.java:3634-3641`), which `ScriptManager` runs
+  over every parsed item script and which calls `IsoBulletTracerEffects.load()` for any item
+  declaring an `AmmoType` **and not carrying the `FAKE_WEAPON` tag**. So a tracer config exists only
+  if a *script* statically declares that type. **`AmmoType.register()` in `registries.lua` does not
+  do it, and neither does a runtime `weapon:setAmmoType()`** — which is exactly the trap here, since
+  `RadArcheryBow.lua` rebinds the live AmmoType from Lua. All 17 bows declare
+  `AmmoType = radarchery:carved_arrow`, so carved was the only registered type and
+  `CarbonHuntingArrow`/`TippedCarvedArrow` crashed on the first shot while carved was flawless
+  (fixed 2026-08-07). `scripts/ammo/RadArcheryTracerRegistrars.txt` now declares all three types on
+  parser-only `Type = Normal` items — `Normal`, not `Weapon`, because a weapon with no
+  `WeaponSprite` NPEs in `ModelManager` if it is ever equipped, and `DisplayCategory = Ammo` because
+  `InventoryItem.getLootCategory` (`:4345`) and `ItemPickerJava` (`:1595`) both return early on that
+  category before reaching their "a NORMAL item that has an AmmoType" branch. **Add one registrar
+  per new ammo type, never tag them `fake_weapon`** (that tag is the exact skip condition), and run
+  `python tools/tracer-config-audit.py`. Scripts parse at startup only, so this fix needs a full
+  restart — `/reloadlua` cannot apply it.
 - **Nocked arrow in the off-hand:** `lua/client/RadArcheryNockedArrow.lua` puts a display-only
   `Type = Weapon` arrow (`Base.NockedArrow{Wooden,Hunting}`, mapped by
   `RadArchery.BowArrows[*].nockedDisplay`) into the SECONDARY hand while a bow has ammo, because
@@ -89,18 +123,40 @@ stayed**, because the bows and arrows borrow it — see the model note below.
   tune it on that arrow's own model block, which cannot disturb these two.) Run `python tools/nocked-arrow-audit.py`
   after touching the registry — a bad `nockedDisplay` name fails silently. MULTIPLAYER UNVERIFIED.
 - **Recovery:** arrows/bolts have a per-hit `recoverChance`; the recovered item is the same one fired.
-- **Quivers:** worn on `base:fannypackback` (coexists with a backpack), restricted to arrows via
-  `AcceptItemFunction.RadArchery_Arrows` in `lua/shared/RadArcheryQuiver.lua`.
+- **Bows slot onto the back via `AttachmentType = Rifle`, and nothing else.** Every bow script
+  carries it, right after `SwingAnim`. That one field is the whole feature: the `Back` hotbar
+  slot (`ISHotbarAttachDefinition.lua`) maps `Rifle` -> `"Rifle On Back"`, `AttachedLocations.lua`
+  maps that to the attachment name `rifle_back`, and the transform lives on the **character**
+  model's `Bip01_BackPack` bone (`scripts/generated/models_characters.txt`), not on the item.
+  Vanilla rifles declare no `rifle_back` block of their own and neither do the bows. The `Bag`
+  replacement set swaps in `rifle_back_bag` automatically when a backpack is worn.
+  **Correcting the fit** is done with an `attachment rifle_back` / `rifle_back_bag` block on
+  **the bow's own** model. The engine composes
+  `bone(Bip01_BackPack) x characterAttachment x itemAttachment` (`AnimatedModel.java:1461-1487`);
+  the self transform is never inverted, because `invertAttachmentSelfTransform` is a static
+  `boolean` that nothing ever assigns. So the item block is a plain post-multiply in the bow's
+  own space. Every bow now carries both blocks, all zeros — identity, since `ModelAttachment`
+  defaults `scale` to `1.0` (`ModelAttachment.java:16`) — so the tuning surface exists and is
+  labelled. Do not re-export the FBX, and do not touch `world`, `muzzle` or `Bip01_Prop1`.
+  - **The two blocks need separate tuning.** `rifle_back` (no backpack) is character-side
+    `offset -0.022 -0.101 0.049, rotate -49 11 0`; `rifle_back_bag` is
+    `offset -0.002 -0.076 0.104, rotate -170 -80 -73`. The poses are nothing alike, so a bow
+    that sits right bare-backed can still be wrong with a pack on.
+  - **Tune it in-game, don't compute it.** Debug menu -> Dev -> Attachment, select the bow, drag
+    the gizmo, Save — `AttachmentEditorState.writeScript` rewrites the block straight back into
+    the bow's own script file. Seven colours share one mesh, so there are only **five** distinct
+    fits to solve (`CarvedBow_Crude`, `CarvedBow`, `CarvedBow_Fine`, `CompoundBow`,
+    `CompoundBow_Heavy`); copy each result to that tier's other six colours.
+  - **Fit is untuned** as of 2026-08-07 — reported off-centre in game.
 - **Anim redirects:** bows keep `WeaponReloadType = handgun` on the item script; the reload/unload
   handlers force `WeaponReloadType = bownock`, which selects `AnimSets/player/actions/LoadBow.xml`
   and `UnloadBow.xml` (the unload plays the reload clip reversed via `m_AnimReverse`).
-- **Shared art keeps crossbow names:** `model Crossbow` and `model CrossbowBolt` live in
-  `scripts/models/RadArcheryModels.txt`, moved there when the crossbow items were deleted.
-  `model Crossbow` is no longer referenced by any item as of 2026-08-06 -- the two compound bows
-  that used it were removed -- and is kept only for the crossbow's return. `model CrossbowBolt`
-  is still live: `CarbonHuntingArrow` uses it, and both arrows use the `Item_CrossbowBolt` icon.
-  They are art identifiers now, not evidence a crossbow exists. When the crossbow returns, reuse
-  those blocks — redefining them in its own script would collide. The three carved bows are the
+- **One shared arrow model block:** `model HuntingArrow` lives in
+  `scripts/models/RadArcheryModels.txt` because two scripts reference it —
+  `CarbonHuntingArrow` (as `WorldStaticModel`) and `RadArcheryNockedArrows.txt`. Everything
+  else declares its model beside its item. `model CarvedArrow` stays in `ammo/CarvedArrow.txt`
+  even though the nocked arrow shares its mesh, because the *block* has one consumer. The
+  three carved bows are the
   exception: they carry their own meshes (`CarvedBow_Crude` / `CarvedBow` / `CarvedBow_Fine`) and,
   since 2026-08-06, their own icons. `Icon = X` resolves to `textures/Item_X.png`, so
   `Icon = CarvedBow_Crude` reads `Item_CarvedBow_Crude.png` — the `Item_` prefix belongs to the
@@ -118,23 +174,29 @@ stayed**, because the bows and arrows borrow it — see the model note below.
   Blue, Green, Tan, White, Black, Yellow. **Adding a color:** drop the two PNGs, copy the tier's
   existing script file and change the item name, display name, icon and texture, add one row to
   each of `RadArchery.Bows` / `BowReloadAnim` / `BowArcheryScaling`, add ONE translation key
-  (`ItemName_Base.<ItemID>`), and add ONE loot line. Copy the tuned attachment offsets from the
-  tier's existing variant; do not re-derive them.
+  (`ItemName_Base.<ItemID>`), and add the color to `COLORS` in `RadArcheryLoot.lua` and
+  `BOW_COLORS` in `RadArcheryLootAudit.lua` (no loot weight changes — see below). Copy the tuned
+  attachment offsets from the tier's existing variant; do not re-derive them.
   - **Tooltips are shared per tier, not per item.** All seven normal colors set
     `Tooltip = Tooltip_CompoundBow` and all seven heavy colors `Tooltip = Tooltip_CompoundBowHeavy`.
     The engine only requires the field to match *some* key in `Tooltip.json` — the key need not be
     named after the item — and the colors are mechanically identical, so per-color tooltips would
     be fourteen copies of two sentences waiting to drift. Do not "fix" this to match the
     `Tooltip_<ItemName>` convention the other items use.
-  - **Loot weights cannot be split between colors — put each color in ONE list instead.** A weight
-    is an integer with a floor of 1: `ItemPickerJava.java:437` reads `weightChance` via
-    `rawgetInt` (so `2/7` truncates to `0`) and `:764` clamps anything `<= 0` back up to `1`. Every
-    color therefore costs a whole weight point, and the only lever left is *which* list it appears
-    in. Each color is in exactly one of `PawnShopGuns` (Red, Green, Tan, Black) or `GunStoreCases`
-    (Blue, White, Yellow); adding a color to both doubles it against every other color and inflates
-    the tier. Normal stays weight 2 and heavy weight 1, which preserves the 2:1 ratio making the
-    heavy bow the rarer find. An earlier version of this file told you to split the weights — that
-    advice was impossible to follow and has been removed.
+  - **Loot weights ARE fractional, and a tier's weight is split evenly across its colors.**
+    `RadArcheryLoot.lua` declares one weight per list for the whole normal tier; `addBows`
+    multiplies it by the tier scale (normal 1, heavy 0.5) and divides by `#COLORS`. Adding an
+    eighth color therefore changes **no number in the loot file** — add it to `COLORS` there and
+    to `BOW_COLORS` in `RadArcheryLootAudit.lua`, and every color's share becomes 1/8.
+    An earlier version of this file claimed weights were integers with a floor of 1, citing
+    `ItemPickerJava.java:437` and `:764`, and split the colors across `PawnShopGuns` and
+    `GunStoreCases` to work around it. That was wrong on the engine and is fixed. Those two
+    lines govern `weightChance` on a room's **`procList`** entry (`Distributions.lua`), which
+    picks which *list* a container draws from. An item weight inside a list is parsed at
+    `ItemPickerJava.java:398-418` as a `Double` into `ItemPickerItem.chance` (a float), and
+    `getActualSpawnChance` (`:2118`) evaluates `chance * 100` against `Rand.Next(10000)` — an
+    independent fractional percent per roll, no truncation, no clamp. Vanilla uses
+    `Key1, 0.5`, `Katana, 0.1` and `ArmorMag6, 0.001` in these same lists.
 - **Bow node names shadow vanilla:** every bow node under `AnimSets/player/` (idle, walk, run,
   sprint, the four sneak states, both strafe nodes, aim, aim-strafe and both fire nodes) sets
   `<m_Name>` to the **exact** vanilla node name it shadows — `IdleRifle`, `walkrifle`, `runRifle`,
@@ -248,11 +310,47 @@ stayed**, because the bows and arrows borrow it — see the model note below.
   and `RadArcheryBow.lua` write disjoint weapon fields (accuracy vs. damage/ammo), which is why
   both can tick every frame on the same bow instance without interfering.
 
+## Loot distribution
+
+`lua/server/item/RadArcheryLoot.lua` injects into two roots on `OnInitWorld`:
+
+- **`ProceduralDistributions.list[<name>].items`** — container loot. Bows and arrows
+  reach hunting cabins (`Hunter`, `HuntingLockers`), ranger stations, gun/pawn retail, sporting
+  and camping lists, survivalist and criminal stashes, all five `Garage*` lists at a deliberately
+  tiny weight, and generic household shelving.
+- **`Distributions[1].all.Outfit_<name>.items`** — the inventory a zombie in that outfit carries,
+  which drops with the corpse. This is the only vanilla-supported way to get archery gear out in
+  the world rather than inside a container: **there is no distribution hook for spawning an item
+  loose on a floor tile or a table top.** Hunter, Ranger, Ghillie, Camper, Backpacker, the
+  Survivalist family, Redneck and Farmer carry it.
+
+Rules, all enforced by the audit:
+
+- **Never verify loot by looting.** Container contents are random and the worst failure mode is
+  silent — a misspelled list name makes `addItem` return without an error, so the item spawns
+  nowhere with nothing to notice. Run `luajit tools/loot-audit-offline.lua` (no game launch), or
+  call `RadArchery.auditLoot()` from the in-game Lua console. Set `RadArchery.Debug = true` in
+  `lua/shared/RadArcheryRegistry.lua` to have it run automatically on world load.
+- **Pick lists by contents, not by name.** `GunStoreCases` sounds like a weapon rack; its seven
+  entries are all `Bag_RifleCase*` / `PistolCase1` / `Bag_ProtectiveCaseSmall_Pistol1` and it
+  holds no weapon of any kind. Bows used to spawn there, which is why the audit fails on any bow
+  in it. Nothing in the mod targets it now. Dump a list's items before adding to it.
+- **Watch the sum, not the single weight.** A list receives fourteen bow colors at once. Keep
+  each list at or under a quarter mod content; the audit flags anything above 25%.
+- **RadGunMod shares twenty of these lists.** Neither mod's own audit can see the other's weight,
+  so `tools/loot-audit-offline.lua` replays `../RadGunMod`'s loot script too and reports the
+  combined share. `PawnShopGuns` is the tightest at ~23%; lower a weight in one of the mods
+  before it crosses 25%.
+- **Craft-only and render-only items must appear in no list**: the three carved bows, both carved
+  arrows, and the two `NockedArrow*` display items.
+
 ## When the crossbow comes back
-It was iron-sighted by design; the firearm scopes it once mounted stayed in RadGunMod. Do not add
-`ModelWeaponPart … Scope` lines unless building an archery-native optic system. Give it its own
-fire sound rather than reusing `BowRelease`, and reuse the existing `model Crossbow` /
-`model CrossbowBolt` blocks instead of redefining them.
+**It needs new art** — `Crossbow.fbx`, `Crossbow.png` and `Item_Crossbow.png` were deleted on
+2026-08-07, and the bolt art was renamed to `HuntingArrow` because the arrows render with it.
+Do not expect to revert a commit and have a crossbow. It was iron-sighted by design; the firearm
+scopes it once mounted stayed in RadGunMod, so do not add `ModelWeaponPart … Scope` lines unless
+building an archery-native optic system. Give it its own fire sound rather than reusing
+`BowRelease`, and re-register `radarchery:crossbow_bolt` in `42/media/registries.lua`.
 
 ## Testing
 No build step. Symlink/copy into `ProjectZomboid/mods/`, enable, spawn via the debug spawner (`` ` ``),
@@ -271,6 +369,15 @@ in-game — expect it deep in the file, among the `WorldGen` warnings, not near 
 `python tools/nocked-arrow-audit.py` cross-checks each `nockedDisplay` against its item and model
 blocks, the `WeaponSprite`/`StaticModel` fields, the `attachment Bip01_Prop2` block, and the
 mesh/texture files on disk.
+
+`python tools/tracer-config-audit.py` checks that every AmmoType `registries.lua` registers is also
+declared by an `AmmoType = ...` field on some item script, and that no such item carries the
+`fake_weapon` tag. Without a static declaration the engine builds no bullet-tracer config and firing
+that ammo NPEs — see **Key mechanics** above. Run it after adding an arrow or ammo type.
+
+`luajit tools/loot-audit-offline.lua` replays the loot injection against the real vanilla
+distribution tables without launching the game, then breaks those tables ten ways to confirm each
+defect class is still detected. See **Loot distribution** above.
 
 `python tools/archery-skill-audit.py` checks the Archery data files offline: `perks.txt`
 parses with all ten XP levels and `parent = Firearm`, `sandbox-options.txt` declares

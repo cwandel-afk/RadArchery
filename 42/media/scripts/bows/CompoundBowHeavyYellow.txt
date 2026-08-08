@@ -58,6 +58,7 @@ module Base
         Ranged           = TRUE,
         SubCategory      = Firearm,
         SwingAnim        = Rifle,
+        AttachmentType   = Rifle,
         WeaponReloadType = handgun,
         RequiresEquippedBothHands = TRUE,
         TwoHandWeapon    = TRUE,
@@ -88,6 +89,39 @@ module Base
         {
             offset = 0.0000 0.0099 0.0230,
             rotate = 90.0000 0.0000 -180.0000,
+        }
+
+        /* Carry-on-back fit. AttachmentType = Rifle puts the bow in the Back hotbar slot,
+           whose transform lives on the CHARACTER model's Bip01_BackPack bone, not here.
+           The engine composes the Bip01_BackPack bone transform, then the character-side
+           attachment, then THIS block (AnimatedModel.java:1461-1487; the self transform is
+           never inverted). These two blocks are the only lever for correcting the fit --
+           do not re-export the FBX,
+           and do not touch `world`, `muzzle` or `Bip01_Prop1`, which serve the ground,
+           muzzle-flash and in-hand renders.
+
+           rifle_back     -> worn with no backpack. Character side: offset -0.022 -0.101
+                             0.049, rotate -49 11 0.
+           rifle_back_bag -> worn WITH a backpack, swapped in automatically. Character side:
+                             offset -0.002 -0.076 0.104, rotate -170 -80 -73 -- a very
+                             different pose, so tune it separately; a bow that sits right
+                             without a pack can still be wrong with one.
+
+           All zeros below = identity = exactly the untuned behaviour (ModelAttachment
+           defaults scale to 1.0). Tune in-game: Debug menu -> Dev -> Attachment, pick the
+           bow, drag the gizmo, Save -- the editor writes the block straight back into this
+           file (AttachmentEditorState.writeScript). All seven colours of a tier share one
+           mesh, so tune one and copy the numbers to the other six. */
+        attachment rifle_back
+        {
+            offset = 0.0000 0.1000 0.0700,
+            rotate = 0.0000 -10.0000 0.0000,
+        }
+
+        attachment rifle_back_bag
+        {
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 90.0000 0.0000 0.0000,
         }
     }
 }

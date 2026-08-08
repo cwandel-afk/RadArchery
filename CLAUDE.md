@@ -249,7 +249,30 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
   "simplify" it to subtracting the Aiming XP back: vanilla's award can cross a level
   threshold and fire `LevelPerk` plus the level-up sound (`:18239-18250`), so a compensating
   negative award produces a phantom Aiming level-up on every bow hit near a threshold.
-  Removal is by stored reference (`RadArchery._xpWrapper`), never a boolean guard, because
+  **The wrapper no longer awards anything** — it only suppresses vanilla's Aiming award for
+  bows and keeps the favourite-weapon counter. The award lives on `OnWeaponHitCharacter`
+  (`installDamageHook`), and the split is deliberate: `OnWeaponHitXp` does **not** fire for
+  every arrow that damages a zombie. On a failed hit-chance roll, `FirearmUseDamageChance`
+  at its default of 2 (`SandboxOptions.java:247`) makes `CombatManager` bypass the `continue`
+  at `:728` and set `ignoreHitCountDamage`; it still calls `hitObject.Hit(...)` at `:1100`
+  with damage intact (`bIgnoreDamage |= ignoreHitCountDamage` only lands at `:1177`, after the
+  fact), while the XP trigger at `:1109` is gated on `!ignoreHitCountDamage` and skipped. So
+  roughly half of all bow kills awarded nothing — that, not the rate, is what made levelling
+  look broken. `OnWeaponHitCharacter` fires from inside `IsoGameCharacter.Hit` itself
+  (`:6784`), ahead of all that gating, so it covers exactly the damaging hits (zombies reach it
+  via `super.Hit`, `IsoZombie.java:1366`). This is a knowing divergence from vanilla firearms.
+  The award is `1 * 2.7 * 0.5 * 4` = **1.35 landed per damaging hit**: 2.7 mirrors vanilla's
+  sub-level-5 bonus, **×0.5** compensates for firing on ~2× as many events so the rate per
+  arrow *fired* is unchanged, and the **×4 cancels a penalty custom perks cannot otherwise
+  escape** — `AddXP` sets `mod = 0.25` for any perk absent from the descriptor's XPBoostMap
+  (`IsoGameCharacter.java:18169-18171`, exempting only Sprinting/Fitness/Strength). Vanilla
+  skills leave that map entry behind via a profession or trait; nothing in the game grants
+  Archery, so without the ×4 a bow hit was worth 0.675 XP and Archery 1 cost 111 hits. The ×4
+  is gated on `getPerkBoost(...) == 0` so it never stacks on a real boost; moving the award
+  back onto `OnWeaponHitXp` would require dropping the ×0.5 with it. Rate tuning belongs in
+  the `MultiplierConfig.Archery` sandbox slider, not here.
+  Removal is by stored reference (`RadArchery._xpWrapper` / `_xpDamageHook`), never a boolean
+  guard, because
   reloading vanilla's `XpUpdate.lua` re-adds its listener — a guard that made us skip would
   leave both registered and double every gun's Aiming XP. (Reloading it takes
   `/reloadlua "XpUpdate.lua"`; a bare `/reloadlua` cannot do this — see Testing below.) (2)

@@ -31,12 +31,56 @@ local function isBow(weapon)
     return weapon ~= nil and weapon.getType ~= nil and RadArchery.Bows[weapon:getType()] ~= nil
 end
 
--- Same shape as vanilla's Aiming award (XpUpdate.lua:79-83), pointed at Archery.
+-- Same shape as vanilla's Aiming award (XpUpdate.lua:79-83), pointed at Archery, plus a
+-- compensation factor a custom perk cannot do without.
+--
+-- THE 0.25 PENALTY. IsoGameCharacter$XP.AddXP scales every award by `mod`, and when the perk
+-- is absent from the character descriptor's XPBoostMap it sets `mod = 0.25` outright
+-- (IsoGameCharacter.java:18169-18171). Only Sprinting, Fitness and Strength are exempt
+-- (isSkillExcludedFromSpeedReduction, :18292-18298), so Archery is not.
+--
+-- For a VANILLA skill that penalty is escapable: a profession or trait puts the skill in the
+-- map, and a map value of 1 restores mod = 1.0 (:18159-18160). For a MOD skill it is not --
+-- no profession or trait in the game grants Archery, so it can never enter the map and is
+-- permanently stuck at a quarter rate. Combined with the hard-coded hitCount of 1
+-- (CombatManager.java:1110) that made a bow hit worth 1 * 2.7 * 0.25 = 0.675 XP, i.e. 111
+-- hits for Archery 1 (perks.txt xp1 = 50, which AddPerk scales to 75).
+--
+-- So: cancel the penalty when, and only when, the engine is about to apply it. Multiplying by
+-- 4 pre-multiplication yields 4 * 0.25 = 1.0 and puts a bow hit at 2.7 XP -- exactly what a
+-- gun hit gives a character whose profession boosts Aiming. This is parity with vanilla, not
+-- a buff past it.
+--
+-- Gated on getPerkBoost rather than applied unconditionally because getPerkBoost returns the
+-- map value, or 0 when absent (:18053-18057), and both of those cases are the mod = 0.25
+-- branch. A boost of 1 / 2 / >=3 means the engine will use 1.0 / 1.33 / 1.66 and needs no help
+-- from us -- unreachable today, but it keeps this correct if another mod ever grants Archery
+-- via setPerkBoost (:18059-18065) instead of silently quadrupling on top of a real boost.
+--
+-- Players who want a different rate have the sandbox slider: MultiplierConfig.Archery is
+-- applied further down the same function and is the intended tuning knob.
+--
+-- THE 0.5 FACTOR. Vanilla's ranged award fires only on shots that pass the hit-chance roll.
+-- We award on every arrow that actually DAMAGES something instead (see installDamageHook
+-- below for why), which at a bow's 50-ish HitChance is roughly twice as many events. Halving
+-- the per-hit value keeps the rate per arrow FIRED where it already was and spends the change
+-- purely on consistency: every hit now pays 1.35 instead of half of them paying 2.7 and half
+-- paying nothing. Do not "restore" this to vanilla's 2.7 without also moving the award back
+-- onto OnWeaponHitXp, or the effective rate doubles.
 local function awardArchery(owner, hitCount)
     local xp = hitCount
     if owner:getPerkLevel(Perks.Archery) < 5 then
         xp = xp * 2.7
     end
+    xp = xp * 0.5
+    if owner:getXp():getPerkBoost(Perks.Archery) == 0 then
+        xp = xp * 4
+    end
+
+    -- Debug note: to watch this live, log `owner:getXp():getXP(Perks.Archery)` either side of
+    -- the addXp call AND surface it with HaloTextHelper.addText -- console.txt is buffered and
+    -- may not flush until the game exits, which is what made this hard to observe the first
+    -- time. A landed value of 1.35 per damaging hit is correct.
     addXp(owner, Perks.Archery, xp)
 end
 
@@ -89,15 +133,17 @@ local function install()
             if not isBow(weapon) then
                 return vanilla(owner, weapon, hitObject, damage, hitCount)
             end
+            -- Deliberately NO award here: installDamageHook() owns that now. This branch
+            -- exists only to keep vanilla's Aiming award from firing for a bow, and to keep
+            -- the favourite-weapon counter on vanilla's own footing (rolled hits only, the
+            -- same basis guns are counted on).
             updateFavouriteWeapon(owner, weapon)
-            awardArchery(owner, hitCount)
         end
         print("[RadArchery] XP hook installed: bow hits award Archery, Aiming untouched.")
     else
         RadArchery._xpWrapper = function(owner, weapon, hitObject, damage, hitCount)
             if isBow(weapon) then
                 updateFavouriteWeapon(owner, weapon)
-                awardArchery(owner, hitCount)
             end
         end
         print("[RadArchery] XP hook DEGRADED: xpUpdate.onWeaponHitXp was not found, so "
@@ -108,4 +154,57 @@ local function install()
     Events.OnWeaponHitXp.Add(RadArchery._xpWrapper)
 end
 
+-- WHY THE AWARD IS NOT ON OnWeaponHitXp.
+--
+-- That event does not fire for every arrow that damages a zombie. When the hit-chance roll
+-- fails, CombatManager does NOT skip the hit: with FirearmUseDamageChance at its default of 2
+-- (SandboxOptions.java:247) and the target a zombie, the `continue` at CombatManager.java:728
+-- is bypassed and `ignoreHitCountDamage` is set instead. The engine then still calls
+-- hitObject.Hit(...) at :1100 with the damage intact -- `bIgnoreDamage |= ignoreHitCountDamage`
+-- does not happen until :1177, the end of the iteration, far too late to spare the target --
+-- while the XP trigger at :1109 is gated on `!ignoreHitCountDamage` and is skipped.
+--
+-- Net effect: a bow shot that fails the roll kills the zombie and awards nothing. At a bow's
+-- HitChance that was roughly half of all kills silently worth zero XP, which is what made
+-- levelling feel broken rather than merely slow. Vanilla firearms have the same behaviour;
+-- this is a deliberate divergence from it, chosen so Archery XP tracks kills.
+--
+-- OnWeaponHitCharacter is triggered from inside IsoGameCharacter.Hit itself
+-- (IsoGameCharacter.java:6784), before any of that gating, so it fires on exactly the set we
+-- want: every hit that actually damages a character. IsoZombie.Hit reaches it through
+-- super.Hit (IsoZombie.java:1366), so zombies and animals both count.
+--
+-- Three guards, each load-bearing:
+--   * isBow -- the event fires for every weapon in the game, including zombies hitting us.
+--   * IsoPlayer.isLocalPlayer -- `wielder` can be a zombie or an NPC; addXp takes an IsoPlayer
+--     (LuaManager.java:9893) and there is no skill panel behind anyone else.
+--   * isDoShove -- shoving with a bow in hand still routes through Hit() with the bow as the
+--     weapon (CombatManager.java:1179-1181), and a shove is not archery.
+--
+-- Known and accepted: the event fires just ahead of the avoidDamage check and the
+-- "WeaponHitCharacter" Lua hook (:6786-6790), either of which can still zero the damage
+-- afterwards. That costs an occasional award on a hit that ended up doing nothing, which is
+-- the right side to err on given the bug this replaces.
+local function installDamageHook()
+    if Perks.Archery == nil then return end
+
+    -- Same remove-by-stored-reference discipline as install(), and for the same reason: a
+    -- boolean guard would leave a stale closure registered after /reloadlua and double every
+    -- award. Remove on an unregistered listener is a no-op.
+    if RadArchery._xpDamageHook then
+        Events.OnWeaponHitCharacter.Remove(RadArchery._xpDamageHook)
+        RadArchery._xpDamageHook = nil
+    end
+
+    RadArchery._xpDamageHook = function(wielder, victim, weapon, damage)
+        if not isBow(weapon) then return end
+        if not IsoPlayer.isLocalPlayer(wielder) then return end
+        if wielder.isDoShove and wielder:isDoShove() then return end
+        awardArchery(wielder, 1)
+    end
+
+    Events.OnWeaponHitCharacter.Add(RadArchery._xpDamageHook)
+end
+
 install()
+installDamageHook()

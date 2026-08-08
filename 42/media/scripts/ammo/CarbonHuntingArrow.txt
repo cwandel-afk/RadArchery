@@ -6,23 +6,23 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Carbon Hunting Arrow,
-        Icon             = CrossbowBolt,
+        Icon             = HuntingArrow,
         Weight           = 0.12,
         count            = 1,
         MetalValue       = 0.3,
-        WorldStaticModel = CrossbowBolt,
+        WorldStaticModel = HuntingArrow,
         Tags             = base:ammo,
     }
 	model CarbonHuntingArrow
     {
-        mesh    = CrossbowBolt,
-        texture = CrossbowBolt,
+        mesh    = HuntingArrow,
+        texture = HuntingArrow,
         scale   = 0.01,
 
         attachment world
         {
-            offset = 0.0000 -0.0000 -0.0069,
-            rotate = 89.9072 0.0073 0.0000,
+            offset = 0.0000 -0.0000 -0.0000,
+            rotate = 0.0000 0.0000 0.0000,
         }
     }
 }

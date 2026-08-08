@@ -22,8 +22,9 @@ module Base
        this crashed the game in testing before WeaponSprite was added. Always set
        WeaponSprite = StaticModel's value, matching the bow scripts' field ordering.
 
-       Art is shared with the existing arrows: mesh/texture MakeshiftArrow (carved) and
-       CrossbowBolt (carbon hunting). No new assets.
+       Art is shared with the existing arrows: mesh/texture CarvedArrow (carved) and
+       HuntingArrow (carbon hunting). No new assets. Both pairs were renamed on 2026-08-07
+       from MakeshiftArrow and CrossbowBolt respectively.
 
        The attachment Bip01_Prop2 block below is intentionally all zeros. Alignment is NOT
        tuned here -- it is baked into the Bob_Rad*_Bow animation clips, which were
@@ -44,7 +45,7 @@ module Base
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Nocked Arrow,
-        Icon             = CrossbowBolt,
+        Icon             = HuntingArrow,
         Weight           = 0.0,
         WeaponSprite     = NockedArrowCarved,
         StaticModel      = NockedArrowCarved,
@@ -55,8 +56,8 @@ module Base
     }
 	model NockedArrowCarved
     {
-        mesh    = MakeshiftArrow,
-        texture = MakeshiftArrow,
+        mesh    = CarvedArrow,
+        texture = CarvedArrow,
         scale   = 0.01,
 
         attachment world
@@ -84,7 +85,7 @@ module Base
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Nocked Arrow,
-        Icon             = CrossbowBolt,
+        Icon             = HuntingArrow,
         Weight           = 0.0,
         WeaponSprite     = NockedArrowHunting,
         StaticModel      = NockedArrowHunting,
@@ -95,14 +96,14 @@ module Base
     }
 	model NockedArrowHunting
     {
-        mesh    = CrossbowBolt,
-        texture = CrossbowBolt,
+        mesh    = HuntingArrow,
+        texture = HuntingArrow,
         scale   = 0.01,
 
         attachment world
         {
             offset = 0.0000 -0.0000 -0.0069,
-            rotate = 89.9072 0.0073 0.0000,
+            rotate = 90.0000 0.0000 0.0000,
         }
 
         attachment Bip01_Prop2

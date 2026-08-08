@@ -16,7 +16,7 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Tipped Carved Arrow,
-        Icon             = CrossbowBolt,
+        Icon             = HuntingArrow,
         Tooltip          = Tooltip_TippedCarvedArrow,
         Weight           = 0.1,
         count            = 1,

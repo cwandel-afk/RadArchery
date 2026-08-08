@@ -6,7 +6,7 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Carved Arrow,
-        Icon             = CrossbowBolt,
+        Icon             = HuntingArrow,
         Tooltip          = Tooltip_CarvedArrow,
         Weight           = 0.1,
         count            = 1,
@@ -15,11 +15,13 @@ module Base
     }
     /* No MetalValue: this arrow is all wood. Base.TippedCarvedArrow is the scrap-headed
        variant and carries MetalValue = 0.2. Both share this model block and the
-       Item_CrossbowBolt icon -- the art is identical, only the head differs. */
+       Item_HuntingArrow icon -- the art is identical, only the head differs.
+       The mesh and texture were named MakeshiftArrow until 2026-08-07; the MakeshiftBow
+       they were named after left the mod when the carved line replaced it. */
 	model CarvedArrow
     {
-        mesh    = MakeshiftArrow,
-        texture = MakeshiftArrow,
+        mesh    = CarvedArrow,
+        texture = CarvedArrow,
         scale   = 0.01,
 
         attachment world

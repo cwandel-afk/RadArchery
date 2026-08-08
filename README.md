@@ -4,7 +4,10 @@ A standalone Project Zomboid (Build 42) archery mod. Adds bows with recoverable
 arrows and a full set of custom animations. No dependency on any other mod.
 
 **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3775407541
-(private — work in progress)
+
+Version 1.0. The Workshop listing's description lives in
+`Zomboid/Workshop/RadArchery/workshop.txt` (outside this repo); keep it in sync with the
+Contents section below when items change.
 
 ## Contents
 - **Bows:** Crude Carved Bow, Carved Bow, Fine Carved Bow (carved with the Carving skill at

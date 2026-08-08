@@ -139,6 +139,29 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
   (`square:AddWorldInventoryItem`) survives only as the no-container fallback. A zombie destroyed
   without leaving a corpse takes its arrows with it; accepted. MULTIPLAYER UNVERIFIED — this is a
   client-side handler writing to a zombie's inventory.
+  - **NEVER pass a type string to `ItemContainer:AddItem` from Lua. Build the item with
+    `instanceItem(key)` and pass the object.** `AddItem` is overloaded on both `InventoryItem`
+    and `String` at the same arity, and from Kahlua the string form silently added **nothing**
+    while still returning non-nil — no exception, no `ERROR: ItemContainer.AddItem: can't find`,
+    nothing in `console.txt` at all. Lodging shipped broken on 2026-08-07 for exactly this reason
+    and cost a full debugging session, because the non-nil return also made the ground-drop
+    fallback unreachable, so the arrow disappeared with no trace anywhere.
+  - **Confirm the add by COUNTING `inv:getItems():size()` before and after, not by testing
+    AddItem's return value.** That is what caught the bug above and it is why the fallback is
+    now reachable. This rule generalises to any engine call whose success we cannot otherwise
+    observe: a silent no-op that reports success is the worst failure mode in this codebase,
+    since recovery is rare enough (15/20/45%) that playing the game proves nothing.
+  - **`zombie:getInventory()` reads `container=none cap=50` while the zombie is alive** — that
+    is the plain default `ItemContainer`, and it is correct. `IsoDeadBody.setContainer`
+    (`:1444-1449`) is what retypes it to `inventorymale`/`inventoryfemale` and drops capacity to
+    12, at corpse-creation time. Do not "fix" the live container's type.
+  - **Red herring, documented so it is not chased twice:** `ItemPickInfo -> cannot get ID for
+    container: inventorymale` in `console.txt` is harmless vanilla noise, not this feature
+    failing. `ItemPickerJava.fillContainer` calls `GetPickInfo` — which logs that line whenever a
+    container's name is not a registered `ItemConfigurator` id (`ItemPickInfo.java:166`) — and
+    only *then* does `fillContainerInternal` (`:565`) bail out for any `inventorymale` /
+    `inventoryfemale` container. The corpse loot fill never runs and never touches the contents.
+    It fires when the player walks near any unexplored corpse.
 - **Bows slot onto the back via `AttachmentType = Rifle`, and nothing else.** Every bow script
   carries it, right after `SwingAnim`. That one field is the whole feature: the `Back` hotbar
   slot (`ISHotbarAttachDefinition.lua`) maps `Rifle` -> `"Rifle On Back"`, `AttachedLocations.lua`

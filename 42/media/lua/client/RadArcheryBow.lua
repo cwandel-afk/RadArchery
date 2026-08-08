@@ -31,7 +31,10 @@
 
 require "RadArcheryRegistry"
 
--- Debug: set true to log recovery rolls to console.txt; false for release.
+-- Debug: set true to log recovery rolls, the resolved arrow and the lodge result (including
+-- the container's item count before and after) to console.txt. Ships false. This is the only
+-- practical way to tell "the roll lost" apart from "the roll won and the arrow vanished" --
+-- recovery is rare enough that eyeballing it in game proves nothing either way.
 local DEBUG = false
 
 -- Reverse lookup: item key ("Base.CarvedArrow") -> arrow entry, for damage bonus + recovery.
@@ -142,14 +145,44 @@ end
 --   * NO CAPACITY CHECK. ItemContainer.AddItem(String) (ItemContainer.java:546-585) appends
 --     unconditionally; it returns nil only when the type fails to resolve or is obsolete.
 -- Returns a short description of where the arrow went, for the debug log.
+--
+-- Two deliberate choices about HOW the item is added, both because the obvious version is
+-- unverifiable:
+--   * We build the InventoryItem ourselves with instanceItem() and hand AddItem an object,
+--     instead of passing the type string. ItemContainer overloads AddItem on BOTH
+--     InventoryItem and String at the same arity, and Kahlua's overload dispatch across a
+--     single argument is not something to bet a feature on.
+--   * We confirm the add by COUNTING the container before and after, rather than trusting
+--     AddItem's return value. A non-nil return that did not actually land would make the
+--     ground fallback unreachable and lose the arrow silently -- which is exactly the
+--     failure mode that is impossible to notice while playing.
 local function lodgeArrow(zombie, arrow)
     local inv = zombie and zombie:getInventory()
-    if inv and inv:AddItem(arrow.item) ~= nil then
-        return "lodged in the zombie"
+    if inv then
+        local item = instanceItem(arrow.item)
+        if item then
+            local items = inv:getItems()
+            local before = items and items:size() or 0
+            inv:AddItem(item)
+            items = inv:getItems()
+            local after = items and items:size() or 0
+            if DEBUG then
+                print(("[RadArchery] lodge: container=%s cap=%s items %d -> %d")
+                    :format(tostring(inv:getType()), tostring(inv:getCapacity()), before, after))
+            end
+            if after > before then
+                return "lodged in the zombie"
+            end
+        elseif DEBUG then
+            print("[RadArchery] lodge: instanceItem returned nil for " .. tostring(arrow.item))
+        end
+    elseif DEBUG then
+        print("[RadArchery] lodge: zombie has no inventory container")
     end
 
-    -- Fallback for a zombie with no container: still drop the arrow where it stood rather
-    -- than silently destroying it. This was the behaviour of every recovery before lodging.
+    -- Fallback: a zombie with no container, or an add that did not land, still drops the
+    -- arrow where it stood rather than silently destroying it. This was the behaviour of
+    -- every recovery before lodging.
     local square = zombie and zombie:getSquare()
     if not square then return nil end
     square:AddWorldInventoryItem(arrow.item, square:getX(), square:getY(), square:getZ())
@@ -159,12 +192,23 @@ end
 local function onHitZombie(zombie, attacker, bodyPart, weapon)
     if attacker ~= getPlayer() or not isBow(weapon) then return end
 
-    local key = weapon:getModData().RadArchery_firedArrow or currentArrowKey(weapon)
+    local snapshot = weapon:getModData().RadArchery_firedArrow
+    local key = snapshot or currentArrowKey(weapon)
     local arrow = key and byItemKey[key] or nil
+    if DEBUG then
+        print(("[RadArchery] bow hit: weapon=%s key=%s (%s) known=%s")
+            :format(weapon:getType(), tostring(key),
+                    snapshot and "swing snapshot" or "live ammo binding",
+                    tostring(arrow ~= nil)))
+    end
     if not arrow then return end
 
-    if ZombRand(100) >= arrow.recoverChance then
-        if DEBUG then print("[RadArchery] bow hit: arrow not recovered") end
+    local roll = ZombRand(100)
+    if roll >= arrow.recoverChance then
+        if DEBUG then
+            print(("[RadArchery] bow hit: not recovered (rolled %d, needed < %d)")
+                :format(roll, arrow.recoverChance))
+        end
         return
     end
 

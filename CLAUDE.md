@@ -122,7 +122,23 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
   arrow with a different mesh origin is the one case where a non-zero `Bip01_Prop2` is correct —
   tune it on that arrow's own model block, which cannot disturb these two.) Run `python tools/nocked-arrow-audit.py`
   after touching the registry — a bad `nockedDisplay` name fails silently. MULTIPLAYER UNVERIFIED.
-- **Recovery:** arrows/bolts have a per-hit `recoverChance`; the recovered item is the same one fired.
+- **Recovery lodges the arrow IN the zombie, not on the floor.** Arrows have a per-hit
+  `recoverChance` and the recovered item is the same one fired; since 2026-08-07
+  `RadArcheryBow.lua`'s `lodgeArrow` calls `zombie:getInventory():AddItem(...)` so the arrow is
+  looted off the corpse, and a zombie that survives the shot carries it until something finally
+  kills it. Three engine facts hold this up. (1) **Ordering:** `OnHitZombie` is triggered at
+  `IsoZombie.java:1363`, one line *before* the `super.Hit(...)` at `:1366` that applies damage and
+  can kill — so no `IsoDeadBody` exists yet even on the killing shot. Do not move this award onto
+  a later event; anything firing after `Hit` returns would add to the fresh empty container the
+  corpse constructor leaves behind. (2) **The corpse takes this exact container:**
+  `IsoDeadBody`'s constructor runs `this.setContainer(died.getInventory())`
+  (`IsoDeadBody.java:322`) and only *then* gives the dead character a new empty one
+  (`:327`). (3) **No capacity check:** `ItemContainer.AddItem(String)`
+  (`ItemContainer.java:546-585`) appends unconditionally and returns nil only when the type fails
+  to resolve or is `obsolete` — so a "full" zombie is not a failure mode. The ground drop
+  (`square:AddWorldInventoryItem`) survives only as the no-container fallback. A zombie destroyed
+  without leaving a corpse takes its arrows with it; accepted. MULTIPLAYER UNVERIFIED — this is a
+  client-side handler writing to a zombie's inventory.
 - **Bows slot onto the back via `AttachmentType = Rifle`, and nothing else.** Every bow script
   carries it, right after `SwingAnim`. That one field is the whole feature: the `Back` hotbar
   slot (`ISHotbarAttachDefinition.lua`) maps `Rifle` -> `"Rifle On Back"`, `AttachedLocations.lua`
@@ -147,7 +163,10 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
     the bow's own script file. Seven colours share one mesh, so there are only **five** distinct
     fits to solve (`CarvedBow_Crude`, `CarvedBow`, `CarvedBow_Fine`, `CompoundBow`,
     `CompoundBow_Heavy`); copy each result to that tier's other six colours.
-  - **Fit is untuned** as of 2026-08-07 — reported off-centre in game.
+  - **Fit is tuned and confirmed good in game** on all seventeen bows, both with and without a
+    backpack, as of 2026-08-07. Treat the current `rifle_back` / `rifle_back_bag` numbers in the
+    bow scripts as correct — do not re-derive or "clean up" the ones that are still all zeros,
+    which is identity and is the right answer for those bows.
 - **Anim redirects:** bows keep `WeaponReloadType = handgun` on the item script; the reload/unload
   handlers force `WeaponReloadType = bownock`, which selects `AnimSets/player/actions/LoadBow.xml`
   and `UnloadBow.xml` (the unload plays the reload clip reversed via `m_AnimReverse`).

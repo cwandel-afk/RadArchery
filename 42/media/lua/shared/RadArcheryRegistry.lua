@@ -11,8 +11,8 @@ RadArchery.Debug = false
 
 -- Bows: arrow types the dynamic-binding handler (lua/client/RadArcheryBow.lua) can load.
 --   ammoType      -> the registered AmmoType id (see registries.lua)
---   item          -> full item key dropped on recovery / counted in inventory
---   recoverChance -> % chance the fired arrow is recoverable from a zombie hit
+--   item          -> full item key lodged in the zombie on recovery / counted in inventory
+--   recoverChance -> % chance the fired arrow survives a zombie hit and lodges in the body
 --   minBonus/maxBonus -> flat damage added to the bow's Min/MaxDamage while this arrow is bound
 --   nockedDisplay -> display-only Type = Weapon item shown in the OFF-HAND while this arrow is
 --                    nocked (lua/client/RadArcheryNockedArrow.lua). Never lootable, never in a

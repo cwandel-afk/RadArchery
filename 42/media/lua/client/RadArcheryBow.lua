@@ -6,9 +6,10 @@
 --   2. Hunting-arrow damage bonus: reset-then-apply on every tick -- reset Min/MaxDamage to
 --      the bow's script base, then add the currently-bound arrow's bonus. Removal (switching
 --      back to wooden) cleanly restores the base.
---   3. Arrow recovery: on a zombie hit, roll the fired arrow's recoverChance and drop it back
---      on the zombie's square. The fired arrow is snapshotted on the swing (into weapon
---      modData) so recovery credits the right arrow even after the bow rebinds when it empties.
+--   3. Arrow recovery: on a zombie hit, roll the fired arrow's recoverChance and lodge it in
+--      the zombie, so it is found on the corpse when the body is looted. The fired arrow is
+--      snapshotted on the swing (into weapon modData) so recovery credits the right arrow
+--      even after the bow rebinds when it empties.
 -- Data-driven by RadArchery.Bows / .BowArrows / .BowArrowPreference in RadArcheryRegistry.lua.
 --
 -- IMPORTANT (engine API): the weapon's ammo binding is an AmmoType *object*, not a string.
@@ -127,6 +128,34 @@ local function onSwing(attacker, weapon)
     end
 end
 
+-- Put the recovered arrow INSIDE the zombie rather than on the floor, so it is found on the
+-- corpse when the body is looted and a zombie that survives the shot walks off still carrying
+-- it. Three engine facts make this safe, all verified against the decompiled source:
+--   * ORDERING. OnHitZombie is triggered at IsoZombie.java:1363, BEFORE the super.Hit() call
+--     on the next line that actually applies the damage and can kill. So no IsoDeadBody can
+--     exist yet at this point, even on the killing shot -- there is no window where we add to
+--     a container the corpse has already snapshotted away.
+--   * THE CORPSE TAKES THIS CONTAINER. IsoDeadBody's constructor does
+--     `this.setContainer(died.getInventory())` (IsoDeadBody.java:322) and only afterwards
+--     hands the dead character a fresh empty one, so the object we add to here is the same
+--     one the player loots.
+--   * NO CAPACITY CHECK. ItemContainer.AddItem(String) (ItemContainer.java:546-585) appends
+--     unconditionally; it returns nil only when the type fails to resolve or is obsolete.
+-- Returns a short description of where the arrow went, for the debug log.
+local function lodgeArrow(zombie, arrow)
+    local inv = zombie and zombie:getInventory()
+    if inv and inv:AddItem(arrow.item) ~= nil then
+        return "lodged in the zombie"
+    end
+
+    -- Fallback for a zombie with no container: still drop the arrow where it stood rather
+    -- than silently destroying it. This was the behaviour of every recovery before lodging.
+    local square = zombie and zombie:getSquare()
+    if not square then return nil end
+    square:AddWorldInventoryItem(arrow.item, square:getX(), square:getY(), square:getZ())
+    return "dropped on the ground"
+end
+
 local function onHitZombie(zombie, attacker, bodyPart, weapon)
     if attacker ~= getPlayer() or not isBow(weapon) then return end
 
@@ -139,10 +168,10 @@ local function onHitZombie(zombie, attacker, bodyPart, weapon)
         return
     end
 
-    local square = zombie and zombie:getSquare()
-    if not square then return end
-    square:AddWorldInventoryItem(arrow.item, square:getX(), square:getY(), square:getZ())
-    if DEBUG then print("[RadArchery] bow hit: dropped " .. arrow.item) end
+    local where = lodgeArrow(zombie, arrow)
+    if DEBUG then
+        print("[RadArchery] bow hit: " .. arrow.item .. " " .. (where or "lost -- no container and no square"))
+    end
 end
 
 Events.OnEquipPrimary.Add(onEquip)

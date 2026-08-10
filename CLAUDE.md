@@ -484,6 +484,22 @@ on any mismatch. It also prints what it excluded, so a new top-level directory s
 excluded and you notice it. Editors leaving `preview.png~` behind are excluded automatically —
 under the old whole-repo junction that backup shipped too.
 
+**Private mirror repo.** RadArchery is mirrored to `github.com/cwandel-afk/RadArchery` (private,
+created 2026-08-10) as a subtree split of this workspace repo — its ~97 commits, files at the
+root instead of under `RadArchery/`. The workspace repo (`Zomboid/mods`) remains the only working
+copy; the mirror is push-only, so never edit it directly. To update, from `Zomboid/mods`:
+
+```bash
+git push radarchery "$(git subtree split --prefix=RadArchery)":main
+```
+
+**`git subtree split` has no `-f`/`--force`.** `-b <branch>` fails outright if the branch already
+exists, so the obvious "re-split onto the same branch" incantation silently leaves the stale
+branch in place and the push reports `Everything up-to-date` while shipping nothing. Capture the
+printed sha as above (its progress counter goes to stderr, the sha to stdout) rather than reusing
+a named branch. The split is deterministic, so unchanged commits keep their hashes and the push
+stays a fast-forward.
+
 `python tools/archery-skill-audit.py` checks the Archery data files offline: `perks.txt`
 parses with all ten XP levels and `parent = Firearm`, `sandbox-options.txt` declares
 `MultiplierConfig.Archery` with `page = Character`, `IG_UI.json` has both `IGUI_perks_Archery`

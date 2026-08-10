@@ -465,6 +465,25 @@ that ammo NPEs — see **Key mechanics** above. Run it after adding an arrow or 
 distribution tables without launching the game, then breaks those tables ten ways to confirm each
 defect class is still detected. See **Loot distribution** above.
 
+`powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1` stages the Steam Workshop
+upload. **Run it before every upload.** The Workshop item lives at `Zomboid/Workshop/RadArchery/`
+(outside this repo; id `3775407541`), and the layout is deliberate:
+
+- `Contents/mods/RadArchery/42` is a **junction** to this repo's `42/`, so all game content is
+  always live and can never be stale.
+- `mod.info`, `preview.png`, `README.md` and `CLAUDE.md` are **copies**, because the folder can no
+  longer be one junction to the repo root — that shipped `planning/` and `tools/` to subscribers.
+- `preview.png` also exists at the **Workshop root**, and that is the copy Steam uses for the
+  listing thumbnail.
+
+Those copies are the whole reason the script exists: the root `preview.png` silently shipped a
+stale 256x256 thumbnail **twice**, because nothing links it to the repo and `git status` cannot
+see a Workshop folder that is not in the repo. The script re-creates the junction if missing,
+re-copies every shipped file, then verifies each one by MD5 against its source and exits non-zero
+on any mismatch. It also prints what it excluded, so a new top-level directory shows up as
+excluded and you notice it. Editors leaving `preview.png~` behind are excluded automatically —
+under the old whole-repo junction that backup shipped too.
+
 `python tools/archery-skill-audit.py` checks the Archery data files offline: `perks.txt`
 parses with all ten XP levels and `parent = Firearm`, `sandbox-options.txt` declares
 `MultiplierConfig.Archery` with `page = Character`, `IG_UI.json` has both `IGUI_perks_Archery`

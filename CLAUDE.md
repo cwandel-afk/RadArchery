@@ -124,21 +124,35 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
   after touching the registry — a bad `nockedDisplay` name fails silently. MULTIPLAYER UNVERIFIED.
 - **Recovery lodges the arrow IN the zombie, not on the floor.** Arrows have a per-hit
   `recoverChance` and the recovered item is the same one fired; since 2026-08-07
-  `RadArcheryBow.lua`'s `lodgeArrow` calls `zombie:getInventory():AddItem(...)` so the arrow is
-  looted off the corpse, and a zombie that survives the shot carries it until something finally
-  kills it. Three engine facts hold this up. (1) **Ordering:** `OnHitZombie` is triggered at
-  `IsoZombie.java:1363`, one line *before* the `super.Hit(...)` at `:1366` that applies damage and
-  can kill — so no `IsoDeadBody` exists yet even on the killing shot. Do not move this award onto
-  a later event; anything firing after `Hit` returns would add to the fresh empty container the
-  corpse constructor leaves behind. (2) **The corpse takes this exact container:**
-  `IsoDeadBody`'s constructor runs `this.setContainer(died.getInventory())`
-  (`IsoDeadBody.java:322`) and only *then* gives the dead character a new empty one
-  (`:327`). (3) **No capacity check:** `ItemContainer.AddItem(String)`
-  (`ItemContainer.java:546-585`) appends unconditionally and returns nil only when the type fails
-  to resolve or is `obsolete` — so a "full" zombie is not a failure mode. The ground drop
-  (`square:AddWorldInventoryItem`) survives only as the no-container fallback. A zombie destroyed
-  without leaving a corpse takes its arrows with it; accepted. MULTIPLAYER UNVERIFIED — this is a
-  client-side handler writing to a zombie's inventory.
+  `RadArcheryBow.lua`'s `lodgeArrow` puts it inside the zombie so it is looted off the corpse,
+  and a zombie that survives the shot carries it until something finally kills it.
+  - **A LIVE ZOMBIE'S INVENTORY IS A SCRATCH BUFFER, NOT ITS LOOT — this is the single most
+    important fact in this feature.** `IsoZombie.onKilled()` calls `DoZombieInventory()`
+    (`IsoZombie.java:5467`), whose first act is `this.getInventory().removeAllItems()` (`:3831`);
+    it then rebuilds the container from the zombie's worn items, its attached items, and
+    `itemsToSpawnAtDeath` (`:3851-3863`). **Zombie loot is generated at the moment of death**,
+    and anything a mod placed in that container while the zombie was alive is destroyed on the
+    way to the corpse. So `getInventory():AddItem(...)` alone can never work, no matter how
+    correctly the add itself is performed — it worked, and the arrow was then wiped.
+  - Therefore `lodgeArrow` does **both**: `inv:AddItem(item)` (the zombie genuinely carries it
+    while walking, and it is the only thing that survives the two cases `DoZombieInventory`
+    skips outright — `isReanimatedPlayer` / `wasFakeDead`, guarded at `:3826`) **and**
+    `zombie:addItemToSpawnAtDeath(item)` (`:4949`), the engine's own "this zombie must drop
+    this item" hook that vanilla uses for story keys and planted weapons. It survives because
+    it is replayed *after* the wipe.
+  - **No duplication results.** `removeAllItems` only nulls `item.container` and clears the list
+    (`ItemContainer.java:2948-2967`), and `ItemSpawner.spawnItem` re-adds that **same object**
+    (`ItemSpawner.java:71-86`). Normal path: the AddItem copy is dropped and respawned. Skipped
+    path: the wipe never runs and the AddItem copy stays. Either way, one arrow.
+  - **Ordering:** `OnHitZombie` is triggered at `IsoZombie.java:1363`, one line *before* the
+    `super.Hit(...)` at `:1366` that applies damage and can kill, so the `addItemToSpawnAtDeath`
+    registration always lands before `onKilled` runs. Do not move this award onto a later event.
+  - **No capacity check:** `ItemContainer.AddItem` (`ItemContainer.java:546-585`) appends
+    unconditionally — a "full" zombie is not a failure mode. The ground drop
+    (`square:AddWorldInventoryItem`) survives only as the no-container fallback. A zombie
+    destroyed without leaving a corpse takes its arrows with it; accepted. MULTIPLAYER
+    UNVERIFIED — this is a client-side handler, and `onKilled` guards the wipe with
+    `if (!GameClient.client)`, so on a server the rebuild happens server-side.
   - **NEVER pass a type string to `ItemContainer:AddItem` from Lua. Build the item with
     `instanceItem(key)` and pass the object.** `AddItem` is overloaded on both `InventoryItem`
     and `String` at the same arity, and from Kahlua the string form silently added **nothing**
@@ -162,6 +176,10 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
     only *then* does `fillContainerInternal` (`:565`) bail out for any `inventorymale` /
     `inventoryfemale` container. The corpse loot fill never runs and never touches the contents.
     It fires when the player walks near any unexplored corpse.
+  - **A corpse not being lootable for a second or two after death is vanilla, not this mod.**
+    Its loot does not exist until `onKilled` runs `DoZombieInventory`, and the `IsoDeadBody`
+    itself only appears once the death animation resolves. Nothing in RadArchery can advance
+    or delay that. Do not read it as a symptom of the recovery handler.
 - **Bows slot onto the back via `AttachmentType = Rifle`, and nothing else.** Every bow script
   carries it, right after `SwingAnim`. That one field is the whole feature: the `Back` hotbar
   slot (`ISHotbarAttachDefinition.lua`) maps `Rifle` -> `"Rifle On Back"`, `AttachedLocations.lua`

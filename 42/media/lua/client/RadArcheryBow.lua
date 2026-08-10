@@ -133,18 +133,29 @@ end
 
 -- Put the recovered arrow INSIDE the zombie rather than on the floor, so it is found on the
 -- corpse when the body is looted and a zombie that survives the shot walks off still carrying
--- it. Three engine facts make this safe, all verified against the decompiled source:
---   * ORDERING. OnHitZombie is triggered at IsoZombie.java:1363, BEFORE the super.Hit() call
---     on the next line that actually applies the damage and can kill. So no IsoDeadBody can
---     exist yet at this point, even on the killing shot -- there is no window where we add to
---     a container the corpse has already snapshotted away.
---   * THE CORPSE TAKES THIS CONTAINER. IsoDeadBody's constructor does
---     `this.setContainer(died.getInventory())` (IsoDeadBody.java:322) and only afterwards
---     hands the dead character a fresh empty one, so the object we add to here is the same
---     one the player loots.
---   * NO CAPACITY CHECK. ItemContainer.AddItem(String) (ItemContainer.java:546-585) appends
---     unconditionally; it returns nil only when the type fails to resolve or is obsolete.
--- Returns a short description of where the arrow went, for the debug log.
+-- it. Returns a short description of where the arrow went, for the debug log.
+--
+-- THE CRITICAL ENGINE FACT: a live zombie's inventory is a SCRATCH BUFFER, not its loot.
+-- IsoZombie.onKilled() calls DoZombieInventory() (IsoZombie.java:5467), whose very first act
+-- is `this.getInventory().removeAllItems()` (:3831). It then rebuilds the container from
+-- scratch out of the zombie's worn items, its attached items, and -- crucially --
+-- `itemsToSpawnAtDeath` (:3851-3863), which it spawns AFTER the wipe. So zombie loot is
+-- generated at the moment of death, and anything a mod put in the container while the zombie
+-- was alive is destroyed on the way to the corpse.
+--
+-- That is why we do BOTH:
+--   * inv:AddItem(item) -- the zombie genuinely carries the arrow while it is still walking
+--     around, and it is the only thing that survives for the two cases DoZombieInventory
+--     skips outright (isReanimatedPlayer / wasFakeDead, guarded at :3826).
+--   * zombie:addItemToSpawnAtDeath(item) (:4949) -- the engine's own hook for "this zombie
+--     must drop this specific item", used by vanilla for story keys and planted weapons. It
+--     survives the wipe because it is replayed after it. ORDERING is safe: OnHitZombie fires
+--     at IsoZombie.java:1363, before the super.Hit() on the next line that applies damage and
+--     can kill, so the registration always lands before onKilled runs.
+-- No duplication results: on the normal path removeAllItems drops the AddItem copy (it only
+-- nulls item.container and clears the list, ItemContainer.java:2948-2967) and
+-- ItemSpawner.spawnItem re-adds that SAME object (ItemSpawner.java:71-86). On the skipped
+-- path the wipe never happens and the AddItem copy is the one that stays. Either way: one arrow.
 --
 -- Two deliberate choices about HOW the item is added, both because the obvious version is
 -- unverifiable:
@@ -166,9 +177,19 @@ local function lodgeArrow(zombie, arrow)
             inv:AddItem(item)
             items = inv:getItems()
             local after = items and items:size() or 0
+
+            -- Register with the engine's death-loot list so the arrow survives the
+            -- removeAllItems() that DoZombieInventory does when this zombie is killed.
+            local staged = false
+            if zombie.addItemToSpawnAtDeath then
+                zombie:addItemToSpawnAtDeath(item)
+                staged = true
+            end
+
             if DEBUG then
-                print(("[RadArchery] lodge: container=%s cap=%s items %d -> %d")
-                    :format(tostring(inv:getType()), tostring(inv:getCapacity()), before, after))
+                print(("[RadArchery] lodge: container=%s cap=%s items %d -> %d, spawnAtDeath=%s")
+                    :format(tostring(inv:getType()), tostring(inv:getCapacity()),
+                            before, after, tostring(staged)))
             end
             if after > before then
                 return "lodged in the zombie"

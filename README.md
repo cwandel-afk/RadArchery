@@ -5,7 +5,7 @@ arrows and a full set of custom animations. No dependency on any other mod.
 
 Arrows that survive a hit **lodge in the zombie** rather than falling on the floor, so you
 recover them by looting the corpse — and a zombie that walks away from the shot is still
-carrying yours. Recovery chance is per arrow type: 15% carved, 20% tipped, 45% carbon hunting.
+carrying yours. Recovery chance is per arrow type: 15% carved, 20% tipped, 90% carbon hunting.
 
 **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3775407541
 

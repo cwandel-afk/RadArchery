@@ -166,7 +166,8 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
     AddItem's return value.** That is what caught the bug above and it is why the fallback is
     now reachable. This rule generalises to any engine call whose success we cannot otherwise
     observe: a silent no-op that reports success is the worst failure mode in this codebase,
-    since recovery is rare enough (15/20/45%) that playing the game proves nothing.
+    since recovery on the craftable arrows is rare enough (15/20%) that playing the game proves
+    nothing. Test with carbon hunting arrows (90%) when you want a fast read.
   - **`zombie:getInventory()` reads `container=none cap=50` while the zombie is alive** — that
     is the plain default `ItemContainer`, and it is correct. `IsoDeadBody.setContainer`
     (`:1444-1449`) is what retypes it to `inventorymale`/`inventoryfemale` and drops capacity to

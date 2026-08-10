@@ -20,7 +20,7 @@ RadArchery.Debug = false
 RadArchery.BowArrows = {
     carved  = { ammoType = "radarchery:carved_arrow",        item = "Base.CarvedArrow",        recoverChance = 15, minBonus = 0.00, maxBonus = 0.00, nockedDisplay = "Base.NockedArrowCarved" },
     tipped  = { ammoType = "radarchery:tipped_carved_arrow", item = "Base.TippedCarvedArrow",  recoverChance = 20, minBonus = 0.15, maxBonus = 0.25, nockedDisplay = "Base.NockedArrowCarved" },
-    hunting = { ammoType = "radarchery:hunting_arrow",       item = "Base.CarbonHuntingArrow", recoverChance = 45, minBonus = 0.30, maxBonus = 0.50, nockedDisplay = "Base.NockedArrowHunting" },
+    hunting = { ammoType = "radarchery:hunting_arrow",       item = "Base.CarbonHuntingArrow", recoverChance = 90, minBonus = 0.30, maxBonus = 0.50, nockedDisplay = "Base.NockedArrowHunting" },
 }
 
 -- `carved` and `tipped` intentionally SHARE nockedDisplay: the two arrows use the same mesh

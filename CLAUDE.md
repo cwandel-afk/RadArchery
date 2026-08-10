@@ -125,7 +125,9 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
 - **Recovery lodges the arrow IN the zombie, not on the floor.** Arrows have a per-hit
   `recoverChance` and the recovered item is the same one fired; since 2026-08-07
   `RadArcheryBow.lua`'s `lodgeArrow` puts it inside the zombie so it is looted off the corpse,
-  and a zombie that survives the shot carries it until something finally kills it.
+  and a zombie that survives the shot carries it until something finally kills it. Confirmed
+  working in game on 2026-08-09, after two earlier attempts that both failed silently — read
+  the sub-bullets below before changing any of it.
   - **A LIVE ZOMBIE'S INVENTORY IS A SCRATCH BUFFER, NOT ITS LOOT — this is the single most
     important fact in this feature.** `IsoZombie.onKilled()` calls `DoZombieInventory()`
     (`IsoZombie.java:5467`), whose first act is `this.getInventory().removeAllItems()` (`:3831`);

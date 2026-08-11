@@ -183,6 +183,19 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
     Its loot does not exist until `onKilled` runs `DoZombieInventory`, and the `IsoDeadBody`
     itself only appears once the death animation resolves. Nothing in RadArchery can advance
     or delay that. Do not read it as a symptom of the recovery handler.
+  - **The chance is player-configurable and the registry value is the FALLBACK, not the
+    live value.** `RadArchery.getRecoverChance(entry)` in `RadArcheryRegistry.lua` reads
+    `SandboxVars.RadArchery[entry.sandboxKey]` and falls back to `entry.recoverChance` when
+    the option is absent or non-numeric — never to 0, because a silent degrade to 0%
+    recovery is indistinguishable from the lodging bug above and unobservable by playing at
+    a carved arrow's 15%. The option ids are `RadArchery.{Carved,TippedCarved,Hunting}ArrowRecovery`
+    in `42/media/sandbox-options.txt` on their own `page = RadArchery` tab; `min`, `max`
+    **and** `default` are all mandatory or `CustomIntegerSandboxOption.parse` drops the
+    option with only a debug-log warning. `Sandbox.json` needs `Sandbox_RadArchery` for the
+    tab itself plus a label and `_tooltip` per option. Adding an arrow means a registry
+    `sandboxKey`, an option block, three translation keys — `tools/archery-skill-audit.py`
+    fails on any of them missing, and on drift between an option default and its
+    `recoverChance`. Unit tested offline: `luajit tools/recover-chance-test.lua`.
 - **Bows slot onto the back via `AttachmentType = Rifle`, and nothing else.** Every bow script
   carries it, right after `SwingAnim`. That one field is the whole feature: the `Back` hotbar
   slot (`ISHotbarAttachDefinition.lua`) maps `Rifle` -> `"Rifle On Back"`, `AttachedLocations.lua`
@@ -225,6 +238,24 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
   `Icon = CarvedBow_Crude` reads `Item_CarvedBow_Crude.png` — the `Item_` prefix belongs to the
   filename only and must never appear in the field. A missing icon file is silent: the item shows
   a blank slot, no error.
+- **Inventory icons must be exactly 32×32, and the hotbar is why.** `ISHotbar:render()`
+  draws an attached item's icon with the **unscaled** `drawTexture` overload and derives
+  **both position terms from the texture's own dimensions** (`ISHotbar.lua:51-52`). With
+  `slotWidth 60`, `slotPad 10`, `margins 10`, `height 82` (`:850-862`), a 32×32 icon lands at
+  `y = (82-32)/2 = 25` — exactly the slot's vertical centre. The 256×256 icons this mod
+  shipped in v1.0 landed at `x = slotX + 128` (about two slots right, the pitch is 70) and
+  `y = -87`, drawn at 4.3× the slot: the "giant icon in the wrong slot" report. **Bigger is
+  never better** — `ISInventoryPane.lua:2289` scales item icons to
+  `math.min(itemHgt - 2, 32)`, hard-capped at 32px regardless of UI scale, so above 32×32 the
+  extra pixels are never displayed anywhere in the game. Resize with
+  `powershell -ExecutionPolicy Bypass -File tools\resize-icons.ps1`, check with
+  `python tools/icon-audit.py`. **Do not "fix" this by overriding `ISHotbar:render()`** — a
+  vanilla file-override, the same conflict class as RadBags vs CleanUI, and it would fight
+  the UI mods that mask the bug. **Test hotbar changes with all UI mods disabled**; testing
+  under one is what hid this for a whole release. RadGunMod still ships 64×64 icons and has a
+  milder form of the same bug (half a slot right, 64px in a 60px slot) — unfixed, its own
+  change. The workspace `CLAUDE.md`'s "typically 64×64" line is wrong and is where that came
+  from.
 - **Compound bow color variants are separate items, one script file each.** `ModelScript` holds a
   single `textureName` (`scripting/objects/ModelScript.java:27`) -- there is no texture-choice
   list -- so one color means one `model` block, and one `model` block means one `item`. Colors
@@ -313,27 +344,43 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
   threshold and fire `LevelPerk` plus the level-up sound (`:18239-18250`), so a compensating
   negative award produces a phantom Aiming level-up on every bow hit near a threshold.
   **The wrapper no longer awards anything** — it only suppresses vanilla's Aiming award for
-  bows and keeps the favourite-weapon counter. The award lives on `OnWeaponHitCharacter`
-  (`installDamageHook`), and the split is deliberate: `OnWeaponHitXp` does **not** fire for
-  every arrow that damages a zombie. On a failed hit-chance roll, `FirearmUseDamageChance`
-  at its default of 2 (`SandboxOptions.java:247`) makes `CombatManager` bypass the `continue`
-  at `:728` and set `ignoreHitCountDamage`; it still calls `hitObject.Hit(...)` at `:1100`
-  with damage intact (`bIgnoreDamage |= ignoreHitCountDamage` only lands at `:1177`, after the
-  fact), while the XP trigger at `:1109` is gated on `!ignoreHitCountDamage` and skipped. So
-  roughly half of all bow kills awarded nothing — that, not the rate, is what made levelling
-  look broken. `OnWeaponHitCharacter` fires from inside `IsoGameCharacter.Hit` itself
-  (`:6784`), ahead of all that gating, so it covers exactly the damaging hits (zombies reach it
-  via `super.Hit`, `IsoZombie.java:1366`). This is a knowing divergence from vanilla firearms.
-  The award is `1 * 2.7 * 0.5 * 4` = **1.35 landed per damaging hit**: 2.7 mirrors vanilla's
-  sub-level-5 bonus, **×0.5** compensates for firing on ~2× as many events so the rate per
-  arrow *fired* is unchanged, and the **×4 cancels a penalty custom perks cannot otherwise
-  escape** — `AddXP` sets `mod = 0.25` for any perk absent from the descriptor's XPBoostMap
-  (`IsoGameCharacter.java:18169-18171`, exempting only Sprinting/Fitness/Strength). Vanilla
-  skills leave that map entry behind via a profession or trait; nothing in the game grants
-  Archery, so without the ×4 a bow hit was worth 0.675 XP and Archery 1 cost 111 hits. The ×4
-  is gated on `getPerkBoost(...) == 0` so it never stacks on a real boost; moving the award
-  back onto `OnWeaponHitXp` would require dropping the ×0.5 with it. Rate tuning belongs in
-  the `MultiplierConfig.Archery` sandbox slider, not here.
+  bows and keeps the favourite-weapon counter. **The award lives on `OnHitZombie`** (`installHitHook`), and the split from the
+  `OnWeaponHitXp` wrapper is deliberate: `OnWeaponHitXp` does **not** fire for every arrow
+  that damages a zombie. On a failed hit-chance roll, `FirearmUseDamageChance` at its default
+  of 2 (`SandboxOptions.java:247`) makes `CombatManager` bypass the `continue` at `:728` and
+  set `ignoreHitCountDamage`; it still calls `hitObject.Hit(...)` at `:1101` with damage
+  intact (`bIgnoreDamage |= ignoreHitCountDamage` only lands at `:1177`, after the fact),
+  while the XP trigger at `:1109` is gated on `!ignoreHitCountDamage` and skipped. So roughly
+  half of all bow kills awarded nothing.
+  `OnHitZombie` fires at the very top of `IsoZombie.Hit` (`IsoZombie.java:1363`), before the
+  `super.Hit` that resolves damage and before `avoidDamage` / the `WeaponHitCharacter` hook
+  can zero it — so it is the literal "an arrow connected" signal, which is what players asked
+  for. **Zombies only, deliberately: bow hits on animals and NPCs no longer train Archery.**
+  **The award sat on `OnWeaponHitCharacter` until 2026-08-11 and never fired once in the
+  shipped v1.0**, because its guard called the STATIC `IsoPlayer.isLocalPlayer(wielder)` —
+  overloaded at the same arity on `(IsoGameCharacter)` (`IsoPlayer.java:6552`) and `(Object)`
+  (`:6556`). **That is the same Kahlua overload shape that made `ItemContainer.AddItem`
+  silently add nothing here**, and it is now the second time it has cost this project a
+  release. Use the arity-0 **instance** `isLocalPlayer()` (`:6538`), which is not declared on
+  `IsoGameCharacter` at all, so a non-player wielder falls out on a nil check rather than a
+  dispatch. `tools/archery-skill-audit.py` fails on the static form, on
+  `Events.OnWeaponHitCharacter.Add`, and on a missing `Events.OnHitZombie.Add`.
+  **The rate is `ARCHERY_XP_PER_HIT`, and it is the value that LANDS, not the value passed to
+  `addXp`.** It is `0.8` per connecting hit below Archery 5, retuned from 1.35 on 2026-08-11
+  after in-game testing. Change that one constant and nothing else. The distinction is
+  load-bearing: `AddXP` sets `mod = 0.25` for any perk absent from the descriptor's XPBoostMap
+  (`IsoGameCharacter.java:18169-18171`, exempting only Sprinting/Fitness/Strength), and
+  **nothing in the game can ever put Archery in that map** — only professions populate it
+  (`SurvivorDesc.java:151`). So the handler multiplies by **4** to cancel the quartering
+  exactly, and hands `addXp` 3.2 to land 0.8. The ×4 is gated on `getPerkBoost(...) == 0` so it
+  never stacks on a real boost. Above Archery 5 the award is **divided** by 2.7, mirroring
+  vanilla's ranged shape where that bonus applies only below level 5 (`XpUpdate.lua:79-83`) —
+  written as a division so the constant stays the literal landed value at the levels players
+  actually occupy. **0.8 deliberately gives up vanilla parity:** the old ×0.5 existed because
+  we award on every arrow that CONNECTS while vanilla awards only on arrows passing the
+  hit-chance roll, so halving kept the rate per arrow *fired* equal to a firearm's. At 0.8 it
+  is about 0.59× vanilla. That is a chosen balance decision. Player-facing rate tuning belongs
+  in the `MultiplierConfig.Archery` sandbox slider.
   Removal is by stored reference (`RadArchery._xpWrapper` / `_xpDamageHook`), never a boolean
   guard, because
   reloading vanilla's `XpUpdate.lua` re-adds its listener — a guard that made us skip would
@@ -461,6 +508,17 @@ declared by an `AmmoType = ...` field on some item script, and that no such item
 `fake_weapon` tag. Without a static declaration the engine builds no bullet-tracer config and firing
 that ammo NPEs — see **Key mechanics** above. Run it after adding an arrow or ammo type.
 
+`python tools/icon-audit.py` checks that every `Icon = X` field resolves to a
+`textures/Item_X.png` that exists and is exactly 32×32, reading the PNG IHDR directly so it
+needs no PIL or ImageMagick (neither is installed; note `C:\Windows\system32\convert.exe` is
+the Windows FAT utility, not ImageMagick). It carries its own negative tests. Both failures
+it catches are silent in game — see the icon bullet in **Key mechanics**.
+
+`luajit tools/recover-chance-test.lua` unit tests `RadArchery.getRecoverChance` against the
+real registry file: fallback when `SandboxVars` is absent, a missing per-arrow key, both
+extremes, clamping, non-numeric values and a nil entry. It is the only genuinely unit-testable
+function in the mod — everything else needs the engine.
+
 `luajit tools/loot-audit-offline.lua` replays the loot injection against the real vanilla
 distribution tables without launching the game, then breaks those tables ten ways to confirm each
 defect class is still detected. See **Loot distribution** above.
@@ -511,3 +569,9 @@ and `Sandbox.json` has `Sandbox_Archery`. Every one of those failures is silent 
 at startup only — `/reloadlua` does not re-read them. It also fails on any drift between
 RadArchery.BowArcheryScaling and the bow scripts' HitChance / CriticalChance / MaxRange /
 AimingPerk* fields.
+
+It also fails if `RadArcheryXP.lua` registers on `OnWeaponHitCharacter`, fails to register on
+`OnHitZombie`, or calls the ambiguous static `IsoPlayer.isLocalPlayer(x)`; and it checks each
+arrow's recovery sandbox option — presence, `type = integer`, all three of min/max/default,
+`page = RadArchery`, both translation keys, and that the option default matches the registry's
+`recoverChance`.

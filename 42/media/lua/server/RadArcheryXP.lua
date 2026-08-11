@@ -154,57 +154,86 @@ local function install()
     Events.OnWeaponHitXp.Add(RadArchery._xpWrapper)
 end
 
--- WHY THE AWARD IS NOT ON OnWeaponHitXp.
+-- WHY THE AWARD IS ON OnHitZombie.
 --
--- That event does not fire for every arrow that damages a zombie. When the hit-chance roll
--- fails, CombatManager does NOT skip the hit: with FirearmUseDamageChance at its default of 2
--- (SandboxOptions.java:247) and the target a zombie, the `continue` at CombatManager.java:728
--- is bypassed and `ignoreHitCountDamage` is set instead. The engine then still calls
--- hitObject.Hit(...) at :1100 with the damage intact -- `bIgnoreDamage |= ignoreHitCountDamage`
--- does not happen until :1177, the end of the iteration, far too late to spare the target --
--- while the XP trigger at :1109 is gated on `!ignoreHitCountDamage` and is skipped.
+-- Not OnWeaponHitXp: that event does not fire for every arrow that damages a zombie. When
+-- the hit-chance roll fails, CombatManager does NOT skip the hit -- with
+-- FirearmUseDamageChance at its default of 2 (SandboxOptions.java:247) and the target a
+-- zombie, the `continue` at CombatManager.java:728-734 is bypassed and
+-- `ignoreHitCountDamage` is set instead. The engine still calls hitObject.Hit(...) at :1101
+-- with the damage intact (`bIgnoreDamage |= ignoreHitCountDamage` does not happen until
+-- :1177, far too late to spare the target), while the XP trigger at :1109 is gated on
+-- `!ignoreHitCountDamage` and is skipped. So a bow shot that fails the roll kills the zombie
+-- and awards nothing.
 --
--- Net effect: a bow shot that fails the roll kills the zombie and awards nothing. At a bow's
--- HitChance that was roughly half of all kills silently worth zero XP, which is what made
--- levelling feel broken rather than merely slow. Vanilla firearms have the same behaviour;
--- this is a deliberate divergence from it, chosen so Archery XP tracks kills.
+-- Not OnWeaponHitCharacter either, which is where this award lived until 2026-08-11. It is
+-- triggered from inside IsoGameCharacter.Hit (:6784), which is past damage resolution and
+-- immediately before the avoidDamage check and the "WeaponHitCharacter" Lua hook
+-- (:6786-6790), either of which can still zero the hit. It means "damaged", not "connected".
 --
--- OnWeaponHitCharacter is triggered from inside IsoGameCharacter.Hit itself
--- (IsoGameCharacter.java:6784), before any of that gating, so it fires on exactly the set we
--- want: every hit that actually damages a character. IsoZombie.Hit reaches it through
--- super.Hit (IsoZombie.java:1366), so zombies and animals both count.
+-- OnHitZombie is triggered at the very top of IsoZombie.Hit (IsoZombie.java:1363), one line
+-- before `wielder.setLastHitCharacter(this)` and three before the `super.Hit(...)` that
+-- resolves damage and can kill. Nothing gates it but the tutorial-immortal early return. It
+-- is the literal "an arrow connected with this zombie" signal, which is what players asked
+-- for, and it is the same event RadArcheryBow.lua uses for arrow recovery -- confirmed
+-- firing in game on 2026-08-09, so we know it reaches bow-on-zombie hits in this mod.
+--
+-- SCOPE IS ZOMBIES ONLY, deliberately. Bow hits on animals and NPCs no longer train
+-- Archery. Adding OnWeaponHitCharacter back for the non-zombie case would reintroduce a
+-- second award path needing de-duplication against this one, for no reported benefit.
 --
 -- Three guards, each load-bearing:
---   * isBow -- the event fires for every weapon in the game, including zombies hitting us.
---   * IsoPlayer.isLocalPlayer -- `wielder` can be a zombie or an NPC; addXp takes an IsoPlayer
+--   * isBow -- the event fires for every weapon in the game.
+--   * wielder:isLocalPlayer() -- see the note at the guard itself. addXp takes an IsoPlayer
 --     (LuaManager.java:9893) and there is no skill panel behind anyone else.
---   * isDoShove -- shoving with a bow in hand still routes through Hit() with the bow as the
---     weapon (CombatManager.java:1179-1181), and a shove is not archery.
---
--- Known and accepted: the event fires just ahead of the avoidDamage check and the
--- "WeaponHitCharacter" Lua hook (:6786-6790), either of which can still zero the damage
--- afterwards. That costs an occasional award on a hit that ended up doing nothing, which is
--- the right side to err on given the bug this replaces.
-local function installDamageHook()
-    if Perks.Archery == nil then return end
+--   * isDoShove -- shoving with a bow in hand still routes through Hit() with the bow as
+--     the weapon (CombatManager.java:1179-1181), and a shove is not archery.
+local function installHitHook()
+    if Perks.Archery == nil then
+        print("[RadArchery] Archery award NOT installed: Perks.Archery is nil, so "
+            .. "42/media/perks.txt failed to parse. Bow hits award no Archery XP.")
+        return
+    end
 
     -- Same remove-by-stored-reference discipline as install(), and for the same reason: a
-    -- boolean guard would leave a stale closure registered after /reloadlua and double every
-    -- award. Remove on an unregistered listener is a no-op.
+    -- boolean guard would leave a stale closure registered after /reloadlua and double
+    -- every award. Remove on an unregistered listener is a no-op.
+    if RadArchery._xpHitHook then
+        Events.OnHitZombie.Remove(RadArchery._xpHitHook)
+        RadArchery._xpHitHook = nil
+    end
+
+    -- Dev-loop insurance only. A /reloadlua in a session that had already loaded the
+    -- pre-2026-08-11 version of this file leaves that version's listener registered on
+    -- OnWeaponHitCharacter, and both would then fire. Harmless on a fresh game.
     if RadArchery._xpDamageHook then
         Events.OnWeaponHitCharacter.Remove(RadArchery._xpDamageHook)
         RadArchery._xpDamageHook = nil
     end
 
-    RadArchery._xpDamageHook = function(wielder, victim, weapon, damage)
+    -- ARGUMENT ORDER: OnHitZombie passes (zombie, wielder, bodyPart, weapon) -- the ZOMBIE
+    -- FIRST -- not OnWeaponHitCharacter's (wielder, victim, weapon, damage). Transcribing
+    -- the old order onto this event fails SILENTLY: isBow(bodyPart) simply returns false,
+    -- the award never fires, and nothing appears in console.txt. That is the exact class of
+    -- failure this rewrite exists to fix, so do not "tidy" these parameter names.
+    RadArchery._xpHitHook = function(zombie, wielder, bodyPart, weapon)
         if not isBow(weapon) then return end
-        if not IsoPlayer.isLocalPlayer(wielder) then return end
+        -- INSTANCE isLocalPlayer(), never the static IsoPlayer.isLocalPlayer(x). That
+        -- static is overloaded at the same arity on (IsoGameCharacter) (IsoPlayer.java:6552)
+        -- and (Object) (:6556) -- the same Kahlua overload shape that made
+        -- ItemContainer.AddItem silently add nothing here, with no exception and nothing in
+        -- console.txt. The instance method is arity-0 with a single declaration (:6538) and
+        -- is not declared on IsoGameCharacter at all, so a zombie or NPC wielder falls out
+        -- on the nil check before any call is dispatched.
+        if not (wielder and wielder.isLocalPlayer and wielder:isLocalPlayer()) then return end
         if wielder.isDoShove and wielder:isDoShove() then return end
         awardArchery(wielder, 1)
     end
 
-    Events.OnWeaponHitCharacter.Add(RadArchery._xpDamageHook)
+    Events.OnHitZombie.Add(RadArchery._xpHitHook)
+    print("[RadArchery] Archery award installed on OnHitZombie: every arrow that connects "
+        .. "with a zombie awards Archery XP.")
 end
 
 install()
-installDamageHook()
+installHitHook()

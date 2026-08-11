@@ -33,6 +33,7 @@ IGUI_FILE = MEDIA / "lua" / "shared" / "Translate" / "EN" / "IG_UI.json"
 SANDBOX_JSON = MEDIA / "lua" / "shared" / "Translate" / "EN" / "Sandbox.json"
 BOWS_DIR = MEDIA / "scripts" / "bows"
 REGISTRY_FILE = MEDIA / "lua" / "shared" / "RadArcheryRegistry.lua"
+XP_FILE = MEDIA / "lua" / "server" / "RadArcheryXP.lua"
 
 # Registry key -> the bow script field it must mirror.
 SCALING_FIELDS = {
@@ -426,12 +427,69 @@ def check_scaling(defects):
                                        name, script_key, script_value))
 
 
+def check_xp_hook(defects):
+    """The Archery award must sit on OnHitZombie and must not use the ambiguous static.
+
+    Both of these are regressions that are SILENT in game, which is why they are checked
+    statically rather than left to play-testing:
+
+      * OnWeaponHitCharacter fires from inside IsoGameCharacter.Hit (:6784), i.e. only
+        for hits that actually resolve damage. OnHitZombie fires at the top of
+        IsoZombie.Hit (:1363), before super.Hit and before avoidDamage / noDamage / the
+        WeaponHitCharacter hook can zero the hit. Only the latter means "connected".
+      * IsoPlayer.isLocalPlayer is overloaded at the same arity on (IsoGameCharacter)
+        (IsoPlayer.java:6552) and (Object) (:6556). That is the same Kahlua overload
+        shape that made ItemContainer.AddItem silently add nothing here -- no exception,
+        no console output. The instance isLocalPlayer() (:6538) is arity-0 with one
+        declaration and is absent from IsoGameCharacter, so it cannot be mis-dispatched.
+    """
+    if not XP_FILE.exists():
+        defects.append("MISSING {} -- bow hits would train Aiming instead of Archery, "
+                       "and no Archery XP would ever be awarded.".format(XP_FILE))
+        return
+    # Check the CODE, not the prose documenting it. RadArcheryXP.lua deliberately NAMES
+    # the static IsoPlayer.isLocalPlayer(x) in a comment in order to warn against it, so a
+    # raw substring search over the whole file would match that warning and fail forever.
+    # Lua line comments run from '--' to end of line, and this file uses no --[[ ]] blocks.
+    # A '--' inside a string literal would be stripped too; there is none here, and that
+    # imprecision can only ever cause a false PASS on a pathological string, never a false
+    # FAIL that blocks work.
+    text = re.sub(r"--[^\n]*", "", XP_FILE.read_text(encoding="utf-8"))
+
+    if "Events.OnHitZombie.Add(" not in text:
+        defects.append("RadArcheryXP.lua never calls Events.OnHitZombie.Add(). The award "
+                       "must sit on OnHitZombie, which fires at IsoZombie.java:1363 before "
+                       "super.Hit and therefore before any damage gating -- that is what "
+                       "makes 'the arrow connected' the trigger.")
+
+    if "Events.OnWeaponHitCharacter.Add(" in text:
+        defects.append("RadArcheryXP.lua still calls Events.OnWeaponHitCharacter.Add(). "
+                       "That event fires only for hits that resolve damage, and sits after "
+                       "the avoidDamage check at IsoGameCharacter.java:6786-6790. Registering "
+                       "on it alongside OnHitZombie would also double every award.")
+
+    if "IsoPlayer.isLocalPlayer(" in text:
+        defects.append("RadArcheryXP.lua calls the STATIC IsoPlayer.isLocalPlayer(x), which "
+                       "is overloaded at the same arity on (IsoGameCharacter) and (Object) "
+                       "(IsoPlayer.java:6552, :6556). Kahlua overload dispatch across a "
+                       "single argument is exactly what silently broke ItemContainer.AddItem "
+                       "in this mod. Use the arity-0 instance method: "
+                       "wielder.isLocalPlayer and wielder:isLocalPlayer().")
+
+    if "RadArchery._xpHitHook" not in text:
+        defects.append("RadArcheryXP.lua does not store its listener as "
+                       "RadArchery._xpHitHook. Removal must be by stored reference, never a "
+                       "boolean guard: /reloadlua re-runs this file, and a guard that made "
+                       "it skip would leave the old closure registered and double the award.")
+
+
 def main():
     defects = []
     check_perks(defects)
     check_sandbox(defects)
     check_translation(defects)
     check_sandbox_translation(defects)
+    check_xp_hook(defects)
     check_scaling(defects)
 
     for defect in defects:

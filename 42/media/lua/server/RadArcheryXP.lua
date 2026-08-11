@@ -137,10 +137,11 @@ local function install()
             if not isBow(weapon) then
                 return vanilla(owner, weapon, hitObject, damage, hitCount)
             end
-            -- Deliberately NO award here: installDamageHook() owns that now. This branch
-            -- exists only to keep vanilla's Aiming award from firing for a bow, and to keep
-            -- the favourite-weapon counter on vanilla's own footing (rolled hits only, the
-            -- same basis guns are counted on).
+            -- Deliberately NO award here: installHitHook() owns that now, on OnHitZombie.
+            -- This branch exists only to keep vanilla's Aiming award from firing for a bow,
+            -- and to keep the favourite-weapon counter on vanilla's own footing (rolled hits
+            -- only, the same basis guns are counted on) -- note that is a DIFFERENT set of
+            -- events from the award, which fires on every arrow that connects.
             updateFavouriteWeapon(owner, weapon)
         end
         print("[RadArchery] XP hook installed: bow hits award Archery, Aiming untouched.")

@@ -1279,15 +1279,22 @@ In the **Key mechanics** section, find the `- **Archery skill:**` bullet and the
   `IsoGameCharacter` at all, so a non-player wielder falls out on a nil check rather than a
   dispatch. `tools/archery-skill-audit.py` fails on the static form, on
   `Events.OnWeaponHitCharacter.Add`, and on a missing `Events.OnHitZombie.Add`.
-  The award is `1 * 2.7 * 0.5 * 4` = **1.35 landed per connecting hit**: 2.7 mirrors vanilla's
-  sub-level-5 bonus, **×0.5** compensates for firing on ~2× as many events as vanilla's award
-  so the rate per arrow *fired* is unchanged, and the **×4 cancels a penalty custom perks
-  cannot otherwise escape** — `AddXP` sets `mod = 0.25` for any perk absent from the
-  descriptor's XPBoostMap (`IsoGameCharacter.java:18169-18171`, exempting only
-  Sprinting/Fitness/Strength). Vanilla skills leave that map entry behind via a profession or
-  trait; nothing in the game grants Archery, so without the ×4 a bow hit was worth 0.675 XP
-  and Archery 1 cost 111 hits. The ×4 is gated on `getPerkBoost(...) == 0` so it never stacks
-  on a real boost. Rate tuning belongs in the `MultiplierConfig.Archery` sandbox slider.
+  **The rate is `ARCHERY_XP_PER_HIT`, and it is the value that LANDS, not the value passed to
+  `addXp`.** It is `0.8` per connecting hit below Archery 5, retuned from 1.35 on 2026-08-11
+  after in-game testing. Change that one constant and nothing else. The distinction is
+  load-bearing: `AddXP` sets `mod = 0.25` for any perk absent from the descriptor's XPBoostMap
+  (`IsoGameCharacter.java:18169-18171`, exempting only Sprinting/Fitness/Strength), and
+  **nothing in the game can ever put Archery in that map** — only professions populate it
+  (`SurvivorDesc.java:151`). So the handler multiplies by **4** to cancel the quartering
+  exactly, and hands `addXp` 3.2 to land 0.8. The ×4 is gated on `getPerkBoost(...) == 0` so it
+  never stacks on a real boost. Above Archery 5 the award is **divided** by 2.7, mirroring
+  vanilla's ranged shape where that bonus applies only below level 5 (`XpUpdate.lua:79-83`) —
+  written as a division so the constant stays the literal landed value at the levels players
+  actually occupy. **0.8 deliberately gives up vanilla parity:** the old ×0.5 existed because
+  we award on every arrow that CONNECTS while vanilla awards only on arrows passing the
+  hit-chance roll, so halving kept the rate per arrow *fired* equal to a firearm's. At 0.8 it
+  is about 0.59× vanilla. That is a chosen balance decision. Player-facing rate tuning belongs
+  in the `MultiplierConfig.Archery` sandbox slider.
 ```
 
 - [ ] **Step 2: Add a recovery-options bullet to `CLAUDE.md`**
@@ -1456,9 +1463,9 @@ From the in-game Lua console, before and after each shot:
 print(getPlayer():getXp():getXP(Perks.Archery))
 ```
 
-Expected: **+1.35 per arrow that connects with a zombie**, including arrows that fail the hit-chance roll.
+Expected: **+0.8 per arrow that connects with a zombie** below Archery 5, including arrows that fail the hit-chance roll. At Archery 5 and above it drops to ~0.296, by design.
 
-Read the number, not the skill bar. At 1.35 against a 75-XP first level the bar moves 1.8% per hit, which is exactly why "works" and "doesn't work" looked identical to players.
+Read the number, not the skill bar. At 0.8 against a 75-XP first level the bar moves about 1% per hit, which is exactly why "works" and "doesn't work" looked identical to players.
 
 - [ ] **Step 4: Confirm Aiming is untouched and firearms still work**
 

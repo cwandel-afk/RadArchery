@@ -63,21 +63,44 @@ function Resize-Bitmap {
     return $dest
 }
 
-$changed = 0
-$skipped = 0
+$changed    = 0
+$skipped    = 0
+$undersized = 0
+$failed     = 0
 
 foreach ($file in Get-ChildItem -Path $texturesDir -Filter "Item_*.png" | Sort-Object Name) {
-    # Read the whole file into memory FIRST. Image.FromFile keeps a lock on the source for
-    # the lifetime of the Image, so saving back over the same path throws the notoriously
-    # unhelpful "A generic error occurred in GDI+".
-    $bytes  = [System.IO.File]::ReadAllBytes($file.FullName)
-    $stream = New-Object System.IO.MemoryStream (,$bytes)
-    $image  = [System.Drawing.Image]::FromStream($stream)
+    $stream = $null
+    $image  = $null
 
     try {
+        # Read the whole file into memory FIRST. Image.FromFile keeps a lock on the source for
+        # the lifetime of the Image, so saving back over the same path throws the notoriously
+        # unhelpful "A generic error occurred in GDI+". This read is wrapped separately so a
+        # corrupt/non-PNG/locked file is reported by name and reason, then the batch moves on
+        # instead of dying on the first bad file with a raw .NET stack trace.
+        try {
+            $bytes  = [System.IO.File]::ReadAllBytes($file.FullName)
+            $stream = New-Object System.IO.MemoryStream (,$bytes)
+            $image  = [System.Drawing.Image]::FromStream($stream)
+        } catch {
+            Write-Host ("  {0,-44} FAILED to read: {1}" -f $file.Name, $_.Exception.Message)
+            $failed++
+            continue
+        }
+
         if ($image.Width -eq $Size -and $image.Height -eq $Size) {
             Write-Host ("  {0,-44} already {1}x{1}" -f $file.Name, $Size)
             $skipped++
+            continue
+        }
+
+        if ($image.Width -lt $Size -or $image.Height -lt $Size) {
+            # Never upscale. An image smaller than the target on either axis would otherwise
+            # skip the halving loop below and go straight to a bicubic ENLARGE in the final
+            # step -- blurry, and worse, icon-audit.py would then report it as OK, hiding a
+            # real defect behind a passing audit.
+            Write-Host ("  {0,-44} {1}x{2} is smaller than {3}x{3}; skipping, will not upscale" -f $file.Name, $image.Width, $image.Height, $Size)
+            $undersized++
             continue
         }
 
@@ -85,10 +108,13 @@ foreach ($file in Get-ChildItem -Path $texturesDir -Filter "Item_*.png" | Sort-O
 
         # Halve repeatedly rather than reducing in one step. GDI+'s HighQualityBicubic does
         # not prefilter adequately at an 8:1 reduction (256 -> 32) and the single-step
-        # result aliases badly on the thin bow limbs and string.
+        # result aliases badly on the thin bow limbs and string. Loop while EITHER dimension
+        # is still more than 2x the target -- with -and, a non-square source like 256x64
+        # would stop halving as soon as its short axis (64) dropped to 2x target, then take
+        # its long axis (256) down to 32 in one uncontrolled 8:1 jump.
         $current = $image
         $owned = $false
-        while ($current.Width -gt $Size * 2 -and $current.Height -gt $Size * 2) {
+        while ($current.Width -gt $Size * 2 -or $current.Height -gt $Size * 2) {
             $next = Resize-Bitmap -Source $current -Width ([int]($current.Width / 2)) -Height ([int]($current.Height / 2))
             if ($owned) { $current.Dispose() }
             $current = $next
@@ -99,8 +125,6 @@ foreach ($file in Get-ChildItem -Path $texturesDir -Filter "Item_*.png" | Sort-O
         if ($owned) { $current.Dispose() }
 
         try {
-            $image.Dispose()
-            $stream.Dispose()
             $final.Save($file.FullName, [System.Drawing.Imaging.ImageFormat]::Png)
         } finally {
             $final.Dispose()
@@ -108,12 +132,25 @@ foreach ($file in Get-ChildItem -Path $texturesDir -Filter "Item_*.png" | Sort-O
 
         Write-Host ("  {0,-44} {1} -> {2}x{2}" -f $file.Name, $original, $Size)
         $changed++
+    } catch {
+        Write-Host ("  {0,-44} FAILED: {1}" -f $file.Name, $_.Exception.Message)
+        $failed++
     } finally {
-        if ($image) { $image.Dispose() }
+        if ($image)  { $image.Dispose() }
         if ($stream) { $stream.Dispose() }
     }
 }
 
 Write-Host ""
 Write-Host ("{0} resized, {1} already correct." -f $changed, $skipped)
+if ($undersized -gt 0) {
+    Write-Host ("{0} skipped: smaller than {1}x{1}, not upscaled." -f $undersized, $Size)
+}
+if ($failed -gt 0) {
+    Write-Host ("{0} failed to process; see errors above." -f $failed)
+}
 Write-Host "Now run: python tools/icon-audit.py"
+
+if ($failed -gt 0) {
+    exit 1
+}

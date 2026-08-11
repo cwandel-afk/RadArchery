@@ -67,7 +67,15 @@ def check_xp_hook(defects):
         defects.append("MISSING {} -- bow hits would train Aiming instead of Archery, "
                        "and no Archery XP would ever be awarded.".format(XP_FILE))
         return
-    text = XP_FILE.read_text(encoding="utf-8")
+
+    # Check the CODE, not the prose documenting it. RadArcheryXP.lua deliberately NAMES
+    # the static IsoPlayer.isLocalPlayer(x) in a comment in order to warn against it, so a
+    # raw substring search over the whole file would match that warning and fail forever.
+    # Lua line comments run from '--' to end of line, and this file uses no --[[ ]] blocks.
+    # A '--' inside a string literal would be stripped too; there is none here, and that
+    # imprecision can only ever cause a false PASS on a pathological string, never a false
+    # FAIL that blocks work.
+    text = re.sub(r"--[^\n]*", "", XP_FILE.read_text(encoding="utf-8"))
 
     if "Events.OnHitZombie.Add(" not in text:
         defects.append("RadArcheryXP.lua never calls Events.OnHitZombie.Add(). The award "

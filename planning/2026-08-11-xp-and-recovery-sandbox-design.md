@@ -1,4 +1,4 @@
-# Design — Archery XP on connect, and player-configurable arrow recovery
+# Design — Archery XP on connect, configurable arrow recovery, and hotbar icon size
 
 Date: 2026-08-11
 Status: approved, not yet implemented
@@ -6,13 +6,15 @@ Status: approved, not yet implemented
 Driven by post-release feedback on the Steam Workshop listing (`3775407541`) and the
 accompanying Reddit thread, both for RadArchery v1.0.
 
-Two changes, independent of each other and shippable together:
+Three changes, independent of each other and shippable together:
 
 1. **Archery XP is awarded every time an arrow connects with a zombie**, rather than every
    time an arrow damages a character. This also fixes a bug that has meant no shipped player
    has ever received Archery XP at all.
 2. **Three new sandbox options let players set the recovery chance of each arrow type**, with
    the current values as the defaults.
+3. **Bow icons are resized to 32×32** so a bow slung on the back renders in the right hotbar
+   slot at the right size on the vanilla hotbar.
 
 ---
 
@@ -274,7 +276,107 @@ change neither improves nor worsens that status.
 
 ---
 
-## 3. Verification
+## 3. Hotbar icon size
+
+### 3.1 The reported problem
+
+With a bow slung on the back, its icon on the **vanilla** hotbar renders enormous and in the
+wrong slot. This was invisible during development because the mod was tested alongside UI mods
+that replace the hotbar render path.
+
+### 3.2 Root cause
+
+Both symptoms come from one fact: `ISHotbar:render()` draws the attached item's icon
+**completely unscaled** (`ISHotbar.lua:51-52`):
+
+```lua
+local tex = item:getTexture()
+self:drawTexture(tex, slotX + (tex:getWidth() / 2), (self.height - tex:getHeight()) / 2, 1, 1, 1, 1)
+```
+
+That is the native-size `drawTexture` overload — no fitting, no clamping — and **both position
+terms are derived from the texture's own dimensions.** The formula is written around a
+32-pixel icon. With the hotbar's `slotWidth = 60`, `slotHeight = 60`, `slotPad = 10`,
+`margins = 10` and `height = 82` (`ISHotbar.lua:850-862`), a 32×32 icon lands at
+`y = (82-32)/2 = 25`, which is exactly the slot's vertical centre (`margins+1 + (60-32)/2`).
+Exact, not approximate.
+
+RadArchery ships every bow icon at **256×256**:
+
+| | 32×32 (vanilla) | 256×256 (shipped) |
+|---|---|---|
+| x | `slotX + 16` — centred | `slotX + 128` — about two slots right, slot pitch is 70 |
+| y | `25` — centred in the slot | `-87` — 87 px above the panel |
+| drawn size | 32 in a 60 px slot | 256 in a 60 px slot, ≈4.3× oversize |
+
+Wrong slot and giant, from a single cause.
+
+Two facts make the fix unambiguous:
+
+- **32×32 is the vanilla icon size.** The seven loose `Item_*.png` files in the game install
+  are 32×32 (five) and 32×31 (two), which is what the position formula is built for.
+- **Nothing is lost by shrinking.** `ISInventoryPane.lua:2289` draws item icons scaled to
+  `texWH = math.min(self.itemHgt - 2, 32)` — hard-capped at 32 px regardless of UI scale. Above
+  32×32 the extra pixels are never displayed anywhere in the game. They only break the hotbar.
+
+### 3.3 Changes
+
+**Resize all 17 bow icons in `42/media/textures/` to 32×32.** No script, Lua or UI change.
+
+The 17 are `Item_CarvedBow.png`, `Item_CarvedBow_Crude.png`, `Item_CarvedBow_Fine.png`, and
+`Item_CompoundBow[_Heavy]_<Colour>.png` for all seven colours of both tiers.
+
+**`Item_HuntingArrow.png` (64×64) is normalised to 32×32 as well.** All three arrows and both
+nocked-arrow display items use it as their `Icon`. Arrows carry no `AttachmentType`, so they can
+never occupy a hotbar slot and never reach the unscaled path — this one is wasted bytes, not a
+bug, and is included only for consistency.
+
+**`tools/resize-icons.ps1`** — the resize is not a one-off: every new bow colour ships an icon,
+and the failure is invisible without the vanilla hotbar in front of you. Neither PIL nor
+ImageMagick is available in this environment (note that `C:\Windows\system32\convert.exe` is the
+Windows FAT-conversion utility and must **not** be invoked as an image tool), so the script uses
+PowerShell + `System.Drawing`, matching the existing `sync-workshop.ps1` tooling. Two details
+that matter for output quality:
+
+- Draw onto a `32bppArgb` bitmap with `CompositingMode = SourceCopy` so destination alpha is
+  replaced rather than blended — otherwise transparent edges pick up halos.
+- **Downsample in successive halving passes** (256 → 128 → 64 → 32). GDI+'s
+  `HighQualityBicubic` does not prefilter adequately at an 8:1 reduction in one step and the
+  result aliases.
+
+**`tools/icon-audit.py`** — a new offline check. For every `Icon = X` field on every item
+script, assert that `42/media/textures/Item_X.png` exists and is exactly 32×32, reading the PNG
+IHDR header directly with `struct` (no third-party dependency). This catches two silent
+failures at once: the oversize-icon bug above, and the already-documented trap that a **missing**
+icon file produces a blank inventory slot with no error at all.
+
+### 3.4 Risk to flag during implementation
+
+A bow is a tall, thin silhouette. Scaling a 256×256 render down to 32×32 may leave some of the
+17 icons unreadable — a smudge rather than a recognisable bow. **Resize first, then look at all
+17 in-game before proceeding.** If any are illegible, the fix is to re-crop and tighten the
+source art at 32 px, not to raise the icon size — 32×32 is what the hotbar arithmetic requires
+and what the inventory pane caps at, so a larger icon reintroduces the bug.
+
+### 3.5 Explicitly rejected
+
+**Overriding `ISHotbar:render()` to scale the texture.** It is a vanilla file-override, the same
+conflict class already recorded for RadBags versus CleanUI, where a UI mod overriding the same
+file silently wins and the mod's own version becomes a no-op. It would fight exactly the UI mods
+this bug was masked by. Resizing the source art fixes the problem for every player with no
+compatibility surface at all.
+
+### 3.6 Out of scope
+
+RadGunMod ships its icons at 64×64 and has a milder form of the same bug — guns on the back
+render `slotX + 32` (half a slot right) at 64 px in a 60 px slot. It is real but unreported, and
+fixing it means a second Workshop upload. It gets its own change. Note that the workspace
+`CLAUDE.md` currently documents "Inventory icons (PNG, typically 64×64)", which is wrong and is
+where the 64×64 convention came from; correcting it belongs with that change.
+
+---
+
+## 4. Verification
 
 `perks.txt`, `sandbox-options.txt` and the translation JSONs all load at **startup only**.
 `/reloadlua` does not re-read any of them, so every check below needs a full game restart. A
@@ -283,8 +385,11 @@ bare `/reloadlua` with no filename is a silent no-op and proves nothing at all.
 **Offline, no game launch:**
 
 - `python tools/archery-skill-audit.py` — must pass, including the new recovery-option checks.
-- `python tools/tracer-config-audit.py` and `luajit tools/loot-audit-offline.lua` — regression
-  guard; neither feature should touch ammo types or loot.
+- `python tools/icon-audit.py` — new; every `Icon` field resolves to a file that is exactly
+  32×32.
+- `python tools/tracer-config-audit.py`, `python tools/nocked-arrow-audit.py` and
+  `luajit tools/loot-audit-offline.lua` — regression guard. Note `nocked-arrow-audit.py`
+  cross-checks texture files on disk, so it should be re-run after the icon resize.
 
 **In game — XP:**
 
@@ -309,12 +414,25 @@ bare `/reloadlua` with no filename is a silent no-op and proves nothing at all.
    screen and the MP server settings screen.
 4. Confirm `MultiplierConfig.Archery` is still on the **Character** page and still works.
 
+**In game — hotbar icons. Test with all UI mods disabled**, on the vanilla hotbar. Testing
+under a UI mod is what hid this bug in the first place, so a pass under one proves nothing.
+
+1. Sling a bow on the back and confirm the icon sits inside its own slot, centred, at roughly
+   the size of a vanilla weapon's icon.
+2. Repeat with a backpack worn, and with a second item in an adjacent slot — the old failure
+   drew the icon roughly two slots to the right, so a neighbour occupying that slot is where an
+   overlap would show.
+3. Check every one of the 17 bows for legibility at 32 px, per §3.4. This is the step most
+   likely to send work back to the art.
+4. Confirm the inventory list icons still look right — they were already being downscaled to
+   32, so they should be unchanged.
+
 **Before upload:** `powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1`, which
 verifies every shipped file by MD5 and exits non-zero on a mismatch.
 
 ---
 
-## 4. Decisions log
+## 5. Decisions log
 
 | decision | rationale |
 |---|---|
@@ -330,10 +448,15 @@ verifies every shipped file by MD5 and exits non-zero on a mismatch.
 | One `getRecoverChance` accessor rather than an inline read | One nil-guard to maintain, one symbol for the audit and for future arrow types. |
 | `MultiplierConfig.Archery` stays on the `Character` page | It belongs beside the vanilla XP multipliers. Two pages for one mod is correct here. |
 | Miss-recovery left out of scope | Needs a reliable "fired and connected with nothing" signal that `OnWeaponSwing` alone does not provide. Separate spec if wanted. |
+| Resize the icons to 32×32 rather than override `ISHotbar:render()` | The override is a vanilla file-override with a known conflict class (RadBags vs CleanUI) and would fight the very UI mods that masked the bug. Resizing has no compatibility surface. |
+| 32×32 exactly, not 64×64 | `ISHotbar`'s position arithmetic is exact for 32, and `ISInventoryPane` caps icon draws at 32 px regardless of UI scale — so above 32 the pixels are never displayed anywhere and only break the hotbar. |
+| Ship a reusable `resize-icons.ps1` rather than resize once by hand | Every new bow colour ships an icon, and the failure is invisible without the vanilla hotbar on screen. |
+| Icon dimensions enforced by a new `icon-audit.py` | Both this bug and the already-documented "missing icon file shows a blank slot with no error" trap are silent at runtime. Reading the PNG IHDR with `struct` keeps it dependency-free. |
+| RadGunMod's 64×64 icons left alone | Real but unreported, and fixing it means a second Workshop upload. Its own change, together with the incorrect "typically 64×64" line in the workspace `CLAUDE.md`. |
 
-## 5. Rollback
+## 6. Rollback
 
-Both features are additive and independent.
+All three features are additive and independent.
 
 - **XP:** revert `RadArcheryXP.lua`. Reverting restores the `OnWeaponHitCharacter` hook, i.e.
   restores the zero-XP bug — so a rollback here is only ever a step toward a different fix, not
@@ -341,7 +464,11 @@ Both features are additive and independent.
 - **Recovery options:** revert the four content files. `RadArchery.getRecoverChance` falling
   back to `entry.recoverChance` means that even a partial revert — Lua reverted, sandbox
   options left in place — lands on today's 15/35/90 rather than on 0%.
+- **Icons:** revert the 18 PNGs. The 256×256 originals live only in git history, so a revert
+  is the only way back — do not delete or rewrite those objects. Reverting restores the
+  oversized-hotbar bug, so like the XP revert this is a step toward a different fix, not a
+  resting state.
 
-No save-game migration is involved either way. Archery XP already persists by perk id with no
+No save-game migration is involved for any of them. Archery XP already persists by perk id with no
 save code (`IsoGameCharacter.java:18316`), and the sandbox options are read fresh on every
 roll.

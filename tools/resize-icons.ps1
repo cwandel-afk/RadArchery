@@ -114,15 +114,30 @@ foreach ($file in Get-ChildItem -Path $texturesDir -Filter "Item_*.png" | Sort-O
         # its long axis (256) down to 32 in one uncontrolled 8:1 jump.
         $current = $image
         $owned = $false
-        while ($current.Width -gt $Size * 2 -or $current.Height -gt $Size * 2) {
-            $next = Resize-Bitmap -Source $current -Width ([int]($current.Width / 2)) -Height ([int]($current.Height / 2))
-            if ($owned) { $current.Dispose() }
-            $current = $next
-            $owned = $true
-        }
+        try {
+            while ($current.Width -gt $Size * 2 -or $current.Height -gt $Size * 2) {
+                # Clamp each axis at $Size while halving. Without this, an extreme-aspect
+                # source (e.g. 100000x50) marches its short axis straight through $Size to
+                # 0 while the long axis still has halvings left to do, and
+                # `New-Object System.Drawing.Bitmap w, 0, ...` throws. Once an axis hits the
+                # clamp it stops changing (half of $Size clamps right back to $Size), while
+                # the still-oversized axis keeps halving until the loop condition goes
+                # false, so this still terminates -- it just never reaches zero.
+                $w = [Math]::Max($Size, [int]($current.Width / 2))
+                $h = [Math]::Max($Size, [int]($current.Height / 2))
+                $next = Resize-Bitmap -Source $current -Width $w -Height $h
+                if ($owned) { $current.Dispose() }
+                $current = $next
+                $owned = $true
+            }
 
-        $final = Resize-Bitmap -Source $current -Width $Size -Height $Size
-        if ($owned) { $current.Dispose() }
+            $final = Resize-Bitmap -Source $current -Width $Size -Height $Size
+        } finally {
+            # Runs on the success path too (replacing the old post-loop dispose), and also
+            # if Resize-Bitmap throws mid-loop or on the final step, so a failure on one
+            # file can no longer leak the intermediate GDI+ bitmap.
+            if ($owned) { $current.Dispose() }
+        }
 
         try {
             $final.Save($file.FullName, [System.Drawing.Imaging.ImageFormat]::Png)

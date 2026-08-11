@@ -10,6 +10,7 @@
     "ItemName_Base.CompoundBowWhite": "White Compound Bow",
     "ItemName_Base.CompoundBowBlack": "Black Compound Bow",
     "ItemName_Base.CompoundBowYellow": "Yellow Compound Bow",
+    "ItemName_Base.CompoundBowPink": "Pink Compound Bow",
     "ItemName_Base.CompoundBowHeavyRed": "Red Heavy Compound Bow",
     "ItemName_Base.CompoundBowHeavyBlue": "Blue Heavy Compound Bow",
     "ItemName_Base.CompoundBowHeavyGreen": "Green Heavy Compound Bow",
@@ -17,6 +18,7 @@
     "ItemName_Base.CompoundBowHeavyWhite": "White Heavy Compound Bow",
     "ItemName_Base.CompoundBowHeavyBlack": "Black Heavy Compound Bow",
     "ItemName_Base.CompoundBowHeavyYellow": "Yellow Heavy Compound Bow",
+    "ItemName_Base.CompoundBowHeavyPink": "Pink Heavy Compound Bow",
     "ItemName_Base.CarvedArrow": "Carved Arrow",
     "ItemName_Base.TippedCarvedArrow": "Tipped Carved Arrow",
     "ItemName_Base.CarbonHuntingArrow": "Carbon Hunting Arrow"

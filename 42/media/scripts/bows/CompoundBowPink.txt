@@ -1,0 +1,128 @@
+module Base
+{
+	item CompoundBowPink
+    {
+        DisplayCategory  = Weapon,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Pink Compound Bow,
+        Icon             = CompoundBow_Pink,
+        WeaponSprite     = CompoundBowPink,
+        StaticModel      = CompoundBowPink,
+        WorldStaticModel = CompoundBowPink,
+        Tooltip          = Tooltip_CompoundBow,
+        Weight           = 2.1,
+
+        AmmoType         = radarchery:carved_arrow,
+        MaxAmmo          = 1,
+        ClipSize         = 1,
+        HaveChamber      = FALSE,
+        ManuallyRemoveSpentRounds = FALSE,
+        InsertAllBulletsReload = FALSE,
+
+        MinDamage        = 1.25,
+        MaxDamage        = 1.9,
+        MinRange         = 0.61,
+        MaxRange         = 23.0,
+        CritDmgMultiplier = 4.0,
+
+        SoundRadius      = 9,
+        SoundVolume      = 7,
+        SoundGain        = 0.6,
+        NPCSoundBoost    = 1.0,
+
+        FireMode              = Single,
+        FireModePossibilities = Single,
+
+        ReloadTime       = 22,
+        AimingTime       = 30,
+        RecoilDelay      = 19,
+
+        HitChance        = 50,
+        CriticalChance   = 38,
+        MinAngle         = 0.93,
+        KnockdownMod     = 3,
+        AimingPerkCritModifier = 8,
+        AimingPerkHitChanceModifier = 5,
+        AimingPerkMinAngleModifier = 0.05,
+        AimingPerkRangeModifier = 1,
+
+        JamGunChance     = 0,
+        ConditionLowerChanceOneIn = 45,
+        ConditionMax     = 8,
+
+        Tags             = Firearm,
+        IsAimedFirearm   = TRUE,
+        ProjectileCount  = 1,
+        MultipleHitConditionAffected = FALSE,
+        Ranged           = TRUE,
+        SubCategory      = Firearm,
+        SwingAnim        = Rifle,
+        AttachmentType   = Rifle,
+        WeaponReloadType = handgun,
+        RequiresEquippedBothHands = TRUE,
+        TwoHandWeapon    = TRUE,
+
+        SwingSound       = null,
+        HitSound         = BulletImpact,
+        ImpactSound      = null,
+    }
+	model CompoundBowPink
+    {
+        mesh    = CompoundBow,
+        texture = CompoundBow_Pink,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0219 -0.0190 0.0000,
+            rotate = 0.0000 -0.0000 90.0000,
+        }
+
+        attachment muzzle
+        {
+            offset = -0.0263 0.0507 0.3505,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0099 0.0230,
+            rotate = 90.0000 0.0000 -180.0000,
+        }
+
+        /* Carry-on-back fit. AttachmentType = Rifle puts the bow in the Back hotbar slot,
+           whose transform lives on the CHARACTER model's Bip01_BackPack bone, not here.
+           The engine composes the Bip01_BackPack bone transform, then the character-side
+           attachment, then THIS block (AnimatedModel.java:1461-1487; the self transform is
+           never inverted). These two blocks are the only lever for correcting the fit --
+           do not re-export the FBX,
+           and do not touch `world`, `muzzle` or `Bip01_Prop1`, which serve the ground,
+           muzzle-flash and in-hand renders.
+
+           rifle_back     -> worn with no backpack. Character side: offset -0.022 -0.101
+                             0.049, rotate -49 11 0.
+           rifle_back_bag -> worn WITH a backpack, swapped in automatically. Character side:
+                             offset -0.002 -0.076 0.104, rotate -170 -80 -73 -- a very
+                             different pose, so tune it separately; a bow that sits right
+                             without a pack can still be wrong with one.
+
+           The numbers below are the tuned fit copied from this tier's other colours -- all
+           eight share one mesh, so they share one answer. Do not re-derive them. Tune
+           in-game: Debug menu -> Dev -> Attachment, pick the bow, drag the gizmo, Save --
+           the editor writes the block straight back into this file
+           (AttachmentEditorState.writeScript), and the result must then be copied to the
+           tier's other seven colours. */
+        attachment rifle_back
+        {
+            offset = 0.0000 0.1000 0.0700,
+            rotate = 0.0000 -10.0000 0.0000,
+        }
+
+        attachment rifle_back_bag
+        {
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 90.0000 0.0000 0.0000,
+        }
+    }
+}

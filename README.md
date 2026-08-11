@@ -16,8 +16,8 @@ Contents section below when items change.
 ## Contents
 - **Bows:** Crude Carved Bow, Carved Bow, Fine Carved Bow (carved with the Carving skill at
   levels 1 / 4 / 9), Compound Bow (loot, mid), Heavy Compound Bow (loot, high). Both compound
-  bows come in seven colours — red, blue, green, tan, white, black and yellow — which look
-  different but shoot identically.
+  bows come in eight colours — red, blue, green, tan, white, black, yellow and pink — which
+  look different but shoot identically.
 - **Arrows:** Carved Arrow (carved, Carving 1, twigs only), Tipped Carved Arrow (carved, Carving 1,
   adds scrap metal for more damage), Carbon Hunting Arrow (loot, biggest damage bonus)
 
@@ -41,6 +41,6 @@ it stays visible there whether or not you are wearing a backpack.
   stock, and survivalist and criminal stashes. There is a small chance of finding one in a
   garage, and a smaller one in ordinary household shelving. Hunter, ranger, ghillie, camper,
   backpacker, survivalist, redneck and farmer zombies can also be carrying archery gear, so
-  some of it is found out in the world rather than in a container. All seven colours of each
+  some of it is found out in the world rather than in a container. All eight colours of each
   compound tier are equally common everywhere; the heavy tier is half as common as the normal
   one.

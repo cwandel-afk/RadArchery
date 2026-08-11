@@ -42,9 +42,9 @@ local NEVER_LOOTABLE = {
 
 -- The colours of each compound tier are mechanically identical, so no colour may be
 -- easier to find than another. This is the invariant the pre-release loot pass existed to
--- restore: colours used to be split across two lists, which made three of the seven
+-- restore: colours used to be split across two lists, which made three of them
 -- reachable only from a gun store's case rack.
-local BOW_COLORS = { "Red", "Blue", "Green", "Tan", "White", "Black", "Yellow" }
+local BOW_COLORS = { "Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink" }
 local BOW_TIERS = { normal = "CompoundBow", heavy = "CompoundBowHeavy" }
 
 -- GunStoreCases holds bags and cases and no weapon of any kind, so no bow may be in it.

@@ -59,10 +59,10 @@ end
 -- colour distribution around that mistake. They can.
 --
 -- Because weights are fractional, a tier's weight in a list is SPLIT EVENLY ACROSS ITS
--- SEVEN COLOURS (see addBows). The tier keeps the rarity it was tuned for no matter how
+-- COLOURS (see addBows). The tier keeps the rarity it was tuned for no matter how
 -- many colours exist, and every colour is equally findable in every list — which is the
--- point of shipping colours at all. Adding an eighth colour changes no number in this
--- file; it just makes each share 1/8 instead of 1/7.
+-- point of shipping colours at all. Adding a colour changes no number in this file; it
+-- just divides each share by one more. Pink, the eighth, took every share from 1/7 to 1/8.
 --
 -- CROWDING is the constraint that actually bites. Mod weight accumulates across every item
 -- targeting a list, so what a player experiences is the SUM of mod weight in a list against
@@ -73,7 +73,7 @@ end
 -- ---------------------------------------------------------------------------
 
 -- Colour variants of each compound tier. Mechanically identical; they exist for looks.
-local COLORS = { "Red", "Blue", "Green", "Tan", "White", "Black", "Yellow" }
+local COLORS = { "Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink" }
 
 -- Heavy is the rarer find, at half the normal bow's weight everywhere. This is the 2:1
 -- tier ratio the mod has always had, now expressed once instead of per line.

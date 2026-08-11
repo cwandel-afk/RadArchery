@@ -4,7 +4,7 @@ Standalone Build 42 archery mod (id: `RadArchery`), extracted from RadGunMod on 
 No dependency on RadGunMod. Item IDs stay in `module Base`.
 
 ## Contents
-**Seventeen bow items, but only five distinct bows** -- the two compound tiers each ship in seven
+**Nineteen bow items, but only five distinct bows** -- the two compound tiers each ship in eight
 colors. Plus three arrows.
 
 Two arrow-only **quivers** (Hunting and Makeshift) were built and then cut before v1, untested and
@@ -17,9 +17,10 @@ Three bows are the **carved line** -- Crude Carved Bow, Carved Bow, Fine Carved 
 with the vanilla **Carving** skill at levels 1 / 4 / 9 and craft-only, in no loot table. The other
 two are the **compound line** -- Compound Bow and Heavy Compound Bow -- loot-only, and the only
 lootable bows. Each compound tier exists in Red, Blue, Green, Tan, White, Black and Yellow
-(`CompoundBow<Color>` and `CompoundBowHeavy<Color>`, added 2026-08-07). **The colors are purely
+(`CompoundBow<Color>` and `CompoundBowHeavy<Color>`, added 2026-08-07), plus Pink (added
+2026-08-11). **The colors are purely
 cosmetic** -- every color within a tier is mechanically identical, sharing one mesh and differing
-only by texture. When rebalancing a tier, change every one of its seven scripts and seven registry
+only by texture. When rebalancing a tier, change every one of its eight scripts and eight registry
 rows together; the audit fails on any you miss.
 
 **The compound line was rebuilt on 2026-08-06.** `DiamondEdge320` and `HoytCarbonRX7` were
@@ -78,7 +79,7 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
   declaring an `AmmoType` **and not carrying the `FAKE_WEAPON` tag**. So a tracer config exists only
   if a *script* statically declares that type. **`AmmoType.register()` in `registries.lua` does not
   do it, and neither does a runtime `weapon:setAmmoType()`** — which is exactly the trap here, since
-  `RadArcheryBow.lua` rebinds the live AmmoType from Lua. All 17 bows declare
+  `RadArcheryBow.lua` rebinds the live AmmoType from Lua. All 19 bows declare
   `AmmoType = radarchery:carved_arrow`, so carved was the only registered type and
   `CarbonHuntingArrow`/`TippedCarvedArrow` crashed on the first shot while carved was flawless
   (fixed 2026-08-07). `scripts/ammo/RadArcheryTracerRegistrars.txt` now declares all three types on
@@ -217,11 +218,13 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
     that sits right bare-backed can still be wrong with a pack on.
   - **Tune it in-game, don't compute it.** Debug menu -> Dev -> Attachment, select the bow, drag
     the gizmo, Save — `AttachmentEditorState.writeScript` rewrites the block straight back into
-    the bow's own script file. Seven colours share one mesh, so there are only **five** distinct
+    the bow's own script file. Eight colours share one mesh, so there are only **five** distinct
     fits to solve (`CarvedBow_Crude`, `CarvedBow`, `CarvedBow_Fine`, `CompoundBow`,
     `CompoundBow_Heavy`); copy each result to that tier's other six colours.
-  - **Fit is tuned and confirmed good in game** on all seventeen bows, both with and without a
-    backpack, as of 2026-08-07. Treat the current `rifle_back` / `rifle_back_bag` numbers in the
+  - **Fit is tuned and confirmed good in game** on all bows, both with and without a
+    backpack, as of 2026-08-07 (the two Pink variants added 2026-08-11 carry their tier's
+    numbers verbatim and share its mesh, so they inherit that result). Treat the current
+    `rifle_back` / `rifle_back_bag` numbers in the
     bow scripts as correct — do not re-derive or "clean up" the ones that are still all zeros,
     which is identity and is the right answer for those bows.
 - **Anim redirects:** bows keep `WeaponReloadType = handgun` on the item script; the reload/unload
@@ -264,24 +267,37 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
   (it globs `scripts/bows/*.txt` and fails on any stem missing from `RadArchery.Bows`, :380-387),
   so never put two bow items in one file. Naming: item `CompoundBow[Heavy]<Color>`, mesh
   `CompoundBow[_Heavy]`, texture `CompoundBow[_Heavy]_<Color>`, icon field the same as the
-  texture, display name "`<Color>` \[Heavy\] Compound Bow". Seven colors ship per tier: Red,
-  Blue, Green, Tan, White, Black, Yellow. **Adding a color:** drop the two PNGs, copy the tier's
+  texture, display name "`<Color>` \[Heavy\] Compound Bow". Eight colors ship per tier: Red,
+  Blue, Green, Tan, White, Black, Yellow, Pink. **Adding a color:** drop the two PNGs, copy the
+  tier's
   existing script file and change the item name, display name, icon and texture, add one row to
   each of `RadArchery.Bows` / `BowReloadAnim` / `BowArcheryScaling`, add ONE translation key
   (`ItemName_Base.<ItemID>`), and add the color to `COLORS` in `RadArcheryLoot.lua` and
   `BOW_COLORS` in `RadArcheryLootAudit.lua` (no loot weight changes — see below). Copy the tuned
   attachment offsets from the tier's existing variant; do not re-derive them.
-  - **Tooltips are shared per tier, not per item.** All seven normal colors set
-    `Tooltip = Tooltip_CompoundBow` and all seven heavy colors `Tooltip = Tooltip_CompoundBowHeavy`.
+  - **The two PNGs are not the same kind of image, and only one of them is bow art.** The
+    world texture (`CompoundBow[_Heavy]_<Color>.png`, 1024×1024) is a **palette atlas**, not a
+    picture of a bow: three colour chips down the left edge that the mesh UVs sample, plus a
+    four-step grey ramp on the right. Chip 1 is the body colour; chips 2 and 3 are accents and
+    are **not** a shading ramp of chip 1 — several colours share them outright (Blue and Pink
+    have identical chips 2 and 3, and Black/Tan share Red's). The **icon**
+    (`Item_CompoundBow[_Heavy]_<Color>.png`, 32×32) is a rendered image of the finished bow and
+    cannot be derived from the atlas. Re-tinting another colour's icon is possible but is a
+    lossy approximation — chip-1 pixels blended with the grey riser only fit the source colour
+    approximately, and the leftovers read as visible fringing of the old colour at 32px. Render
+    the icon; do not recolour one.
+  - **Tooltips are shared per tier, not per item.** All eight normal colors set
+    `Tooltip = Tooltip_CompoundBow` and all eight heavy colors `Tooltip = Tooltip_CompoundBowHeavy`.
     The engine only requires the field to match *some* key in `Tooltip.json` — the key need not be
     named after the item — and the colors are mechanically identical, so per-color tooltips would
-    be fourteen copies of two sentences waiting to drift. Do not "fix" this to match the
+    be sixteen copies of two sentences waiting to drift. Do not "fix" this to match the
     `Tooltip_<ItemName>` convention the other items use.
   - **Loot weights ARE fractional, and a tier's weight is split evenly across its colors.**
     `RadArcheryLoot.lua` declares one weight per list for the whole normal tier; `addBows`
-    multiplies it by the tier scale (normal 1, heavy 0.5) and divides by `#COLORS`. Adding an
-    eighth color therefore changes **no number in the loot file** — add it to `COLORS` there and
-    to `BOW_COLORS` in `RadArcheryLootAudit.lua`, and every color's share becomes 1/8.
+    multiplies it by the tier scale (normal 1, heavy 0.5) and divides by `#COLORS`. Adding a
+    color therefore changes **no number in the loot file** — add it to `COLORS` there and
+    to `BOW_COLORS` in `RadArcheryLootAudit.lua`, and every color's share divides by one more
+    (Pink, the eighth, took each from 1/7 to 1/8).
     An earlier version of this file claimed weights were integers with a floor of 1, citing
     `ItemPickerJava.java:437` and `:764`, and split the colors across `PawnShopGuns` and
     `GunStoreCases` to work around it. That was wrong on the engine and is fixed. Those two
@@ -468,7 +484,7 @@ Rules, all enforced by the audit:
   entries are all `Bag_RifleCase*` / `PistolCase1` / `Bag_ProtectiveCaseSmall_Pistol1` and it
   holds no weapon of any kind. Bows used to spawn there, which is why the audit fails on any bow
   in it. Nothing in the mod targets it now. Dump a list's items before adding to it.
-- **Watch the sum, not the single weight.** A list receives fourteen bow colors at once. Keep
+- **Watch the sum, not the single weight.** A list receives sixteen bow colors at once. Keep
   each list at or under a quarter mod content; the audit flags anything above 25%.
 - **RadGunMod shares twenty of these lists.** Neither mod's own audit can see the other's weight,
   so `tools/loot-audit-offline.lua` replays `../RadGunMod`'s loot script too and reports the

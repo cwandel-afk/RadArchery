@@ -20,6 +20,9 @@
     "ItemName_Base.CompoundBowHeavyYellow": "Yellow Heavy Compound Bow",
     "ItemName_Base.CompoundBowHeavyPink": "Pink Heavy Compound Bow",
     "ItemName_Base.CarvedArrow": "Carved Arrow",
+    "ItemName_Base.FineCarvedArrow": "Fine Carved Arrow",
+    "ItemName_Base.StoneTippedArrow": "Stone-Tipped Arrow",
+    "ItemName_Base.BoneTippedArrow": "Bone-Tipped Arrow",
     "ItemName_Base.TippedCarvedArrow": "Tipped Carved Arrow",
     "ItemName_Base.CarbonHuntingArrow": "Carbon Hunting Arrow"
 }

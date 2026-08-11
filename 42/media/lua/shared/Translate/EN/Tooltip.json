@@ -5,6 +5,9 @@
     "Tooltip_FineCarvedBow": "A carefully carved bow, tillered even and bound with leather. It gives up some reach and punch to a compound bow, but nothing here outlasts it. Silent, with recoverable arrows.",
     "Tooltip_CompoundBow": "A modern compound hunting bow. Cams and cables stack real power behind every arrow, with a fast draw and a steady hold. Silent, and its arrows are recoverable.",
     "Tooltip_CompoundBowHeavy": "A heavy-limbed compound bow built for the long shot. Nothing here hits harder or reaches further, but those limbs take a slow, deliberate draw. Silent, with recoverable arrows.",
-    "Tooltip_CarvedArrow": "A straight shaft whittled by hand, its point hardened in a fire. Costs nothing but twigs and patience, though a bare wooden tip bites shallow and snaps often.",
-    "Tooltip_TippedCarvedArrow": "A carved shaft with a scrap-metal head bound to the end. Hits harder than bare wood and survives the shot more often — worth the metal if you can spare it."
+    "Tooltip_CarvedArrow": "A straight shaft whittled out of whatever wood came to hand, its point hardened in a fire. Costs nothing but patience, though a bare tip bites shallow and it flies where it likes.",
+    "Tooltip_FineCarvedArrow": "A carved shaft fletched with feathers — or, if it came to it, a credit card cut into vanes. It flies true and comes back to you far more often. Ready for a proper head.",
+    "Tooltip_StoneTippedArrow": "A fletched shaft with a knapped flint point lashed on. Sharper and wider than any scrap you could file down, though stone chips on a hard hit.",
+    "Tooltip_BoneTippedArrow": "A fletched shaft with a sharpened bone fragment lashed on. Bites as deep as flint and just as brittle, but a carcass is easier to come by than good stone.",
+    "Tooltip_TippedCarvedArrow": "A fletched shaft with a scrap-metal head bound to the end. It gives up a little bite to stone and bone, but metal survives the shot where they shatter."
 }

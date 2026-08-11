@@ -85,49 +85,242 @@ module Base
         }
     }
 
-    /* No Prop2 on the wood: the input is a stack of two twigs, not a single held piece. */
-    craftRecipe CarveArrows
+    /* ---------------------------------------------------------------------------------
+       ARROWS -- an upgrade chain, rebuilt on 2026-08-11.
+
+           Plank/LargeBranch -> 4 \
+           TreeBranch2       -> 3  >-- CarvedArrow --+feather/card--> FineCarvedArrow
+           UnusableWood      -> 1 /                                          |
+                                              +-------------------+---------+
+                                              |         |         |
+                                          +flint    +bone     +scrap metal
+                                              v         v         v
+                                          Stone-    Bone-    TippedCarved
+
+       The two recipes this replaced (CarveArrows, CarveTippedArrows) both took 2 Twigs.
+       Player feedback on v1.0 was near-unanimous that twigs are not a plausible arrow
+       shaft, and twigs are now not an arrow source at all. Do not add them back.
+
+       WHY A CHAIN AND NOT A RECIPE PER (wood x tier). The yield table is the only thing
+       that varies by wood type, and in a chain it exists in exactly ONE place -- the four
+       base recipes below. Flattening the matrix would restate it in sixteen recipes with
+       nothing to cross-check them. The cost is three craft actions to reach a tipped
+       arrow, which is accepted.
+
+       WHY 1:1 ON THE UPGRADE RECIPES. It makes the extra ingredients scale with the wood
+       automatically -- fletching a plank's four arrows costs four feathers, a scrap-wood
+       arrow costs one -- with no per-wood duplication, and it never strands a player
+       holding an odd number of shafts.
+
+       Full rationale: planning/2026-08-11-arrow-crafting-design.md. --------------------- */
+
+    /* No SkillRequired at all on the four base recipes, not Carving:0. Whittling a stick
+       into an arrow is the one thing a survivor should manage on day one; the carved bow
+       line above already carries this mod's carving progression at 1 / 4 / 9.
+
+       time and xpAward are held at 40 time / 1 xp PER ARROW, which is the rate the deleted
+       CarveArrows used (150/5 for five arrows). Keeping it uniform means no wood path is a
+       better carving grind than another.
+
+       flags[Prop2] on the wood is correct here and was correctly ABSENT on the old recipe:
+       these are a single held piece, where twigs were a stack of two. */
+
+    craftRecipe CarveArrowsPlank
     {
-        time = 150,
-        SkillRequired = Carving:1,
+        time = 160,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Carving:5,
+        xpAward = Carving:4,
         category = Carving,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
-            item 2 [Base.Twigs] mode:destroy,
+            item 1 [Base.Plank] mode:destroy flags[Prop2],
         }
         outputs
         {
-            item 5 Base.CarvedArrow,
+            item 4 Base.CarvedArrow,
         }
     }
 
-    /* Same batch size and time as CarveArrows -- the only cost is the scrap. The trade is
-       +0.15/+0.25 damage and a slightly better recovery chance, both of which live in
-       RadArchery.BowArrows, not on the item. Kept at Carving 1 deliberately: scrap metal
-       availability is the gate, not skill. */
-    craftRecipe CarveTippedArrows
+    craftRecipe CarveArrowsLargeBranch
     {
-        time = 150,
-        SkillRequired = Carving:1,
+        time = 160,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Carving:5,
+        xpAward = Carving:4,
         category = Carving,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
-            item 1 [Base.ScrapMetal] mode:destroy,
-            item 2 [Base.Twigs] mode:destroy,
+            item 1 [Base.LargeBranch] mode:destroy flags[Prop2],
         }
         outputs
         {
-            item 5 Base.TippedCarvedArrow,
+            item 4 Base.CarvedArrow,
+        }
+    }
+
+    /* Base.TreeBranch2 is the item whose display name is "Tree Branch" -- the id is not
+       guessable from the name, and Base.TreeBranch is something else. */
+    craftRecipe CarveArrowsTreeBranch
+    {
+        time = 120,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:3,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.TreeBranch2] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 3 Base.CarvedArrow,
+        }
+    }
+
+    /* Base.UnusableWood is the item whose display name is "Scrap Wood". Same trap as
+       TreeBranch2: nothing in the id says so. */
+    craftRecipe CarveArrowsScrapWood
+    {
+        time = 40,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:1,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.UnusableWood] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 1 Base.CarvedArrow,
+        }
+    }
+
+    /* THE FLETCHING INPUT MUST BE AN EXPLICIT ITEM LIST, NOT tags[base:feather].
+       An input row is either a tag row or an item-list row -- no vanilla recipe mixes the
+       two forms -- and the credit cards carry no feather tag, so a tag row could not offer
+       them. Listing the four items covers both vanilla feathers and both credit cards in
+       one row. Accepted trade-off: feathers added by other mods will not satisfy it. Do
+       not "simplify" this to a tag without also dropping the credit-card option.
+
+       Fletching is an ACCURACY upgrade, not a damage one: FineCarvedArrow carries
+       hitBonus = 3 and recoverChance = 40 in RadArchery.BowArrows, with damage still at
+       the carved baseline of 0.00. "Feathers make it hit harder" was the same realism
+       complaint in a new coat. */
+    craftRecipe FletchArrow
+    {
+        time = 60,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:1,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.CarvedArrow] mode:destroy flags[Prop2],
+            item 1 [Base.ChickenFeather;Base.TurkeyFeather;Base.CreditCard;Base.CreditCard_Stolen] mode:destroy,
+        }
+        outputs
+        {
+            item 1 Base.FineCarvedArrow,
+        }
+    }
+
+    /* THE THREE HEAD RECIPES TAKE NO KNIFE, DELIBERATELY. Hafting a point onto a finished
+       shaft is a binding operation, not a carving cut -- and, concretely, Base.SharpedStone
+       itself carries the tag base:sharpknife, so with a tags[base:sharpknife] mode:keep row
+       present a single flint flake could plausibly satisfy both the tool row and the
+       mode:destroy head row. Omitting the row removes the ambiguity rather than betting on
+       how the engine resolves it.
+
+       CORDAGE COSTS ONE *USE*, NOT ONE ITEM. Base.Twine and Base.DentalFloss are both
+       base:drainable with UseDelta = 0.2, so a full roll holds five uses. For a drainable
+       input the engine reads input.getAmount() straight through as a use count --
+       CraftRecipeManager.java:765-772 does setCurrentUses(getCurrentUses() - useAmount) --
+       so `item 1` deducts one fifth of a roll and ONE ROLL HAFTS FIVE HEADS. That is why
+       the count is 1 and not something larger. (The same is true of the `item 2
+       [Base.Twine]` on the carved bows above: two fifths of a roll, not two rolls.)
+       Both cordage items share UseDelta = 0.2, so the two alternatives cost the same.
+
+       All three stay at Carving:1: what gates a stone-tipped arrow is finding flint, not
+       grinding the skill.
+
+       Stone and bone out-damage the metal head (0.20/0.30 vs 0.15/0.25) while the metal
+       head recovers more often (55% vs 50%) -- a knapped point is sharper and wider, a
+       metal shard survives an impact that chips flint or snaps bone. Urban players get
+       durability, rural players get damage. The numbers live in RadArchery.BowArrows. */
+
+    craftRecipe TipArrowStone
+    {
+        time = 70,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:2,
+        category = Carving,
+        inputs
+        {
+            item 1 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 1 [Base.SharpedStone] mode:destroy,
+            item 1 [Base.Twine;Base.DentalFloss] mode:destroy,
+        }
+        outputs
+        {
+            item 1 Base.StoneTippedArrow,
+        }
+    }
+
+    craftRecipe TipArrowBone
+    {
+        time = 70,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:2,
+        category = Carving,
+        inputs
+        {
+            item 1 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 1 [Base.SharpBoneFragment] mode:destroy,
+            item 1 [Base.Twine;Base.DentalFloss] mode:destroy,
+        }
+        outputs
+        {
+            item 1 Base.BoneTippedArrow,
+        }
+    }
+
+    craftRecipe TipArrowMetal
+    {
+        time = 70,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:2,
+        category = Carving,
+        inputs
+        {
+            item 1 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 1 [Base.ScrapMetal] mode:destroy,
+            item 1 [Base.Twine;Base.DentalFloss] mode:destroy,
+        }
+        outputs
+        {
+            item 1 Base.TippedCarvedArrow,
         }
     }
 }

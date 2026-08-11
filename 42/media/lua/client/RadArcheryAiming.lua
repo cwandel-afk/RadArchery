@@ -97,8 +97,27 @@ local function scaleBow(weapon, character)
 
     local level = character:getPerkLevel(Perks.Archery)
 
+    -- Bound arrow's flat hit-chance bonus, 0 when nothing is bound or the type is unknown.
+    -- RadArcheryBow.lua rebinds the live AmmoType as the player's arrow stock changes, so
+    -- this is read fresh every tick rather than cached. If that handler happens to rebind
+    -- AFTER this one on the tick an arrow changes, hit chance reflects the previous arrow
+    -- for a single frame -- harmless, and not worth ordering the two handlers to fix.
+    --
+    -- getAmmoType() returns an AmmoType OBJECT, not a string. getItemKey() is the stable
+    -- string identity ("Base.CarvedArrow") and is what RadArchery.ArrowByItemKey is keyed on;
+    -- indexing that table with the raw object would miss silently on every tick.
+    local arrowHit = 0
+    local ammoType = weapon:getAmmoType()
+    if ammoType ~= nil then
+        local arrow = RadArchery.ArrowByItemKey[ammoType:getItemKey()]
+        if arrow ~= nil and arrow.hitBonus ~= nil then arrowHit = arrow.hitBonus end
+    end
+
     -- setHitChance takes an int (HandWeapon.java:1547), hence the floor.
-    weapon:setHitChance(math.floor(scaling.hitChance + scaling.hitChancePerLevel * level))
+    -- The arrow term is added to the BASE here rather than left on a perk modifier, so it
+    -- is subject to the 95 clamp documented above: on a bow already at the cap it does
+    -- nothing. That is expected -- it is meant to matter early and on the carved bows.
+    weapon:setHitChance(math.floor(scaling.hitChance + scaling.hitChancePerLevel * level + arrowHit))
     weapon:setCriticalChance(scaling.crit + scaling.critPerLevel * level)
     weapon:setMaxRange(scaling.maxRange + scaling.rangePerLevel * (level / 2))
 

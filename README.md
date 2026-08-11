@@ -5,7 +5,8 @@ arrows and a full set of custom animations. No dependency on any other mod.
 
 Arrows that survive a hit **lodge in the zombie** rather than falling on the floor, so you
 recover them by looting the corpse — and a zombie that walks away from the shot is still
-carrying yours. Recovery chance is per arrow type: 15% carved, 35% tipped, 90% carbon hunting.
+carrying yours. Recovery chance is per arrow type — 25% carved, 40% fine carved, 50% stone and
+bone, 55% scrap-metal tipped, 90% carbon hunting — and every one of them is a sandbox slider.
 
 **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3775407541
 
@@ -18,8 +19,17 @@ Contents section below when items change.
   levels 1 / 4 / 9), Compound Bow (loot, mid), Heavy Compound Bow (loot, high). Both compound
   bows come in eight colours — red, blue, green, tan, white, black, yellow and pink — which
   look different but shoot identically.
-- **Arrows:** Carved Arrow (carved, Carving 1, twigs only), Tipped Carved Arrow (carved, Carving 1,
-  adds scrap metal for more damage), Carbon Hunting Arrow (loot, biggest damage bonus)
+- **Arrows:** five crafted, one looted. Arrow crafting is an upgrade chain:
+  - **Carved Arrow** — the shaft, and the only recipe with no skill requirement. Carve it from
+    a plank (4 arrows), a large branch (4), a tree branch (3) or scrap wood (1).
+  - **Fine Carved Arrow** — a carved arrow fletched with a feather or a credit card. Flies
+    straighter and comes back far more often. Carving 1.
+  - **Stone-Tipped** / **Bone-Tipped** / **Tipped Carved** — a fine carved arrow with a sharp
+    flint flake, a sharp bone fragment or scrap metal lashed on with twine or dental floss.
+    Stone and bone hit hardest; the metal head survives the shot most often. Carving 1.
+  - **Carbon Hunting Arrow** — loot only, and still the best arrow in the mod.
+
+  One roll of twine or dental floss hafts five arrowheads.
 
 Bows have their own animation set covering idle, walk, run, sprint, crouch and low-crouch
 movement, directional strafing aimed and unaimed, the aim hold, the release and the nock.

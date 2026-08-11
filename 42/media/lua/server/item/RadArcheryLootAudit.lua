@@ -29,7 +29,8 @@ RadArchery = RadArchery or {}
 -- Carving 1; finding one in a container would make the whole crafting tier pointless.
 local NEVER_LOOTABLE = {
     "CrudeCarvedBow", "CarvedBow", "FineCarvedBow",
-    "CarvedArrow", "TippedCarvedArrow",
+    "CarvedArrow", "FineCarvedArrow", "StoneTippedArrow", "BoneTippedArrow",
+    "TippedCarvedArrow",
     -- Render-only off-hand items driven by RadArcheryNockedArrow.lua. They are not real
     -- equipment and must never reach a player's inventory as loot.
     "NockedArrowCarved", "NockedArrowHunting",
@@ -37,7 +38,8 @@ local NEVER_LOOTABLE = {
     -- for each custom AmmoType (see scripts/ammo/RadArcheryTracerRegistrars.txt). They hold
     -- no art and mean nothing in an inventory.
     "RadArcheryTracerRegistrarCarved", "RadArcheryTracerRegistrarTipped",
-    "RadArcheryTracerRegistrarHunting",
+    "RadArcheryTracerRegistrarHunting", "RadArcheryTracerRegistrarFineCarved",
+    "RadArcheryTracerRegistrarStoneTipped", "RadArcheryTracerRegistrarBoneTipped",
 }
 
 -- The colours of each compound tier are mechanically identical, so no colour may be

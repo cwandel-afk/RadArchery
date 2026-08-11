@@ -71,4 +71,34 @@ module Base
         Weight           = 0.0,
         AmmoType         = radarchery:hunting_arrow,
     }
+
+    item RadArcheryTracerRegistrarFineCarved
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Fine Carved Arrow Tracer Registrar,
+        Weight           = 0.0,
+        AmmoType         = radarchery:fine_carved_arrow,
+    }
+
+    item RadArcheryTracerRegistrarStoneTipped
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Stone-Tipped Arrow Tracer Registrar,
+        Weight           = 0.0,
+        AmmoType         = radarchery:stone_tipped_arrow,
+    }
+
+    item RadArcheryTracerRegistrarBoneTipped
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Bone-Tipped Arrow Tracer Registrar,
+        Weight           = 0.0,
+        AmmoType         = radarchery:bone_tipped_arrow,
+    }
 }

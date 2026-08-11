@@ -73,7 +73,34 @@ option RadArchery.CarvedArrowRecovery
     type    = integer,
     min     = 0,
     max     = 100,
-    default = 15,
+    default = 25,
+    page    = RadArchery,
+}
+
+option RadArchery.FineCarvedArrowRecovery
+{
+    type    = integer,
+    min     = 0,
+    max     = 100,
+    default = 40,
+    page    = RadArchery,
+}
+
+option RadArchery.StoneTippedArrowRecovery
+{
+    type    = integer,
+    min     = 0,
+    max     = 100,
+    default = 50,
+    page    = RadArchery,
+}
+
+option RadArchery.BoneTippedArrowRecovery
+{
+    type    = integer,
+    min     = 0,
+    max     = 100,
+    default = 50,
     page    = RadArchery,
 }
 
@@ -82,7 +109,7 @@ option RadArchery.TippedCarvedArrowRecovery
     type    = integer,
     min     = 0,
     max     = 100,
-    default = 35,
+    default = 55,
     page    = RadArchery,
 }
 

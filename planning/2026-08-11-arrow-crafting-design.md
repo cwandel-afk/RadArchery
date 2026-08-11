@@ -251,9 +251,12 @@ weapon:setHitChance(math.floor(scaling.hitChance + scaling.hitChancePerLevel * l
 ```
 
 It gains the bound arrow's `hitBonus` as a third term. The arrow is resolved from
-`weapon:getAmmoType()` through a **new `RadArchery.ArrowByAmmoType` reverse map**, built once
+`weapon:getAmmoType()` through a **new `RadArchery.ArrowByItemKey` reverse map**, built once
 in `RadArcheryRegistry.lua` from `BowArrows`, defaulting to a bonus of 0 when the type is
-unrecognised or nothing is bound. The reset-then-apply shape is preserved: the base still comes
+unrecognised or nothing is bound. The map is keyed by **item key**, not ammo id, because
+`getAmmoType()` returns an AmmoType *object*: `at:getItemKey()` is the stable string identity,
+and keying on the ammo id would miss on every tick with no error — the same silent-failure
+class as the `AddItem` and `isLocalPlayer` overload bugs. The reset-then-apply shape is preserved: the base still comes
 from `BowArcheryScaling`, never from the live weapon, so unbinding an arrow cleanly restores
 the unbonused value.
 

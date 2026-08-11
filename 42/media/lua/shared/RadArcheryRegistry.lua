@@ -23,11 +23,43 @@ RadArchery.Debug = false
 --   nockedDisplay -> display-only Type = Weapon item shown in the OFF-HAND while this arrow is
 --                    nocked (lua/client/RadArcheryNockedArrow.lua). Never lootable, never in a
 --                    container. A typo here fails silently -- run tools/nocked-arrow-audit.py.
+--   hitBonus      -> flat points added to the bow's HitChance while this arrow is bound.
+--                    APPLIED BY lua/client/RadArcheryAiming.lua, NOT RadArcheryBow.lua --
+--                    the two handlers both tick every frame on the same bow and only stay
+--                    compatible because they write DISJOINT fields (accuracy vs damage/ammo).
+--                    Putting an accuracy term in the damage handler would have them fighting
+--                    over HitChance on alternating ticks. Note the engine clamps
+--                    min(getHitChance(), 95) before the perk modifier, so at high Archery the
+--                    compound bows absorb this bonus in the clamp -- expected, not a bug.
 RadArchery.BowArrows = {
-    carved  = { ammoType = "radarchery:carved_arrow",        item = "Base.CarvedArrow",        recoverChance = 15, sandboxKey = "CarvedArrowRecovery",       minBonus = 0.00, maxBonus = 0.00, nockedDisplay = "Base.NockedArrowCarved" },
-    tipped  = { ammoType = "radarchery:tipped_carved_arrow", item = "Base.TippedCarvedArrow",  recoverChance = 35, sandboxKey = "TippedCarvedArrowRecovery", minBonus = 0.15, maxBonus = 0.25, nockedDisplay = "Base.NockedArrowCarved" },
-    hunting = { ammoType = "radarchery:hunting_arrow",       item = "Base.CarbonHuntingArrow", recoverChance = 90, sandboxKey = "HuntingArrowRecovery",      minBonus = 0.30, maxBonus = 0.50, nockedDisplay = "Base.NockedArrowHunting" },
+    carved  = { ammoType = "radarchery:carved_arrow",        item = "Base.CarvedArrow",        recoverChance = 25, sandboxKey = "CarvedArrowRecovery",       minBonus = 0.00, maxBonus = 0.00, hitBonus = 0, nockedDisplay = "Base.NockedArrowCarved" },
+    fine    = { ammoType = "radarchery:fine_carved_arrow",   item = "Base.FineCarvedArrow",    recoverChance = 40, sandboxKey = "FineCarvedArrowRecovery",   minBonus = 0.00, maxBonus = 0.00, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved" },
+    stone   = { ammoType = "radarchery:stone_tipped_arrow",  item = "Base.StoneTippedArrow",   recoverChance = 50, sandboxKey = "StoneTippedArrowRecovery",  minBonus = 0.20, maxBonus = 0.30, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved" },
+    bone    = { ammoType = "radarchery:bone_tipped_arrow",   item = "Base.BoneTippedArrow",    recoverChance = 50, sandboxKey = "BoneTippedArrowRecovery",   minBonus = 0.20, maxBonus = 0.30, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved" },
+    tipped  = { ammoType = "radarchery:tipped_carved_arrow", item = "Base.TippedCarvedArrow",  recoverChance = 55, sandboxKey = "TippedCarvedArrowRecovery", minBonus = 0.15, maxBonus = 0.25, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved" },
+    hunting = { ammoType = "radarchery:hunting_arrow",       item = "Base.CarbonHuntingArrow", recoverChance = 90, sandboxKey = "HuntingArrowRecovery",      minBonus = 0.30, maxBonus = 0.50, hitBonus = 5, nockedDisplay = "Base.NockedArrowHunting" },
 }
+
+-- Reverse index, ITEM KEY ("Base.CarvedArrow") -> entry, built once. RadArcheryAiming.lua needs
+-- the bound arrow to apply hitBonus and has no other way back to the entry.
+--
+-- KEYED BY entry.item, NOT entry.ammoType, and that is not interchangeable:
+-- weapon:getAmmoType() returns an AmmoType *object*, not a string, so it can never match an
+-- ammo-id key -- the lookup would just miss on every tick with no error and no bonus, which is
+-- exactly the silent-failure class that has cost this project two releases. AmmoType:getItemKey()
+-- is the stable string identity; RadArcheryBow.lua resolves the bound arrow the same way.
+RadArchery.ArrowByItemKey = {}
+for _, entry in pairs(RadArchery.BowArrows) do
+    RadArchery.ArrowByItemKey[entry.item] = entry
+end
+
+-- The recovery ladder rises monotonically: 25 / 40 / 50 / 50 / 55 / 90. `tipped` moved from
+-- 35 to 55 on 2026-08-11 because it cannot sit below `fine`, and it lands above stone and
+-- bone because a metal shard survives an impact that chips flint or snaps bone. The
+-- counterweight is damage -- stone and bone out-damage it, a knapped point being sharper and
+-- wider than a scrap shard. Urban players get durability, rural players get damage; the two
+-- heads are a genuine choice, not a strict ordering. `carved` moved 15 -> 25 in the same pass.
+-- EVERY ONE OF THESE MUST MATCH ITS sandbox-options.txt DEFAULT -- see getRecoverChance below.
 
 -- `carved` and `tipped` intentionally SHARE nockedDisplay: the two arrows use the same mesh
 -- and texture, so a second display item would be a duplicate with no visual difference. The
@@ -39,7 +71,7 @@ RadArchery.BowArrows = {
 
 -- Order the handler tries when auto-picking which arrow to bind while the bow is empty:
 -- first match found in the player's inventory wins. The LAST entry is also the fallback.
-RadArchery.BowArrowPreference = { "hunting", "tipped", "carved" }
+RadArchery.BowArrowPreference = { "hunting", "stone", "bone", "tipped", "fine", "carved" }
 
 -- Effective recovery chance for an arrow entry, as a percent in 0..100.
 --

@@ -31,48 +31,51 @@ local function isBow(weapon)
     return weapon ~= nil and weapon.getType ~= nil and RadArchery.Bows[weapon:getType()] ~= nil
 end
 
--- Same shape as vanilla's Aiming award (XpUpdate.lua:79-83), pointed at Archery, plus a
--- compensation factor a custom perk cannot do without.
---
--- THE 0.25 PENALTY. IsoGameCharacter$XP.AddXP scales every award by `mod`, and when the perk
--- is absent from the character descriptor's XPBoostMap it sets `mod = 0.25` outright
+-- WHAT LANDS IS NOT WHAT IS PASSED, and that is the single most confusing thing here.
+-- IsoGameCharacter$XP.AddXP scales every award by `mod`, and when the perk is absent from the
+-- character descriptor's XPBoostMap it sets `mod = 0.25` outright
 -- (IsoGameCharacter.java:18169-18171). Only Sprinting, Fitness and Strength are exempt
 -- (isSkillExcludedFromSpeedReduction, :18292-18298), so Archery is not.
 --
 -- For a VANILLA skill that penalty is escapable: a profession or trait puts the skill in the
 -- map, and a map value of 1 restores mod = 1.0 (:18159-18160). For a MOD skill it is not --
 -- no profession or trait in the game grants Archery, so it can never enter the map and is
--- permanently stuck at a quarter rate. Combined with the hard-coded hitCount of 1
--- (CombatManager.java:1110) that made a bow hit worth 1 * 2.7 * 0.25 = 0.675 XP, i.e. 111
--- hits for Archery 1 (perks.txt xp1 = 50, which AddPerk scales to 75).
+-- permanently stuck at a quarter rate. Hence the * 4 below, which cancels it exactly: we hand
+-- addXp four times the intended value and the engine quarters it back.
 --
--- So: cancel the penalty when, and only when, the engine is about to apply it. Multiplying by
--- 4 pre-multiplication yields 4 * 0.25 = 1.0 and puts a bow hit at 2.7 XP -- exactly what a
--- gun hit gives a character whose profession boosts Aiming. This is parity with vanilla, not
--- a buff past it.
+-- The * 4 is gated on getPerkBoost rather than applied unconditionally because getPerkBoost
+-- returns the map value, or 0 when absent (:18053-18057), and both of those cases are the
+-- mod = 0.25 branch. A boost of 1 / 2 / >=3 means the engine will use 1.0 / 1.33 / 1.66 and
+-- needs no help from us -- unreachable today, but it keeps this correct if another mod ever
+-- grants Archery via setPerkBoost (:18059-18065) instead of silently quadrupling on top of a
+-- real boost.
 --
--- Gated on getPerkBoost rather than applied unconditionally because getPerkBoost returns the
--- map value, or 0 when absent (:18053-18057), and both of those cases are the mod = 0.25
--- branch. A boost of 1 / 2 / >=3 means the engine will use 1.0 / 1.33 / 1.66 and needs no help
--- from us -- unreachable today, but it keeps this correct if another mod ever grants Archery
--- via setPerkBoost (:18059-18065) instead of silently quadrupling on top of a real boost.
+-- THE RATE. ARCHERY_XP_PER_HIT is what actually LANDS in the skill per connecting hit below
+-- Archery 5. It is the only number here worth tuning -- change it and nothing else. It is
+-- written as the landed value on purpose: the older form of this function multiplied 2.7 by
+-- 0.5 by 4 and landed 1.35, which no reader could see without knowing about the engine's 0.25.
+--
+-- Retuned 1.35 -> 0.8 on 2026-08-11 after in-game testing, at the request of the mod author:
+-- 1.35 levelled faster than intended. NOTE this deliberately gives up the parity the 0.5
+-- factor used to buy. That 0.5 existed because we award on every arrow that CONNECTS while
+-- vanilla awards only on arrows that pass the hit-chance roll -- roughly twice as many events
+-- -- so halving kept the rate per arrow FIRED equal to a vanilla firearm's. At 0.8 the rate
+-- per arrow fired is now about 0.59x vanilla's. That is a chosen balance decision, not drift.
+--
+-- Above Archery 5 the award is divided by 2.7, mirroring vanilla's ranged shape where the 2.7
+-- bonus applies only below level 5 (XpUpdate.lua:79-83). Expressed as a division rather than
+-- vanilla's multiplication so ARCHERY_XP_PER_HIT stays the literal landed value at the levels
+-- players spend most of their time in.
 --
 -- Players who want a different rate have the sandbox slider: MultiplierConfig.Archery is
--- applied further down the same function and is the intended tuning knob.
---
--- THE 0.5 FACTOR. Vanilla's ranged award fires only on shots that pass the hit-chance roll.
--- We award on every arrow that actually DAMAGES something instead (see installDamageHook
--- below for why), which at a bow's 50-ish HitChance is roughly twice as many events. Halving
--- the per-hit value keeps the rate per arrow FIRED where it already was and spends the change
--- purely on consistency: every hit now pays 1.35 instead of half of them paying 2.7 and half
--- paying nothing. Do not "restore" this to vanilla's 2.7 without also moving the award back
--- onto OnWeaponHitXp, or the effective rate doubles.
+-- applied further down the same function and is the intended player-facing tuning knob.
+local ARCHERY_XP_PER_HIT = 0.8
+
 local function awardArchery(owner, hitCount)
-    local xp = hitCount
-    if owner:getPerkLevel(Perks.Archery) < 5 then
-        xp = xp * 2.7
+    local xp = hitCount * ARCHERY_XP_PER_HIT
+    if owner:getPerkLevel(Perks.Archery) >= 5 then
+        xp = xp / 2.7
     end
-    xp = xp * 0.5
     if owner:getXp():getPerkBoost(Perks.Archery) == 0 then
         xp = xp * 4
     end
@@ -80,7 +83,8 @@ local function awardArchery(owner, hitCount)
     -- Debug note: to watch this live, log `owner:getXp():getXP(Perks.Archery)` either side of
     -- the addXp call AND surface it with HaloTextHelper.addText -- console.txt is buffered and
     -- may not flush until the game exits, which is what made this hard to observe the first
-    -- time. A landed value of 1.35 per damaging hit is correct.
+    -- time. A landed value of ARCHERY_XP_PER_HIT per connecting hit below Archery 5 is correct;
+    -- the value PASSED to addXp is four times that.
     addXp(owner, Perks.Archery, xp)
 end
 

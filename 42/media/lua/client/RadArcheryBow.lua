@@ -224,11 +224,26 @@ local function onHitZombie(zombie, attacker, bodyPart, weapon)
     end
     if not arrow then return end
 
+    -- Player-configurable per arrow; falls back to arrow.recoverChance when the sandbox
+    -- option cannot be read. See RadArchery.getRecoverChance in RadArcheryRegistry.lua.
+    local chance = RadArchery.getRecoverChance(arrow)
+    if DEBUG then
+        -- Report WHICH source won. "recovery feels wrong" is unanswerable otherwise: a
+        -- dropped option and a deliberately low setting look identical from the roll alone.
+        local vars = SandboxVars and SandboxVars.RadArchery
+        local raw = vars and arrow.sandboxKey and vars[arrow.sandboxKey]
+        print(("[RadArchery] bow hit: %s recovery chance %d%% (from %s)")
+            :format(arrow.item, chance,
+                    type(raw) == "number" and "sandbox option" or "registry default"))
+    end
+
+    -- ZombRand(100) yields 0..99, so chance = 0 never recovers and chance = 100 always
+    -- does. Both extremes mean exactly what a player expects; no special-casing needed.
     local roll = ZombRand(100)
-    if roll >= arrow.recoverChance then
+    if roll >= chance then
         if DEBUG then
             print(("[RadArchery] bow hit: not recovered (rolled %d, needed < %d)")
-                :format(roll, arrow.recoverChance))
+                :format(roll, chance))
         end
         return
     end

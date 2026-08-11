@@ -41,6 +41,41 @@ RadArchery.BowArrows = {
 -- first match found in the player's inventory wins. The LAST entry is also the fallback.
 RadArchery.BowArrowPreference = { "hunting", "tipped", "carved" }
 
+-- Effective recovery chance for an arrow entry, as a percent in 0..100.
+--
+-- Players set these per arrow in the sandbox options (42/media/sandbox-options.txt, the
+-- "RadArchery" page). SandboxOptions.parseName splits an option id of
+-- "RadArchery.CarvedArrowRecovery" into tableName "RadArchery" + shortName
+-- "CarvedArrowRecovery", and IntegerSandboxOption.toTable writes it to the Lua globals as
+-- SandboxVars.RadArchery.CarvedArrowRecovery -- which is exactly what entry.sandboxKey
+-- indexes.
+--
+-- THE FALLBACK IS THE WHOLE POINT. If an option is ever dropped by the parser (a missing
+-- min / max / default makes CustomIntegerSandboxOption.parse return null, with only a
+-- debug-log warning), or SandboxVars is not populated yet, this returns the registry's own
+-- recoverChance -- today's shipped behaviour -- and never 0. A silent degrade to 0%
+-- recovery would be indistinguishable from the arrow-lodging bug that already cost a full
+-- debugging session, and at a carved arrow's 15% no play-testing would catch it.
+--
+-- The type check is load-bearing, not defensive noise: a non-numeric value compared with
+-- `<` against a number is a hard error in Lua, and this runs on every zombie hit.
+--
+-- The clamp IS purely defensive. IntegerConfigOption.setValue logs an error and leaves the
+-- previous value in place rather than storing an out-of-range one, and initSandboxVars
+-- normalises the table at load, so the settings UI cannot produce one. A hand-edited
+-- <server>_SandboxVars.lua or another mod writing the table can.
+function RadArchery.getRecoverChance(entry)
+    if entry == nil then return 0 end
+    local vars = SandboxVars and SandboxVars.RadArchery
+    local value = vars and entry.sandboxKey and vars[entry.sandboxKey]
+    if type(value) == "number" then
+        if value < 0 then return 0 end
+        if value > 100 then return 100 end
+        return value
+    end
+    return entry.recoverChance
+end
+
 -- All bow item types (getType()) handled by RadArcheryBow.lua. ADD EVERY NEW BOW.
 RadArchery.Bows = {
     CrudeCarvedBow         = true,

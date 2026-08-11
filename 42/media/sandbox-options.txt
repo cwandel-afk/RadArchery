@@ -39,3 +39,58 @@ option MultiplierConfig.Archery
     default = 1,
     page    = Character,
 }
+
+/* Per-arrow recovery chance, as a percent. Read by RadArchery.getRecoverChance in
+   lua/shared/RadArcheryRegistry.lua and rolled in lua/client/RadArcheryBow.lua.
+
+   'min', 'max' AND 'default' are all mandatory. CustomIntegerSandboxOption.parse returns
+   null unless all three are present, and the option is then dropped with only a debug-log
+   warning -- in game, indistinguishable from a slider that does nothing.
+
+   'page = RadArchery' creates a NEW settings tab. ServerSettingsScreen.lua:5136-5145 adds
+   any custom option with a non-nil page name to the matching page, creating the page when
+   it does not exist, and the single-player new-game screen builds from the same table
+   (SandboxOptions.lua:530) so no separate wiring is needed for SP. The tab's own label is
+   getText("Sandbox_RadArchery") (ServerSettingsScreen.lua:5148), so Translate/EN/Sandbox.json
+   must carry that key too or the tab shows the raw string.
+
+   Each row's label is Translator.getText("Sandbox_" + shortName), where shortName is the
+   segment after the dot (SandboxOptions.java:1341-1342, :1367). The tooltip key is
+   "Sandbox_<shortName>_tooltip" and must NOT restate the range: getTooltip() already
+   appends Sandbox_MinMaxDefault with min, max and default filled in.
+
+   The id before the dot is the Lua table name -- SandboxVars.RadArchery.<shortName>
+   (IntegerSandboxOption.toTable). MultiplierConfig.Archery above deliberately stays on the
+   'Character' page beside the vanilla XP multipliers; this mod having options on two pages
+   is correct, not drift.
+
+   The defaults mirror RadArchery.BowArrows[*].recoverChance in RadArcheryRegistry.lua,
+   which is also the fallback when an option cannot be read. tools/archery-skill-audit.py
+   fails on any drift between the two. */
+
+option RadArchery.CarvedArrowRecovery
+{
+    type    = integer,
+    min     = 0,
+    max     = 100,
+    default = 15,
+    page    = RadArchery,
+}
+
+option RadArchery.TippedCarvedArrowRecovery
+{
+    type    = integer,
+    min     = 0,
+    max     = 100,
+    default = 35,
+    page    = RadArchery,
+}
+
+option RadArchery.HuntingArrowRecovery
+{
+    type    = integer,
+    min     = 0,
+    max     = 100,
+    default = 90,
+    page    = RadArchery,
+}

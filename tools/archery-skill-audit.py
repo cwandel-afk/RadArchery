@@ -326,6 +326,23 @@ def lua_table_rows(text, table_name):
     return rows
 
 
+def bow_arrow_rows(text):
+    """RadArchery.BowArrows -> {"carved": {"recoverChance": "15", "sandboxKey": "..."}, ...}.
+
+    lua_table_rows() captures numeric values only ([-\\d.]+), so it silently drops
+    sandboxKey, ammoType and item. This variant captures quoted strings as well.
+    """
+    match = re.search(r"RadArchery\.BowArrows\s*=\s*\{(.*?)\n\}", text, flags=re.S)
+    if match is None:
+        return None
+    rows = {}
+    for name, body in re.findall(r"(\w+)\s*=\s*\{([^}]*)\}", match.group(1)):
+        row = dict(re.findall(r"(\w+)\s*=\s*([-\d.]+)", body))
+        row.update(dict(re.findall(r'(\w+)\s*=\s*"([^"]*)"', body)))
+        rows[name] = row
+    return rows
+
+
 def script_fields(path):
     text = strip_comments(path.read_text(encoding="utf-8"))
     return dict(re.findall(r"^\s*(\w+)\s*=\s*([-\d.]+)\s*,", text, flags=re.M))
@@ -483,6 +500,89 @@ def check_xp_hook(defects):
                        "it skip would leave the old closure registered and double the award.")
 
 
+def check_recovery_options(defects):
+    """The per-arrow recovery sandbox options. Every failure here is silent in game.
+
+      * CustomIntegerSandboxOption.parse returns null unless min, max AND default are all
+        present, and the option is then dropped with only a debug-log warning. Lua reads
+        nil, RadArchery.getRecoverChance falls back to the registry, and the slider
+        appears to do nothing.
+      * Without page = RadArchery the option still registers, but
+        ServerSettingsScreen.lua:5135 skips any custom option whose getPageName() is nil,
+        so no row is drawn at all.
+      * A default that has drifted from the registry's recoverChance means a fresh game
+        silently plays at a different rate than the fallback path documents.
+    """
+    if not REGISTRY_FILE.exists() or not SANDBOX_FILE.exists():
+        return                      # already reported by check_sandbox / check_scaling
+
+    rows = bow_arrow_rows(REGISTRY_FILE.read_text(encoding="utf-8"))
+    if rows is None:
+        defects.append("RadArcheryRegistry.lua has no 'RadArchery.BowArrows = { ... }' table.")
+        return
+
+    sandbox = strip_comments(SANDBOX_FILE.read_text(encoding="utf-8"))
+    try:
+        translations = json.loads(SANDBOX_JSON.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        translations = {}           # already reported by check_sandbox_translation
+
+    if "Sandbox_RadArchery" not in translations:
+        defects.append("{} has no 'Sandbox_RadArchery' key -- the new sandbox page's TAB "
+                       "would render that raw key, because ServerSettingsScreen.lua:5148 "
+                       "resolves a page title with getText(\"Sandbox_\" .. page.name)."
+                       .format(SANDBOX_JSON))
+
+    for arrow, row in sorted(rows.items()):
+        key = row.get("sandboxKey")
+        if not key:
+            defects.append("RadArchery.BowArrows.{} has no sandboxKey, so "
+                           "RadArchery.getRecoverChance can only ever return the registry "
+                           "default for it and its slider would do nothing.".format(arrow))
+            continue
+
+        option = "option RadArchery.{}".format(key)
+        body = block_body(sandbox, option)
+        if body is None:
+            defects.append("sandbox-options.txt has no '{}' block, so "
+                           "SandboxVars.RadArchery.{} is nil.".format(option, key))
+            continue
+
+        values = block_values(body)
+        if values.get("type") != "integer":
+            defects.append("{} type is {!r}, expected 'integer'."
+                           .format(option, values.get("type")))
+        for field_name in ("min", "max", "default"):
+            if field_name not in values:
+                defects.append("{} is missing {!r}. CustomIntegerSandboxOption.parse "
+                               "returns null unless min, max and default are ALL present, "
+                               "and the option is then dropped with only a debug-log "
+                               "warning.".format(option, field_name))
+        if values.get("page") != "RadArchery":
+            defects.append("{} has page={!r}, expected 'RadArchery'. "
+                           "ServerSettingsScreen.lua:5135 only adds a custom option to the "
+                           "settings screen when getPageName() is non-nil."
+                           .format(option, values.get("page")))
+        if values.get("min") != "0" or values.get("max") != "100":
+            defects.append("{} is min={!r} max={!r}, expected 0 and 100 -- the value is "
+                           "rolled against ZombRand(100) in RadArcheryBow.lua."
+                           .format(option, values.get("min"), values.get("max")))
+
+        expected = row.get("recoverChance")
+        if values.get("default") != expected:
+            defects.append("{} default is {!r} but RadArchery.BowArrows.{}.recoverChance "
+                           "is {!r}. They must match: recoverChance is the fallback used "
+                           "whenever the option is unreadable, so drift means a fresh game "
+                           "and a fallback game play at different rates."
+                           .format(option, values.get("default"), arrow, expected))
+
+        for suffix in ("", "_tooltip"):
+            tkey = "Sandbox_{}{}".format(key, suffix)
+            if tkey not in translations:
+                defects.append("{} has no {!r} key -- that settings row would render the "
+                               "raw key string.".format(SANDBOX_JSON, tkey))
+
+
 def main():
     defects = []
     check_perks(defects)
@@ -490,6 +590,7 @@ def main():
     check_translation(defects)
     check_sandbox_translation(defects)
     check_xp_hook(defects)
+    check_recovery_options(defects)
     check_scaling(defects)
 
     for defect in defects:

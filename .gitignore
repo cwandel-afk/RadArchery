@@ -1,0 +1,20 @@
+# Editor / image-tool backups
+*~
+*.bak
+*.tmp
+*.xcf
+*.blend1
+*.blend2
+
+# OS cruft
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Python bytecode from the mod tooling (tools/)
+__pycache__/
+*.pyc
+
+# Claude Code / tooling local state
+.claude/settings.local.json
+.superpowers/

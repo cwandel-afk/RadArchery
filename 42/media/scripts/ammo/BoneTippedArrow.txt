@@ -18,7 +18,7 @@ module Base
         DisplayName      = Bone-Tipped Arrow,
         Icon             = HuntingArrow,
         Tooltip          = Tooltip_BoneTippedArrow,
-        Weight           = 0.1,
+        Weight           = 0.025,
         count            = 1,
         WorldStaticModel = CarvedArrow,
         Tags             = base:ammo,

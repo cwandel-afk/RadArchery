@@ -18,7 +18,7 @@ module Base
         DisplayName      = Tipped Carved Arrow,
         Icon             = HuntingArrow,
         Tooltip          = Tooltip_TippedCarvedArrow,
-        Weight           = 0.1,
+        Weight           = 0.025,
         count            = 1,
         MetalValue       = 0.2,
         WorldStaticModel = CarvedArrow,

@@ -21,7 +21,7 @@ module Base
         DisplayName      = Stone-Tipped Arrow,
         Icon             = HuntingArrow,
         Tooltip          = Tooltip_StoneTippedArrow,
-        Weight           = 0.1,
+        Weight           = 0.025,
         count            = 1,
         WorldStaticModel = CarvedArrow,
         Tags             = base:ammo,

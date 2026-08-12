@@ -1,0 +1,23 @@
+VERSION = 1,
+
+mods
+{
+    mod = NeatUI_Framework,
+    mod = ItemCondition_KingEJ,
+    mod = WorkshopUpdateCheck,
+    mod = CleanUI,
+    mod = CleanHotBar,
+    mod = ModernStatus,
+    mod = Neat_Building,
+    mod = Neat_Crafting,
+    mod = Project_Cook,
+    mod = Project_Cook_Pixel_Icon_Pack,
+    mod = TheShortcut,
+    mod = RadGunMod,
+    mod = RadVision,
+    mod = RadArchery,
+}
+
+maps
+{
+}

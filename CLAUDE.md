@@ -617,21 +617,26 @@ on any mismatch. It also prints what it excluded, so a new top-level directory s
 excluded and you notice it. Editors leaving `preview.png~` behind are excluded automatically —
 under the old whole-repo junction that backup shipped too.
 
-**Private mirror repo.** RadArchery is mirrored to `github.com/cwandel-afk/RadArchery` (private,
-created 2026-08-10) as a subtree split of this workspace repo — its ~97 commits, files at the
-root instead of under `RadArchery/`. The workspace repo (`Zomboid/mods`) remains the only working
-copy; the mirror is push-only, so never edit it directly. To update, from `Zomboid/mods`:
+**This directory is a standalone git repo, and it is the working copy.** `origin` is
+`github.com/cwandel-afk/RadArchery` (private, created 2026-08-10). Commit and push normally:
 
 ```bash
-git push radarchery "$(git subtree split --prefix=RadArchery)":main
+git push origin main
 ```
 
-**`git subtree split` has no `-f`/`--force`.** `-b <branch>` fails outright if the branch already
-exists, so the obvious "re-split onto the same branch" incantation silently leaves the stale
-branch in place and the push reports `Everything up-to-date` while shipping nothing. Capture the
-printed sha as above (its progress counter goes to stderr, the sha to stdout) rather than reusing
-a named branch. The split is deterministic, so unchanged commits keep their hashes and the push
-stays a fast-forward.
+There is no longer any workspace repo. `Zomboid/mods` was a single repo holding all five mods
+until 2026-08-12, when each was split out into its own; `Zomboid/mods` itself is now an ordinary
+directory with no `.git` at all, and `RadArchery/`, `RadBags/`, `RadGunMod/`, `RadVehicleMod/` and
+`RadVision/` are five independent repos. Sibling mods are therefore reachable on disk
+(`../RadGunMod`, which `tools/loot-audit-offline.lua` still reads) but are **not** part of this
+repo's history and never appear in its `git status`.
+
+**Nothing here is a mirror, and `git subtree` plays no part.** Between 2026-08-10 and 2026-08-12
+this repo was a push-only subtree split of the workspace repo, edited only via `Zomboid/mods` and
+updated with `git push radarchery "$(git subtree split --prefix=RadArchery)":main`. That is dead:
+the source repo it split from no longer exists, there is no `radarchery` remote, and running that
+command today would fail. Edit files here and push here. The split is why the history reaches all
+the way back to 2026-07-27 with files at the repo root rather than under `RadArchery/`.
 
 `python tools/archery-skill-audit.py` checks the Archery data files offline: `perks.txt`
 parses with all ten XP levels and `parent = Firearm`, `sandbox-options.txt` declares

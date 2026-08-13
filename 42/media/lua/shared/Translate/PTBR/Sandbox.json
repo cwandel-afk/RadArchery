@@ -1,0 +1,18 @@
+{
+    "HEADER_Sandbox_PTBR_RadArchery": "RadArchery",
+    "Sandbox_Archery": "Multiplicador de Arquearia",
+    "Sandbox_Archery_tooltip": "Multiplica a XP obtida na habilidade de Arquearia ao acertar golpes com o arco..",
+    "Sandbox_RadArchery": "RadArchery",
+    "Sandbox_CarvedArrowRecovery": "Recuperação de Flecha Entalhada",
+    "Sandbox_CarvedArrowRecovery_tooltip": "Chance percentual de uma Flecha Entalhada sobreviver ao impacto contra um zumbi e ficar alojada no corpo, podendo ser recuperada ao saquear o cadáver.",
+    "Sandbox_FineCarvedArrowRecovery": "Recuperação de Flecha Entalhada Refinada",
+    "Sandbox_FineCarvedArrowRecovery_tooltip": "Chance percentual de uma Flecha Entalhada Refinada sobreviver ao impacto contra um zumbi e ficar alojada no corpo, podendo ser recuperada ao saquear o cadáver.",
+    "Sandbox_StoneTippedArrowRecovery": "Recuperação de Flecha com Ponta de Pedra",
+    "Sandbox_StoneTippedArrowRecovery_tooltip": "Chance percentual de uma Flecha com Ponta de Pedra sobreviver ao impacto contra um zumbi e ficar alojada no corpo, podendo ser recuperada ao saquear o cadáver.",
+    "Sandbox_BoneTippedArrowRecovery": "Recuperação de Flecha com Ponta de Osso",
+    "Sandbox_BoneTippedArrowRecovery_tooltip": "Chance percentual de uma Flecha com Ponta de Osso sobreviver ao impacto contra um zumbi e ficar alojada no corpo, podendo ser recuperada ao saquear o cadáver.",
+    "Sandbox_TippedCarvedArrowRecovery": "Recuperação de Flecha Entalhada Afiada",
+    "Sandbox_TippedCarvedArrowRecovery_tooltip": "Chance percentual de uma Flecha Entalhada Afiada sobreviver ao impacto contra um zumbi e ficar alojada no corpo, podendo ser recuperada ao saquear o cadáver.",
+    "Sandbox_HuntingArrowRecovery": "Recuperação de Flecha de Caça de Carbono",
+    "Sandbox_HuntingArrowRecovery_tooltip": "Chance percentual de uma Flecha de Caça de Carbono sobreviver ao impacto contra um zumbi e ficar alojada no corpo, podendo ser recuperada ao saquear o cadáver."
+}

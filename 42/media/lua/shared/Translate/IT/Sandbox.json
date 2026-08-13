@@ -1,0 +1,18 @@
+{
+    "HEADER_Sandbox_IT_RadArchery": "RadArchery",
+    "Sandbox_Archery": "Moltiplicatore di Tiro con l'Arco",
+    "Sandbox_Archery_tooltip": "Moltiplica gli XP guadagnati nell'abilità Tiro con l'Arco colpendo con frecce.",
+    "Sandbox_RadArchery": "RadArchery",
+    "Sandbox_CarvedArrowRecovery": "Recupero Frecce Intagliate",
+    "Sandbox_CarvedArrowRecovery_tooltip": "Percentuale di probabilità che una freccia intagliata sopravviva all'impatto su uno zombie e si incastri nel corpo, da recuperare saccheggiando il cadavere.",
+    "Sandbox_FineCarvedArrowRecovery": "Recupero Frecce Intagliate Raffinate",
+    "Sandbox_FineCarvedArrowRecovery_tooltip": "Percentuale di probabilità che una freccia intagliata raffinata sopravviva all'impatto su uno zombie e si incastri nel corpo, da recuperare saccheggiando il cadavere.",
+    "Sandbox_StoneTippedArrowRecovery": "Recupero Frecce con Punte di Pietra",
+    "Sandbox_StoneTippedArrowRecovery_tooltip": "Percentuale di probabilità che una freccia con punta di pietra sopravviva all'impatto su uno zombie e si incastri nel corpo, da recuperare saccheggiando il cadavere.",
+    "Sandbox_BoneTippedArrowRecovery": "Recupero Frecce con Punte di Osso",
+    "Sandbox_BoneTippedArrowRecovery_tooltip": "Percentuale di probabilità che una freccia con punta di osso sopravviva all'impatto su uno zombie e si incastri nel corpo, da recuperare saccheggiando il cadavere.",
+    "Sandbox_TippedCarvedArrowRecovery": "Recupero Frecce Intagliate a Punte",
+    "Sandbox_TippedCarvedArrowRecovery_tooltip": "Percentuale di probabilità che una freccia intagliata con punta sopravviva all'impatto su uno zombie e si incastri nel corpo, da recuperare saccheggiando il cadavere.",
+    "Sandbox_HuntingArrowRecovery": "Recupero Frecce da Caccia in Carbonio",
+    "Sandbox_HuntingArrowRecovery_tooltip": "Percentuale di probabilità che una freccia da caccia in carbonio sopravviva all'impatto su uno zombie e si incastri nel corpo, da recuperare saccheggiando il cadavere."
+}

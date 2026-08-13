@@ -1,0 +1,14 @@
+{
+    "HEADER_Recipes_PTBR_RadArchery": "RadArchery",
+    "CarveCrudeBow": "Entalhar Arco Rústico",
+    "CarveBow": "Entalhar Arco",
+    "CarveFineBow": "Entalhar Arco Refinado",
+    "CarveArrowsPlank": "Entalhar Flechas a partir de Tábua",
+    "CarveArrowsLargeBranch": "Entalhar Flechas a partir de Galho Grande",
+    "CarveArrowsTreeBranch": "Entalhar Flechas a partir de Galho",
+    "CarveArrowsScrapWood": "Entalhar uma Flecha a partir de Sucata de Madeira",
+    "FletchArrow": "Adicionar Pena à Flecha",
+    "TipArrowStone": "Encaixar Ponta de Pedra",
+    "TipArrowBone": "Encaixar Ponta de Osso",
+    "TipArrowMetal": "Encaixar Ponta de Metal"
+}

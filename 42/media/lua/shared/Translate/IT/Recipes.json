@@ -1,0 +1,14 @@
+{
+    "HEADER_Recipes_IT_RadArchery": "RadArchery",
+    "CarveCrudeBow": "Intaglia arco grezzo",
+    "CarveBow": "Intaglia arco",
+    "CarveFineBow": "Intaglia arco raffinato",
+    "CarveArrowsPlank": "Intaglia frecce da una tavola",
+    "CarveArrowsLargeBranch": "Intaglia frecce da un grosso ramo",
+    "CarveArrowsTreeBranch": "Intaglia frecce da un ramo d'albero",
+    "CarveArrowsScrapWood": "Intaglia una freccia da legno di recupero",
+    "FletchArrow": "Monta le penne sulla freccia",
+    "TipArrowStone": "Monta punta di freccia in pietra",
+    "TipArrowBone": "Monta punta di freccia in osso",
+    "TipArrowMetal": "Monta punta di freccia in metallo di recupero"
+}

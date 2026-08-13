@@ -1,0 +1,13 @@
+{
+    "HEADER_Tooltip_IT_RadArchery": "RadArchery",
+    "Tooltip_CrudeCarvedBow": "Un arco ricavato da un ramo verde con un coltello. Spara, ma le aste stanno già spaccandosi — aspettati di doverne intagliare un altro presto. Silenzioso, e le sue frecce sono recuperabili.",
+    "Tooltip_CarvedBow": "Un arco ben sagomato, intagliato con un po' di pazienza e mano più ferma. Più forte di uno grezzo e durerà a lungo. Silenzioso, con frecce recuperabili.",
+    "Tooltip_FineCarvedBow": "Un arco accuratamente intagliato, equilibrato e legato con cuoio. Rinuncia a un po' di portata e potenza rispetto a un compound, ma niente qui lo supera in durata. Silenzioso, con frecce recuperabili.",
+    "Tooltip_CompoundBow": "Un moderno arco compound da caccia. Camme e cavi accumulano vera potenza dietro ogni freccia, con un'escursione veloce e una mira stabile. Silenzioso, e le sue frecce sono recuperabili.",
+    "Tooltip_CompoundBowHeavy": "Un arco compound con aste pesanti progettato per il tiro a lunga distanza. Niente qui colpisce più forte o arriva più lontano, ma quelle aste richiedono un tiro lento e deliberato. Silenzioso, con frecce recuperabili.",
+    "Tooltip_CarvedArrow": "Un'asta dritta intagliata con qualsiasi legno fosse a portata di mano, la sua punta indurita al fuoco. Non costa nulla se non pazienza, anche se una punta nuda punge poco e vola dove vuole.",
+    "Tooltip_FineCarvedArrow": "Un'asta intagliata piumata con penne — o, se necessario, una carta di credito tagliata a penne. Vola dritta e torna da te molto più spesso. Pronta per una punta adeguata.",
+    "Tooltip_StoneTippedArrow": "Un'asta piumata con una punta di selce scheggiata legata sopra. Più affilata e larga di qualsiasi scarto che potresti limare, anche se la pietra scheggia a un colpo duro.",
+    "Tooltip_BoneTippedArrow": "Un'asta piumata con un frammento di osso affilato legato sopra. Morde profondo come la selce e altrettanto fragile, ma una carcassa è più facile da trovare di una buona pietra.",
+    "Tooltip_TippedCarvedArrow": "Un'asta piumata con una testa di metallo di recupero legata all'estremità. Rinuncia a un po' di incisività rispetto a pietra e osso, ma il metallo sopravvive all'impatto dove loro si frantumano."
+}

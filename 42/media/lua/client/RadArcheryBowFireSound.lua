@@ -35,8 +35,12 @@ local FIRING_VAR = "RadArcheryFiring"
 local SHOT_VAR = "RadArcheryBowShot"
 local BOW_FIRE_SOUND = "BowRelease"
 
--- Local-player-only edge flag: true once we've played the clip for the current shot.
-local playedThisShot = false
+-- Edge flag: true once we've played the clip for the current shot. Keyed per player, not a bare
+-- boolean, because two local split-screen players can both be mid-shot on the same tick; a shared
+-- flag would have one player's rising edge suppress the other's (a missed thwip) or one player's
+-- falling edge re-arm the other's already-played shot (a doubled thwip). Same per-player keying as
+-- RadArcheryBowAnim.lua's lastSet.
+local playedThisShot = {}
 
 local function isBow(item)
     return item and item.getType and RadArchery.Bows[item:getType()] ~= nil
@@ -55,12 +59,12 @@ local function onPlayerUpdate(player)
         and player:getVariableString(FIRING_VAR) == "true"
         and player:getVariableString(SHOT_VAR) == "true"
 
-    if shot and not playedThisShot then
+    if shot and not playedThisShot[player] then
         player:playSoundLocal(BOW_FIRE_SOUND)
-        playedThisShot = true
+        playedThisShot[player] = true
         if DEBUG then print("[RadArchery] bow fire sound -> " .. BOW_FIRE_SOUND) end
     elseif not shot then
-        playedThisShot = false
+        playedThisShot[player] = false
     end
 end
 

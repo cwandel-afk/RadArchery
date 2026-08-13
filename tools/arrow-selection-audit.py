@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""Offline audit for RadArchery's arrow-selection and nock path.
+
+Every defect here is silent, and three of them are silent ONLY in multiplayer -- meaning no
+amount of single-player testing can find them. That asymmetry is the whole reason this file
+exists: the bug it was written for shipped in v1.0 and survived because the author could not
+reproduce it locally.
+
+Checks:
+  * Both timed-action classes live under 42/media/lua/shared/TimedActions/. NetTimedAction.parse
+    resolves the class server-side with LuaManager.get(type) (:150); a client-only class leaves
+    action = null and the reload never happens on a server. Nothing is logged.
+  * Each action's derive() name matches its global name and its filename. NetTimedAction.set
+    reads the type off the metatable's "Type" field (:38), which derive() sets.
+  * Each action's new() parameter names match the field names it assigns. The serialiser pairs
+    them BY NAME (:41-52), so a rename on one side only sends nil to the server.
+  * No Lua in the mod calls setAmmoType. The dynamic rebinding is retired; reintroducing it
+    restores the multiplayer bug.
+  * No client or server handler guards on `~= getPlayer()`, which excludes split-screen player 2,
+    and none calls the ambiguous static IsoPlayer.isLocalPlayer(x).
+  * Every RadArchery.BowArrows entry's item resolves to an `item X` block in 42/media/scripts.
+  * Every bow declares the same AmmoType, so no bow can restrict which arrows it accepts, and no
+    bow declares a MagazineType, which would route it down vanilla's magazine path instead.
+  * Every getText key the selection module uses exists in EN/IG_UI.json.
+
+Usage:  python tools/arrow-selection-audit.py
+Exit code 0 = clean, 1 = problems found.
+"""
+import json
+import re
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+MOD = Path(__file__).resolve().parent.parent
+
+ACTIONS = ["RadArcheryNockAction", "RadArcheryUnnockAction"]
+
+
+def _read(path):
+    return path.read_text(encoding="utf-8") if path.exists() else None
+
+
+def audit(mod):
+    problems = []
+
+    shared_actions = mod / "42/media/lua/shared/TimedActions"
+    lua_root = mod / "42/media/lua"
+    scripts = mod / "42/media/scripts"
+
+    # --- timed action classes -------------------------------------------------
+    for name in ACTIONS:
+        path = shared_actions / (name + ".lua")
+        src = _read(path)
+        if src is None:
+            # A class in the wrong folder is the failure worth naming precisely, because the
+            # file exists and looks fine -- it is only invisible to the server.
+            stray = list(lua_root.rglob(name + ".lua"))
+            if stray:
+                problems.append(
+                    "%s.lua is at %s -- it MUST be under lua/shared/TimedActions/ or the "
+                    "server cannot resolve the class and the action silently no-ops in MP"
+                    % (name, stray[0].relative_to(mod).as_posix()))
+            else:
+                problems.append("%s.lua is missing from lua/shared/TimedActions/" % name)
+            continue
+
+        if not re.search(r'^\s*%s\s*=\s*\w+:derive\("%s"\)' % (name, name), src, re.M):
+            problems.append(
+                "%s does not assign itself with derive(\"%s\") -- NetTimedAction.set reads the "
+                "class name off the metatable's Type field, so a mismatch breaks MP silently"
+                % (name, name))
+
+        m = re.search(r"function\s+%s:new\(([^)]*)\)(.*?)\nend" % name, src, re.S)
+        if not m:
+            problems.append("%s declares no new() -- NetTimedAction cannot serialise it" % name)
+            continue
+
+        params = [p.strip() for p in m.group(1).split(",") if p.strip()]
+        body = m.group(2)
+        for param in params:
+            if param in ("character", "gun"):
+                continue  # assigned by the base class constructor
+            if not re.search(r"\bo\.%s\s*=\s*%s\b" % (re.escape(param), re.escape(param)), body):
+                problems.append(
+                    "%s:new takes '%s' but never assigns o.%s = %s -- NetTimedAction pairs "
+                    "parameters to fields BY NAME, so nil crosses to the server"
+                    % (name, param, param, param))
+
+    # --- the retirement of the dynamic AmmoType -------------------------------
+    for path in lua_root.rglob("*.lua"):
+        src = _read(path)
+        rel = path.relative_to(mod).as_posix()
+        for line_no, line in enumerate(src.splitlines(), 1):
+            code = line.split("--", 1)[0]
+            if "setAmmoType" in code:
+                problems.append(
+                    "%s:%d calls setAmmoType -- the live AmmoType is neither synced nor saved, "
+                    "so rebinding it restores the MP reload bug" % (rel, line_no))
+            if re.search(r"~=\s*getPlayer\(\)", code):
+                problems.append(
+                    "%s:%d guards on ~= getPlayer(), which only ever returns player 0 and so "
+                    "excludes split-screen player 2 -- use p.isLocalPlayer and p:isLocalPlayer()"
+                    % (rel, line_no))
+            if re.search(r"IsoPlayer\.isLocalPlayer\s*\(", code):
+                problems.append(
+                    "%s:%d calls the STATIC IsoPlayer.isLocalPlayer(x), overloaded at the same "
+                    "arity on (IsoGameCharacter) and (Object) -- use the arity-0 instance method"
+                    % (rel, line_no))
+
+    # --- arrows resolve to real item scripts ----------------------------------
+    registry = _read(mod / "42/media/lua/shared/RadArcheryRegistry.lua") or ""
+    declared = set()
+    for block in re.finditer(r"item\s+(\w+)", "\n".join(
+            _read(p) or "" for p in scripts.rglob("*.txt"))):
+        declared.add(block.group(1))
+
+    arrows = re.findall(r'\bitem\s*=\s*"Base\.(\w+)"', registry)
+    if not arrows:
+        problems.append("could not parse any arrow item keys out of RadArcheryRegistry.lua")
+    for arrow in arrows:
+        if arrow not in declared:
+            problems.append(
+                "RadArchery.BowArrows names Base.%s but no item script declares it" % arrow)
+
+    # --- bows accept every arrow ----------------------------------------------
+    ammo_types = {}
+    for path in (scripts / "bows").glob("*.txt"):
+        src = _read(path)
+        m = re.search(r"AmmoType\s*=\s*([\w:]+)\s*,", src)
+        ammo_types[path.stem] = m.group(1) if m else None
+        if re.search(r"MagazineType\s*=", src):
+            problems.append(
+                "%s declares a MagazineType, which routes it down vanilla's magazine reload "
+                "path instead of the nock action" % path.name)
+    distinct = {v for v in ammo_types.values()}
+    if len(distinct) > 1:
+        problems.append(
+            "bows declare more than one AmmoType (%s) -- every bow must accept every arrow, "
+            "and the type is only a tracer-config anchor now" % ", ".join(sorted(map(str, distinct))))
+
+    # --- translation keys ------------------------------------------------------
+    select = _read(mod / "42/media/lua/client/RadArcheryArrowSelect.lua") or ""
+    en_path = mod / "42/media/lua/shared/Translate/EN/IG_UI.json"
+    try:
+        en = json.loads(_read(en_path) or "{}")
+    except ValueError as exc:
+        en = {}
+        problems.append("EN/IG_UI.json does not parse: %s" % exc)
+    for key in sorted(set(re.findall(r'getText\("(IGUI_RadArchery_\w+)"', select))):
+        if key not in en:
+            problems.append(
+                "RadArcheryArrowSelect.lua asks for %s but EN/IG_UI.json has no such key -- "
+                "getText returns the raw key in game, with no error" % key)
+
+    return problems
+
+
+def _fixture():
+    """A minimal tree that passes cleanly, for the negative tests to break."""
+    root = Path(tempfile.mkdtemp())
+    actions = root / "42/media/lua/shared/TimedActions"
+    client = root / "42/media/lua/client"
+    shared = root / "42/media/lua/shared"
+    bows = root / "42/media/scripts/bows"
+    ammo = root / "42/media/scripts/ammo"
+    en = root / "42/media/lua/shared/Translate/EN"
+    for d in (actions, client, shared, bows, ammo, en):
+        d.mkdir(parents=True, exist_ok=True)
+
+    (actions / "RadArcheryNockAction.lua").write_text(
+        'RadArcheryNockAction = ISReloadWeaponAction:derive("RadArcheryNockAction")\n'
+        "function RadArcheryNockAction:new(character, gun, arrowType)\n"
+        "    local o = ISReloadWeaponAction.new(self, character, gun)\n"
+        "    o.arrowType = arrowType\n"
+        "    return o\n"
+        "end\n", encoding="utf-8")
+    (actions / "RadArcheryUnnockAction.lua").write_text(
+        'RadArcheryUnnockAction = ISUnloadBulletsFromFirearm:derive("RadArcheryUnnockAction")\n'
+        "function RadArcheryUnnockAction:new(character, gun)\n"
+        "    return ISUnloadBulletsFromFirearm.new(self, character, gun)\n"
+        "end\n", encoding="utf-8")
+    (shared / "RadArcheryRegistry.lua").write_text(
+        'RadArchery.BowArrows = { carved = { item = "Base.CarvedArrow" } }\n', encoding="utf-8")
+    (client / "RadArcheryArrowSelect.lua").write_text(
+        'local t = getText("IGUI_RadArchery_Nock", "x")\n', encoding="utf-8")
+    (ammo / "CarvedArrow.txt").write_text("module Base { item CarvedArrow { } }\n", encoding="utf-8")
+    (bows / "CompoundBowRed.txt").write_text(
+        "module Base { item CompoundBowRed { AmmoType = radarchery:carved_arrow, } }\n",
+        encoding="utf-8")
+    (en / "IG_UI.json").write_text('{"IGUI_RadArchery_Nock": "Nock %1"}', encoding="utf-8")
+    return root
+
+
+# Each case takes a fresh fixture root and breaks exactly one thing in it. Every case gets its
+# own tree, built and torn down inside the loop, so one case can never leave the next one dirty.
+def _move_action_to_client(root):
+    nock = root / "42/media/lua/shared/TimedActions/RadArcheryNockAction.lua"
+    (root / "42/media/lua/client/RadArcheryNockAction.lua").write_text(
+        nock.read_text(encoding="utf-8"), encoding="utf-8")
+    nock.unlink()
+
+
+def _patch_nock(root, old, new):
+    nock = root / "42/media/lua/shared/TimedActions/RadArcheryNockAction.lua"
+    nock.write_text(nock.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+
+
+def _write(root, rel, text):
+    (root / rel).write_text(text, encoding="utf-8")
+
+
+CASES = [
+    ("action class under client/ instead of shared/", _move_action_to_client),
+    ("new() parameter renamed but field not",
+     lambda root: _patch_nock(root, "(character, gun, arrowType)", "(character, gun, arrowKey)")),
+    ("derive() name does not match the global",
+     lambda root: _patch_nock(root, 'derive("RadArcheryNockAction")', 'derive("NockAction")')),
+    ("a handler calls setAmmoType again",
+     lambda root: _write(root, "42/media/lua/client/RadArcheryBow.lua",
+                         "weapon:setAmmoType(obj)\n")),
+    ("a handler guards on ~= getPlayer()",
+     lambda root: _write(root, "42/media/lua/client/RadArcheryBow.lua",
+                         "if player ~= getPlayer() then return end\n")),
+    ("a handler calls the static IsoPlayer.isLocalPlayer(x)",
+     lambda root: _write(root, "42/media/lua/client/RadArcheryBow.lua",
+                         "if not IsoPlayer.isLocalPlayer(w) then return end\n")),
+    ("an arrow has no item script",
+     lambda root: (root / "42/media/scripts/ammo/CarvedArrow.txt").unlink()),
+    ("two bows declare different AmmoTypes",
+     lambda root: _write(root, "42/media/scripts/bows/CarvedBow.txt",
+                         "module Base { item CarvedBow { AmmoType = radarchery:hunting_arrow, } }\n")),
+    ("a bow declares a MagazineType",
+     lambda root: _write(root, "42/media/scripts/bows/CompoundBowRed.txt",
+                         "module Base { item CompoundBowRed { AmmoType = radarchery:carved_arrow,\n"
+                         "MagazineType = Base.Mag, } }\n")),
+    ("a getText key is missing from EN",
+     lambda root: _write(root, "42/media/lua/shared/Translate/EN/IG_UI.json", "{}")),
+]
+
+
+def negative_tests():
+    print("negative tests:")
+
+    root = _fixture()
+    try:
+        baseline = audit(root)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    if baseline:
+        print("  *** the known-good fixture already fails: {}".format(baseline))
+        return False
+    print("  {:<52} {}".format("known-good tree passes", "ok"))
+
+    all_ok = True
+    for label, break_it in CASES:
+        root = _fixture()
+        try:
+            break_it(root)
+            detected = bool(audit(root))
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+        print("  {:<52} {}".format(label, "detected" if detected else "*** MISSED ***"))
+        all_ok = all_ok and detected
+    return all_ok
+
+
+def main():
+    defects = audit(MOD)
+    for defect in defects:
+        print(defect)
+
+    negatives_ok = negative_tests()
+
+    print("")
+    if defects:
+        print("FAIL {} defect(s)".format(len(defects)))
+        return 1
+    if not negatives_ok:
+        print("FAIL the audit failed to detect a defect it is supposed to catch")
+        return 1
+    print("OK")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

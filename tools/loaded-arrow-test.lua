@@ -1,0 +1,81 @@
+-- Offline unit test for RadArchery.loadedArrow.
+--
+--   luajit tools/loaded-arrow-test.lua
+--
+-- loadedArrow is the second genuinely unit-testable function in this mod (recover-chance-test.lua
+-- is the first): it touches only modData and getAmmoType, and a plain table stands in for both.
+-- Everything downstream reads the nocked arrow through this one function -- damage bonus, hit
+-- bonus, off-hand display model, arrow recovery -- so a wrong answer here is wrong in four places
+-- at once and not one of them raises an error.
+--
+-- THE FALLBACK CASES ARE THE POINT. A bow that this version has never nocked -- one out of an
+-- existing save, or one the engine just created -- carries no modData key at all. Resolving that
+-- to nil would silently drop the damage bonus and the off-hand arrow with nothing in console.txt.
+
+local here = (arg and arg[0] or ""):match("^(.*)[/\\][^/\\]*$") or "."
+package.path = here .. "/../42/media/lua/shared/?.lua;" .. package.path
+
+require "RadArcheryRegistry"
+
+local failures = 0
+
+local function check(label, got, want)
+    if got ~= want then
+        print(string.format("  *** %-50s got %s, want %s", label, tostring(got), tostring(want)))
+        failures = failures + 1
+    else
+        print(string.format("      %-50s ok", label))
+    end
+end
+
+-- Minimal stand-in for a HandWeapon. `loaded` is the modData key's value (nil = key absent);
+-- `ammo` is the item key getAmmoType():getItemKey() would return (nil = no AmmoType at all).
+local function weapon(loaded, ammo)
+    local md = { RadArchery_loadedArrow = loaded }
+    return {
+        getModData  = function() return md end,
+        getAmmoType = function()
+            if ammo == nil then return nil end
+            return { getItemKey = function() return ammo end }
+        end,
+    }
+end
+
+local A = RadArchery.BowArrows
+
+print("RadArchery.loadedArrow:")
+check("nil weapon returns nil",
+      RadArchery.loadedArrow(nil), nil)
+check("modData names the arrow",
+      RadArchery.loadedArrow(weapon("Base.CarbonHuntingArrow", nil)), A.hunting)
+check("modData outranks the live AmmoType",
+      RadArchery.loadedArrow(weapon("Base.CarbonHuntingArrow", "Base.CarvedArrow")), A.hunting)
+check("no modData falls back to AmmoType",
+      RadArchery.loadedArrow(weapon(nil, "Base.StoneTippedArrow")), A.stone)
+check("no modData and no AmmoType falls back to carved",
+      RadArchery.loadedArrow(weapon(nil, nil)), A.carved)
+check("unknown modData key falls through to AmmoType",
+      RadArchery.loadedArrow(weapon("Base.NotAnArrow", "Base.BoneTippedArrow")), A.bone)
+check("both unknown falls back to carved",
+      RadArchery.loadedArrow(weapon("Base.Nope", "Base.AlsoNope")), A.carved)
+check("non-string modData key is ignored",
+      RadArchery.loadedArrow(weapon(42, "Base.FineCarvedArrow")), A.fine)
+check("weapon with no getModData does not error",
+      RadArchery.loadedArrow({ getAmmoType = function() return nil end }), A.carved)
+check("weapon with neither accessor does not error",
+      RadArchery.loadedArrow({}), A.carved)
+
+-- Every arrow must be reachable by its own item key, or an arrow added later silently resolves
+-- to carved everywhere -- the same gap that left fine/stone/bone untested for two days in
+-- recover-chance-test.lua.
+print("Every registry arrow resolves to itself:")
+for name, entry in pairs(A) do
+    check("  " .. name, RadArchery.loadedArrow(weapon(entry.item, nil)), entry)
+end
+
+print("")
+if failures > 0 then
+    print(string.format("FAIL %d assertion(s)", failures))
+    os.exit(1)
+end
+print("OK")

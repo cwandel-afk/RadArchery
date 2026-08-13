@@ -53,6 +53,45 @@ for _, entry in pairs(RadArchery.BowArrows) do
     RadArchery.ArrowByItemKey[entry.item] = entry
 end
 
+-- Which arrow is nocked in this bow -- or, when the bow is empty, which one the player last
+-- chose. ONE key serves both readings and it is NEVER cleared: read it while
+-- getCurrentAmmoCount() > 0 and it names what is nocked; read it while the bow is empty and it
+-- names the sticky preference for the next nock. Nothing has to clear it, so there is no
+-- second write to lose.
+--
+-- NOT CLEARING IT IS WHAT MAKES IT SURVIVE. SyncHandWeaponFieldsPacket.processClient calls
+-- getModData():wipe() before copying the server's table in (:219-227), so any key the client
+-- writes on its own is destroyed the next time the server syncs that weapon. The nock action
+-- writes this key server-side, in the same breath as the ammo count, which is the one write
+-- that lasts.
+--
+-- The two fallbacks are for weapons this version has never nocked. A bow out of an existing
+-- save has no key, and since ammoType is not persisted either (HandWeapon.save writes none,
+-- :1612-1730) it comes back on the script default -- so such a bow resolves to carved. That is
+-- a deliberate one-arrow downgrade, once, per bow; see the spec. Returning nil instead would
+-- silently drop the damage bonus, the hit bonus and the off-hand arrow all at once.
+function RadArchery.loadedArrow(weapon)
+    if weapon == nil then return nil end
+
+    local md = weapon.getModData and weapon:getModData()
+    local key = md and md.RadArchery_loadedArrow
+    if type(key) == "string" then
+        local entry = RadArchery.ArrowByItemKey[key]
+        if entry ~= nil then return entry end
+    end
+
+    -- getAmmoType() returns an AmmoType OBJECT, not a string; getItemKey() is the stable string
+    -- identity ArrowByItemKey is keyed on. Indexing the table with the raw object misses on
+    -- every call, silently.
+    local at = weapon.getAmmoType and weapon:getAmmoType()
+    if at ~= nil then
+        local entry = RadArchery.ArrowByItemKey[at:getItemKey()]
+        if entry ~= nil then return entry end
+    end
+
+    return RadArchery.BowArrows.carved
+end
+
 -- The recovery ladder rises monotonically: 25 / 40 / 50 / 50 / 55 / 90. `tipped` moved from
 -- 35 to 55 on 2026-08-11 because it cannot sit below `fine`, and it lands above stone and
 -- bone because a metal shard survives an impact that chips flint or snaps bone. The

@@ -202,7 +202,7 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
     AddItem's return value.** That is what caught the bug above and it is why the fallback is
     now reachable. This rule generalises to any engine call whose success we cannot otherwise
     observe: a silent no-op that reports success is the worst failure mode in this codebase,
-    since recovery on a plain carved arrow is rare enough (15%) that playing the game proves
+    since recovery on a plain carved arrow is rare enough (25%) that playing the game proves
     nothing. Test with carbon hunting arrows (90%) when you want a fast read.
   - **`zombie:getInventory()` reads `container=none cap=50` while the zombie is alive** — that
     is the plain default `ItemContainer`, and it is correct. `IsoDeadBody.setContainer`
@@ -224,7 +224,9 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
     `SandboxVars.RadArchery[entry.sandboxKey]` and falls back to `entry.recoverChance` when
     the option is absent or non-numeric — never to 0, because a silent degrade to 0%
     recovery is indistinguishable from the lodging bug above and unobservable by playing at
-    a carved arrow's 15%. The option ids are `RadArchery.{Carved,TippedCarved,Hunting}ArrowRecovery`
+    a carved arrow's 25%. The option ids are
+    `RadArchery.{Carved,FineCarved,StoneTipped,BoneTipped,TippedCarved,Hunting}ArrowRecovery` —
+    one per arrow, all six —
     in `42/media/sandbox-options.txt` on their own `page = RadArchery` tab; `min`, `max`
     **and** `default` are all mandatory or `CustomIntegerSandboxOption.parse` drops the
     option with only a debug-log warning. `Sandbox.json` needs `Sandbox_RadArchery` for the
@@ -232,6 +234,14 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
     `sandboxKey`, an option block, three translation keys — `tools/archery-skill-audit.py`
     fails on any of them missing, and on drift between an option default and its
     `recoverChance`. Unit tested offline: `luajit tools/recover-chance-test.lua`.
+  - **The shipped defaults are 25 / 40 / 50 / 50 / 55 / 90** (carved, fine, stone, bone,
+    tipped, hunting), set by the 2026-08-11 crafting rework. **Do not restate them anywhere
+    a third time.** They live in exactly two places that are cross-checked against each other
+    — the registry and `sandbox-options.txt` — and `archery-skill-audit.py` fails on drift.
+    `recover-chance-test.lua` deliberately reads its expectations out of the registry rather
+    than hardcoding them: it used to hardcode the pre-rework 15 and 35, was not updated with
+    the rebalance, and failed unnoticed. A third copy of a balance number is not a third
+    opinion.
 - **Bows slot onto the back via `AttachmentType = Rifle`, and nothing else.** Every bow script
   carries it, right after `SwingAnim`. That one field is the whole feature: the `Back` hotbar
   slot (`ISHotbarAttachDefinition.lua`) maps `Rifle` -> `"Rifle On Back"`, `AttachedLocations.lua`

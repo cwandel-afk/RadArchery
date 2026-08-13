@@ -1,0 +1,6 @@
+# workshop.txt is published text: sync-workshop.ps1 copies it byte for byte to the Workshop
+# folder root and Steam renders it as the listing description. With core.autocrlf=true and no
+# rule here, a fresh clone checks it out CRLF while the machine that authored it holds LF, so
+# the exact bytes uploaded would depend on which checkout staged them. Pin it so every clone
+# ships the same file and no stray CR reaches the listing.
+workshop.txt text eol=lf

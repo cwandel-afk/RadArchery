@@ -662,10 +662,14 @@ upload. **Run it before every upload.** The Workshop item lives at `Zomboid/Work
 
 - `Contents/mods/RadArchery/42` is a **junction** to this repo's `42/`, so all game content is
   always live and can never be stale.
-- `mod.info`, `preview.png`, `README.md` and `CLAUDE.md` are **copies**, because the folder can no
+- `mod.info`, `preview.png` and `README.md` are **copies**, because the folder can no
   longer be one junction to the repo root — that shipped `planning/` and `tools/` to subscribers.
 - `preview.png` also exists at the **Workshop root**, and that is the copy Steam uses for the
   listing thumbnail.
+- **`CLAUDE.md` is deliberately NOT shipped** (excluded 2026-08-13; it was a copy until then).
+  It is the authoring guide for this repo — decompiled-engine notes, invariants and warnings to
+  future maintainers — none of which means anything to a subscriber. `README.md` is the
+  player-facing document.
 
 Those copies are the whole reason the script exists: the root `preview.png` silently shipped a
 stale 256x256 thumbnail **twice**, because nothing links it to the repo and `git status` cannot
@@ -674,6 +678,13 @@ re-copies every shipped file, then verifies each one by MD5 against its source a
 on any mismatch. It also prints what it excluded, so a new top-level directory shows up as
 excluded and you notice it. Editors leaving `preview.png~` behind are excluded automatically —
 under the old whole-repo junction that backup shipped too.
+
+**Un-shipping a file takes only its removal from `$rootFiles`, because the script prunes.** Before
+2026-08-13 it copied in but never deleted, so dropping a name would have left the last copy sitting
+in the upload folder shipping forever — the same silent-staleness bug as the stale thumbnail, in a
+new costume. The prune step deletes any loose file in the destination that is no longer listed
+(files only; it must never touch the `42` junction) and reports what it removed. Removing
+`CLAUDE.md` is what surfaced this, and the prune is what actually got it out of the upload folder.
 
 **This directory is a standalone git repo, and it is the working copy.** `origin` is
 `github.com/cwandel-afk/RadArchery` (private, created 2026-08-10). Commit and push normally:

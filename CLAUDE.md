@@ -87,9 +87,11 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
   `RadArcheryBow.lua`.** The two handlers tick every frame on the same bow and only coexist
   because they write disjoint fields (accuracy vs. damage/ammo); an accuracy term in the damage
   handler would have them fighting over `HitChance` on alternating ticks. `scaleBow` resolves
-  the bound arrow through `RadArchery.ArrowByAmmoType` off `weapon:getAmmoType()`. Because the
-  bonus is folded into the base, the 95 clamp applies to it — the compound bows absorb it at
-  high Archery, which is expected.
+  the bound arrow through `RadArchery.loadedArrow(weapon)`, keyed on the arrow's item key —
+  `weapon:getAmmoType()` returns an `AmmoType` object, not a string, so a table keyed on the item
+  key can never match it directly; see the modData bullet below. Because the bonus is folded into
+  the base, the 95 clamp applies to it — the compound bows absorb it at high Archery, which is
+  expected.
 - **`Recipes.json` is load-bearing for the crafting menu.** `CraftRecipe.Load` resolves a recipe's
   display name via `Translator.getRecipeName` at parse time (`CraftRecipe.java:363`), which
   returns the raw key on a miss (`Translator.java:560-571`). The mod shipped without the file
@@ -100,8 +102,40 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
   skill and silently capped a level-1 Crude Carved Bow at 2/3 condition and a level-4 Carved Bow
   at 3-4/5, both well under the shot counts this line is designed around. Do not add it back for
   "vanilla flavour" — durability is the carved line's whole identity.
-- **Dynamic arrow binding:** `lua/client/RadArcheryBow.lua` binds an AmmoType to the bow from
-  inventory (prefers the hunting arrow) and applies the hunting-arrow damage bonus (reset-then-apply).
+- **The nocked arrow is chosen by the player and carried in modData — the live AmmoType is
+  never rebound.** Until 2026-08-13 `RadArcheryBow.lua` rebound `setAmmoType` from client Lua to
+  the best arrow in inventory. That works in single-player and **cannot** work on a server:
+  `ammoType` is in neither `SyncHandWeaponFieldsPacket` (`:29-70`) nor `HandWeapon.save`
+  (`:1612-1730`), so the server's copy of the bow keeps the script value and
+  `ISReloadWeaponAction:serverStart` → `initVars` (`:123-126`) finds no matching ammo and
+  `forceComplete`s (`:167-169`). Server players could only ever fire carved arrows, and
+  single-player never runs `serverStart`, which is why it did not reproduce locally.
+  Now: `RadArcheryNockAction` (`lua/shared/TimedActions/`) takes the arrow as a **constructor
+  parameter**, which `NetTimedAction.set` serialises by name (`:41-52`) and the server replays
+  through `.new` (`:150-168`); its `loadAmmo` writes `RadArchery_loadedArrow` into the bow's
+  modData before delegating, so vanilla's own `syncHandWeaponFields` (`:244`) carries it back
+  down to the client. Ask `RadArchery.loadedArrow(weapon)` for the arrow — never `getAmmoType()`.
+  Callers: the unnock action, the selection UI (`RadArcheryArrowSelect.lua`),
+  `RadArcheryBow.lua`'s damage sync, and the two Archery-skill handlers
+  (`RadArcheryAiming.lua`'s hit-chance bonus, `RadArcheryNockedArrow.lua`'s off-hand display).
+  `getAmmoType()` itself now has exactly one caller left in the whole mod: the last-resort
+  fallback inside `RadArchery.loadedArrow` for a bow this version has never nocked.
+  - **`RadArchery_loadedArrow` is never cleared, and that is deliberate.** Read it while
+    `getCurrentAmmoCount() > 0` and it names what is nocked; read it while the bow is empty and
+    it names the sticky preference for the next nock. One key, two readings, and so no
+    client-side write to lose — `SyncHandWeaponFieldsPacket.processClient` calls
+    `getModData():wipe()` before copying the server's table in (`:219-227`), so anything the
+    client writes on its own is destroyed on the next sync of that weapon.
+  - **Both timed-action classes MUST stay in `lua/shared/TimedActions/`.** `NetTimedAction.parse`
+    resolves the class server-side with `LuaManager.get(type)` (`:150`); from `lua/client/` the
+    server gets `action = null` and the reload silently never happens. And `new()`'s parameter
+    name must equal the field name it assigns, because the serialiser pairs them by name.
+    `python tools/arrow-selection-audit.py` checks both.
+  - `RadArchery.BowArrowPreference` survives as the **fallback** for a player who has not chosen,
+    not as the rule. Selection UI is `lua/client/RadArcheryArrowSelect.lua`: the reload radial,
+    tap-`R`, and right-click → "Nock in *(bow)*".
+  - `RadArcheryBowReload.lua` and `RadArcheryBowUnload.lua` are **gone**, absorbed into the two
+    action classes' `start` methods, where the `bownock` redirect cannot reach a firearm.
 - **Every custom AmmoType MUST be declared on an item script, or firing it crashes the game.**
   Each ranged shot runs `CombatManager.fireWeapon` → `addTracerEffect` →
   `IsoBulletTracerEffects.createEffect`, which looks the weapon's AmmoType up in
@@ -113,8 +147,9 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
   over every parsed item script and which calls `IsoBulletTracerEffects.load()` for any item
   declaring an `AmmoType` **and not carrying the `FAKE_WEAPON` tag**. So a tracer config exists only
   if a *script* statically declares that type. **`AmmoType.register()` in `registries.lua` does not
-  do it, and neither does a runtime `weapon:setAmmoType()`** — which is exactly the trap here, since
-  `RadArcheryBow.lua` rebinds the live AmmoType from Lua. All 19 bows declare
+  do it, and neither does a runtime `weapon:setAmmoType()`** — which was exactly the trap here,
+  since `RadArcheryBow.lua` rebound the live AmmoType from Lua at the time (that rebinding is
+  itself gone as of 2026-08-13; see the modData bullet above). All 19 bows declare
   `AmmoType = radarchery:carved_arrow`, so carved was the only registered type and
   `CarbonHuntingArrow`/`TippedCarvedArrow` crashed on the first shot while carved was flawless
   (fixed 2026-08-07). `scripts/ammo/RadArcheryTracerRegistrars.txt` now declares all three types on
@@ -739,6 +774,18 @@ mesh/texture files on disk.
 declared by an `AmmoType = ...` field on some item script, and that no such item carries the
 `fake_weapon` tag. Without a static declaration the engine builds no bullet-tracer config and firing
 that ammo NPEs — see **Key mechanics** above. Run it after adding an arrow or ammo type.
+
+`python tools/arrow-selection-audit.py` checks the nock path offline. Three of the defects it
+catches are silent **only in multiplayer** — a timed-action class outside `lua/shared/`, a
+`new()` parameter renamed without its field, a `derive()` name that no longer matches — so no
+amount of single-player testing can find them. It also fails on any reintroduced `setAmmoType`,
+on a `~= getPlayer()` guard (which excludes split-screen player 2), on the ambiguous static
+`IsoPlayer.isLocalPlayer(x)`, on an arrow with no item script, on bows declaring different
+AmmoTypes, and on a `getText` key missing from EN. It carries its own negative tests.
+
+`luajit tools/loaded-arrow-test.lua` unit tests `RadArchery.loadedArrow` against the real
+registry: modData outranking the live AmmoType, both fallbacks, unknown and non-string keys, and
+a weapon missing either accessor.
 
 `python tools/translation-audit.py` checks every non-EN language folder against EN: folder name
 valid, category filenames known, UTF-8 with no BOM, parses as a JSON object of strings, marker key

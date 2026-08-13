@@ -97,21 +97,15 @@ local function scaleBow(weapon, character)
 
     local level = character:getPerkLevel(Perks.Archery)
 
-    -- Bound arrow's flat hit-chance bonus, 0 when nothing is bound or the type is unknown.
-    -- RadArcheryBow.lua rebinds the live AmmoType as the player's arrow stock changes, so
-    -- this is read fresh every tick rather than cached. If that handler happens to rebind
-    -- AFTER this one on the tick an arrow changes, hit chance reflects the previous arrow
-    -- for a single frame -- harmless, and not worth ordering the two handlers to fix.
+    -- The nocked arrow's flat hit-chance bonus, 0 when nothing resolves. Read fresh every tick
+    -- rather than cached, because the player can nock a different arrow at any time.
     --
-    -- getAmmoType() returns an AmmoType OBJECT, not a string. getItemKey() is the stable
-    -- string identity ("Base.CarvedArrow") and is what RadArchery.ArrowByItemKey is keyed on;
-    -- indexing that table with the raw object would miss silently on every tick.
-    local arrowHit = 0
-    local ammoType = weapon:getAmmoType()
-    if ammoType ~= nil then
-        local arrow = RadArchery.ArrowByItemKey[ammoType:getItemKey()]
-        if arrow ~= nil and arrow.hitBonus ~= nil then arrowHit = arrow.hitBonus end
-    end
+    -- This is the ONLY place hitBonus is applied. RadArcheryBow.lua ticks on the same bow every
+    -- frame and the two only coexist because they write disjoint fields (accuracy here,
+    -- damage/ammo there); an accuracy term in the damage handler would have them fighting over
+    -- HitChance on alternating ticks.
+    local arrow = RadArchery.loadedArrow(weapon)
+    local arrowHit = arrow and arrow.hitBonus or 0
 
     -- setHitChance takes an int (HandWeapon.java:1547), hence the floor.
     -- The arrow term is added to the BASE here rather than left on a perk modifier, so it
@@ -139,7 +133,12 @@ local function onEquip(player, item)
 end
 
 local function onPlayerUpdate(player)
-    if player ~= getPlayer() then return end
+    -- getPlayer() only ever returns player 0, so comparing against it silently excluded
+    -- split-screen player 2 from every one of this mod's handlers. Use the ARITY-0 INSTANCE
+    -- method, never the static IsoPlayer.isLocalPlayer(x) -- that one is overloaded at the same
+    -- arity on (IsoGameCharacter) and (Object), and Kahlua's dispatch across it has already
+    -- cost this mod two releases.
+    if not (player.isLocalPlayer and player:isLocalPlayer()) then return end
     scaleBow(player:getPrimaryHandItem(), player)
 end
 

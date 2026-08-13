@@ -30,7 +30,12 @@ local function wantedValue(player)
 end
 
 local function sync(player)
-    if player ~= getPlayer() then return end
+    -- getPlayer() only ever returns player 0, so comparing against it silently excluded
+    -- split-screen player 2 from every one of this mod's handlers. Use the ARITY-0 INSTANCE
+    -- method, never the static IsoPlayer.isLocalPlayer(x) -- that one is overloaded at the same
+    -- arity on (IsoGameCharacter) and (Object), and Kahlua's dispatch across it has already
+    -- cost this mod two releases.
+    if not (player.isLocalPlayer and player:isLocalPlayer()) then return end
     local want = wantedValue(player)
     if lastSet[player] ~= want then
         player:setVariable(RANGED_VAR, want)

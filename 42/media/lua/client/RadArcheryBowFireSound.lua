@@ -43,7 +43,12 @@ local function isBow(item)
 end
 
 local function onPlayerUpdate(player)
-    if player ~= getPlayer() then return end
+    -- getPlayer() only ever returns player 0, so comparing against it silently excluded
+    -- split-screen player 2 from every one of this mod's handlers. Use the ARITY-0 INSTANCE
+    -- method, never the static IsoPlayer.isLocalPlayer(x) -- that one is overloaded at the same
+    -- arity on (IsoGameCharacter) and (Object), and Kahlua's dispatch across it has already
+    -- cost this mod two releases.
+    if not (player.isLocalPlayer and player:isLocalPlayer()) then return end
 
     local primary = player:getPrimaryHandItem()
     local shot = isBow(primary)

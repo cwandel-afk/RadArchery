@@ -61,14 +61,11 @@ local WEAPON_BOW = "firearm"
 -- Kahlua picking the wrong overload silently (ItemContainer.AddItem, IsoPlayer.isLocalPlayer).
 local NOCKED_VAR = "RadArcheryNocked"
 
--- Arrow item key ("Base.CarvedArrow") -> display item full type ("Base.NockedArrowCarved").
-local displayByArrowKey = {}
 -- Set of display item full types, for "is this ours?" tests.
 local isDisplayType = {}
 
 for _, e in pairs(RadArchery.BowArrows) do
     if e.nockedDisplay then
-        displayByArrowKey[e.item] = e.nockedDisplay
         isDisplayType[e.nockedDisplay] = true
     end
 end
@@ -81,13 +78,11 @@ local function isDisplayItem(item)
     return item ~= nil and item.getFullType ~= nil and isDisplayType[item:getFullType()] == true
 end
 
--- The display item the bow's currently-bound arrow calls for, or nil. Mirrors the AmmoType ->
--- item-key resolution in RadArcheryBow.lua: getAmmoType() returns an AmmoType object (or nil) and
--- getItemKey() is the stable string identity.
+-- The display item the bow's nocked arrow calls for, or nil. Reads the arrow through the shared
+-- resolver rather than off the weapon's AmmoType, which no longer identifies anything.
 local function wantedDisplayType(weapon)
-    local at = weapon:getAmmoType()
-    if at == nil then return nil end
-    return displayByArrowKey[at:getItemKey()]
+    local arrow = RadArchery.loadedArrow(weapon)
+    return arrow and arrow.nockedDisplay or nil
 end
 
 -- True across the release frame. RadArcheryBowFireSound.lua reads the same two variables: the fire
@@ -101,7 +96,12 @@ local function isMidRelease(player)
 end
 
 local function sync(player)
-    if player ~= getPlayer() then return end
+    -- getPlayer() only ever returns player 0, so comparing against it silently excluded
+    -- split-screen player 2 from every one of this mod's handlers. Use the ARITY-0 INSTANCE
+    -- method, never the static IsoPlayer.isLocalPlayer(x) -- that one is overloaded at the same
+    -- arity on (IsoGameCharacter) and (Object), and Kahlua's dispatch across it has already
+    -- cost this mod two releases.
+    if not (player.isLocalPlayer and player:isLocalPlayer()) then return end
 
     local primary   = player:getPrimaryHandItem()
     local secondary = player:getSecondaryHandItem()

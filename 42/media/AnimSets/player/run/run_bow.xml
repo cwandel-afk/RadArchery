@@ -1,7 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- RadArchery: bow run node. SELF-CONTAINED merge of vanilla run/defaultRun.xml + run/runRifle.xml,
-     clip + all blend slots pointed at the custom bow run pose Bob_RadRun_Bow (carries forward root
-     motion, so the character actually runs; an in-place clip would run on the spot). No
+     clip + every blend slot pointed at a custom bow-carry clip. Bob_RadRun_Bow carries forward root
+     motion, so the character actually runs; an in-place clip would run on the spot.
+     BLEND SPACE: m_Scalar is WalkInjury (X), m_Scalar2 is WalkSpeed (Y). XPos/YPos are byte-for-byte
+     vanilla defaultRun.xml's, and the slot ORDER is vanilla's too. That order is NOT walk_bow.xml's
+     and is easy to get wrong, so read the table before editing. X sign is which leg (+ right,
+     - left), |X| is severity, Y is WalkSpeed. Y means the same thing as in the walk node (higher is
+     faster) but spans a different range here: Y=1 is the RUN corner and Y=0 the WALK corner, which
+     is why the Y=0 slots take WALK limp clips and only Y=1 takes RUN limps:
+         1 ( 0.00, 0.00) walk           4 (0.00, 1.00) run              7 ( 1.00, 0.00) walk heavy limp R
+         2 ( 0.50, 0.00) walk light R   5 (0.50, 1.00) run light limp R 8 (-1.00, 0.00) walk heavy limp L
+         3 (-0.50, 0.00) walk light L   6 (-0.50, 1.00) run light limp L
+     There is no run-heavy-limp slot: vanilla has none either, because a heavy limp caps WalkSpeed
+     low enough that the run node only ever samples its Y=0 edge. That is why the clip set ships
+     run limps in LIGHT only. Slot 1 is vanilla's Bob_WalkRifle slot and is the bow WALK clip, not
+     the run clip; it is reached whenever a limp drags WalkSpeed toward 0 while in the run node,
+     so it is part of this feature, not decoration. No
      x_extends. Selected when isTurningAround==false AND Weapon==firearm AND RadArcheryRangedType==bow
      (set by lua/client/RadArcheryBowAnim.lua); m_Priority 10 outranks vanilla runRifle.
      NODE NAME: m_Name is deliberately "runRifle", byte-for-byte the vanilla node's own m_Name
@@ -21,19 +35,19 @@
 	<m_Scalar>WalkInjury</m_Scalar>
 	<m_Scalar2>WalkSpeed</m_Scalar2>
 	<m_2DBlends referenceID="1">
-		<m_AnimName>Bob_RadRun_Bow</m_AnimName>
+		<m_AnimName>Bob_RadWalk_Bow</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="2">
-		<m_AnimName>Bob_RadRun_Bow</m_AnimName>
+		<m_AnimName>Bob_RadWalkLightLimpR_Bow</m_AnimName>
 		<m_XPos>0.50</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="3">
-		<m_AnimName>Bob_RadRun_Bow</m_AnimName>
+		<m_AnimName>Bob_RadWalkLightLimpL_Bow</m_AnimName>
 		<m_XPos>-0.50</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
@@ -45,25 +59,25 @@
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="5">
-		<m_AnimName>Bob_RadRun_Bow</m_AnimName>
+		<m_AnimName>Bob_RadRunLightLimpR_Bow</m_AnimName>
 		<m_XPos>0.50</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="6">
-		<m_AnimName>Bob_RadRun_Bow</m_AnimName>
+		<m_AnimName>Bob_RadRunLightLimpL_Bow</m_AnimName>
 		<m_XPos>-0.50</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="7">
-		<m_AnimName>Bob_RadRun_Bow</m_AnimName>
+		<m_AnimName>Bob_RadWalkHeavyLimpR_Bow</m_AnimName>
 		<m_XPos>1.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="8">
-		<m_AnimName>Bob_RadRun_Bow</m_AnimName>
+		<m_AnimName>Bob_RadWalkHeavyLimpL_Bow</m_AnimName>
 		<m_XPos>-1.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>

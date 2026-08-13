@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- RadArchery: bow walk node. SELF-CONTAINED merge of vanilla movement/defaultWalk.xml +
-     movement/walkrifle.xml, with the walk clip + all six blend slots pointed at the custom bow-carry
-     walk Bob_RadWalk_Bow. Bob_RadWalk_Bow carries a Bip01 root translation channel with a loopable ~0.667s stride;
-     an in-place clip with no root channel leaves the character unable to walk. No x_extends (it resolves against the mod folder, and the mod does not ship defaultWalk.xml or
+     movement/walkrifle.xml, with the walk clip + every blend slot pointed at a custom bow-carry
+     clip. Bob_RadWalk_Bow carries a Bip01 root translation channel with a loopable ~0.667s stride;
+     an in-place clip with no root channel leaves the character unable to walk.
+     BLEND SPACE: m_Scalar is WalkInjury (X) and m_Scalar2 is WalkSpeed (Y), so the six slots are a
+     limp ramp, and their XPos/YPos are byte-for-byte vanilla defaultWalk.xml's. Slot order is
+     vanilla's, which is what makes wiring the limps a pure clip substitution; X sign is which leg
+     (+ right, - left), |X| is severity (0.5 light, 1.0 heavy), Y is walk speed:
+         1 ( 0.50, 1.00) light limp R   3 ( 1.00, 1.00) heavy limp R   5 (0.00, 1.00) normal walk
+         2 (-0.50, 1.00) light limp L   4 (-1.00, 1.00) heavy limp L   6 (0.00, 0.00) slow walk
+     Slot 6 is vanilla's Bob_WalkSlow_Rifle slot and stays on Bob_RadWalk_Bow: the mod ships no
+     slow-walk bow clip, and the normal walk is the closest pose. Sneak and strafe need no equivalent
+     wiring; vanilla's sneak nodes fill their injury slots with *_Slow clips, not limps, and no
+     strafe node references a limp clip at all. No x_extends (it resolves against the mod folder, and the mod does not ship defaultWalk.xml or
      walkrifle.xml). Selected when isTurningAround == false AND Weapon == firearm (bows walk on the
      rifle path) AND RadArcheryRangedType == bow (set by lua/client/RadArcheryBowAnim.lua); m_Priority
      10 outranks vanilla walkrifle so bows win. Non-bow firearms have RadArcheryRangedType == none,
@@ -26,25 +36,25 @@
 	<m_Scalar>WalkInjury</m_Scalar>
 	<m_Scalar2>WalkSpeed</m_Scalar2>
 	<m_2DBlends referenceID="1">
-		<m_AnimName>Bob_RadWalk_Bow</m_AnimName>
+		<m_AnimName>Bob_RadWalkLightLimpR_Bow</m_AnimName>
 		<m_XPos>0.50</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="2">
-		<m_AnimName>Bob_RadWalk_Bow</m_AnimName>
+		<m_AnimName>Bob_RadWalkLightLimpL_Bow</m_AnimName>
 		<m_XPos>-0.50</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="3">
-		<m_AnimName>Bob_RadWalk_Bow</m_AnimName>
+		<m_AnimName>Bob_RadWalkHeavyLimpR_Bow</m_AnimName>
 		<m_XPos>1.00</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="4">
-		<m_AnimName>Bob_RadWalk_Bow</m_AnimName>
+		<m_AnimName>Bob_RadWalkHeavyLimpL_Bow</m_AnimName>
 		<m_XPos>-1.00</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>

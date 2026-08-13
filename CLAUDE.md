@@ -369,6 +369,29 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
   2026-08-03 when the fire node moved to an upper-body mask. Run `python tools/anim-audit.py` to
   check every node reference resolves without launching the game; it also verifies each mod clip's
   internal name and duration.
+- **Limping is a BLEND SLOT, not a node — there is no limp node to shadow.** Added 2026-08-12 with
+  six clips (`Bob_RadWalk{Light,Heavy}Limp{L,R}_Bow`, `Bob_RadRunLightLimp{L,R}_Bow`). The whole
+  feature is `m_AnimName` substitution inside the existing `movement/walk_bow.xml` (`walkrifle`, 6
+  slots) and `run/run_bow.xml` (`runRifle`, 8 slots): both already declare `m_Scalar = WalkInjury` /
+  `m_Scalar2 = WalkSpeed`, and their `XPos`/`YPos` are byte-for-byte vanilla `defaultWalk.xml` /
+  `defaultRun.xml`, so slot *n* means exactly what it means in vanilla. X sign is which leg
+  (+ right, − left), |X| is severity (0.5 light, 1.0 heavy), Y is WalkSpeed. **The two nodes'
+  slot orders differ** — the per-slot table is in each file's header comment; read it before
+  editing rather than assuming walk's order.
+  - **The run node's Y=0 edge takes WALK limp clips**, because Y there spans walk→run, not
+    slow-walk→walk. Vanilla ships **no run-heavy-limp clip at all** (a heavy limp caps WalkSpeed
+    below the run node's Y=1 corner), which is why the bow set has run limps in LIGHT only — do
+    not author a `Bob_RadRunHeavyLimp*_Bow`, there is no slot for it.
+  - **Sneak and strafe need nothing.** Vanilla's sneak nodes fill their WalkInjury slots with
+    `*_Slow` clips, not limps, and no strafe node references a limp clip — so the six
+    `*Sneak*_bow` / `strafe*_bow` nodes are already correct and must not be "completed".
+  - Slot 6 of walk (`0.00, 0.00`) is vanilla's `Bob_WalkSlow_Rifle` slot and stays on
+    `Bob_RadWalk_Bow`: the mod ships no slow-walk bow clip. Same reasoning put the bow *walk* clip
+    in run slot 1 (vanilla's `Bob_WalkRifle` slot), which is reached whenever a limp drags
+    WalkSpeed toward 0 inside the run node.
+  - A limp clip needs its `Bip01` root translation channel like any other locomotion clip; an
+    in-place export limps on the spot. `anim-audit.py` does not check for root motion — it checks
+    name, presence and non-zero duration only.
 - **Never export a held pose as a single keyframe.** A zero-duration clip breaks any blend space it
   sits in: `AnimLayer.findSyncTrack` (`AnimLayer.java:1047`) picks the highest-weight track as the
   sync track without checking duration, `getCurrentTimeFraction()` then returns `0/0 = NaN`, and

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RadArchery: primary-hand masking shadow. The right-hand twin of
+     maskingleft/offhandmask_bow.xml, which carries the full explanation of what a masking node
+     is, why a single Bip01 @ 0.00 binding neutralises one, why the binding must never be
+     deleted, how this node outranks a third-party one, why it gates on RadArcheryNocked rather
+     than on RadArcheryRangedType alone, and why m_AnimName is irrelevant here. Read that file
+     first; this comment covers only what differs.
+
+     THE BONE IS Bip01_Prop1 - the BOW itself, not the arrow. The same Fancy Handwork tick
+     that sets LeftHandMask also sets RightHandMask: aFancyHandwork.lua:270-272 sees a
+     HandWeapon in the primary hand whose isRanged() is true (every bow) and writes
+     "holdinggunright", selecting FHholdinggunright. That node plays Bob_FH_Hgun - a PISTOL
+     pose - over Bip01_R_Finger0, Bip01_R_Finger1 and Bip01_Prop1, so the bow ends up gripped
+     like a handgun.
+
+     Both halves are needed. Fixing only the off-hand leaves the bow itself wrong, and the two
+     masks are written by the same function on the same tick, so they break and heal together.
+
+     WHY THIS IS NOT DONE WITH PrimaryAnimMask INSTEAD. Fancy Handwork skips a hand whose item
+     declares an ItemReplacement (:270 and :281), and the script fields PrimaryAnimMask /
+     SecondaryAnimMask create one (Item.java:1938-1950) without any model replacement - and
+     ModelManager.addEquippedModelInstance short-circuits for a HandWeapon at :717-728 and
+     never reads it, so rendering would be untouched. It looks like a two-line fix. It is a
+     trap: IsoPlayer.canPerformHandToHandCombat() (:3775-3784) returns false once BOTH hand
+     items carry a replacement, and CombatManager.pressedAttack (:3176) then calls
+     clearHandToHandAttack(), so the player could no longer FIRE THE BOW. Declaring it on the
+     arrow alone is survivable but only ever fixes the off-hand, leaving this node's job undone.
+     Do not revisit this route.
+
+     Fancy Handwork writes "holdingitemright" instead for a primary weapon that is not ranged;
+     no bow can reach that, since every bow script sets Ranged = TRUE. If that ever changes,
+     add a sibling node rather than widening this one.
+
+     To revert: delete this file. -->
+<animNode>
+	<m_Name>FHholdinggunright</m_Name>
+	<m_Priority>10</m_Priority>
+	<m_ConditionPriority>150</m_ConditionPriority>
+	<m_AnimName>Bob_RadIdle_Bow</m_AnimName>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions>
+		<m_Name>RightHandMask</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>holdinggunright</m_Value>
+	</m_Conditions>
+	<m_Conditions>
+		<m_Name>Weapon</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>firearm</m_Value>
+	</m_Conditions>
+	<m_Conditions>
+		<m_Name>RadArcheryRangedType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>bow</m_Value>
+	</m_Conditions>
+	<m_Conditions>
+		<m_Name>RadArcheryNocked</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01</boneName>
+		<weight>0.00</weight>
+	</m_SubStateBoneWeights>
+</animNode>

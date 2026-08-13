@@ -413,13 +413,65 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
     literal and 7 effective.
   - **Run `python tools/node-selection-audit.py` after touching any bow node.** It replays the real
     comparator against vanilla + RadArchery + every installed workshop mod that ships AnimSets, and
-    asserts a RadArchery node wins for eight bow scenarios. Nothing else in the repo can see this
+    asserts a RadArchery node wins for ten bow scenarios (plus two guards that assert we do *not*
+    win). Nothing else in the repo can see this
     defect class, because it only exists when two mods are installed together.
+  - **The workshop glob is `*/mods/*/*/media/AnimSets/player`, and the third `*` is load-bearing.**
+    It was the literal `42` until 2026-08-13, which silently skipped every mod pinning a point
+    release — Lethal Stealth ships `42`, **Fancy Handwork ships `42.19`**. The audit cheerfully
+    reported "third-party anim mods detected: LethalStealth" while Fancy Handwork sat installed and
+    breaking the bow grip. A mod shipping several build folders is reduced to its highest.
+- **THE MASKING LAYERS ARE A SECOND, SEPARATE COLLISION SURFACE, and a mod can wreck the grip
+  without touching a single bow node.** `maskingleft`/`maskingright` are not locomotion states: a
+  node there owns a few bones via `m_SubStateBoneWeights` and **composites them over** whatever the
+  base layer plays. So every bow animation plays correctly and only the bow and arrow are held
+  wrong — which is exactly how this presented and why it reads as an animation bug when it is not.
+  - **The trigger is our own off-hand arrow.** Putting a display item in the secondary hand makes
+    `primary ~= secondary`, and every mod that poses hands tests precisely that. **Fancy Handwork**
+    (workshop `3771638611`, id `FancyHandwork`) returns early for `primary == secondary`
+    (`aFancyHandwork.lua:227-258`, the branch that *clears* its masks), so a vanilla two-handed
+    weapon never reaches the code below — ours does. It then sets `RightHandMask =
+    "holdinggunright"` (`:270-272`, primary is a `HandWeapon` and `isRanged()`) and `LeftHandMask =
+    "holdingitemleft"` (`:281-299`), whose nodes claim **`Bip01_Prop1`** (the bow) and
+    **`Bip01_Prop2`** (the arrow) at weight 1.0 from a generic pistol/carry clip — discarding the
+    alignment baked into the 18 re-exported `Bob_Rad*_Bow` clips.
+  - **Fixed by two shadow nodes**, `maskingleft/offhandmask_bow.xml` and
+    `maskingright/primaryhandmask_bow.xml`, each carrying **one `Bip01` binding at weight `0.00`**.
+    `AnimationTrack.initBoneWeights` (`:569-606`) zeroes the array then applies each binding with
+    `includeDescendants` defaulting **true**, merging by `Math.max` (`:614`) — so that single
+    binding zeroes the whole skeleton and the node contributes nothing, handing both prop bones
+    back to the base layer. **Never ship an empty `m_SubStateBoneWeights`:** `AnimNode.Parse`
+    (`:167-173`) substitutes a default set that *claims* `Bip01_Prop1` and `Bip01_Prop2` at 1.0 —
+    the exact opposite. `graph-audit.py` fails on both mistakes.
+  - **These are the only nodes in the mod that shadow a THIRD-PARTY name** rather than a vanilla
+    one (`FHholdingitemleft` / `FHholdinggunright`; vanilla ships nothing in those states our gates
+    could reach). `graph-audit.py` knows them by its `THIRD_PARTY_SHADOW` table, which is also
+    where a future sibling gets registered.
+  - **They gate on `RadArcheryNocked`, not on `RadArcheryRangedType == bow` alone, and that is not
+    redundancy.** A bow in the primary hand is *also* true when the player has deliberately put
+    something else in the off-hand — Fancy Handwork's Ctrl+hotbar does exactly that, and
+    `RadArcheryNockedArrow.lua`'s `claimable` test leaves the slot alone. Posing that item is the
+    other mod's business. The two guard scenarios in the audit assert the shadows stay out of it.
+  - **Do NOT "fix" this with `PrimaryAnimMask`/`SecondaryAnimMask`, however neat it looks.** Those
+    script fields build an `ItemReplacement` (`Item.java:1938-1950`) that FH honours as a skip
+    (`:270`, `:281`), and `ModelManager.addEquippedModelInstance` short-circuits for a `HandWeapon`
+    at `:717-728` and never reads it, so rendering really would be untouched. But
+    `IsoPlayer.canPerformHandToHandCombat()` (`:3775-3784`) returns **false** once *both* hand items
+    carry a replacement, and `CombatManager.pressedAttack` (`:3176`) then calls
+    `clearHandToHandAttack()` — **the player could no longer fire the bow.** On the arrow alone it
+    is survivable but only ever fixes the off-hand.
+  - Fancy Handwork's `FancyHands.nomask` table looks like an opt-out and is **dead** — defined at
+    `aFancyHandwork.lua:15` and read nowhere. Injecting into it does nothing.
 - **Anim state variables:** `RadArcheryRangedType` (set by `RadArcheryBowAnim.lua`, gates every bow
   node: idle, walk, run, sprint, the four sneak states, both strafe nodes, aim and fire),
   `RadArcheryFiring` and `RadArcheryBowShot` (fire bracket + release cue, both read by
-  `RadArcheryBowFireSound.lua`). Each is set in the AnimSets XML and read in Lua — rename in both
-  places together if ever changed.
+  `RadArcheryBowFireSound.lua`), and `RadArcheryNocked` (set by `RadArcheryNockedArrow.lua`, gates
+  only the two masking shadow nodes; see the masking bullet above for why it is distinct from
+  `RadArcheryRangedType`). Each is set in the AnimSets XML and read in Lua — rename in both
+  places together if ever changed. All four are **strings**, `RadArcheryNocked` deliberately so:
+  `setVariable` is overloaded on `(String,String)`, `(String,boolean)` and `(String,float)` at the
+  same arity, and this mod has already lost a release twice to Kahlua picking the wrong same-arity
+  overload silently (`ItemContainer.AddItem`, `IsoPlayer.isLocalPlayer`).
 - **Anim clips:** the `Bob_Rad*` set in `42/media/anims_X/Bob/`. The engine resolves a clip by its
   INTERNAL action name, not its filename, and merges every clip in a `.glb` into one global map — so
   internal name must equal filename on every export. `RadArcheryBowFireLock.lua` was deleted on
@@ -701,8 +753,11 @@ our node actually get **selected**?" — the only defect class here that does no
 RadArchery alone, and which `graph-audit.py` and `anim-audit.py` are both blind to. It ports
 `AnimNode.compareSelectionConditions` / `AnimState.addNode` / `AnimState.getAnimNodes` verbatim
 (decompiled with `javap -c` from `projectzomboid.jar`), resolves `x_extends` by `x_name`, auto-detects
-every workshop mod shipping `AnimSets/player`, and asserts a RadArchery node wins eight bow
-scenarios (crouch/stand × idle/aim/fire, plus walk and run). Its "highest third-party contender"
+every workshop mod shipping `AnimSets/player` **under any build folder name, not just `42`**, and
+asserts a RadArchery node wins ten bow
+scenarios (crouch/stand × idle/aim/fire, plus walk, run and the two masking layers) — and, in two
+**guard** scenarios, that the masking shadows do *not* win when the off-hand is somebody else's.
+Its "highest third-party contender"
 listing is **informational only** — a node merely out-ranking ours is not a bug, since LS's prone
 nodes outrank every bow node and should. Requires the game installed at the `VAN` path; skips
 cleanly otherwise.

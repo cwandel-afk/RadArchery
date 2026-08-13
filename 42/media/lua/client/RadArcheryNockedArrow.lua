@@ -43,6 +43,24 @@ local SHOT_VAR   = "RadArcheryBowShot"
 local WEAPON_VAR = "Weapon"
 local WEAPON_BOW = "firearm"
 
+-- "Our display arrow is in the off-hand THIS TICK." Read only by the two masking-layer
+-- shadow nodes, maskingleft/offhandmask_bow.xml and maskingright/primaryhandmask_bow.xml, which
+-- exist to stop another mod's hand mask from re-posing Bip01_Prop1/Bip01_Prop2 -- the bones
+-- the bow and the arrow hang from. See those files for the full mechanism.
+--
+-- It is deliberately NOT the same thing as RadArcheryRangedType == bow. That says "a bow is
+-- in the primary hand", which is also true when the player has put something else entirely
+-- in the off-hand (Fancy Handwork's Ctrl+hotbar does exactly that). In that case sync()
+-- below leaves the slot alone -- it is not ours -- and the other mod's grip for that item is
+-- its own business, so the shadow nodes must not fire. This variable is true only while we
+-- actually hold the slot, which is precisely when the pose belongs to us.
+--
+-- A STRING, not a BOOL, matching RadArcheryBowAnim.lua's RadArcheryRangedType. setVariable is
+-- overloaded on (String,String), (String,boolean) and (String,float) at the same arity, and
+-- the string form is the one proven in this codebase; this mod has been bitten twice by
+-- Kahlua picking the wrong overload silently (ItemContainer.AddItem, IsoPlayer.isLocalPlayer).
+local NOCKED_VAR = "RadArcheryNocked"
+
 -- Arrow item key ("Base.CarvedArrow") -> display item full type ("Base.NockedArrowCarved").
 local displayByArrowKey = {}
 -- Set of display item full types, for "is this ours?" tests.
@@ -124,6 +142,15 @@ local function sync(player)
         -- which is why this handler never calls that itself.
         player:setSecondaryHandItem(primary)
         if DEBUG then print("[RadArchery] off-hand arrow cleared") end
+    end
+
+    -- Published AFTER the branches and read back off the character rather than inferred from
+    -- wantType/claimable, so it states what is actually in the slot and cannot drift from it
+    -- if instanceItem() returned nil above. Compare-then-set, same discipline as WEAPON_VAR.
+    local nocked = isDisplayItem(player:getSecondaryHandItem()) and "true" or "false"
+    if player:getVariableString(NOCKED_VAR) ~= nocked then
+        player:setVariable(NOCKED_VAR, nocked)
+        if DEBUG then print("[RadArchery] " .. NOCKED_VAR .. " -> " .. nocked) end
     end
 end
 

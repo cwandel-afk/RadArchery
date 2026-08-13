@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RadArchery: off-hand masking shadow. Hands Bip01_Prop2 - the bone the nocked arrow hangs
+     from - back to the base layer when another mod has claimed it.
+
+     WHAT A MASKING NODE IS. maskingleft/maskingright are not locomotion states. A node here
+     owns a short list of bones (m_SubStateBoneWeights) and composites them OVER whatever the
+     base layer is playing. That is why this defect class looks so strange in game: every bow
+     animation still plays, the body moves correctly, and only the grip is wrong.
+
+     WHY THIS FILE EXISTS. lua/client/RadArcheryNockedArrow.lua puts a display arrow in the
+     SECONDARY hand so Bip01_Prop2 is drawn at all (ModelManager.java:707 skips the off-hand
+     model whenever it is the same object as the primary). A side effect is that the character
+     stops looking like someone holding a two-handed weapon and starts looking like someone
+     holding a different item in each hand - and mods that pose hands test exactly that.
+
+     Fancy Handwork (workshop 3771638611) is the one that does. aFancyHandwork.lua's fancy()
+     returns early for primary == secondary (:227-258, the branch that CLEARS its masks), so a
+     vanilla two-handed weapon never reaches the code below it. Our arrow makes
+     primary ~= secondary, so it does: :281-299 sets LeftHandMask = "holdingitemleft", which
+     selects its FHholdingitemleft node - Bob_FH_Item, a generic carry pose - claiming
+     Bip01_L_Finger0, Bip01_L_Finger1 and Bip01_Prop2 at weight 1.0. The arrow is then posed
+     from that clip instead of from Bob_Rad*_Bow, which throws away the alignment those 18
+     clips were re-exported to carry (see RadArcheryNockedArrows.txt on why the arrow's own
+     attachment Bip01_Prop2 is all zeros and must stay that way).
+
+     BONE WEIGHTS ARE THE WHOLE FIX. AnimationTrack.initBoneWeights (:569-606) zeroes the
+     weight array, then applies each binding with includeDescendants defaulting to TRUE and
+     merging by Math.max (:614). A single Bip01 @ 0.00 therefore zeroes the entire skeleton and
+     nothing raises it back, so this node is selected and contributes NOTHING - every bone,
+     including both prop bones, stays exactly as the base layer posed it.
+     The lone binding is MANDATORY and must never be deleted "because it does nothing":
+     AnimNode.Parse (:167-173) replaces an EMPTY m_SubStateBoneWeights list with a default set
+     of Bip01_Spine1, Bip01_Neck, Bip01_BackPack, Bip01_Prop1 and Bip01_Prop2 - at weight 1.0.
+     Shipping no bindings would claim the very bone this node exists to release.
+
+     HOW IT WINS. AnimNode.compareSelectionConditions ranks by m_ConditionPriority, THEN by
+     condition count; m_Priority is not consulted at all (it is AnimLayer's track blend
+     priority). Fancy Handwork's masking nodes declare no m_ConditionPriority, so they sit at
+     0 with 2-3 conditions. This node is cp 150 with 4, so it outranks them on the first term
+     and would still outrank them on the second if a future version raised its cp to match.
+     m_Priority 10 is house style, kept uniform across every node in this mod.
+
+     WHY IT IS SAFE WHEN NO SUCH MOD IS INSTALLED. Nothing in vanilla ever writes
+     "holdingitemleft" into LeftHandMask, so the first condition simply never passes and this
+     node is never selected. It costs nothing to ship unconditionally.
+
+     WHY RadArcheryNocked AND NOT JUST RadArcheryRangedType == bow. "A bow is in the primary
+     hand" is also true when the player has deliberately put some OTHER item in the off-hand -
+     Fancy Handwork's Ctrl+hotbar does exactly that, and RadArcheryNockedArrow.lua's claimable
+     test then leaves the slot alone. Posing that item is the other mod's business, so this
+     node must not fire for it. RadArcheryNocked is written only while our own display arrow
+     actually holds the slot, which is precisely when the pose is ours to defend.
+
+     m_AnimName IS DELIBERATELY IRRELEVANT. With every bone at weight 0 no clip content can
+     reach the skeleton; the node still needs to name a clip that exists, or anim-audit.py
+     fails and the engine logs 'Anim Clip not found'. Bob_RadIdle_Bow is used because it is
+     already shipped and has a non-zero duration (a zero-duration clip is a NaN landmine -
+     see aim/aim_bow.xml). Do not read anything else into the choice.
+
+     NODE NAME. Unlike every other node in this mod, this one shadows a THIRD-PARTY node, not a
+     vanilla one - vanilla ships no node in maskingleft that could ever be reached with this
+     mask value. It carries Fancy Handwork's own m_Name for the usual reason
+     (AnimNode.findTransitionTo matches a transition against the DESTINATION node's m_Name,
+     AnimNode.java:224), so any transition aimed at FHholdingitemleft still resolves when we
+     are the one selected. graph-audit.py knows about this via THIRD_PARTY_SHADOW.
+
+     Fancy Handwork routes a firearm in the off-hand to "holdingitemleft" too, never to
+     "holdinghgunleft" (its own comment at aFancyHandwork.lua:282-299 explains why), so this
+     one mask value covers every case it produces today. If a future version starts writing
+     "holdinghgunleft", this node stops matching and the grip breaks again - add a sibling
+     rather than widening this one, and extend the maskingleft scenario in
+     tools/node-selection-audit.py, which is what catches it offline.
+
+     To revert: delete this file. -->
+<animNode>
+	<m_Name>FHholdingitemleft</m_Name>
+	<m_Priority>10</m_Priority>
+	<m_ConditionPriority>150</m_ConditionPriority>
+	<m_AnimName>Bob_RadIdle_Bow</m_AnimName>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions>
+		<m_Name>LeftHandMask</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>holdingitemleft</m_Value>
+	</m_Conditions>
+	<m_Conditions>
+		<m_Name>Weapon</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>firearm</m_Value>
+	</m_Conditions>
+	<m_Conditions>
+		<m_Name>RadArcheryRangedType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>bow</m_Value>
+	</m_Conditions>
+	<m_Conditions>
+		<m_Name>RadArcheryNocked</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01</boneName>
+		<weight>0.00</weight>
+	</m_SubStateBoneWeights>
+</animNode>

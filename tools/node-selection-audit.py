@@ -145,17 +145,34 @@ class Node:
             self.name, self.cp, len(self.conds), self.origin, self.path.name)
 
 
+def _vkey(name):
+    """Sort key for a build folder name ('42', '42.19', '42.9')."""
+    return tuple(int(p) if p.isdigit() else -1 for p in name.split('.'))
+
+
 def third_party():
-    """Every installed workshop mod that ships player AnimSets, except ours."""
-    out = []
+    """Every installed workshop mod that ships player AnimSets, except ours.
+
+    The build folder is globbed as '*', NOT '42'. Mods name it after the build
+    they target -- Lethal Stealth ships '42', Fancy Handwork ships '42.19' -- so
+    the old '42' literal silently skipped every mod that pinned a point release.
+    That is why this audit reported "third-party anim mods detected: LethalStealth"
+    while Fancy Handwork was installed and breaking the bow grip: the collision was
+    in a folder the glob could not see. A mod that ships several build folders is
+    reduced to its HIGHEST one, matching what the game loads, so its nodes are not
+    counted twice.
+    """
+    best = {}
     if not WORKSHOP.is_dir():
-        return out
-    for info in WORKSHOP.glob('*/mods/*/42/media/AnimSets/player'):
+        return []
+    for info in WORKSHOP.glob('*/mods/*/*/media/AnimSets/player'):
         modname = info.parents[3].name
         if modname.lower().startswith('radarchery'):
             continue
-        out.append((modname, info))
-    return out
+        ver = info.parents[2].name
+        if modname not in best or _vkey(ver) > _vkey(best[modname][0]):
+            best[modname] = (ver, info)
+    return [(m, p) for m, (_, p) in sorted(best.items())]
 
 
 def load_state(state, sources):
@@ -223,6 +240,27 @@ def main():
         ("movement", "walk + bow", dict(BOW, aim=False, sneaking=False, ismoving=True)),
         ("run", "run  + bow", dict(BOW, aim=False, sneaking=False,
                                    ismoving=True, isRunning=True)),
+        # The two MASKING layers. These are not locomotion: a node here owns a
+        # handful of bones and composites them over whatever the base layer plays,
+        # which is why a mod can wreck the grip while every animation still looks
+        # like it is playing correctly.
+        #
+        # RadArchery holds the off-hand with a display arrow (Bip01_Prop2), so the
+        # character reads as "an item in each hand" to any mod that checks
+        # primary ~= secondary. Fancy Handwork then sets RightHandMask/LeftHandMask
+        # and its masking nodes claim Bip01_Prop1 and Bip01_Prop2 at full weight --
+        # the bones the BOW and the ARROW hang from -- reposing both from generic
+        # handgun/item clips and discarding the alignment baked into Bob_Rad*_Bow.
+        #
+        # The mask values below are the exact strings aFancyHandwork.lua writes
+        # (:271 and :299). With no such mod installed only our node exists in these
+        # states and it still wins, so these scenarios are meaningful either way.
+        ("maskingleft", "nocked arrow off-hand",
+         dict(BOW, aim=False, sneaking=False, RadArcheryNocked="true",
+              LeftHandMask="holdingitemleft")),
+        ("maskingright", "bow in primary hand",
+         dict(BOW, aim=False, sneaking=False, RadArcheryNocked="true",
+              RightHandMask="holdinggunright")),
     ]
     print("\n=== scenario checks (winner must be RadArchery when a bow is held) ===")
     fails = []
@@ -235,6 +273,37 @@ def main():
             fails.append("%s: %s -> '%s' from %s (%s), not RadArchery"
                          % (st, lbl, w.name if w else '-', got,
                             (w.anim or '-') if w else '-'))
+        print("  %-8s %-22s -> %-22s %-32s [%s]"
+              % ("PASS" if ok else "**FAIL**", lbl,
+                 w.name if w else '-', (w.anim or '-') if w else '-', got))
+
+    # ---- guards: where our masking shadows must NOT win ------------------
+    # The two maskingleft/maskingright nodes release Bip01_Prop1/Bip01_Prop2 back
+    # to the base layer, which is right only while OUR display arrow holds the
+    # off-hand. A bow in the primary hand with somebody else's item in the off
+    # hand (Fancy Handwork's Ctrl+hotbar off-hand equip) is that other mod's pose
+    # to make, and RadArcheryNockedArrow.lua's claimable test leaves the slot
+    # alone in that case. RadArcheryNocked is what separates the two, so assert
+    # the shadows stay out of it. With no masking mod installed nothing wins at
+    # all, which passes for the same reason.
+    guards = [
+        ("maskingleft", "bow + FOREIGN off-hand item",
+         dict(BOW, aim=False, sneaking=False, RadArcheryNocked="false",
+              LeftHandMask="holdingitemleft")),
+        ("maskingright", "bow + FOREIGN off-hand item",
+         dict(BOW, aim=False, sneaking=False, RadArcheryNocked="false",
+              RightHandMask="holdinggunright")),
+    ]
+    print("\n=== guard checks (winner must NOT be RadArchery) ===")
+    for st, lbl, v in guards:
+        r = select(load_state(st, sources), v)
+        w = r[0] if r else None
+        got = w.origin if w else 'NONE'
+        ok = got != 'RadArchery'
+        if not ok:
+            guards_msg = ("%s: %s -> RadArchery's '%s' fired while we do not own the "
+                          "off-hand" % (st, lbl, w.name))
+            fails.append(guards_msg)
         print("  %-8s %-22s -> %-22s %-32s [%s]"
               % ("PASS" if ok else "**FAIL**", lbl,
                  w.name if w else '-', (w.anim or '-') if w else '-', got))

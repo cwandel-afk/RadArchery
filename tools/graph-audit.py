@@ -43,6 +43,24 @@ VAN = Path(r'D:/SteamLibrary/steamapps/common/ProjectZomboid/media/AnimSets/play
 # never reached by a transition target), so they must NOT shadow a vanilla name.
 MOD_ONLY = {'LoadBow', 'UnloadBow'}
 
+# Nodes that shadow a THIRD-PARTY node instead of a vanilla one, as
+# state -> {m_Name: what it shadows}.
+#
+# The usual rule below ("m_Name must match a vanilla node in the same state") is
+# about transition reachability, and it assumes the node we are outranking is a
+# vanilla one. These two are not: vanilla ships nothing in maskingleft/maskingright
+# that our gating variables could ever reach, because vanilla never writes the mask
+# value they match. They exist purely to take Bip01_Prop1/Bip01_Prop2 back from a
+# mod that claimed them, and they carry that mod's node name for the same
+# transition-reachability reason (AnimNode.java:224). Whether they actually WIN is
+# not knowable from this file at all -- it depends on which mods are installed --
+# so node-selection-audit.py is what checks it. Each file's header comment carries
+# the full mechanism.
+THIRD_PARTY_SHADOW = {
+    'maskingleft': {'FHholdingitemleft': 'FancyHandwork'},
+    'maskingright': {'FHholdinggunright': 'FancyHandwork'},
+}
+
 problems, notes = [], []
 
 def clip_duration(name):
@@ -116,9 +134,33 @@ for path in sorted(SETS.rglob('*.xml')):
             problems.append("%s: x_extends %s, which the mod does NOT ship -- resolves "
                             "against the mod folder, so this node never loads" % (rel, ext))
 
+    shadows = THIRD_PARTY_SHADOW.get(state, {})
     if name in MOD_ONLY:
         if name in van_names.get(state, set()):
             problems.append("%s: mod-only node '%s' collides with a vanilla name" % (rel, name))
+    elif name in shadows:
+        notes.append("%s: shadows %s's '%s' rather than a vanilla node -- reachability and "
+                     "rank are audited by node-selection-audit.py, not here"
+                     % (rel, shadows[name], name))
+        if pri != '10':
+            problems.append("%s: m_Priority is %s, expected 10 (house style)" % (rel, pri))
+        if 'bow' not in gates:
+            problems.append("%s: missing RadArcheryRangedType==bow gate" % rel)
+        if 'weapon' not in gates:
+            problems.append("%s: missing Weapon==firearm gate" % rel)
+        # The whole point of a shadow like this is to contribute NOTHING, and an
+        # empty list is not how you say that: AnimNode.Parse (:167-173) swaps an
+        # empty m_SubStateBoneWeights for a default set that CLAIMS Bip01_Prop1
+        # and Bip01_Prop2 at weight 1.0 -- the exact bones these nodes release.
+        bw = root.findall('m_SubStateBoneWeights')
+        if not bw:
+            problems.append("%s: no m_SubStateBoneWeights -- the engine substitutes a default "
+                            "set that claims Bip01_Prop1/Bip01_Prop2 at weight 1.0, which is "
+                            "the opposite of what this node is for" % rel)
+        elif not any(b.findtext('boneName') == 'Bip01'
+                     and float(b.findtext('weight') or 1.0) == 0.0 for b in bw):
+            problems.append("%s: expected a single Bip01 binding at weight 0.00 to zero the "
+                            "whole skeleton (includeDescendants defaults true)" % rel)
     else:
         if name not in van_names.get(state, set()):
             problems.append("%s: m_Name '%s' matches no vanilla node in state '%s' -- "

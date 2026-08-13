@@ -9,13 +9,22 @@ wrong-looking movement. It checks, per node:
   * m_Name matches a vanilla node in the same state directory. Transitions are
     matched against the DESTINATION NODE name (AnimNode.java:224), so a uniquely
     named node is unreachable by every transition in the game.
-  * m_Priority 10 and both gating conditions, so it outranks the vanilla node it
-    shadows without hijacking non-bow firearms.
+  * m_Priority 10 (house style, kept uniform) and both gating conditions, so the
+    node cannot hijack non-bow firearms.
+    m_Priority does NOT decide which node the engine picks -- that is
+    m_ConditionPriority then condition count (AnimNode.compareSelectionConditions;
+    m_Priority is only AnimLayer's animation-TRACK blend priority). Selection
+    against other installed mods is audited by node-selection-audit.py, not here.
   * no x_extends against a file the mod does not ship.
   * every m_2DBlendTri references a blend slot that exists.
   * no looping node plays a zero-duration clip (currentTimeValue %= 0 -> NaN
     every tick, which collapses the skeleton).
-  * no two nodes in one state share a name.
+  * two nodes in one state may share a name ONLY if their conditions differ.
+    Sharing is legitimate and sometimes required: aim/aim_bow.xml and
+    aim/sneakAim_bow.xml are both "aim_rifle" because transitions resolve
+    against the destination node's NAME, so a crouch-specific specialisation
+    still has to answer to the same name. Identical conditions on a shared
+    name, though, is a copy-paste duplicate: one of the two can never win.
 
 Usage:  python RadArchery/tools/graph-audit.py
 """
@@ -83,10 +92,9 @@ for path in sorted(SETS.rglob('*.xml')):
     pri = root.findtext('m_Priority') or '-'
     loop = root.findtext('m_Looped') or 'true*'
     sync = root.findtext('m_SyncTrackingEnabled') or 'true*'
-    seen[(state, name.lower())].append(rel)
-
     conds = {(c.findtext('m_Name'), c.findtext('m_Value'))
              for c in root.findall('m_Conditions')}
+    seen[(state, name.lower())].append((rel, frozenset(conds)))
     gates = []
     if ('Weapon', 'firearm') in conds:
         gates.append('weapon')
@@ -158,10 +166,21 @@ for path in sorted(SETS.rglob('*.xml')):
             problems.append("%s: looping node plays zero-duration clip '%s' -- "
                             "currentTimeValue %%= 0 gives NaN every tick" % (rel, clip))
 
-for (state, lname), files in sorted(seen.items()):
-    if len(files) > 1:
-        problems.append("state '%s' has %d nodes named '%s': %s" %
-                        (state, len(files), lname, ", ".join(files)))
+for (state, lname), entries in sorted(seen.items()):
+    if len(entries) < 2:
+        continue
+    names = [rel for rel, _ in entries]
+    condsets = [cs for _, cs in entries]
+    if len(set(condsets)) == len(condsets):
+        # every one differs -> deliberate specialisation, which is how a
+        # crouch-only variant coexists with its standing sibling
+        notes.append("state '%s' has %d nodes named '%s' with DIFFERENT conditions "
+                     "(deliberate specialisation): %s" %
+                     (state, len(entries), lname, ", ".join(names)))
+    else:
+        problems.append("state '%s' has %d nodes named '%s' and at least two share an "
+                        "identical condition set, so one can never be selected: %s" %
+                        (state, len(entries), lname, ", ".join(names)))
 
 print("\n=== PROBLEMS (%d)" % len(problems))
 for p in problems:

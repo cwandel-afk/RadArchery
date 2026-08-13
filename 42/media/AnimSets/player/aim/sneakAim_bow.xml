@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RadArchery: bow CROUCH-aim node. Identical in every respect to aim/aim_bow.xml (same
+     Bob_RadBow_Aim pose, same six aim-angle blend slots, same triangles) except for three things:
+     it adds a sneaking==true condition, it sets m_ConditionPriority, and its aim-out transitions
+     name the crouch idle nodes. It exists ONLY to win a node-selection contest against third-party
+     animation mods; without one of those installed it is indistinguishable from aim_bow.xml.
+
+     WHY THIS FILE EXISTS (canonical explanation of node SELECTION for this mod; the
+     "PRIORITY" note in idle/idle_bow.xml covers node NAMING, which is a separate axis):
+
+     Node selection does NOT consider m_Priority. Decompiled from projectzomboid.jar,
+     AnimNode.compareSelectionConditions(a, b) is, in order:
+         1. isAbstract differs                  -> the abstract node loses
+         2. a.conditionPriority vs b.conditionPriority
+         3. a.conditions.length vs b.conditions.length
+         4. otherwise 0
+     m_Priority is read exactly once in the whole engine, by AnimLayer when it starts a track:
+     AnimNode.getPriority() is copied into StartAnimTrackParameters.priority. It is animation TRACK
+     blend priority, and it has no bearing on which node is chosen.
+     AnimState.addNode keeps AnimState.nodes sorted DESCENDING by that comparator (it inserts at the
+     first index the new node outranks), and AnimState.getAnimNodes walks that sorted list, skipping
+     nodes whose conditions fail and BREAKING as soon as an already-passing node strictly outranks
+     the candidate. So the winner is the highest-ranked node whose conditions pass, where "rank" is
+     (conditionPriority, condition count) and nothing else.
+
+     THE BUG THIS FIXES: Lethal Stealth (workshop 3531611692, id RET_LethalStealth) ships
+     aim/LTS_SneakAimLongFireArm.xml ... node "SneakingAimingLong", conditions
+     aim==true + sneaking==true + Weapon==firearm, m_ConditionPriority 100 ... which poses the
+     character with Bob_SneakingAiming_LongFireArm, a RIFLE hold. Our aim/aim_bow.xml has
+     conditionPriority 0, so LS outranked it and crouch-aiming a bow looked like holding a rifle.
+     Note vanilla offers NO node to shadow here: not one node in vanilla's aim/ folder carries a
+     sneaking condition, because vanilla crouch-aiming simply reuses the standing aim_rifle. LS
+     invented the node, so no new bow CLIP could ever have fixed this ... only outranking it can.
+
+     WHY 150, AND WHY THE sneaking GATE IS THE REAL SAFETY: vanilla's conditionPriority tops out at
+     10 and LS's at 100, so 150 wins outright on step 2 and never depends on the condition-count
+     tiebreak (which a mod update could flip by adding one condition). But the number is NOT what
+     keeps this node safe ... the sneaking==true condition is. This node can only ever be selected
+     while the player is crouched, aiming and holding a bow. In particular it CANNOT disturb Lethal
+     Stealth's prone nodes: LTSProneKeyHandler.lua calls player:setSneaking(false) when going prone,
+     so prone and sneaking are mutually exclusive and this node's conditions simply fail there,
+     leaving LS's prone aim to win as it does today. Do NOT "simplify" this by putting a high
+     conditionPriority on aim/aim_bow.xml instead: that node has no sneaking gate, so it would also
+     outrank the prone nodes and break lying-down aiming.
+
+     POSE: deliberately the same standing Bob_RadBow_Aim as aim_bow.xml. That restores exactly the
+     vanilla-equivalent behaviour (vanilla crouch-aiming also plays the standing aim_rifle pose).
+     A genuinely crouched bow-draw would need a new authored clip; if one is ever made, repoint
+     m_AnimName and the six blend slots here and nowhere else.
+
+     TRANSITIONS: unlike aim_bow.xml, the two crouch aim-out transitions target sneakidleRifle and
+     sneakIdleLowRifle ... the actual names of this mod's crouch idle nodes. aim_bow.xml inherited
+     vanilla's sneakIdle / sneakIdleLow targets, which match no node a bow player ever lands on, so
+     those degrade to a raw crossfade. Fixed here because this file is crouch-specific and authored
+     fresh; aim_bow.xml is left alone as a separate concern.
+     NODE NAME is "aim_rifle", the same vanilla name aim_bow.xml uses, because transitions resolve
+     against the DESTINATION NODE'S name (AnimNode.java:224) and the destination is whichever node
+     selection picked. Two nodes sharing a name inside one state is fine: AnimState.addNode just
+     inserts, and tools/graph-audit.py whitelists this pair.
+     Revert by deleting this file; crouch-aiming then falls back to aim_bow.xml. -->
+<animNode>
+	<m_Name>aim_rifle</m_Name>
+	<m_Priority>10</m_Priority>
+	<m_ConditionPriority>150</m_ConditionPriority>
+	<m_AnimName>Bob_RadBow_Aim</m_AnimName>
+	<m_BlendTime>1.00</m_BlendTime>
+	<m_SpeedScale>IdleSpeed</m_SpeedScale>
+	<m_maxTorsoTwist>45.00</m_maxTorsoTwist>
+	<m_Scalar>verticalAimAngle</m_Scalar>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_2DBlends referenceID="1">
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
+		<m_XPos>75.00</m_XPos>
+		<m_YPos>0.00</m_YPos>
+		<m_SpeedScale>1.00</m_SpeedScale>
+	</m_2DBlends>
+	<m_2DBlends referenceID="2">
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
+		<m_XPos>45.00</m_XPos>
+		<m_YPos>0.00</m_YPos>
+		<m_SpeedScale>1.00</m_SpeedScale>
+	</m_2DBlends>
+	<m_2DBlends referenceID="3">
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
+		<m_XPos>0.00</m_XPos>
+		<m_YPos>0.00</m_YPos>
+		<m_SpeedScale>1.00</m_SpeedScale>
+	</m_2DBlends>
+	<m_2DBlends referenceID="4">
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
+		<m_XPos>-45.00</m_XPos>
+		<m_YPos>0.00</m_YPos>
+		<m_SpeedScale>1.00</m_SpeedScale>
+	</m_2DBlends>
+	<m_2DBlends referenceID="5">
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
+		<m_XPos>-75.00</m_XPos>
+		<m_YPos>0.00</m_YPos>
+		<m_SpeedScale>1.00</m_SpeedScale>
+	</m_2DBlends>
+	<m_2DBlends referenceID="6">
+		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
+		<m_XPos>0.00</m_XPos>
+		<m_YPos>1.00</m_YPos>
+		<m_SpeedScale>1.00</m_SpeedScale>
+	</m_2DBlends>
+	<m_Conditions x_name="f2c28b85-d9e4-4170-8194-bda2b233bd1a">
+		<m_Name>Weapon</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>firearm</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="d5f0e1a2-b0c3-4d44-9e55-6f77aa88bb01">
+		<m_Name>RadArcheryRangedType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>bow</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="b7e41d06-2a58-4c9f-9d33-000000000001">
+		<m_Name>sneaking</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_2DBlendTri>
+		<node1>6</node1>
+		<node2>5</node2>
+		<node3>4</node3>
+	</m_2DBlendTri>
+	<m_2DBlendTri>
+		<node1>6</node1>
+		<node2>4</node2>
+		<node3>3</node3>
+	</m_2DBlendTri>
+	<m_2DBlendTri>
+		<node1>1</node1>
+		<node2>6</node2>
+		<node3>2</node3>
+	</m_2DBlendTri>
+	<m_2DBlendTri>
+		<node1>3</node1>
+		<node2>2</node2>
+		<node3>6</node3>
+	</m_2DBlendTri>
+	<m_Transitions>
+		<m_Target>sneakidleRifle</m_Target>
+		<m_AnimName>Bob_AimToIdle_Rifle</m_AnimName>
+		<m_blendInTime>0.3</m_blendInTime>
+		<m_blendOutTime>0.6</m_blendOutTime>
+		<m_speedScale>1.2</m_speedScale>
+	</m_Transitions>
+	<m_Transitions>
+		<m_Target>sneakIdleLowRifle</m_Target>
+		<m_AnimName>Bob_AimToIdle_Rifle</m_AnimName>
+		<m_blendInTime>0.3</m_blendInTime>
+		<m_blendOutTime>0.6</m_blendOutTime>
+		<m_speedScale>1.2</m_speedScale>
+	</m_Transitions>
+	<m_Transitions>
+		<m_Target>IdleRifle</m_Target>
+		<m_AnimName>Bob_AimToIdle_Rifle</m_AnimName>
+		<m_blendInTime>0.3</m_blendInTime>
+		<m_blendOutTime>0.3</m_blendOutTime>
+		<m_speedScale>1.2</m_speedScale>
+	</m_Transitions>
+</animNode>

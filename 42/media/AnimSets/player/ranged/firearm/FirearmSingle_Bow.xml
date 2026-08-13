@@ -35,8 +35,20 @@
      plays the release thwip (the engine SwingSound is nulled on the bow item scripts because the
      engine fires it at clip start, not at the release).
      Selected when Weapon==firearm AND FireMode==Single AND RangedWeaponEmpty==false AND
-     RadArcheryRangedType==bow (set by RadArcheryBowAnim.lua); m_Priority 10 outranks vanilla
-     FirearmSingle.
+     RadArcheryRangedType==bow (set by RadArcheryBowAnim.lua).
+     m_ConditionPriority 150 IS WHAT SELECTS THIS NODE, not m_Priority. Node selection ranks by
+     (conditionPriority, condition count) and never reads m_Priority at all; the full decompiled
+     explanation lives in aim/sneakAim_bow.xml. Without the 150 this node loses to Lethal Stealth's
+     ranged/firearm/LTS_SneakingFirearmSingle.xml, which x_extends LTS_SneakingFirearmDefault and so
+     carries 7 effective conditions against our 5 (both at conditionPriority 0) - crouch-firing a bow
+     played Bob_SneakingAiming_LongFireArmShoot, a rifle shoot.
+     Unlike the aim state, this node needs NO sneaking gate and no separate crouch twin, and the
+     m_SubStateBoneWeights block at the bottom is the reason. This node is masked to the spine, neck
+     and prop bones (plus a light 0.40 spine / 0.20 root), so it COMPOSES the release over whatever
+     posture is currently playing rather than driving the whole body. Winning unconditionally is
+     therefore correct even while prone: Lethal Stealth's prone node keeps driving the legs and torso
+     and only the bow arms come from here. Do not copy this pattern to a full-body node - the aim
+     node is unmasked, which is exactly why it needed a crouch-only twin instead.
      NODE NAME: m_Name is deliberately "FirearmSingle", byte-for-byte the vanilla node's own m_Name
      (read from vanilla ranged/firearm/FirearmSingle.xml), because a transition is matched against
      the DESTINATION NODE'S name (AnimNode.java:224); a uniquely named node would be unreachable by
@@ -45,6 +57,7 @@
 <animNode>
 	<m_Name>FirearmSingle</m_Name>
 	<m_Priority>10</m_Priority>
+	<m_ConditionPriority>150</m_ConditionPriority>
 	<m_AnimName>Bob_RadBow_Release</m_AnimName>
 	<m_Looped>false</m_Looped>
 	<m_BlendTime>0.05</m_BlendTime>

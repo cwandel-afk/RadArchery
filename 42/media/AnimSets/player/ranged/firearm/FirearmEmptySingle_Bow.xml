@@ -6,8 +6,12 @@
      Everything else is kept verbatim from vanilla: the upper-body m_SubStateBoneWeights mask, the
      WeaponEmptyCheck / ShotDone / playClickSound / AttackAnim events, blend slots and triangles.
      Selected when Weapon==firearm AND FireMode==Single AND RangedWeaponEmpty==true AND
-     RadArcheryRangedType==bow (set by RadArcheryBowAnim.lua); m_Priority 10 outranks vanilla
-     FirearmEmptySingle so bows win.
+     RadArcheryRangedType==bow (set by RadArcheryBowAnim.lua).
+     m_ConditionPriority 150 IS WHAT SELECTS THIS NODE, not m_Priority; selection ranks by
+     (conditionPriority, condition count) and never reads m_Priority. Same reasoning, same value and
+     same safety argument as ranged/firearm/FirearmSingle_Bow.xml - this node is masked to the upper
+     body, so winning unconditionally composes the bow arms over whatever posture is playing rather
+     than overriding it. Full decompiled write-up in aim/sneakAim_bow.xml.
      NODE NAME: m_Name is deliberately "FirearmEmptySingle", byte-for-byte the vanilla node's own m_Name
      (read from vanilla ranged/firearm/FirearmEmptySingle.xml), because a transition is matched against the DESTINATION
      NODE'S name (AnimNode.java:224); a uniquely named node would be unreachable by every
@@ -16,6 +20,7 @@
 <animNode>
 	<m_Name>FirearmEmptySingle</m_Name>
 	<m_Priority>10</m_Priority>
+	<m_ConditionPriority>150</m_ConditionPriority>
 	<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 	<m_Looped>false</m_Looped>
 	<m_BlendTime>0.05</m_BlendTime>

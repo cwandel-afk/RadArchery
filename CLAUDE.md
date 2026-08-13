@@ -352,12 +352,59 @@ Restoring the crossbow means new art, not a revert. See that commit for the mode
   would silently degrade to a raw crossfade at `m_BlendTime` and each transition's clip, blend times
   and speed scale would be discarded. Sharing the name is safe because node identity is
   `parentState` + `name` (vanilla itself reuses `aim_rifle` in both `aim/` and `aim-strafe/`), and
-  selection is priority then condition count (`AnimNode.compareSelectionConditions`), so `m_Priority
-  10` + `RadArcheryRangedType == bow` wins for bows and the vanilla node stays the fallback for
-  every other firearm. When adding a bow node, read the target `<m_Name>` out of the vanilla XML —
+  the extra `RadArcheryRangedType == bow` condition is what makes the bow node outrank the vanilla
+  node it shadows while the vanilla node stays the fallback for every other firearm — see the
+  selection bullet below for why it is the *condition count*, not `m_Priority`, doing that.
+  When adding a bow node, read the target `<m_Name>` out of the vanilla XML —
   several vanilla names differ in case from their filename. The `actions/` reload nodes are the
   exception: they are picked by a `WeaponReloadType` condition, never by a transition target, so
   their distinct names (`LoadBow`, `UnloadBow`, …) are load-bearing and must stay unique.
+- **Node SELECTION ignores `m_Priority` entirely. It ranks by `m_ConditionPriority`, then condition
+  count — nothing else.** This is decompiled fact, not inference (`javap -c` over
+  `projectzomboid.jar`); an earlier version of this file claimed "selection is priority then
+  condition count" and that claim cost a whole failed fix on 2026-08-13. `AnimNode
+  .compareSelectionConditions(a,b)` is, in order: (1) if `isAbstract` differs the abstract node
+  loses; (2) `a.conditionPriority` vs `b.conditionPriority`; (3) `a.conditions.length` vs
+  `b.conditions.length`; (4) else 0. `AnimState.addNode` keeps `AnimState.nodes` sorted **descending**
+  by that comparator, and `AnimState.getAnimNodes` walks the sorted list, skipping nodes whose
+  conditions fail and **breaking** as soon as an already-passing node strictly outranks the
+  candidate — so the winner is the highest-ranked node whose conditions pass, and a node that is
+  outranked is never even evaluated. `m_Priority` is read exactly once engine-wide: `AnimLayer`
+  copies `AnimNode.getPriority()` into `StartAnimTrackParameters.priority`, i.e. animation **track**
+  blend priority. **Never try to fix a selection problem by raising `m_Priority` — it cannot work.**
+  The bow nodes' uniform `m_Priority 10` is house style only; what actually makes them beat vanilla
+  is carrying one more condition (`RadArcheryRangedType == bow`) than the node they shadow.
+  - **This is the axis other animation mods collide on, and naming has nothing to do with it.**
+    Vanilla's `m_ConditionPriority` tops out at 10; **Lethal Stealth** (workshop `3531611692`, id
+    `RET_LethalStealth`) uses up to 100. Its `aim/LTS_SneakAimLongFireArm.xml` declares node
+    `SneakingAimingLong` (`aim`+`sneaking`+`Weapon==firearm`, `m_ConditionPriority 100`) which beat
+    our `aim/aim_bow.xml` at cp 0 outright, so crouch-aiming a bow posed it as a rifle. **Vanilla has
+    no crouched-aim node at all** — not one node in vanilla's `aim/` carries a `sneaking` condition,
+    because vanilla crouch-aiming reuses the standing `aim_rifle`. LS invented the node, so no new
+    bow *clip* could ever have fixed it; only outranking it can.
+  - **The fix is `aim/sneakAim_bow.xml`** — a crouch-only twin of `aim_bow.xml` at
+    `m_ConditionPriority 150` gated on `sneaking == true`. **The number is not the safety; the
+    `sneaking` gate is.** LS's `LTSProneKeyHandler.lua` calls `player:setSneaking(false)` when going
+    prone, so prone and sneaking are mutually exclusive and this node provably cannot disturb LS's
+    prone nodes. **Do not "simplify" it by putting a high `m_ConditionPriority` on `aim_bow.xml`
+    instead** — that node has no `sneaking` gate, so it would also outrank the prone nodes and break
+    lying-down aiming.
+  - **The two fire nodes took the opposite approach on purpose.** `FirearmSingle_Bow.xml` and
+    `FirearmEmptySingle_Bow.xml` just carry `m_ConditionPriority 150` directly, with no crouch twin,
+    because both are masked by `m_SubStateBoneWeights` to the spine/neck/prop bones: they **compose**
+    the release over whatever posture is playing rather than driving the body, so winning
+    unconditionally is correct even while prone. **Masked node → raise cp in place; full-body node →
+    add a narrowly-gated twin.** They needed it: LS's `LTS_SneakingFirearmSingle.xml` `x_extends`
+    `LTS_SneakingFirearmDefault` and so carries **7 effective conditions** against our 5, and
+    crouch-firing a bow played `Bob_SneakingAiming_LongFireArmShoot`.
+  - **`x_extends` merges by the `x_name` GUID, not by position**, so a child's *effective* condition
+    count is the parent's list with same-GUID entries overridden. Counting a child's literal
+    `<m_Conditions>` elements badly under-counts its rank — `LTS_SneakingFirearmSingle` has 1
+    literal and 7 effective.
+  - **Run `python tools/node-selection-audit.py` after touching any bow node.** It replays the real
+    comparator against vanilla + RadArchery + every installed workshop mod that ships AnimSets, and
+    asserts a RadArchery node wins for eight bow scenarios. Nothing else in the repo can see this
+    defect class, because it only exists when two mods are installed together.
 - **Anim state variables:** `RadArcheryRangedType` (set by `RadArcheryBowAnim.lua`, gates every bow
   node: idle, walk, run, sprint, the four sneak states, both strafe nodes, aim and fire),
   `RadArcheryFiring` and `RadArcheryBowShot` (fire bracket + release cue, both read by
@@ -582,6 +629,17 @@ mesh/texture files on disk.
 declared by an `AmmoType = ...` field on some item script, and that no such item carries the
 `fake_weapon` tag. Without a static declaration the engine builds no bullet-tracer config and firing
 that ammo NPEs — see **Key mechanics** above. Run it after adding an arrow or ammo type.
+
+`python tools/node-selection-audit.py` answers "when another animation mod is installed too, does
+our node actually get **selected**?" — the only defect class here that does not exist with
+RadArchery alone, and which `graph-audit.py` and `anim-audit.py` are both blind to. It ports
+`AnimNode.compareSelectionConditions` / `AnimState.addNode` / `AnimState.getAnimNodes` verbatim
+(decompiled with `javap -c` from `projectzomboid.jar`), resolves `x_extends` by `x_name`, auto-detects
+every workshop mod shipping `AnimSets/player`, and asserts a RadArchery node wins eight bow
+scenarios (crouch/stand × idle/aim/fire, plus walk and run). Its "highest third-party contender"
+listing is **informational only** — a node merely out-ranking ours is not a bug, since LS's prone
+nodes outrank every bow node and should. Requires the game installed at the `VAN` path; skips
+cleanly otherwise.
 
 `python tools/icon-audit.py` checks that every `Icon = X` field resolves to a
 `textures/Item_X.png` that exists and is exactly 32×32, reading the PNG IHDR directly so it

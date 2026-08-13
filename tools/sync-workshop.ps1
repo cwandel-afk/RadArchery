@@ -29,7 +29,26 @@ $dest     = Join-Path $workshop "Contents\mods\RadArchery"
 # subscriber. README.md is the player-facing one.
 $rootFiles = @("mod.info", "preview.png", "README.md")
 
+# Files that ship to the WORKSHOP ROOT rather than into Contents\mods\RadArchery. Steam reads
+# both of these from there: `preview.png` is the listing thumbnail and `workshop.txt` is the
+# listing DESCRIPTION, title and tags. Neither is under the `42` junction, so both drift.
+# `workshop.txt` was authored only in the Workshop folder until 2026-08-13 and went stale
+# exactly as `preview.png` had -- it was still advertising three arrows carved from twigs long
+# after the crafting rework shipped six. It now lives in the repo and is copied and verified
+# here like everything else.
+$workshopRootFiles = @("preview.png", "workshop.txt")
+
 if (-not (Test-Path $workshop)) { throw "Workshop folder not found: $workshop" }
+
+# Refuse to stage anything while the description still holds an unfilled placeholder. Checked
+# before any copying so a blocked run leaves the upload folder exactly as it was. A placeholder
+# that reaches Steam is published text, and nothing downstream would catch it.
+$placeholders = Select-String -Path (Join-Path $repo "workshop.txt") -Pattern 'PASTE_[A-Z_]+_HERE' -AllMatches
+if ($placeholders) {
+    Write-Output "workshop.txt still contains a placeholder -- fill it in before uploading:"
+    $placeholders | ForEach-Object { Write-Output "  line $($_.LineNumber): $($_.Matches[0].Value)" }
+    exit 1
+}
 
 if (-not (Test-Path $dest)) {
     New-Item -ItemType Directory -Path $dest -Force | Out-Null
@@ -66,9 +85,13 @@ foreach ($old in Get-ChildItem $dest -File -Force) {
     }
 }
 
-# preview.png also lives at the Workshop ROOT -- that is the copy Steam uses for the listing
-# thumbnail, and it is the one that has gone stale before.
-Copy-Item (Join-Path $repo "preview.png") (Join-Path $workshop "preview.png") -Force
+# These live at the Workshop ROOT -- the copies Steam reads for the listing thumbnail and the
+# listing description. Both have gone stale before.
+foreach ($f in $workshopRootFiles) {
+    $src = Join-Path $repo $f
+    if (-not (Test-Path $src)) { throw "missing workshop root file: $src" }
+    Copy-Item $src (Join-Path $workshop $f) -Force
+}
 
 # Verify rather than assume: every shipped file must match its source byte for byte.
 $bad = @()
@@ -77,9 +100,11 @@ foreach ($f in $rootFiles) {
     $b = (Get-FileHash (Join-Path $dest $f) -Algorithm MD5).Hash
     if ($a -ne $b) { $bad += "Contents\mods\RadArchery\$f" }
 }
-$a = (Get-FileHash (Join-Path $repo "preview.png") -Algorithm MD5).Hash
-$b = (Get-FileHash (Join-Path $workshop "preview.png") -Algorithm MD5).Hash
-if ($a -ne $b) { $bad += "preview.png (Workshop root)" }
+foreach ($f in $workshopRootFiles) {
+    $a = (Get-FileHash (Join-Path $repo $f) -Algorithm MD5).Hash
+    $b = (Get-FileHash (Join-Path $workshop $f) -Algorithm MD5).Hash
+    if ($a -ne $b) { $bad += "$f (Workshop root)" }
+}
 
 if ($bad.Count -gt 0) {
     Write-Output "MISMATCH after sync:"
@@ -88,11 +113,12 @@ if ($bad.Count -gt 0) {
 }
 
 $excluded = Get-ChildItem $repo -Force |
-    Where-Object { $_.Name -ne "42" -and $rootFiles -notcontains $_.Name } |
+    Where-Object { $_.Name -ne "42" -and $rootFiles -notcontains $_.Name -and $workshopRootFiles -notcontains $_.Name } |
     ForEach-Object { $_.Name }
 
 Write-Output "synced -> $dest"
 Write-Output "  shipped:  42\ (junction), $($rootFiles -join ', ')"
+Write-Output "  listing:  $($workshopRootFiles -join ', ') -> $workshop"
 if ($excluded) { Write-Output "  excluded: $($excluded -join ', ')" }
 if ($pruned)   { Write-Output "  pruned:   $($pruned -join ', ') (no longer shipped)" }
 Write-Output "OK"

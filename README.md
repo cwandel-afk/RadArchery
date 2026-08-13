@@ -9,10 +9,12 @@ carrying yours. Recovery chance is per arrow type — 25% carved, 40% fine carve
 bone, 55% scrap-metal tipped, 90% carbon hunting — and every one of them is a sandbox slider.
 
 **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3775407541
+**Discord:** https://discord.gg/EgNPzTQzH7
 
-Version 1.0. The Workshop listing's description lives in
-`Zomboid/Workshop/RadArchery/workshop.txt` (outside this repo); keep it in sync with the
-Contents section below when items change.
+Version 1.1. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it
+from the Workshop folder root, and `tools/sync-workshop.ps1` copies and verifies it there. Keep
+it in sync with the Contents section below when items change; it went stale for a whole release
+back when it existed only in the Workshop folder.
 
 ## Contents
 - **Bows:** Crude Carved Bow, Carved Bow, Fine Carved Bow (carved with the Carving skill at

@@ -1,5 +1,8 @@
 {
     "HEADER_IG_UI_EN_RadArchery": "RadArchery",
     "IGUI_perks_Archery": "Archery",
-    "IGUI_perks_Archery_Description": "Increases your chance of hitting a target with bows and crossbows, of doing extra damage, and extends their effective range."
+    "IGUI_perks_Archery_Description": "Increases your chance of hitting a target with bows and crossbows, of doing extra damage, and extends their effective range.",
+    "IGUI_RadArchery_Nock": "Nock %1",
+    "IGUI_RadArchery_Unnock": "Remove %1",
+    "IGUI_RadArchery_NockInBow": "Nock in %1"
 }

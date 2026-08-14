@@ -14,6 +14,13 @@ handlers force `WeaponReloadType = bownock`, which selects
 `AnimSets/player/actions/LoadBow.xml` and `UnloadBow.xml` (the unload plays the reload clip
 reversed via `m_AnimReverse`).
 
+**Re-exporting `Bob_RadReload_Bow` at a different length is a multiplayer change, not just an
+art one.** Both actions replace vanilla's hardcoded server durations with
+`RadArchery.BowActionEndMs`, derived from that clip's length and the nodes' `m_BlendTime`; if
+they drift apart the graph replays the whole nock on a server and never in single-player. Run
+`python tools/reload-timing-audit.py` after any re-export — it re-derives the number rather than
+trusting it. See `arrow-nocking.md` for the mechanism.
+
 **Anim state variables:** `RadArcheryRangedType` (set by `RadArcheryBowAnim.lua`, gates every bow
 node: idle, walk, run, sprint, the four sneak states, both strafe nodes, aim and fire),
 `RadArcheryFiring` and `RadArcheryBowShot` (fire bracket + release cue, both read by

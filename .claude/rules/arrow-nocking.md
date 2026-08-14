@@ -45,6 +45,42 @@ this version has never nocked.
 - `RadArcheryBowReload.lua` and `RadArcheryBowUnload.lua` are **gone**, absorbed into the two
   action classes' `start` methods, where the `bownock` redirect cannot reach a firearm.
 
+## Both actions must end their own animation on an MP client
+
+**Vanilla ends a reload from inside the branch it skips on a client, so the mod has to end it
+instead — otherwise the anim graph plays the whole nock a second time.** This shipped in the
+first MP build and was reported as "the reload animation plays twice, every single time".
+
+`ISReloadWeaponAction:animEvent` puts its **entire** `loadFinished` branch behind
+`if not isClient()` (`:199`), and `ISUnloadBulletsFromFirearm` only sets `unloadFinished` once
+the bow already reads empty (`:88-94`), which on a client it does not until the server's sync
+lands. Either way the client reaches the end of the clip and does nothing: `isLoading` /
+`isUnloading` stay set. Single-player clears `isLoading` inside `loadAmmo` (`:248`) at that same
+instant, which is why neither reproduces locally.
+
+What the graph then does with the leftovers, verified against `projectzomboid.jar`:
+`m_EarlyTransitionOut` makes `LiveAnimNode.addMainTrack` arm the early fade-out (`:351-359`), so
+the End event fires one blend-out before the last frame (`AnimationTrack.java:425-431`);
+delivering it sets that node's `transitioningOut` (`LiveAnimNode.java:531-538`, on by default —
+`Animation.java:12`); `AnimLayer.findLiveNode` refuses to reuse a `transitioningOut` node
+(`:889-905`), so `getOrCreateLiveNode` allocates a fresh one and replays the clip from zero
+(`:875-887`) — because the node's conditions all still pass.
+
+- **Clearing the anim variable is the fix; the timer alone is not.** Both `animEvent` overrides
+  clear their variable on the client so the node cannot be re-entered. Shortening the server
+  timer without that still leaves a ~200 ms stub of a second play.
+- **`RadArchery.BowActionEndMs` (467) replaces vanilla's hardcoded durations** — 1000 ms for the
+  nock (`ISReloadWeaponAction.lua:180`; bows declare `WeaponReloadType = handgun` so they land
+  in that else-branch) and 2300 ms for the un-nock (`ISUnloadBulletsFromFirearm.lua:40`) — both
+  against a 667 ms clip. 467 = 667 − the nodes' 200 ms `m_BlendTime`, which
+  `AnimNode.getBlendOutTime` falls back to when `m_BlendOutTime` is unset (`:256-261`). One
+  constant serves both because `UnloadBow.xml` is the same clip with `m_AnimReverse`.
+- **Emulated events REPEAT.** `LuaManager.java:10173-10178` passes `isOnce = false`, so
+  `AnimEventEmulator.update` re-fires every `duration` until the action ends — never pass 0.
+  `RadArchery.UnnockReturnMs` (100) must stay below `BowActionEndMs`: the arrow has to be back
+  before `unloadFinished` is emulated or the count guard refuses to complete.
+- Every branch added for this is gated on `isClient()`, so single-player behaviour is unchanged.
+
 ## Arrow hit bonus belongs to the aiming handler
 
 **`RadArchery.BowArrows[*].hitBonus` is applied in `RadArcheryAiming.lua`, never in
@@ -65,6 +101,13 @@ amount of single-player testing can find them. It also fails on any reintroduced
 on a `~= getPlayer()` guard (which excludes split-screen player 2), on the ambiguous static
 `IsoPlayer.isLocalPlayer(x)`, on an arrow with no item script, on bows declaring different
 AmmoTypes, and on a `getText` key missing from EN.
+
+`python tools/reload-timing-audit.py` re-derives `RadArchery.BowActionEndMs` from the clip file
+and the two node files rather than trusting the constant, so re-exporting a longer animation or
+editing `m_BlendTime` cannot silently reintroduce the double-play. It also fails if the two
+nodes stop ending together (one shared constant would no longer fit), if either `serverStart`
+override is lost or stops reading the constant, if either `animEvent` stops clearing its anim
+variable, or if `UnnockReturnMs` is zero or no longer beats `BowActionEndMs`.
 
 `luajit tools/loaded-arrow-test.lua` unit tests `RadArchery.loadedArrow` against the real
 registry: modData outranking the live AmmoType, both fallbacks, unknown and non-string keys, and

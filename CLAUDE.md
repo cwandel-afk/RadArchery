@@ -30,6 +30,7 @@ docs/archive/      # archived reference, not loaded automatically
 |---|---|
 | `python tools/archery-skill-audit.py` | perks, sandbox options, Archery translations, bow stat drift |
 | `python tools/arrow-selection-audit.py` | the nock path (catches MP-only silent failures) |
+| `python tools/reload-timing-audit.py` | server nock/un-nock timers still match the bow clip |
 | `python tools/tracer-config-audit.py` | every AmmoType is script-declared (else firing crashes) |
 | `python tools/nocked-arrow-audit.py` | off-hand display arrow items, models, attachment block |
 | `python tools/anim-audit.py` | clip names, presence, non-zero duration; node references |

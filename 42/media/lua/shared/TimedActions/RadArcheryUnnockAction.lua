@@ -12,6 +12,10 @@
 -- client-only timed-action class silently no-ops on a server.
 
 require "TimedActions/ISUnloadBulletsFromFirearm"
+-- serverStart below calls ISReloadWeaponAction.getReloadTime, exactly as vanilla's own
+-- ISUnloadBulletsFromFirearm does (:39-40). Vanilla leaves that dependency to load order;
+-- naming it here means a reordering cannot turn it into a nil-index at world load.
+require "TimedActions/ISReloadWeaponAction"
 require "RadArcheryRegistry"
 
 RadArcheryUnnockAction = ISUnloadBulletsFromFirearm:derive("RadArcheryUnnockAction")
@@ -42,7 +46,25 @@ end
 -- be a trap for whoever adds a multi-shot bow.
 function RadArcheryUnnockAction:animEvent(event, parameter)
     if event ~= 'playReloadSound' or parameter == 'ejectAmmoStart' then
-        return ISUnloadBulletsFromFirearm.animEvent(self, event, parameter)
+        ISUnloadBulletsFromFirearm.animEvent(self, event, parameter)
+
+        -- STOP THE UN-NOCK ANIMATION PLAYING TWICE ON A SERVER. The twin of
+        -- RadArcheryNockAction:animEvent, on the same clip, keyed on isUnloading instead of
+        -- isLoading -- read that comment for the graph chain that replays the node.
+        --
+        -- Vanilla only sets unloadFinished once the bow reads empty (:88-94), and on an MP
+        -- client the count does not reach zero until the server's sync lands. So the client
+        -- reaches the end of the clip with the arrow still nominally nocked, does nothing,
+        -- leaves isUnloading set, and the graph starts the clip over. That second pass is what
+        -- was being seen; it ends only because the sync has arrived by the time IT finishes.
+        --
+        -- Clearing the variable ends the ANIMATION at the point single-player already ends it.
+        -- The action itself still waits for the server, and the arrow is still returned
+        -- server-side -- the block below is untouched.
+        if event == 'unloadFinished' and isClient() then
+            self.character:clearVariable("isUnloading")
+        end
+        return
     end
 
     -- Guards against looping animation events arriving after the unload has finished. Vanilla
@@ -76,4 +98,21 @@ function RadArcheryUnnockAction:animEvent(event, parameter)
     end
 
     self.unloadFinished = false
+end
+
+-- Match the server's timers to the clip instead of vanilla's 500 / 2300 ms
+-- (ISUnloadBulletsFromFirearm.lua:37-41). 2300 against a 667 ms animation is the widest gap in
+-- the mod, and every millisecond of it was a window for the graph to replay the un-nock.
+--
+-- Faithful to vanilla serverStart apart from the two durations. Order matters and is not
+-- arbitrary: the arrow has to be back in the inventory before unloadFinished is emulated, or
+-- the count guard at :89 refuses to complete and the action waits for the next repeat.
+function RadArcheryUnnockAction:serverStart()
+    self:initVars()
+    emulateAnimEvent(self.netAction,
+        ISReloadWeaponAction.getReloadTime(self.character, RadArchery.UnnockReturnMs),
+        "playReloadSound", nil)
+    emulateAnimEvent(self.netAction,
+        ISReloadWeaponAction.getReloadTime(self.character, RadArchery.BowActionEndMs),
+        "unloadFinished", nil)
 end

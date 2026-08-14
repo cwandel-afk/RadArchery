@@ -87,3 +87,60 @@ function RadArcheryNockAction:start()
         self:setAnimVariable("WeaponReloadType", anim)
     end
 end
+
+-- STOP THE NOCK ANIMATION PLAYING TWICE ON A SERVER.
+--
+-- Vanilla puts its ENTIRE loadFinished branch behind `if not isClient()` (:199), because on a
+-- server the ammo is the server's business. The side effect is that an MP client reaches the end
+-- of the nock clip and does nothing at all: isLoading is never cleared and the action is not
+-- completed. Single-player clears isLoading inside loadAmmo (:248) at that exact moment, which
+-- is why this never reproduced locally -- the same shape of blind spot as the AmmoType bug in
+-- the header above.
+--
+-- What the graph does with those leftovers, all verified against projectzomboid.jar:
+--   1. LoadBow.xml sets m_EarlyTransitionOut, so LiveAnimNode.addMainTrack arms
+--      triggerOnNonLoopedAnimFadeOutEvent (:351-359) and the clip's End event fires one
+--      blend-out early (AnimationTrack.java:425-431).
+--   2. Delivering it flips that node's transitioningOut flag (LiveAnimNode.java:531-538,
+--      enabled by default -- Animation.java:12).
+--   3. AnimLayer.findLiveNode refuses to reuse a transitioningOut node (:889-905), so
+--      getOrCreateLiveNode allocates a fresh one and startLiveNodeTracks replays the clip from
+--      zero (:875-887) -- because LoadBow's conditions ALL still pass, isLoading among them.
+--   4. The replay runs until the server finally completes the action, which is why the fix is
+--      not just RadArchery.BowActionEndMs: shortening the server timer alone leaves a 200 ms
+--      stub of a second nock. This is the half that actually stops it.
+--
+-- RadArcheryUnnockAction:animEvent is the same fix on the same clip, keyed on isUnloading.
+--
+-- Clearing isLoading breaks condition 3 -- the node cannot be re-entered, so there is no second
+-- clip. Ammo is deliberately NOT touched: the server still owns the insert, and the action still
+-- ends when the server completes the netAction. This only ends the ANIMATION, on the client,
+-- at the same instant single-player already ends it.
+function RadArcheryNockAction:animEvent(event, parameter)
+    ISReloadWeaponAction.animEvent(self, event, parameter)
+    if event == 'loadFinished' and isClient() then
+        self.character:clearVariable("isLoading")
+    end
+end
+
+-- Complete the nock when the clip ends instead of at vanilla's hardcoded 1000 ms (:180), which
+-- is 1.5x the length of Bob_RadReload_Bow. Without this the nock is right but late: the arrow
+-- appears roughly 200 ms after the character has finished reaching for it.
+--
+-- Faithful to vanilla serverStart (:163-182) apart from the duration. The ejectSpentRounds and
+-- `not self.bullets -> forceComplete` guard are what make an MP nock terminate at all when the
+-- chosen arrow cannot be found server-side; dropping either would hang the action. The
+-- WeaponReloadType branch chain is not reproduced because every bow declares handgun and so
+-- always took the else.
+function RadArcheryNockAction:serverStart()
+    self:initVars()
+    if isServer() then
+        self:ejectSpentRounds()
+        if not self.bullets then
+            self.netAction:forceComplete()
+        end
+    end
+    emulateAnimEvent(self.netAction,
+        ISReloadWeaponAction.getReloadTime(self.character, RadArchery.BowActionEndMs),
+        "loadFinished", nil)
+end

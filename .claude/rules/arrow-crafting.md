@@ -1,0 +1,58 @@
+---
+paths:
+  - "42/media/scripts/crafting/**/*.txt"
+  - "42/media/lua/shared/Translate/**/Recipes.json"
+---
+
+# Arrow and bow crafting
+
+**Arrow crafting is an upgrade chain, rebuilt 2026-08-11** in response to near-unanimous v1.0
+feedback that twigs are not a plausible arrow shaft. **Twigs are no longer an arrow source at
+all — do not add them back.** Design: `planning/2026-08-11-arrow-crafting-design.md`.
+
+```
+Plank/LargeBranch -> 4 \
+TreeBranch2       -> 3  >- CarvedArrow -+feather/card-> FineCarvedArrow -+head+cordage-> Stone/Bone/TippedCarved
+UnusableWood      -> 1 /
+```
+
+The **yield table lives only in the four base recipes**; flattening the chain into a
+(wood × tier) matrix would restate it sixteen times with nothing to cross-check it. The
+upgrade recipes are **1:1**, which makes the extras scale with the wood automatically and
+never strands an odd shaft. Base recipes carry **no `SkillRequired` at all**; everything above
+is `Carving:1`, because what gates a stone-tipped arrow is finding flint, not grinding.
+
+Non-obvious item ids: `Base.TreeBranch2` is "Tree Branch", `Base.UnusableWood` is "Scrap
+Wood", `Base.SharpedStone` is "Sharp Flint Flake" (there is no "flint stake").
+
+## Recipe grammar traps
+
+- **`item N` on a DRAINABLE input consumes N USES, NOT N ITEMS.** `Base.Twine` and
+  `Base.DentalFloss` are `base:drainable` with `UseDelta = 0.2`, so a roll holds five uses;
+  `CraftRecipeManager.java:765-772` reads `input.getAmount()` straight into
+  `setCurrentUses(getCurrentUses() - useAmount)`. Hence `item 1` of cordage = one fifth of a
+  roll, and one roll hafts five heads. The carved bows' `item 2 [Base.Twine]` is likewise two
+  fifths of a roll, not two rolls.
+- **An input row is either `tags[...]` or an item list `[Base.A;Base.B]`, never both** — no
+  vanilla recipe mixes the forms. That is why fletching lists the two feathers and two credit
+  cards explicitly instead of using `tags[base:feather]`, which the cards do not carry. Cost:
+  other mods' feathers will not satisfy it.
+- **The head recipes take no knife on purpose.** `Base.SharpedStone` carries the tag
+  `base:sharpknife`, so a `tags[base:sharpknife] mode:keep` row could plausibly be satisfied
+  by the same flake the recipe destroys as the head.
+
+## Recipe display names
+
+**`Recipes.json` is load-bearing for the crafting menu.** `CraftRecipe.Load` resolves a recipe's
+display name via `Translator.getRecipeName` at parse time (`CraftRecipe.java:363`), which
+returns the raw key on a miss (`Translator.java:560-571`). The mod shipped without the file
+until 2026-08-06, so every recipe read as its raw key in-game (`CarveCrudeBow` rather than
+"Carve Crude Bow"). **Add a key for every new recipe.**
+
+## Bow condition
+
+**No carve recipe uses `RecipeCodeOnCreate.minorCondition`.** Its `max(ConditionMax *
+(condPerc/100), ConditionMax/2)` floor (`RecipeCodeOnCreate.java:1061-1064`) dominates at low
+skill and silently capped a level-1 Crude Carved Bow at 2/3 condition and a level-4 Carved Bow
+at 3-4/5, both well under the shot counts this line is designed around. Do not add it back for
+"vanilla flavour" — durability is the carved line's whole identity.

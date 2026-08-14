@@ -11,7 +11,13 @@
 >   from here — they do **not** exist inside RadArchery.
 > - `examplemod/` was deliberately not copied into this repo.
 >
-> For RadArchery itself, `RadArchery/CLAUDE.md` is the authoritative guide.
+> For RadArchery itself, `CLAUDE.md` plus `.claude/rules/` are the authoritative guide.
+>
+> Moved here from `.claude/CLAUDE.md` on 2026-08-13. It lived there as a second project-instructions
+> file, so Claude Code loaded all 18KB of it into **every** session — while the original it was
+> copied from (`../.claude/CLAUDE.md`, i.e. `Zomboid/mods/.claude/CLAUDE.md`) still exists and is
+> still picked up by the ancestor-directory walk. It was duplicate context describing a different
+> mod. Under `docs/` it is read on demand instead.
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 

@@ -1,0 +1,84 @@
+---
+paths:
+  - "42/media/lua/client/RadArcheryAiming.lua"
+  - "42/media/scripts/bows/**/*.txt"
+  - "tools/archery-skill-audit.py"
+---
+
+# Archery skill — half (2), the per-weapon Aiming replacement
+
+`lua/client/RadArcheryAiming.lua` zeroes the bow's four `AimingPerk*` fields and folds an
+Archery-scaled bonus into `HitChance` / `CriticalChance` / `MaxRange` instead. Half (1) is
+`archery-skill-xp.md`.
+
+Only those three Aiming effects route through per-weapon fields (`CombatManager.java:2652`,
+`IsoPlayer.java:3854`, `HandWeapon.java:966`); recoil, sway, sight range and the wind penalty read
+Aiming off the **character** and cannot be reached from Lua, so a rifle-trained character still
+holds a bow marginally steadier — accepted, not a bug.
+
+## The `MaxRange` fold leaks into target ACQUISITION — deliberately
+
+**A user-approved divergence from vanilla, not a bug to "fix" later.** Vanilla's
+`AimingPerkRangeModifier` only ever enters play through the owner-aware
+`HandWeapon.getMaxRange(owner)` overload used when actually firing (`CombatManager.java:3584`);
+the candidate-target list `CombatManager` rebuilds every tick instead multiplies the raw, no-arg
+`weapon.getMaxRange()` by `weapon.getRangeMod(owner)` (`CombatManager.java:1404`), and
+`getRangeMod` (`HandWeapon.java:516-529`) returns `1.0` for anything but a high-level
+Blunt/Axe/Spear melee weapon — always `1.0` for a bow. Because we fold the Archery bonus into the
+base `MaxRange` field itself instead of leaving it in `AimingPerkRangeModifier`, that raw
+`getMaxRange()` sees the scaled value too, so Archery extends how far a bow can *acquire* targets,
+not just how far it can fire once aiming. **Do not route the range bonus back through
+`AimingPerkRangeModifier` to "match vanilla"** — the buff is intentional and has been reviewed.
+
+## Aiming effects that still apply to bows
+
+Unreachable from Lua for the same reason as above:
+
+- `muscleStrainMod` still reduces arm strain from bow use (`HandWeapon.java:820`, consumed at
+  `IsoGameCharacter.java:16990` inside the `isAimedFirearm()` branch every bow sets true — there
+  is no per-weapon lever, the perk comes from `weaponCategories`).
+- `updateAimingDelay` reads Aiming twice, not once — the sway reduction already covered above plus
+  a second, distinct term earlier in the same function (`IsoGameCharacter.java:11784`) that scales
+  the recoil-delay threshold aiming has to clear before the delay starts counting down.
+- Animals shot with a bow bleed out faster (`IsoAnimal.java:1166`).
+- A PvP ranged critical-hit term (`CombatManager.java:3312`).
+
+`AimingPerkMinAngleModifier` is zeroed but is cosmetic either way: only
+`IsoGameCharacter.java:8643-8644` reads it, to draw the aim outline, while real target selection
+uses raw `getMinAngle()` (`CombatManager.java:1407`).
+
+## Hit chance caps at 95
+
+`CombatManager.java:2651` clamps `min(getHitChance(), 95)` *before* adding the perk modifier, so a
+base-folded bonus saturates where vanilla's would not; CompoundBowRed reaches it at Archery 9 and
+CompoundBowHeavyRed reaches it at Archery 8. `getHitChance()` still reads the raw `105`
+(`HandWeapon.java:1543`) for a maxed CompoundBowHeavyRed, which is expected, not a bug to fix.
+
+## Interaction with the nocked arrow, checked
+
+When `RadArcheryNockedArrow.lua` puts the display arrow in the off-hand, that also fires
+`OnEquipSecondary`, so this handler runs `scaleBow` on the arrow item too — but
+`RadArchery.BowArcheryScaling[item:getType()]` is nil for `NockedArrow{Wooden,Hunting}`, so it
+returns before touching any field, and `onPlayerUpdate` only ever reads `getPrimaryHandItem()`,
+never the off-hand. `RadArcheryAiming.lua` and `RadArcheryBow.lua` write disjoint weapon fields
+(accuracy vs. damage/ammo), which is why both can tick every frame on the same bow instance
+without interfering.
+
+## Audit
+
+`python tools/archery-skill-audit.py` fails on any drift between `RadArchery.BowArcheryScaling`
+and the bow scripts' `HitChance` / `CriticalChance` / `MaxRange` / `AimingPerk*` fields. It also
+checks `perks.txt` parses with all ten XP levels and `parent = Firearm`, `sandbox-options.txt`
+declares `MultiplierConfig.Archery` with `page = Character`, `IG_UI.json` has both
+`IGUI_perks_Archery` (the skill's name in the panel) and `IGUI_perks_Archery_Description` (its
+hover tooltip — `ISSkillProgressBar.lua:78` appends it with `getText`, so a missing key prints the
+raw key; the optional per-level `..._Description1`..`10` lines use `getTextOrNull` and may be
+absent), and `Sandbox.json` has `Sandbox_Archery`. **Every one of those failures is silent at
+runtime.** It also fails if `RadArcheryXP.lua` registers on `OnWeaponHitCharacter`, fails to
+register on `OnHitZombie`, or calls the ambiguous static `IsoPlayer.isLocalPlayer(x)`; and it
+checks each arrow's recovery sandbox option — presence, `type = integer`, all three of
+min/max/default, `page = RadArchery`, both translation keys, and that the option default matches
+the registry's `recoverChance`.
+
+Note `perks.txt`, `sandbox-options.txt` and the translation JSONs load at startup only —
+`/reloadlua` does not re-read them.

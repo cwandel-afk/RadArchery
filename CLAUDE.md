@@ -82,6 +82,7 @@ Topic rules live in `.claude/rules/` and load when you touch the matching files:
 | `nocked-arrow-display.md` | the off-hand display arrow |
 | `arrow-recovery.md` | lodging arrows in zombies, sandbox recovery chances |
 | `bow-back-attachment.md` | `AttachmentType = Rifle` and back-slot fit |
+| `muzzle-attachment.md` | the `muzzle` block — it controls hit registration, not visuals |
 | `bow-color-variants.md` | adding a compound color |
 | `models-and-icons.md` | model blocks, and why icons must be exactly 32×32 |
 | `animation-nodes.md` | node naming and how selection *actually* ranks |

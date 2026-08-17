@@ -79,10 +79,27 @@ module Base
             rotate = 0.0000 -0.0000 90.0000,
         }
 
+        /* MUZZLE = HIT REGISTRATION, not decoration. Do not zero it, and do not tune it in
+           the in-game attachment editor -- AttachmentEditorState.writeScript rewrites this
+           whole model block and DELETES every comment inside it.
+
+           `rotate` aims the ballistics ray. 180 0 0 selects bone-local -Z, which is the bore
+           on our custom aim animation. Get it wrong and CombatManager silently culls the
+           zombies you are aiming at (removeUnhittableBallisticsTargets requires
+           dotProduct > 0 against this direction, with no reticle fallback), which is what
+           made arrows appear to fire backward on MP servers.
+
+           This block is IDENTICAL on all 19 bows, and that is correct, not lazy: both fields
+           live in the bone-local frame of the shared Bip01_Prop1 bone -- NOT in mesh space,
+           and unaffected by the model's `scale` -- so they do not vary per mesh even though
+           the five bows use five different meshes.
+
+           Full derivation, including why every vanilla long-gun value aims 90 degrees off
+           here: .claude/rules/muzzle-attachment.md */
         attachment muzzle
         {
-            offset = -0.0263 0.0507 0.3505,
-            rotate = 0.0000 0.0000 0.0000,
+            offset = 0.0005 -0.0000 -0.0008,
+            rotate = 180.0000 0.0000 0.0000,
         }
 
         attachment Bip01_Prop1

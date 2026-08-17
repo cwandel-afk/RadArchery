@@ -42,7 +42,19 @@ docs/archive/      # archived reference, not loaded automatically
 | `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod |
 | `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance` |
 | `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` |
+| `python tools/parity-audit.py` | this mod has not drifted from its MP test twin (see below) |
 | `powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1` | stages the Workshop upload — run before every upload |
+
+**Risky bow, model-attachment and animation changes are developed in the sibling mod
+`RadArcheryMPTest`, tested on a real MP server, and only then ported here** — those bugs only
+reproduce with a server and a full restart, since scripts parse at startup only. **Run
+`python tools/parity-audit.py` before starting a fix, not just after.** The failure mode is
+silent: the two trees drift and the next fix gets developed against a stale baseline. That has
+already happened once — the muzzle fix was ported here for all 19 bows while the twin kept the
+broken offsets on 18 of them, so any bow but `CompoundBowBlack` would have been "MP tested" with
+its hits still culled. The audit's `ALLOW` table is the list of files that are *supposed* to
+differ (mod identity, the Workshop listing and upload script, local Claude settings); everything
+else differing is a missed port.
 
 **`/reloadlua` takes a filename; a bare `/reloadlua` is a silent no-op.** Use
 `/reloadlua "RadArcheryBow.lua"`; `/reloadalllua` re-runs everything. **Neither reloads scripts,

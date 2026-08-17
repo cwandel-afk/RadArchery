@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Has RadArchery drifted from its MP test twin?
+
+Bow, model-attachment and animation fixes are developed in the sibling mod
+RadArcheryMPTest, tested on a real MP server, and only then ported here. That
+workflow has exactly one failure mode, and it is silent: the two trees drift, and
+the NEXT bug fix gets developed against a stale baseline. It has already
+happened. The muzzle-attachment fix was ported here for all 19 bows while
+RadArcheryMPTest kept the broken offsets on 18 of them, so any bow other than
+CompoundBowBlack would have been "tested" in MP with hits still being culled.
+
+This walks both trees and fails on any file that differs, is missing from one
+side, or is new on one side -- unless it is in ALLOW below, which is the explicit
+list of files that are SUPPOSED to diverge and why.
+
+Runs identically from either repo: it works out which twin it is sitting in and
+compares against the other. If the sibling is not checked out, it skips cleanly
+rather than failing, so a fresh clone of one mod alone is not a broken build.
+
+Usage:  python tools/parity-audit.py
+Exit 1 if the two trees have drifted outside the allowlist.
+"""
+import sys
+from pathlib import Path
+
+MOD = Path(__file__).resolve().parent.parent
+
+# The pair. Either may be the one we are running from.
+TWINS = ('RadArchery', 'RadArcheryMPTest')
+
+# Files that are MEANT to differ, with the reason. Anything not listed here is
+# drift and fails the audit. Keep the reasons: the whole point of this table is
+# that a future reader can tell "deliberately divergent" from "someone forgot to
+# port it", which is not recoverable from the diff itself.
+ALLOW = {
+    'mod.info':
+        "mod identity. The test build is name/id RadArcheryMPTest with its own "
+        "modversion and a PRIVATE TEST BUILD description warning not to run it "
+        "alongside RadArchery -- both define the same Base.* item IDs.",
+    '42/mod.info':
+        "same identity block for the build 42 folder.",
+    'workshop.txt':
+        "the Steam listing body. sync-workshop.ps1 copies it byte for byte to "
+        "the Workshop folder root, so the two mods must describe themselves "
+        "differently or the test build would advertise itself as the real one.",
+    'tools/sync-workshop.ps1':
+        "uploads to a DIFFERENT workshop item id. Porting this file between the "
+        "twins would publish one mod over the other.",
+    '.claude/settings.local.json':
+        "per-machine Claude Code permissions, not mod content.",
+}
+
+# Never compared: version control internals and build noise.
+SKIP_DIRS = {'.git', '__pycache__', '.vscode', 'node_modules'}
+SKIP_SUFFIX = {'.pyc', '.pyo'}
+
+
+def sibling():
+    """The other twin's path, or None if it is not checked out beside us."""
+    for name in TWINS:
+        if name != MOD.name:
+            p = MOD.parent / name
+            if p.is_dir():
+                return p
+    # MOD.name may be neither (a renamed clone); fall back to whichever exists.
+    for name in TWINS:
+        p = MOD.parent / name
+        if p.is_dir() and p != MOD:
+            return p
+    return None
+
+
+def walk(root):
+    """Relative posix paths of every comparable file under root."""
+    out = set()
+    for p in root.rglob('*'):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(root)
+        if any(part in SKIP_DIRS for part in rel.parts):
+            continue
+        if p.suffix.lower() in SKIP_SUFFIX:
+            continue
+        out.add(rel.as_posix())
+    return out
+
+
+def same(a, b):
+    """True if the two files match.
+
+    Text is compared with carriage returns stripped. Both repos are CRLF working
+    trees with core.autocrlf on, but a file written by a tool that emits LF would
+    otherwise read as drift on every single line while being byte-identical to
+    git. Binary is compared exactly -- CR stripping a model or a texture would
+    make genuinely different assets look equal.
+    """
+    da, db = a.read_bytes(), b.read_bytes()
+    if da == db:
+        return True
+    if b'\0' in da[:8192] or b'\0' in db[:8192]:
+        return False                      # binary: exact match or nothing
+    return da.replace(b'\r\n', b'\n') == db.replace(b'\r\n', b'\n')
+
+
+def main():
+    other = sibling()
+    if other is None:
+        print("SKIP: no sibling twin checked out beside %s" % MOD)
+        return 0
+
+    print("comparing %s  <->  %s" % (MOD.name, other.name))
+
+    mine, theirs = walk(MOD), walk(other)
+    problems, allowed = [], []
+
+    for rel in sorted(mine | theirs):
+        in_a, in_b = rel in mine, rel in theirs
+        if rel in ALLOW:
+            allowed.append(rel)
+            continue
+        if in_a and not in_b:
+            problems.append(("ONLY IN %s" % MOD.name, rel,
+                             "never ported to %s" % other.name))
+        elif in_b and not in_a:
+            problems.append(("ONLY IN %s" % other.name, rel,
+                             "never ported to %s" % MOD.name))
+        elif not same(MOD / rel, other / rel):
+            problems.append(("DIFFERS", rel, "content drift"))
+
+    print("\n=== intentionally divergent (%d) ===" % len(allowed))
+    for rel in allowed:
+        print("  %-32s %s" % (rel, ALLOW[rel]))
+
+    missing_allow = [r for r in ALLOW if r not in mine and r not in theirs]
+    if missing_allow:
+        print("\n=== stale allowlist entries (%d) ===" % len(missing_allow))
+        for rel in missing_allow:
+            print("  %s no longer exists in either twin -- drop it from ALLOW" % rel)
+
+    print("\n=== DRIFT (%d) ===" % len(problems))
+    for kind, rel, why in problems:
+        print("  %-22s %-52s %s" % (kind, rel, why))
+    if not problems:
+        print("  (none -- the twins are aligned)")
+    else:
+        print("\nPort the file, or add it to ALLOW in this script with the reason "
+              "it is supposed to differ.")
+    return 1 if problems else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

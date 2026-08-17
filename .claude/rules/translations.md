@@ -8,8 +8,9 @@ paths:
 
 `42/media/lua/shared/Translate/<LANG>/<Category>.json`, five categories: `IG_UI`, `ItemName`,
 `Recipes`, `Sandbox`, `Tooltip`. **EN is the reference and every other language is checked
-against it** — 68 keys as of 2026-08-13. Shipping: **EN**, plus **PTBR** and **IT**, both
-community-contributed (scaffolded 2026-08-13). Run `python tools/translation-audit.py` after
+against it** — 66 keys plus one `HEADER_` marker per category, as of 2026-08-17. Shipping:
+**EN**, plus **PTBR** and **IT** (scaffolded 2026-08-13, still empty in `IG_UI`) and **CN**
+(community-contributed 2026-08-17, complete). Run `python tools/translation-audit.py` after
 touching any of them.
 
 The loader is `Translator.tryFillMapFromFile`, verified against the shipped jar
@@ -42,8 +43,13 @@ The loader is `Translator.tryFillMapFromFile`, verified against the shipped jar
   begin with '{'". Both are the first things `translation-audit.py` checks.
 - **The marker key encodes the language**: `HEADER_<Category>_<LANG>_RadArchery`. Copying an EN
   file and forgetting to change it is caught by the audit.
-- **Avoid `%<digit>` in any value.** Translator rewrites `%1` to `%1$s` for any string matching
-  `.*%\d+.*`, so a translator writing "50%1" gets mangled output. No current string has one.
+- **A translation must carry exactly the `%<digit>` placeholders its EN string has — no more,
+  no fewer.** Translator rewrites `%1` to `%1$s` for any value matching `.*%\d+.*` and then
+  feeds it the `getText` arguments. Three EN keys use that deliberately —
+  `IGUI_RadArchery_Nock`, `_Unnock`, `_NockInBow` take the arrow or bow name — so a translation
+  that drops the `%1` silently loses that name, and one that invents a `%1` (a translator
+  writing "50%1") gets mangled output. The audit compares the two sets per key and fails either
+  way; an empty value is exempt, since it falls back to English whole.
 - **Nothing else needs changing to add a language** — no `mod.info` field, and no
   `language.txt` (that file registers a *new* language with `Languages`; PTBR and IT are already
   registered by vanilla). `tools/sync-workshop.ps1` needs no edit either: `42/` is a junction, so
@@ -58,7 +64,8 @@ Translation files load at **startup only** — `/reloadlua` does not re-read the
 
 `python tools/translation-audit.py` checks every non-EN language folder against EN: folder name
 valid, category filenames known, UTF-8 with no BOM, parses as a JSON object of strings, marker key
-names the right language, and no key EN lacks. Untranslated and absent keys are reported as notes,
+names the right language, no key EN lacks, and the same `%<digit>` placeholders EN has on every
+key it translates. Untranslated and absent keys are reported as notes,
 not failures — they fall back to English by design. Every defect it catches is either silent
 in-game or takes down translation loading for the whole game at startup. It carries its own
 negative tests.

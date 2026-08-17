@@ -1,0 +1,14 @@
+{
+    "HEADER_Recipes_CN_RadArchery": "RadArchery",
+    "CarveCrudeBow": "雕刻简易木弓",
+    "CarveBow": "雕刻木弓",
+    "CarveFineBow": "雕刻精制木弓",
+    "CarveArrowsPlank": "使用木板雕刻箭矢",
+    "CarveArrowsLargeBranch": "使用大树枝雕刻箭矢",
+    "CarveArrowsTreeBranch": "使用树枝雕刻箭矢",
+    "CarveArrowsScrapWood": "使用废木料雕刻一支箭矢",
+    "FletchArrow": "为箭矢加装箭羽",
+    "TipArrowStone": "安装石制箭镞",
+    "TipArrowBone": "安装骨制箭镞",
+    "TipArrowMetal": "安装废金属箭镞"
+}

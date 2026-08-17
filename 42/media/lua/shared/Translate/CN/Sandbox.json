@@ -1,0 +1,18 @@
+{
+    "HEADER_Sandbox_CN_RadArchery": "RadArchery",
+    "Sandbox_Archery": "弓术倍率",
+    "Sandbox_Archery_tooltip": "使用弓命中目标时获得的弓术经验倍率。",
+    "Sandbox_RadArchery": "RadArchery",
+    "Sandbox_CarvedArrowRecovery": "雕刻箭矢回收概率",
+    "Sandbox_CarvedArrowRecovery_tooltip": "雕刻箭矢命中僵尸后留在尸体内，并可通过搜刮尸体取回的概率。",
+    "Sandbox_FineCarvedArrowRecovery": "精制雕刻箭矢回收概率",
+    "Sandbox_FineCarvedArrowRecovery_tooltip": "精制雕刻箭矢命中僵尸后留在尸体内，并可通过搜刮尸体取回的概率。",
+    "Sandbox_StoneTippedArrowRecovery": "石镞箭矢回收概率",
+    "Sandbox_StoneTippedArrowRecovery_tooltip": "石镞箭矢命中僵尸后留在尸体内，并可通过搜刮尸体取回的概率。",
+    "Sandbox_BoneTippedArrowRecovery": "骨镞箭矢回收概率",
+    "Sandbox_BoneTippedArrowRecovery_tooltip": "骨镞箭矢命中僵尸后留在尸体内，并可通过搜刮尸体取回的概率。",
+    "Sandbox_TippedCarvedArrowRecovery": "金属箭镞雕刻箭矢回收概率",
+    "Sandbox_TippedCarvedArrowRecovery_tooltip": "金属箭镞雕刻箭矢命中僵尸后留在尸体内，并可通过搜刮尸体取回的概率。",
+    "Sandbox_HuntingArrowRecovery": "碳素狩猎箭回收概率",
+    "Sandbox_HuntingArrowRecovery_tooltip": "碳素狩猎箭命中僵尸后留在尸体内，并可通过搜刮尸体取回的概率。"
+}

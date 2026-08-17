@@ -1,0 +1,8 @@
+{
+    "HEADER_IG_UI_CN_RadArchery": "RadArchery",
+    "IGUI_perks_Archery": "弓术",
+    "IGUI_perks_Archery_Description": "提升使用弓与弩命中目标的概率，造成额外伤害，并扩大有效射程。",
+    "IGUI_RadArchery_Nock": "搭箭：%1",
+    "IGUI_RadArchery_Unnock": "取下%1",
+    "IGUI_RadArchery_NockInBow": "搭在%1上"
+}

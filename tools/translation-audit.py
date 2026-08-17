@@ -74,8 +74,10 @@ VANILLA_TRANSLATE = Path(
 UTF8_BOM = b"\xef\xbb\xbf"
 
 # Translator applies a printf-style rewrite to any value matching this, turning %1 into
-# %1$s. Harmless for this mod's strings, which use no placeholders -- but a translator
-# writing something like "50%1 chance" would trip it and get mangled output.
+# %1$s and then feeding it the getText() arguments. Three EN strings use that on purpose
+# (the nock/un-nock menu entries take the arrow or bow name), so the rule is not "no
+# placeholders" but "the same placeholders EN has": a translator writing "50%1 chance"
+# gets mangled output, and one who drops the %1 silently loses the item name.
 FORMAT_PLACEHOLDER = re.compile(r"%\d")
 
 
@@ -224,11 +226,22 @@ def audit(translate_dir, vanilla_dir=VANILLA_TRANSLATE):
                     lang, category, len(untranslated)))
 
             for key in sorted(actual & expected):
-                if FORMAT_PLACEHOLDER.search(data[key]):
+                if not data[key].strip():
+                    continue
+                mine = set(FORMAT_PLACEHOLDER.findall(data[key]))
+                theirs = set(FORMAT_PLACEHOLDER.findall(reference[category][key]))
+                for extra in sorted(mine - theirs):
                     defects.append(
-                        "{}/{}.json: key {!r} contains a %<digit> sequence, which "
-                        "Translator rewrites as a printf placeholder (%1 -> %1$s) and "
-                        "mangles. Reword it.".format(lang, category, key))
+                        "{}/{}.json: key {!r} contains {!r}, which {} does not have. "
+                        "Translator rewrites a %<digit> sequence as a printf placeholder "
+                        "({} -> {}$s) and mangles the output. Reword it.".format(
+                            lang, category, key, extra, REFERENCE_LANG, extra, extra))
+                for lost in sorted(theirs - mine):
+                    defects.append(
+                        "{}/{}.json: key {!r} drops the {!r} placeholder {} has. The "
+                        "getText() argument it names -- an item or weapon name -- just "
+                        "vanishes from the string, with no error.".format(
+                            lang, category, key, lost, REFERENCE_LANG))
 
     return defects, notes
 
@@ -254,10 +267,14 @@ def negative_tests():
         _write(en / "ItemName.json", {
             "HEADER_ItemName_EN_RadArchery": "RadArchery",
             "ItemName_Base.CarvedArrow": "Carved Arrow",
+            # Stands in for the nock strings: EN carries a placeholder here on purpose,
+            # so the good fixture keeps it and the audit must not flag it.
+            "ItemName_Base.Placeheld": "Nock %1",
         })
         good = {
             "HEADER_ItemName_IT_RadArchery": "RadArchery",
             "ItemName_Base.CarvedArrow": "Freccia Intagliata",
+            "ItemName_Base.Placeheld": "Incocca %1",
         }
         target = it / "ItemName.json"
         _write(target, good)
@@ -298,8 +315,10 @@ def negative_tests():
              lambda: _write(target, {**good, "ItemName_Base.CarvedArow": "Freccia"})),
             ("category filename EN does not have",
              lambda: _write(it / "Tooltips.json", good)),
-            ("%<digit> placeholder in a value",
+            ("%<digit> placeholder EN does not have",
              lambda: _write(target, {**good, "ItemName_Base.CarvedArrow": "50%1"})),
+            ("placeholder EN has dropped from the translation",
+             lambda: _write(target, {**good, "ItemName_Base.Placeheld": "Incocca"})),
             ("language folder name the game has no entry for", rename_lang_dir),
         ]
         for label, break_it in cases:

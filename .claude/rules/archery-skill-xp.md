@@ -30,6 +30,37 @@ produces a phantom Aiming level-up on every bow hit near a threshold.
 **The wrapper no longer awards anything** — it only suppresses vanilla's Aiming award for bows and
 keeps the favourite-weapon counter.
 
+### The favourite-weapon counter is stale-until-relog in MP, and that is vanilla's behaviour
+
+Traced 2026-08-17. **Do not "fix" this and do not call `transmitModData()` from the XP path.**
+`updateFavouriteWeapon` is byte-for-byte faithful to `XpUpdate.lua:60-68` — same key, same table,
+same host — so a bow is exactly as able to become the favourite weapon as a shotgun is, and no
+less. The whole chain:
+
+- **Written on the server.** In MP `OnWeaponHitXp` fires only from `WeaponHit.process`
+  (`WeaponHit.java:99-101`), so the write lands in the *server's* `IsoPlayer` modData.
+- **Read on the client.** `ISCharacterScreen.loadFavouriteWeapon` (`:650-661`) scans
+  `self.char:getModData()` for `^Fav:(.+)`.
+- **Nothing syncs player modData live.** It moves only on an explicit `transmitModData()`
+  (`IsoObject.java:5020-5030`), which no XP code calls; `syncXp` / `syncStats` / `syncHealth`
+  (`NetworkPlayerManager:30-41`) carry none of it.
+- **It does persist, and it does arrive — at the next login.** The server periodically saves its
+  own copy (`NetworkPlayerManager:27-28` → `ServerPlayerDB.NetworkCharacterData` → `player.save`
+  at `:354`), and `IsoMovingObject.save:698-700` writes the modData table — the field is named
+  `table`, not `modData`, which is why grepping for the latter suggests it is never persisted.
+  On login `LoadPlayerProfilePacket.processServer` hands the client those exact bytes
+  (`rs.getBytes(5)` → `networkProfile.character[i]`) and the client builds its player from them.
+- **A client-side `transmitModData()` destroys it.** `ObjectModDataPacket.parse` calls
+  `getModData().load(...)`, which `wipe()`s before reading (`PZNetKahluaTableImpl:510-521`) — a
+  whole-table replace, not a merge. Vanilla pushes from the client in `ISHotbar.lua:676`,
+  `ISWidgetTitleHeader.lua:519` and `IsoPlayer.setUnwanted` (`:8826-8830`), so touching the hotbar
+  replaces the server's table with the client's and takes every `Fav:` counter with it.
+
+Calling `transmitModData()` from our hook would push the server's table down on **every arrow that
+connects** — a packet per hit, and a `wipe()` of the client's player modData each time, taking
+hotbar state, favourite recipes and unwanted-item flags with it. The counter is cosmetic; that
+trade is not worth making, least of all for a key vanilla treats the same way.
+
 **The award lives on `OnHitZombie`** (`installHitHook`), and the split from the `OnWeaponHitXp`
 wrapper is deliberate: `OnWeaponHitXp` does **not** fire for every arrow that damages a zombie. On
 a failed hit-chance roll, `FirearmUseDamageChance` at its default of 2

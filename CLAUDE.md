@@ -42,6 +42,7 @@ docs/archive/      # archived reference, not loaded automatically
 | `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod |
 | `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance` |
 | `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` |
+| `luajit tools/xp-award-test.lua` | the Archery award in all three deployments (SP / MP client / MP server) |
 | `python tools/parity-audit.py` | this mod has not drifted from its MP test twin (see below) |
 | `powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1` | stages the Workshop upload — run before every upload |
 

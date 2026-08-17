@@ -51,6 +51,47 @@ is now the second time it has cost this project a release. Use the arity-0 **ins
 `isLocalPlayer()` (`:6538`), which is not declared on `IsoGameCharacter` at all, so a non-player
 wielder falls out on a nil check rather than a dispatch.
 
+## Multiplayer: the award runs on the SERVER, and `isLocalPlayer()` cannot gate it
+
+**Fixed 2026-08-17. Before that, multiplayer awarded no Archery XP at all** — the award ran only
+where it could do nothing, and was skipped where it would have worked. Two engine facts:
+
+- **`addXp` is a silent no-op on an MP client.** Its whole body dispatches under
+  `GameServer.server` or under `!GameClient.client`, and nothing else
+  (`LuaManager.java:9893-9899`). With `GameClient.client` true it falls off the end. No
+  exception, nothing in `console.txt`.
+- **`IsoPlayer.isLocalPlayer()` opens with `if (GameServer.server) return false;`**
+  (`:6538-6540`). On a dedicated server it is false for every player — there is no local player
+  there to be.
+
+So the guard must be `awardRunsHere()` (`not isClient()` — literally "`addXp` will dispatch",
+since `isClient`/`isServer` return those exact two flags, `LuaManager.java:3921-3934`) plus
+`awardableWielder()` (presence of the arity-0 method as the *is-an-IsoPlayer* test, then
+`isServer() or wielder:isLocalPlayer()`). **Do not collapse these back to one
+`isLocalPlayer()` call.** On the server every `IsoPlayer` passes, NPCs included, which is safe:
+`GameServer.addXp` resolves `getConnectionFromPlayer` first and returns on null
+(`GameServer.java:1909-1921`).
+
+**MP XP is server-authoritative and vanilla works the same way.** `CombatManager`'s
+`OnWeaponHitXp` trigger is gated `!GameClient.client && !GameServer.server` (`:1109`) — SP only —
+and the MP trigger is a *different* one in `WeaponHit.process`, gated `GameServer.server`
+(`WeaponHit.java:99-101`). That means the `OnWeaponHitXp` wrapper half of this file was always
+correct in MP; only the `OnHitZombie` award was broken.
+
+**`OnHitZombie` does reach the server.** A ranged hit sends `PlayerHitZombie` exactly as a melee
+one does (`CombatManager.java:1139` → `GameClient.java:1278-1294`), and
+`PlayerHitZombiePacket.process()` → `hit.process(...)` → `target.Hit(...)` (`WeaponHit.java:99`)
+runs `IsoZombie.Hit` server-side with the real wielder. `isDoShove()` is trustworthy there too:
+`PlayerHit.preProcess()` runs `wielder.process()` (`:84-86`), applying the packet's shove flag via
+`setDoShove` (`network/fields/hit/Player.java:105`) before `process()`. The award reaches the
+client's skill panel through the ordinary `PlayerXp` packet, which serialises the whole xp map
+(`PlayerXpPacket.write` → `XP.save`) and so carries a custom perk with no help.
+
+`lua/server/` is **not** the reason this broke — `GameLoadingState.java:150` calls
+`LuaManager.LoadDirBase("server")` unconditionally, MP clients included, and `GameServer.java:1454`
+loads it on the server. The file runs in all three deployments; only its guards were wrong.
+`Perks.Archery` exists server-side too (`GameServer.java:1402-1403` runs `CustomPerks.init`).
+
 Removal is by stored reference (`RadArchery._xpWrapper` / `_xpDamageHook`), never a boolean guard,
 because reloading vanilla's `XpUpdate.lua` re-adds its listener — a guard that made us skip would
 leave both registered and double every gun's Aiming XP. (Reloading it takes
@@ -95,5 +136,12 @@ Custom perks also always train at 0.25× — the same rate Aiming trains at for 
 firearm profession.
 
 **Audit:** `python tools/archery-skill-audit.py` fails on `Events.OnWeaponHitCharacter.Add`, on a
-missing `Events.OnHitZombie.Add`, and on the ambiguous static `IsoPlayer.isLocalPlayer(x)`. Full
-coverage is in `archery-skill-aiming.md`.
+missing `Events.OnHitZombie.Add`, on the ambiguous static `IsoPlayer.isLocalPlayer(x)`, and on the
+loss of either `isClient()` or `isServer()` from the award path. Full coverage is in
+`archery-skill-aiming.md`.
+
+`luajit tools/xp-award-test.lua` drives the real `OnHitZombie` listener with `isClient()` /
+`isServer()` stubbed to each of the three deployments and asserts what lands: the rate, the
+guards, and — the point of the file — that the server awards while the MP client defers. Every
+assertion in its MP-server block failed before the 2026-08-17 fix and passes now. It also pins the
+`OnWeaponHitXp` wrapper's delegation and the favourite-weapon counter.

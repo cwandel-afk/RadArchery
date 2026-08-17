@@ -493,6 +493,34 @@ def check_xp_hook(defects):
                        "in this mod. Use the arity-0 instance method: "
                        "wielder.isLocalPlayer and wielder:isLocalPlayer().")
 
+    # The multiplayer half. Both of these shipped broken in v1.0 and were invisible in
+    # single player, where isClient() and isServer() are both false and the old
+    # isLocalPlayer()-only guard happened to be exactly right.
+    #
+    #   * addXp() dispatches only under GameServer.server, or under neither client nor
+    #     server (LuaManager.java:9893-9899). On a multiplayer CLIENT it returns having
+    #     done nothing -- no exception, nothing in console.txt.
+    #   * IsoPlayer.isLocalPlayer() returns false unconditionally when GameServer.server
+    #     (IsoPlayer.java:6538-6540), so on a dedicated server it can never pass.
+    #
+    # So an award guarded on isLocalPlayer() alone runs only where addXp is a no-op and is
+    # skipped where it works, and multiplayer earns no Archery XP at all. The award must
+    # consult both flags.
+    if "isClient()" not in text:
+        defects.append("RadArcheryXP.lua never calls isClient(). The award MUST NOT run on a "
+                       "multiplayer client: addXp() there falls off the end of its if/else "
+                       "and does nothing at all (LuaManager.java:9893-9899), so the award "
+                       "would be a silent no-op reporting success -- and a double count once "
+                       "the server awards too.")
+
+    if "isServer()" not in text:
+        defects.append("RadArcheryXP.lua never calls isServer(). Multiplayer XP is "
+                       "server-authoritative -- vanilla's own ranged award fires from "
+                       "WeaponHit.process gated on GameServer.server (WeaponHit.java:99-101) "
+                       "-- and IsoPlayer.isLocalPlayer() is hardcoded false on a server "
+                       "(IsoPlayer.java:6538-6540). Without an isServer() branch the wielder "
+                       "guard rejects every player and no MP hit ever awards.")
+
     if "RadArchery._xpHitHook" not in text:
         defects.append("RadArcheryXP.lua does not store its listener as "
                        "RadArchery._xpHitHook. Removal must be by stored reference, never a "

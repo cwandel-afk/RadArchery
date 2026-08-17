@@ -71,6 +71,56 @@ end
 -- applied further down the same function and is the intended player-facing tuning knob.
 local ARCHERY_XP_PER_HIT = 0.8
 
+-- WHERE THE AWARD IS ALLOWED TO RUN, and it is not "wherever the hook fires".
+--
+-- The global addXp() is a SILENT NO-OP on a multiplayer client. Its whole body is
+--
+--     if (player.isExistInTheWorld()) {
+--         if (GameServer.server)      { GameServer.addXp(player, perk, amount); }
+--         else if (!GameClient.client){ player.getXp().AddXP(perk, amount); }
+--     }
+--
+-- (LuaManager.java:9893-9899) -- with GameClient.client true it falls off the end having done
+-- nothing. No exception, nothing in console.txt. isClient() and isServer() return those exact
+-- two flags (LuaManager.java:3921-3934), so `not isClient()` is literally "addXp will dispatch".
+--
+-- This is why the mod awarded no Archery XP at all in multiplayer, in either direction: the
+-- award ran only where addXp does nothing, and was skipped where it works. See
+-- awardableWielder() for the other half.
+--
+-- MP XP is server-authoritative and vanilla does the same thing. CombatManager's OnWeaponHitXp
+-- trigger is gated `!ignoreHitCountDamage && !GameClient.client && !GameServer.server`
+-- (CombatManager.java:1109) -- single-player only -- and the multiplayer trigger is a different
+-- one, in WeaponHit.process, gated `GameServer.server` (WeaponHit.java:99-101). The award then
+-- reaches the client's skill panel through the ordinary PlayerXp packet, which serialises the
+-- whole xp map (PlayerXpPacket.write -> XP.save) and so carries a custom perk with no help.
+local function awardRunsHere()
+    return not isClient()
+end
+
+-- The wielder guard, which cannot be `isLocalPlayer()` alone.
+--
+-- IsoPlayer.isLocalPlayer() opens with `if (GameServer.server) return false;`
+-- (IsoPlayer.java:6538-6540), so on a dedicated server it is false for EVERY player -- there is
+-- no local player there to be. Keeping it as the only guard is the second half of the bug above.
+--
+-- What it is still needed for: presence of the arity-0 instance method is itself the "is this an
+-- IsoPlayer" test, because isLocalPlayer() is declared only on IsoPlayer (:6538) and IsoAnimal
+-- (:3392) and NOT on IsoGameCharacter, so a zombie or NPC wielder falls out on the nil check.
+-- Never the STATIC IsoPlayer.isLocalPlayer(x): that is overloaded at the same arity on
+-- (IsoGameCharacter) (:6552) and (Object) (:6556), the same Kahlua overload shape that made
+-- ItemContainer.AddItem silently add nothing here.
+--
+-- On the server every IsoPlayer passes, including an NPC. That is deliberate and safe rather
+-- than sloppy: GameServer.addXp resolves getConnectionFromPlayer(player) first and returns
+-- without doing anything when it is null (GameServer.java:1909-1921), so an NPC costs a lookup
+-- and nothing else. Filtering NPCs here would only duplicate that check less reliably.
+local function awardableWielder(wielder)
+    if not (wielder and wielder.isLocalPlayer) then return false end
+    if isServer() then return true end
+    return wielder:isLocalPlayer()
+end
+
 local function awardArchery(owner, hitCount)
     local xp = hitCount * ARCHERY_XP_PER_HIT
     if owner:getPerkLevel(Perks.Archery) >= 5 then
@@ -187,10 +237,19 @@ end
 -- Archery. Adding OnWeaponHitCharacter back for the non-zombie case would reintroduce a
 -- second award path needing de-duplication against this one, for no reported benefit.
 --
--- Three guards, each load-bearing:
+-- OnHitZombie reaches the server too, which is what makes multiplayer work at all: the
+-- client sends PlayerHitZombie for a ranged hit exactly as it does for a melee one
+-- (CombatManager.java:1139 -> GameClient.sendPlayerHit -> GameClient.java:1278-1294), and
+-- PlayerHitZombiePacket.process() calls hit.process(...) -> target.Hit(...)
+-- (WeaponHit.java:99), so IsoZombie.Hit and therefore this event fire server-side with the
+-- real wielder. That is the same server-side crossing vanilla's own ranged XP rides on.
+--
+-- Four guards, each load-bearing:
 --   * isBow -- the event fires for every weapon in the game.
---   * wielder:isLocalPlayer() -- see the note at the guard itself. addXp takes an IsoPlayer
---     (LuaManager.java:9893) and there is no skill panel behind anyone else.
+--   * awardRunsHere() -- see the note at the definition. addXp does NOTHING on a multiplayer
+--     client (LuaManager.java:9893-9899), so awarding there is a no-op that reports success.
+--   * awardableWielder() -- see the note at the definition. This is the "is an IsoPlayer"
+--     test, and it must NOT be isLocalPlayer() alone, which is hardcoded false on a server.
 --   * isDoShove -- shoving with a bow in hand still routes through Hit() with the bow as
 --     the weapon (CombatManager.java:1179-1181), and a shove is not archery.
 local function installHitHook()
@@ -223,14 +282,16 @@ local function installHitHook()
     -- failure this rewrite exists to fix, so do not "tidy" these parameter names.
     RadArchery._xpHitHook = function(zombie, wielder, bodyPart, weapon)
         if not isBow(weapon) then return end
-        -- INSTANCE isLocalPlayer(), never the static IsoPlayer.isLocalPlayer(x). That
-        -- static is overloaded at the same arity on (IsoGameCharacter) (IsoPlayer.java:6552)
-        -- and (Object) (:6556) -- the same Kahlua overload shape that made
-        -- ItemContainer.AddItem silently add nothing here, with no exception and nothing in
-        -- console.txt. The instance method is arity-0 with a single declaration (:6538) and
-        -- is not declared on IsoGameCharacter at all, so a zombie or NPC wielder falls out
-        -- on the nil check before any call is dispatched.
-        if not (wielder and wielder.isLocalPlayer and wielder:isLocalPlayer()) then return end
+        -- Both guards are documented at their definitions above, and both are load-bearing
+        -- in DIFFERENT deployments: awardRunsHere() is what stops a multiplayer client
+        -- calling an addXp that does nothing (and, once the server awards, double-counting),
+        -- while awardableWielder() is what lets the server award at all.
+        if not awardRunsHere() then return end
+        if not awardableWielder(wielder) then return end
+        -- isDoShove is trustworthy on the server as well as locally: PlayerHit.preProcess()
+        -- runs wielder.process() (PlayerHit.java:84-86), which applies the packet's shove
+        -- flag through setDoShove (network/fields/hit/Player.java:105), before process()
+        -- calls hit.process() and hence before IsoZombie.Hit fires this event.
         if wielder.isDoShove and wielder:isDoShove() then return end
         awardArchery(wielder, 1)
     end

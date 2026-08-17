@@ -57,20 +57,55 @@ WORKSHOP = Path(r'D:/SteamLibrary/steamapps/workshop/content/108600')
 SCALARS = ('m_Name', 'm_AnimName', 'm_ConditionPriority', 'm_Priority', 'm_IsAbstract')
 
 
+def _dicts(elements):
+    """Flatten to dicts, tagging each with its per-tag running index.
+
+    The index is PZXmlUtil.TagTable.getTagIndex (:420-428): a counter kept per
+    TAG NAME, incremented for every element of that tag whether or not it carries
+    an x_name. It is what an unnamed element is matched on -- see _merge.
+    """
+    out, counts = [], {}
+    for e in elements:
+        i = counts.get(e.tag, 0)
+        counts[e.tag] = i + 1
+        out.append(dict(tag=e.tag, x=e.get('x_name'), i=i,
+                        sub={s.tag: s.text for s in e}))
+    return out
+
+
 def _merge(child, parent):
-    """Return an element list merged the way x_extends does: start from the
-    parent's, then for each child element either override the parent element
-    carrying the same x_name (field by field) or append it."""
-    out = [dict(tag=e.tag, x=e.get('x_name'), sub={s.tag: s.text for s in e})
-           for e in parent]
+    """Merge an element list the way x_extends does, per PZXmlUtil.TagTable.resolveWith
+    (:430-439) and TagTable.getEntry (:372-381).
+
+    Start from the parent's list, then for each child element:
+      * if it carries an x_name -> override the parent element with the SAME
+        x_name, field by field;
+      * if it does NOT -> override the parent element of the same tag at the same
+        per-tag INDEX. Matching is POSITIONAL, not by append:
+            StringUtils.isNullOrWhitespace(childElement.name)
+                ? find(values, value -> value.index == childElement.index)
+                : namedTags.get(childElement.name)
+        (NamedTagEntry.getUniqueKey at :344-346 keys an unnamed entry as
+        "node_" + index, which is what makes this positional.)
+      * only if neither lookup hits is the element appended.
+
+    Getting the unnamed case wrong DOUBLE-COUNTS conditions, and condition count
+    is the tiebreak that decides node selection. FemaleIdle's walkrifleKate.xml
+    restates its parent defaultWalkKate.xml's unnamed isFemale condition at the
+    same index: the engine overwrites and sees 4 conditions, while an
+    append-always merge scores 5. This audit reported the inflated number until
+    2026-08-17, which mis-stated a genuine TIE on the aim nodes as a clean loss.
+    """
+    out = [dict(p, sub=dict(p['sub'])) for p in parent]
     for e in child:
-        x = e.get('x_name')
-        hit = next((o for o in out if x is not None and o['x'] == x and o['tag'] == e.tag), None)
-        if hit:
-            for s in e:
-                hit['sub'][s.tag] = s.text
+        if e['x']:
+            hit = next((o for o in out if o['tag'] == e['tag'] and o['x'] == e['x']), None)
         else:
-            out.append(dict(tag=e.tag, x=x, sub={s.tag: s.text for s in e}))
+            hit = next((o for o in out if o['tag'] == e['tag'] and o['i'] == e['i']), None)
+        if hit:
+            hit['sub'].update(e['sub'])
+        else:
+            out.append(dict(e, sub=dict(e['sub'])))
     return out
 
 
@@ -79,23 +114,14 @@ def _elements(path, depth=0):
     if depth > 8:
         raise RuntimeError('x_extends cycle at %s' % path)
     root = ET.parse(path).getroot()
-    own = [dict(tag=e.tag, x=e.get('x_name'), sub={s.tag: s.text for s in e}) for e in root]
+    own = _dicts(list(root))
     scal = {t: root.findtext(t) for t in SCALARS}
     ext = root.get('x_extends')
     if ext:
         p = path.parent / ext
         if p.is_file():
             pel, pscal = _elements(p, depth + 1)
-            # rebuild as elements for the merge helper
-            class _E:
-                def __init__(self, d):
-                    self.tag = d['tag']; self._x = d['x']; self._s = d['sub']
-                def get(self, k):
-                    return self._x if k == 'x_name' else None
-                def __iter__(self):
-                    for k, v in self._s.items():
-                        e = ET.Element(k); e.text = v; yield e
-            own = _merge([_E(d) for d in own], [_E(d) for d in pel])
+            own = _merge(own, pel)
             for t in SCALARS:
                 if scal.get(t) is None:
                     scal[t] = pscal.get(t)
@@ -126,10 +152,18 @@ class Node:
         return (self.rank() > o.rank()) - (self.rank() < o.rank())
 
     def check(self, v):
+        # Variable names are matched CASE-INSENSITIVELY: the engine interns every
+        # handle through AnimationVariableHandlePool, which lowercases the key
+        # (AnimationVariableHandlePool.java:41, "String keyLc = key.toLowerCase()"),
+        # and AnimationVariableHandle.equals compares with equalsIgnoreCase (:18).
+        # A case-sensitive lookup here silently reads a missing variable as false,
+        # which quietly passes every "== false" condition and can hand the contest
+        # to the wrong node: our strafe nodes gate on "Aim", vanilla sets "aim".
+        lut = {str(k).lower(): val for k, val in v.items()}
         for (nm, ty, val) in self.conds:
             if nm is None or ty == 'OR':
                 return None
-            actual = v.get(nm)
+            actual = lut.get(str(nm).lower())
             if ty == 'BOOL':
                 if bool(actual) is not (str(val).strip().lower() == 'true'):
                     return False
@@ -226,10 +260,11 @@ def main():
     BOW = {"Weapon": "firearm", "RadArcheryRangedType": "bow",
            "isTurning90": False, "isTurningAround": False, "ltsproneposition": False,
            "bDoShove": False, "AimFloorAnim": False, "RangedWeaponEmpty": False,
-           "isRunning": False, "ismoving": False}
+           "isRunning": False, "ismoving": False, "isCrawling": False, "intrees": False}
     scen = [
         ("aim", "crouch + aim + bow", dict(BOW, aim=True, sneaking=True)),
         ("aim", "stand  + aim + bow", dict(BOW, aim=True, sneaking=False)),
+        ("aim-strafe", "aim-strafe + bow", dict(BOW, aim=True, sneaking=False, ismoving=True)),
         ("idle", "crouch + idle + bow", dict(BOW, aim=False, sneaking=True,
                                              nearWallCrouching=False)),
         ("idle", "stand  + idle + bow", dict(BOW, aim=False, sneaking=False)),
@@ -240,6 +275,24 @@ def main():
         ("movement", "walk + bow", dict(BOW, aim=False, sneaking=False, ismoving=True)),
         ("run", "run  + bow", dict(BOW, aim=False, sneaking=False,
                                    ismoving=True, isRunning=True)),
+        # sprint, strafe and the four sneak locomotion states were missing until
+        # 2026-08-17. Every one of them was losing to FemaleIdle on a female
+        # character while this audit reported a clean pass.
+        ("sprint", "sprint + bow", dict(BOW, aim=False, sneaking=False,
+                                        ismoving=True, isRunning=True, isSprinting=True)),
+        ("strafe", "strafe aiming + bow", dict(BOW, aim=True, sneaking=False, ismoving=True)),
+        ("strafe", "strafe no-aim + bow", dict(BOW, aim=False, sneaking=False, ismoving=True)),
+        ("movement", "sneak walk + bow", dict(BOW, aim=False, sneaking=True, ismoving=True)),
+        ("run", "sneak run  + bow", dict(BOW, aim=False, sneaking=True,
+                                         ismoving=True, isRunning=True)),
+        # nearWallCrouching == true is what picks the "Low" crouch variants.
+        ("idle", "low idle + bow", dict(BOW, aim=False, sneaking=True,
+                                        nearWallCrouching=True)),
+        ("movement", "low walk + bow", dict(BOW, aim=False, sneaking=True,
+                                            nearWallCrouching=True, ismoving=True)),
+        ("run", "low run   + bow", dict(BOW, aim=False, sneaking=True,
+                                        nearWallCrouching=True, ismoving=True,
+                                        isRunning=True)),
         # The two MASKING layers. These are not locomotion: a node here owns a
         # handful of bones and composites them over whatever the base layer plays,
         # which is why a mod can wreck the grip while every animation still looks
@@ -262,20 +315,41 @@ def main():
          dict(BOW, aim=False, sneaking=False, RadArcheryNocked="true",
               RightHandMask="holdinggunright")),
     ]
-    print("\n=== scenario checks (winner must be RadArchery when a bow is held) ===")
+    # Every scenario runs for BOTH genders. "isFemale" is a variable invented by
+    # FemaleIdle ([b42]Female Idle Stance Fix, workshop 3782704301); it is absent
+    # -- and so reads false -- when that mod is not installed, which is why the
+    # male column alone was green for months while every female locomotion node
+    # lost. Note the variable does NOT mean "the character is female": FemaleIdle
+    # also sets it for men when its enableMaleIdle option is on
+    # (FemaleIdleShared.shouldApplyIdle), so this column is really "that mod is
+    # actively posing this character".
     fails = []
-    for st, lbl, v in scen:
-        r = select(load_state(st, sources), v)
-        w = r[0] if r else None
-        got = w.origin if w else 'NONE'
-        ok = got == 'RadArchery'
-        if not ok:
-            fails.append("%s: %s -> '%s' from %s (%s), not RadArchery"
-                         % (st, lbl, w.name if w else '-', got,
-                            (w.anim or '-') if w else '-'))
-        print("  %-8s %-22s -> %-22s %-32s [%s]"
-              % ("PASS" if ok else "**FAIL**", lbl,
-                 w.name if w else '-', (w.anim or '-') if w else '-', got))
+
+    def run(title, cases, want_rad):
+        print("\n=== %s ===" % title)
+        for st, lbl, v in cases:
+            for gender, female in (("male", False), ("female", True)):
+                r = select(load_state(st, sources), dict(v, isFemale=female))
+                w = r[0] if r else None
+                got = w.origin if w else 'NONE'
+                # select() collects every node that passed at the winner's rank,
+                # so more than one origin in r means an exact rank TIE. Ties are
+                # broken by insertion order, i.e. by the player's mod load order
+                # -- a coin flip, not a win. Fail them either way.
+                tied = sorted({n.origin for n in r} - {got})
+                ok = (got == 'RadArchery') if want_rad else (got != 'RadArchery')
+                note = ''
+                if tied:
+                    ok = False
+                    note = '  TIE with ' + ','.join(tied)
+                if not ok:
+                    fails.append("%s: %s (%s) -> '%s' from %s%s"
+                                 % (st, lbl, gender, w.name if w else '-', got, note))
+                print("  %-8s %-22s %-7s -> %-22s %-30s [%s]%s"
+                      % ("PASS" if ok else "**FAIL**", lbl, gender,
+                         w.name if w else '-', (w.anim or '-') if w else '-', got, note))
+
+    run("scenario checks (winner must be RadArchery when a bow is held)", scen, True)
 
     # ---- guards: where our masking shadows must NOT win ------------------
     # The two maskingleft/maskingright nodes release Bip01_Prop1/Bip01_Prop2 back
@@ -293,20 +367,25 @@ def main():
         ("maskingright", "bow + FOREIGN off-hand item",
          dict(BOW, aim=False, sneaking=False, RadArcheryNocked="false",
               RightHandMask="holdinggunright")),
+        # The femaleIdle_* twins sit at m_ConditionPriority 150, which outranks
+        # Lethal Stealth's prone nodes (100) and vanilla's in-trees nodes (0), so
+        # each twin carries an explicit ltsproneposition == false gate and, where
+        # its base lacks one, intrees == false. These assert those gates hold: a
+        # bow player who is prone or pushing through trees must be posed by the
+        # mod that owns that state, never by us. Note the female column is the
+        # one that matters here -- with isFemale false the twins are inert anyway.
+        ("movement", "PRONE + bow", dict(BOW, aim=False, sneaking=False,
+                                         ismoving=True, ltsproneposition=True)),
+        ("run", "PRONE + bow", dict(BOW, aim=False, sneaking=False, ismoving=True,
+                                    isRunning=True, ltsproneposition=True)),
+        ("aim", "PRONE + aim + bow", dict(BOW, aim=True, sneaking=False,
+                                          ltsproneposition=True)),
+        ("movement", "IN TREES + bow", dict(BOW, aim=False, sneaking=False,
+                                            ismoving=True, intrees=True)),
+        ("run", "IN TREES + bow", dict(BOW, aim=False, sneaking=False, ismoving=True,
+                                       isRunning=True, intrees=True)),
     ]
-    print("\n=== guard checks (winner must NOT be RadArchery) ===")
-    for st, lbl, v in guards:
-        r = select(load_state(st, sources), v)
-        w = r[0] if r else None
-        got = w.origin if w else 'NONE'
-        ok = got != 'RadArchery'
-        if not ok:
-            guards_msg = ("%s: %s -> RadArchery's '%s' fired while we do not own the "
-                          "off-hand" % (st, lbl, w.name))
-            fails.append(guards_msg)
-        print("  %-8s %-22s -> %-22s %-32s [%s]"
-              % ("PASS" if ok else "**FAIL**", lbl,
-                 w.name if w else '-', (w.anim or '-') if w else '-', got))
+    run("guard checks (winner must NOT be RadArchery)", guards, False)
 
     # ---- informational: who could ever outrank us, ignoring prone -------
     print("\n=== FYI: highest third-party contender per RadArchery node ===")

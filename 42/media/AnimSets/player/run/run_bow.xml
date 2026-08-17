@@ -97,6 +97,18 @@
 		<m_Type>STRING</m_Type>
 		<m_Value>bow</m_Value>
 	</m_Conditions>
+	<!-- intrees == false hands the in-trees case back to vanilla run/inTreesRifle.xml.
+	     Without it this node and inTreesRifle are rank-TIED (both cp 0, 3 conditions) and the
+	     winner is decided by AnimState.addNode insertion order, i.e. by mod load order. Vanilla
+	     happens to load first today, so the behaviour is unchanged; the gate makes it
+	     deterministic instead of a coin flip. The mod ships no in-trees bow clip, so vanilla's
+	     rifle tree-run stays the intended fallback. The sneak run nodes already gate on inTrees;
+	     this one did not. -->
+	<m_Conditions x_name="d5f0e1a2-b0c3-4d44-9e55-6f77aa88bb14">
+		<m_Name>intrees</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
 	<m_Events x_name="4a094a83-b2c8-49ca-a12c-77290a6420c2">
 		<m_EventName>Footstep</m_EventName>
 		<m_TimePc>0.2</m_TimePc>

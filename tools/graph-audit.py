@@ -97,6 +97,63 @@ for p in VAN.rglob('*.xml'):
     if nm:
         van_names[p.parent.name].add(nm)
 
+def _chain(path):
+    """[child, parent, grandparent, ...] roots along the x_extends chain.
+
+    Every field this audit checks -- m_Name, m_Priority, the Weapon/bow gates --
+    can be INHERITED rather than restated, so reading only the file's own root
+    reports a node that extends a sibling as nameless, priority-less and
+    ungated. The femaleIdle_* nodes are exactly that shape.
+    """
+    out, p, visited = [], path, set()
+    while p is not None and p.is_file() and p not in visited:
+        visited.add(p)
+        r = ET.parse(p).getroot()
+        out.append(r)
+        ext = r.get('x_extends')
+        p = (p.parent / ext) if ext else None
+    return out
+
+
+def _field(chain, tag):
+    """First value found walking child -> parent, which is how x_extends resolves
+    a text-only element (the child's copy replaces the parent's)."""
+    for r in chain:
+        t = r.findtext(tag)
+        if t is not None:
+            return t
+    return None
+
+
+def _conditions(chain):
+    """Resolved {(m_Name, m_Value)} set, merged the way PZXmlUtil.TagTable does.
+
+    A child <m_Conditions> carrying an x_name overrides the parent element with
+    that same x_name. One WITHOUT an x_name is matched POSITIONALLY, against the
+    parent element at the same per-tag index, and overrides it -- it is NOT
+    appended (PZXmlUtil.java:372-381; NamedTagEntry.getUniqueKey :344-346 keys an
+    unnamed entry as "node_" + index). This is why every added condition in this
+    mod must carry a unique x_name: an unnamed one silently overwrites the
+    parent's first condition instead of adding to it, which would quietly delete
+    a Weapon or RadArcheryRangedType gate.
+    """
+    merged = []
+    for r in reversed(chain):                       # deepest parent first
+        for i, e in enumerate(r.findall('m_Conditions')):
+            x = e.get('x_name')
+            hit = None
+            for j, (hx, _) in enumerate(merged):
+                if (hx == x) if x else (j == i):
+                    hit = j
+                    break
+            sub = {c.tag: c.text for c in e}
+            if hit is None:
+                merged.append((x, sub))
+            else:
+                merged[hit][1].update(sub)
+    return {(d.get('m_Name'), d.get('m_Value')) for _, d in merged}
+
+
 seen = defaultdict(list)
 print("%-42s %-22s %-4s %-5s %-5s %s" %
       ("file", "m_Name", "pri", "loop", "sync", "gates"))
@@ -106,12 +163,12 @@ for path in sorted(SETS.rglob('*.xml')):
     rel = str(path.relative_to(SETS)).replace('\\', '/')
     root = ET.parse(path).getroot()
     state = path.parent.name
-    name = root.findtext('m_Name') or '(none)'
-    pri = root.findtext('m_Priority') or '-'
-    loop = root.findtext('m_Looped') or 'true*'
-    sync = root.findtext('m_SyncTrackingEnabled') or 'true*'
-    conds = {(c.findtext('m_Name'), c.findtext('m_Value'))
-             for c in root.findall('m_Conditions')}
+    chain = _chain(path)
+    name = _field(chain, 'm_Name') or '(none)'
+    pri = _field(chain, 'm_Priority') or '-'
+    loop = _field(chain, 'm_Looped') or 'true*'
+    sync = _field(chain, 'm_SyncTrackingEnabled') or 'true*'
+    conds = _conditions(chain)
     seen[(state, name.lower())].append((rel, frozenset(conds)))
     gates = []
     if ('Weapon', 'firearm') in conds:
@@ -128,8 +185,10 @@ for path in sorted(SETS.rglob('*.xml')):
     if ext:
         if (path.parent / ext).is_file():
             notes.append("%s: x_extends %s, which the mod does ship alongside it, so it "
-                         "resolves. Every other node here is a flattened self-contained "
-                         "merge; this one is the exception." % (rel, ext))
+                         "resolves. The bow nodes proper are flattened self-contained "
+                         "merges; the femaleIdle_* twins extend them on purpose, so a "
+                         "clip or blend-space edit to a base node reaches its twin."
+                         % (rel, ext))
         else:
             problems.append("%s: x_extends %s, which the mod does NOT ship -- resolves "
                             "against the mod folder, so this node never loads" % (rel, ext))

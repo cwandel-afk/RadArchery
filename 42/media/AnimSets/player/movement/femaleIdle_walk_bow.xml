@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RadArchery: FemaleIdle-compat twin of movement/walk_bow.xml. It exists ONLY to win a
+     node-selection contest against [b42]Female Idle Stance Fix (workshop 3782704301, mod ids
+     FemaleIdle and FemaleIdleWalkRun). With that mod absent this node is inert: nothing ever sets
+     the isFemale variable, its conditions never pass, and walk_bow.xml handles every case exactly
+     as it does today.
+
+     CANONICAL EXPLANATION for all 14 femaleIdle_* nodes; the other 13 point here.
+
+     THE BUG: FemaleIdle wins by the same trick our bow nodes use. Every bow node shadows a vanilla
+     node's m_Name and outranks it by carrying ONE extra condition (RadArcheryRangedType == bow) at
+     m_ConditionPriority 0. FemaleIdle's nodes shadow those same vanilla names and outrank them by
+     carrying isFemale == true plus isCrawling == false. Selection ranks by (m_ConditionPriority,
+     condition count) and nothing else ... aim/sneakAim_bow.xml carries the decompiled comparator ...
+     so on a character FemaleIdle is posing, its node simply holds more conditions than ours:
+         walkrifleKate          (cp 0, 4 conds)  TIES  walk_bow.xml               (cp 0, 4 conds)
+         runRifleKate           (cp 0, 4 conds)  TIES  run_bow.xml                (cp 0, 4 conds)
+         sprintFirearmKate      (cp 0, 3 conds)  beats sprint_bow.xml             (cp 0, 2 conds)
+         IdleRifleKate          (cp 0, 6 conds)  beats idle_bow.xml               (cp 0, 4 conds)
+         sneakidleRifleKate     (cp 0, 7 conds)  beats sneakidleRifle_bow.xml     (cp 0, 5 conds)
+         sneakIdleLowRifleKate  (cp 0, 8 conds)  beats sneakIdleLowRifle_bow.xml  (cp 0, 6 conds)
+         sneakWalkRifleKate     (cp 0, 6 conds)  beats sneakWalkRifle_bow.xml     (cp 0, 5 conds)
+         sneakWalkLowRifleKate  (cp 0, 8 conds)  beats sneakWalkLowRifle_bow.xml  (cp 0, 6 conds)
+         sneakRunRifleKate      (cp 0, 6 conds)  beats sneakRunRifle_bow.xml      (cp 0, 5 conds)
+         sneakRunLowRifleKate   (cp 0, 7 conds)  beats sneakRunLowRifle_bow.xml   (cp 0, 6 conds)
+         strafeRifleKate        (cp 0, 2 conds)  TIES  strafeRifle_bow.xml        (cp 0, 2 conds)
+         strafeRifle_NoAimKate  (cp 0, 6 conds)  beats strafeRifle_NoAim_bow.xml  (cp 0, 3 conds)
+         aim_rifleKate          (cp 0, 2 conds)  TIES  aim_bow.xml                (cp 0, 2 conds)
+         aim_rifleKate          (cp 0, 2 conds)  TIES  aim_bow.xml                (cp 0, 2 conds)
+     The aim nodes were worse than a loss: an exact TIE, which AnimState.addNode resolves by
+     insertion order, i.e. by the player's MOD LOAD ORDER. That is why aiming while strafing looked
+     subtly wrong rather than plainly wrong ... it was a coin flip. Meanwhile the bow's own release
+     nodes sit at m_ConditionPriority 150 and kept winning, so the upper body composited a bow
+     release over a RIFLE aim pose.
+
+     THE FIX, AND WHY THE isFemale GATE IS THE REAL SAFETY: 150 wins outright on step 2 of the
+     comparator, so it never depends on the condition-count tiebreak that a FemaleIdle update could
+     flip by adding one condition. But the NUMBER is not what makes this safe ... the isFemale gate
+     is. FemaleIdleSetVariable.lua:143-151 clears isFemale whenever the player is crawling, prone
+     (Lethal Stealth's ltsproneposition) or in trees:
+         if crawling or prone or inTrees then shouldApply = false end
+         activePlayer:setVariable("isFemale", shouldApply)
+     so this node provably CANNOT be selected in any of those states, and the crawl, prone and
+     in-trees nodes that are supposed to outrank plain locomotion still do. Do NOT "simplify" this
+     by raising m_ConditionPriority on walk_bow.xml itself: that node carries no such gate, and
+     vanilla's movement/inTreesRifle.xml is rank-TIED with it today (both cp 0, 3 conditions,
+     vanilla winning only because it loads first), so raising it would start beating the in-trees
+     nodes and break walking through bushes.
+
+     isFemale does NOT mean "this character is female". FemaleIdle also sets it for men when its
+     enableMaleIdle option is on (FemaleIdleShared.shouldApplyIdle:91-100), which is exactly right
+     for us: the variable really means "that mod is posing this character", which is precisely when
+     we need to outrank it. Gate on the variable, never on the character's gender.
+
+     WHY x_extends RATHER THAN A FLATTENED COPY: every other bow node here is a self-contained
+     merge, but a twin is only ever its base plus one condition, and the base carries a six-slot
+     blend space, four blend triangles, two footstep events and eight transitions. Copying all of
+     that would let any future edit to walk_bow.xml silently drift from its twin. x_extends resolves
+     against the mod folder and walk_bow.xml sits beside this file, so it resolves; graph-audit.py
+     fails if a base ever stops being shipped.
+
+     THE x_name ON THE ADDED CONDITION IS LOAD-BEARING, not decoration. PZXmlUtil matches a child
+     element that carries NO x_name POSITIONALLY ... against the parent element at the same per-tag
+     index ... and OVERRIDES it (PZXmlUtil.java:372-381; NamedTagEntry.getUniqueKey :344-346 keys an
+     unnamed entry as "node_" + index). An unnamed <m_Conditions> here would therefore not be added
+     at all: it would overwrite walk_bow.xml's isTurningAround gate, deleting a real condition and
+     leaving this node at the rank it started from.
+
+     The inTrees gate is INHERITED from walk_bow.xml and deliberately not restated. walk_bow.xml and
+     run_bow.xml grew one as part of this same fix: they were rank-TIED with vanilla's
+     inTreesRifle.xml (both cp 0, 3 conditions) and were only losing that tie because vanilla loads
+     first, which is a coin flip rather than a decision. Every other base already gated on it.
+
+     m_Name is INHERITED from walk_bow.xml, so this node is named "walkrifle" like the vanilla node
+     it shadows. It has to be: transitions resolve against the DESTINATION node's name
+     (AnimNode.java:224). Two nodes sharing a name inside one state is fine, and graph-audit.py
+     reports it as deliberate specialisation because their conditions differ.
+     Revert by deleting this file; bows fall back to walk_bow.xml. -->
+<animNode x_extends="walk_bow.xml">
+	<m_ConditionPriority>150</m_ConditionPriority>
+	<m_Conditions x_name="a9f31c72-6d84-4e05-b1aa-000000000001">
+		<m_Name>isFemale</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="a9f31c72-6d84-4e05-b1aa-000000000110">
+		<m_Name>ltsproneposition</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+</animNode>

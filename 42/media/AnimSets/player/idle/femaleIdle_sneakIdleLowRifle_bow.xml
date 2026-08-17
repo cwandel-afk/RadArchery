@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RadArchery: FemaleIdle-compat twin of idle/sneakIdleLowRifle_bow.xml. Adds isFemale == true at
+     m_ConditionPriority 150 so this node outranks [b42]Female Idle Stance Fix's sneakIdleLowRifleKate.xml
+     (cp 0, 8 conds), which otherwise outranks our sneakIdleLowRifle_bow.xml (cp 0, 6 conds) on any character that
+     mod is posing. Inert when FemaleIdle is not installed ... nothing sets isFemale, so its
+     conditions never pass and sneakIdleLowRifle_bow.xml handles everything as before.
+
+     ltsproneposition == false is on every one of these twins and is NOT redundant bookkeeping. At
+     m_ConditionPriority 150 a twin outranks Lethal Stealth's prone nodes, which sit at 100, and LS
+     ships prone nodes in every state these twins occupy (aim, aim-strafe, idle, movement, run,
+     sprint, strafe). Without this gate, lying down with a bow would be posed by us instead of by
+     LS. What keeps them apart otherwise is FemaleIdle's Lua clearing isFemale while prone, i.e. a
+     THIRD mod's code protecting a SECOND mod's nodes, which is too fragile a thing to leave
+     implicit. The variable is LS's own; with LS absent it is never set, reads false, and the gate
+     simply passes.
+
+     Full mechanism, and why the isFemale GATE rather than the number 150 is what keeps this safe:
+     movement/femaleIdle_walk_bow.xml. In short: FemaleIdleSetVariable.lua:143-151 clears isFemale while
+     crawling, prone or in trees, so this node cannot disturb the nodes that own those states.
+
+     The x_name on the added condition is load-bearing: an unnamed <m_Conditions> is matched
+     POSITIONALLY against the parent's condition at the same index and would OVERWRITE it rather
+     than be added (PZXmlUtil.java:372-381). m_Name is inherited from the base, which is required ...
+     transitions resolve against the destination node's name (AnimNode.java:224).
+     Revert by deleting this file; bows fall back to sneakIdleLowRifle_bow.xml. -->
+<animNode x_extends="sneakIdleLowRifle_bow.xml">
+	<m_ConditionPriority>150</m_ConditionPriority>
+	<m_Conditions x_name="a9f31c72-6d84-4e05-b1aa-000000000006">
+		<m_Name>isFemale</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="a9f31c72-6d84-4e05-b1aa-000000000160">
+		<m_Name>ltsproneposition</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+</animNode>

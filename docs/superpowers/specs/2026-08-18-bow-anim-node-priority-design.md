@@ -78,15 +78,19 @@ Three questions were settled before design:
 
 ## Design
 
-### 1. One priority band: `900000`
+### 1. One priority band: `500`
 
-Every RadArchery animation node carries **exactly `m_ConditionPriority = 900000`** — all 21 that
+Every RadArchery animation node carries **exactly `m_ConditionPriority = 500`** — all 21 that
 remain after the twins are deleted, including the two `actions/` nock nodes, which sit at 0 today
 and are excluded from the audit entirely.
 
-`900000` is ~9000× the highest value installed, unmistakably deliberate rather than
-bumped-by-one, and leaves headroom in both directions. It is defined once in the audit as
-`RAD_CP` and asserted per node.
+`500` is 5× the highest value installed (LethalStealth's 100) and 50× vanilla's ceiling of 10 —
+clearly deliberate rather than bumped-by-one, while staying a number a human reads at a glance.
+It is defined once in the audit as `RAD_CP` and asserted per node.
+
+The band's *size* is not what does the work; being above everyone is. A larger number would buy
+more headroom against a hypothetical future mod that also escalates, but nothing prevents that at
+any value (see [Known limits](#known-limits)), so the readable number is preferred.
 
 The consequence is the point of the whole change: **condition count stops participating.** No node
 below the band can win no matter how many conditions it stacks, so a third-party mod adding a
@@ -95,7 +99,7 @@ longer change the outcome.
 
 ### 2. Carve-outs
 
-At `900000` these gates are no longer a tiebreak aid. They are **the only thing** keeping the mod
+At `500` these gates are no longer a tiebreak aid. They are **the only thing** keeping the mod
 out of postures it ships no clip for. Which gates a node needs was determined by scanning every
 installed source for nodes carrying each variable, restricted to the eleven states this mod ships
 into:
@@ -128,7 +132,7 @@ Two carve-outs are **new** and close gaps the current code does not cover:
 
 - **`isCrawling == false`** on the ten full-body nodes in `idle`, `movement`, `run`, `sprint`. No
   node in the mod carries it today, and the audit has no crawling scenario, so it is not currently
-  known whether a crawling bow player is posed correctly. At `900000` we would certainly win, so
+  known whether a crawling bow player is posed correctly. At `500` we would certainly win, so
   the gate is required.
 - **`inTrees == false`** on `sprint/sprint_bow.xml`. The six `movement`/`run` full-body nodes
   already carry it; sprint does not, and LethalStealth ships an in-trees sprint node.
@@ -165,19 +169,19 @@ nodes are "picked by `WeaponReloadType`, never by this contest" — but selectio
 anywhere else, and `WeaponReloadType` is just another condition. That exclusion is removed as part
 of this change.
 
-Moving both nodes to `900000` with no prone gate fixes this as a side effect. It is called out
+Moving both nodes to `500` with no prone gate fixes this as a side effect. It is called out
 here so the behaviour change is a recorded decision rather than an unexplained diff.
 
 ### 3. Delete the fourteen `femaleIdle_*` twins
 
 Each twin is exactly its base plus `isFemale == true` plus a `ltsproneposition == false` gate
 (and, on `aim/femaleIdle_aim_bow.xml`, `sneaking == false`). They exist only because the bases sat
-at cp 0 and lost to FemaleIdle on condition count. Once a base carries `900000` the twin can never
+at cp 0 and lost to FemaleIdle on condition count. Once a base carries `500` the twin can never
 be selected — its base outranks it — so it is dead weight and a second file per state that can
 drift.
 
 Their `ltsproneposition == false` gates migrate to the bases (§2). Their `isFemale == true` is
-dropped: at `900000` the mod beats FemaleIdle regardless of which character it is posing.
+dropped: at `500` the mod beats FemaleIdle regardless of which character it is posing.
 
 Deleting these is deliberate and, like the crossbow and quivers, should not be undone by reverting
 a commit. Recorded in `memory-project-history.md`.
@@ -212,7 +216,7 @@ merged by per-tag index and *overwrites* the entry at that index rather than app
 
 ### 5. Resulting node inventory
 
-21 files, all at `m_ConditionPriority = 900000`:
+21 files, all at `m_ConditionPriority = 500`:
 
 | File | kind | carve-outs after this change |
 |---|---|---|
@@ -252,7 +256,7 @@ this fixes nothing.
 `tools/node-selection-audit.py` is where the durability guarantee actually lives. Today it can
 only prove "we beat the three mods installed on this machine".
 
-1. **`RAD_CP = 900000` constant**, plus a check that every RadArchery node carries exactly it.
+1. **`RAD_CP = 500` constant**, plus a check that every RadArchery node carries exactly it.
    Fails on a node left behind.
 2. **Synthetic adversary.** For each scenario, fabricate a node into the state at `RAD_CP - 1`
    whose conditions are exactly the scenario's variables — so it always passes, with maximal
@@ -302,7 +306,7 @@ reload any of this.
 
 ## Risks and known limits
 
-- **No absolute guarantee exists.** A future mod that picks `m_ConditionPriority > 900000` wins.
+- **No absolute guarantee exists.** A future mod that picks `m_ConditionPriority > 500` wins.
   The engine offers no "final say" mechanism. The band only has to sit above anyone reasonable, and
   the ceiling test documents where it ends.
 - **The trade accepted here is directional.** Before: another mod could break our bow pose. After:

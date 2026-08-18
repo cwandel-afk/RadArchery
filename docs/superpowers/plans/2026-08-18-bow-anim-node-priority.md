@@ -714,6 +714,7 @@ that is backwards, and someone reading it against the new tree would be actively
 - Modify: `.claude/rules/animation-masking.md`
 - Modify: `.claude/rules/memory-project-history.md`
 - Modify: `tools/graph-audit.py:106` and `:189` (stale twin comments)
+- Modify: the header comments of 14 files under `42/media/AnimSets/player/` (see Step 5)
 
 **Interfaces:**
 - Consumes: the finished tree from Task 3.
@@ -752,16 +753,53 @@ restore files that are dead against the new bases. Re-derive from the bases if e
 At `:106` and `:189` the comments describe the `femaleIdle_*` twins as a live pattern. Reword to
 past tense or drop the reference. Do not change any check.
 
-- [ ] **Step 5: Confirm nothing regressed**
+- [ ] **Step 5: Correct the stale header comments inside the node XML**
+
+Added after Task 3's review: these fall between the tasks otherwise. Fourteen surviving nodes carry
+header comments that now contradict the XML directly beneath them, and **ten of them assert a claim
+this project already knows is false** — that `m_Priority 10` is what outranks the vanilla node.
+`animation-nodes.md` records that exact belief as having cost a failed fix on 2026-08-13. Leaving it
+sitting above `<m_ConditionPriority>500</m_ConditionPriority>` in fourteen files is the same defect
+the rule-file rewrite exists to prevent, at fourteen times the blast radius.
+
+Comments only — **do not touch a single XML element.** `python tools/node-selection-audit.py` must
+still report `0 scenario failure(s)` afterwards, and `git diff` must show no line that is not inside
+an XML comment.
+
+| File:line | Stale claim | Correct to |
+|---|---|---|
+| `aim/aim_bow.xml:19` | "m_Priority 10 outranks vanilla aim_rifle" | `m_ConditionPriority 500` is what outranks it; `m_Priority` plays no part in selection |
+| `idle/idle_bow.xml:6` | same `m_Priority` claim | same correction |
+| `idle/idle_bow.xml:28` | "Selection is priority first, then condition count" | selection ranks on `isAbstract`, then `m_ConditionPriority`, then condition count — and at 500 the count never decides |
+| `idle/sneakIdleLowRifle_bow.xml:24` | same `m_Priority` claim | same correction |
+| `idle/sneakidleRifle_bow.xml:9` | same `m_Priority` claim | same correction |
+| `movement/sneakWalkLowRifle_bow.xml:9` | same `m_Priority` claim | same correction |
+| `movement/sneakWalkRifle_bow.xml:9` | same `m_Priority` claim | same correction |
+| `run/run_bow.xml:20` | same `m_Priority` claim | same correction |
+| `run/sneakRunRifle_bow.xml:7` | same `m_Priority` claim | same correction |
+| `sprint/sprint_bow.xml:14` | same `m_Priority` claim | same correction |
+| `strafe/strafeRifle_bow.xml:22` | same `m_Priority` claim | same correction |
+| `aim/sneakAim_bow.xml:30,35-36` | "WHY 150 … so 150 wins outright"; "aim_bow.xml has conditionPriority 0" | the band is 500 and `aim_bow.xml` is also at 500; what separates them now is this node's `sneaking == true` against `aim_bow.xml`'s `sneaking == false` |
+| `maskingleft/offhandmask_bow.xml:39` | "This node is cp 150 with 4" | cp 500 |
+| `ranged/firearm/FirearmSingle_Bow.xml:39,43` and `FirearmEmptySingle_Bow.xml:10` | "m_ConditionPriority 150 IS WHAT SELECTS THIS NODE" | keep the point — it is right that `m_ConditionPriority` selects and `m_Priority` does not — but the value is 500 |
+
+Also correct `run/run_bow.xml:19`, which lists the node's gates as "isTurningAround==false AND
+Weapon==firearm AND RadArcheryRangedType==bow" and now omits `intrees`, `ltsproneposition` and
+`sneaking`.
+
+Where a comment explains *why* a node beats another mod, keep the explanation and fix the number —
+the reasoning is the valuable part and was correct. Do not delete these headers wholesale.
+
+- [ ] **Step 6: Confirm nothing regressed**
 
 Run: `python tools/graph-audit.py && python tools/node-selection-audit.py`
 
 Expected: both pass, `0 scenario failure(s)`.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
-git add .claude/rules tools/graph-audit.py
+git add .claude/rules tools/graph-audit.py 42/media/AnimSets/player
 git commit -m "$(cat <<'EOF'
 docs(radarchery): invert the anim-node priority doctrine
 

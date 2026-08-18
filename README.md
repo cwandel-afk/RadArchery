@@ -11,7 +11,7 @@ bone, 55% scrap-metal tipped, 90% carbon hunting — and every one of them is a 
 **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3775407541
 **Discord:** https://discord.gg/EgNPzTQzH7
 
-Version 1.2. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it
+Version 1.3. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it
 from the Workshop folder root, and `tools/sync-workshop.ps1` copies and verifies it there. Keep
 it in sync with the Contents section below when items change; it went stale for a whole release
 back when it existed only in the Workshop folder.
@@ -45,17 +45,32 @@ tap-`R` and in the bow's right-click menu, and the bow remembers the choice. Un-
 the arrow that was actually on the string.
 
 ## Notes
-- **Multiplayer is supported.** Nocking, un-nocking, arrow choice, Archery XP and the fire sound
-  all work on a dedicated server as of 1.2.
+- **Multiplayer is supported.** Nocking, un-nocking, arrow choice, Archery XP, arrow recovery,
+  muscle strain, the fire sound and the bow animations *other players see* all work on a
+  dedicated server as of 1.3.
 - Translations: English, Italian, Brazilian Portuguese and Simplified Chinese.
 - Plays alongside Lethal Stealth, Fancy Handwork, Brutal Hands and
-  `[b42]Female Idle Stance Fix` without losing the bow poses. See
-  `.claude/rules/animation-nodes.md` and `animation-masking.md` for how that is held.
+  `[b42]Female Idle Stance Fix` without losing the bow poses. As of 1.3 every bow node sits at
+  `m_ConditionPriority` 500, a band above every other mod's, so selection never reaches the
+  condition-count tiebreak that used to lose poses. Lethal Stealth keeps the prone postures via
+  explicit `ltsproneposition` gates, and the hand masks are left alone for Fancy Handwork and
+  Brutal Hands. The fourteen `femaleIdle_*_bow.xml` compat twins were deleted in the same pass.
+  See `.claude/rules/animation-nodes.md` and `animation-masking.md` for how that is held.
 - A crossbow may follow as a separate update. It is not part of this release.
 - Item IDs live in `module Base` (e.g. `Base.CarvedArrow`).
 - Bows train **Archery**, a skill this mod adds, rather than Aiming. Archery has ten levels on
   the same XP curve as every other skill and improves bow hit chance, critical chance and
   range as it rises. Firearms are unaffected and still train Aiming as normal.
+- **Bows tire your arms.** Each shot adds arm muscle strain, keyed to the bow's draw weight and
+  eased by Archery rather than by Aiming — roughly 17 / 15 / 14 / 13 / 11 shots to the Pain
+  moodle for crude carved / carved / fine carved / compound / heavy compound at Archery 0 and
+  Strength 5, doubling at Archery 10 and again at Strength 10. The `RadArchery.BowStrainFactor`
+  sandbox slider (0–1000%, default 100) scales it, and it multiplies with vanilla's own
+  `MuscleStrainFactor`. Strain does not feed back into accuracy or damage. See
+  `.claude/rules/muscle-strain.md`.
+- **Bows throw no muzzle flash.** The engine lights a gunshot for anything flagged
+  `IsAimedFirearm`; RadArchery puts that light out on the one frame it can be. See
+  `.claude/rules/muzzle-flash.md`.
 - The carved bows and arrows are **craft-only** — they spawn in no loot table. Each carved bow
   tier is tougher than the last; the Fine Carved Bow outlasts every other bow in the mod while
   giving up some damage, range and accuracy to the compound bows.
@@ -67,3 +82,16 @@ the arrow that was actually on the string.
   some of it is found out in the world rather than in a container. All eight colours of each
   compound tier are equally common everywhere; the heavy tier is half as common as the normal
   one.
+
+## Upgrading a server to 1.3
+
+Fourteen `femaleIdle_*_bow.xml` animation nodes were **deleted** in 1.3. Steam does not remove
+deleted files when it updates a subscription, so a server that already had RadArchery keeps its
+stale copies — and keeps throwing the fourteen startup parse errors they caused on Linux
+(`x_extends` cannot be resolved from inside a mod on a case-sensitive filesystem; see
+`.claude/rules/animation-nodes.md`).
+
+The errors are **harmless**: nothing references those nodes any more, and the bases they used to
+extend now win selection on their own. To clear them, delete every file matching
+`femaleIdle_*_bow.xml` under `RadArchery/42/media/AnimSets/player/` in the server's copy of the
+mod, or delete the cached mod folder and let Steam re-download it.

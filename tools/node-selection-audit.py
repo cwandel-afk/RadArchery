@@ -56,6 +56,19 @@ WORKSHOP = Path(r'D:/SteamLibrary/steamapps/workshop/content/108600')
 
 SCALARS = ('m_Name', 'm_AnimName', 'm_ConditionPriority', 'm_Priority', 'm_IsAbstract')
 
+# ---- the priority band -------------------------------------------------------
+# Every RadArchery node sits at exactly this value. Nothing else installed comes
+# close: LethalStealth tops out at 100, GaelGunStore at 36, vanilla at 10.
+#
+# The point is not the number, it is what the number REMOVES. Selection ranks by
+# conditionPriority first and condition count second; while the bow nodes shared
+# a priority with everyone else, every contest was decided by the second key, so
+# a third-party mod adding one condition to its own node could silently take a
+# bow animation. That happened twice (Lethal Stealth's crouch-aim node, then
+# FemaleIdle's fourteen locomotion nodes). Above the band, condition count no
+# longer participates.
+RAD_CP = 500
+
 
 def _dicts(elements):
     """Flatten to dicts, tagging each with its per-tag running index.
@@ -209,6 +222,71 @@ def third_party():
     return [(m, p) for m, (_, p) in sorted(best.items())]
 
 
+def _add_node(ordered, n):
+    """Replicate AnimState.addNode: insert n at the first index it outranks.
+
+    AnimState.nodes is kept sorted DESCENDING by compareSelectionConditions, and
+    a node that ties an existing one lands AFTER it -- which is why a tie is
+    decided by mod load order and why this audit treats a tie as a failure.
+    """
+    idx = len(ordered)
+    for i, ex in enumerate(ordered):
+        if n.compare(ex) > 0:
+            idx = i
+            break
+    ordered.insert(idx, n)
+    return ordered
+
+
+def synthetic(name, cp, variables, origin='SYNTHETIC'):
+    """An adversary node built from a variable dict instead of from a file.
+
+    Its conditions are EXACTLY the scenario's variables, so it always passes and
+    carries the largest condition count any node in that contest could possibly
+    have. That is the whole idea: it stands in for a mod nobody here has
+    installed. If a RadArchery node still wins against it, the win comes from the
+    priority band alone and not from out-counting whichever mods happen to be in
+    this machine's workshop folder -- which is the only thing the rest of this
+    audit can otherwise show.
+    """
+    n = Node.__new__(Node)          # bypass __init__; there is no file to parse
+    n.path = Path('<synthetic>/%s.xml' % name)
+    n.origin = origin
+    n.name = name
+    n.anim = 'Bob_%s' % name
+    n.cp = cp
+    n.abstract = False
+    n.conds = []
+    for key, val in variables.items():
+        if isinstance(val, bool):
+            n.conds.append((key, 'BOOL', 'true' if val else 'false'))
+        else:
+            n.conds.append((key, 'STRING', str(val)))
+    return n
+
+
+def band_check():
+    """Every RadArchery node must carry EXACTLY RAD_CP.
+
+    'At least RAD_CP' would not do. Nodes at different heights inside the mod
+    reintroduce an ordering that depends on the numbers rather than on the
+    conditions, which is the failure mode this whole change exists to delete.
+    """
+    paths = sorted(RAD.rglob('*.xml'))
+    bad = []
+    for p in paths:
+        n = Node(p, 'RadArchery')
+        if n.cp != RAD_CP:
+            bad.append((p.relative_to(RAD).as_posix(), n.cp))
+    print("\n=== priority band (every node must be cp=%d) ===" % RAD_CP)
+    if bad:
+        for rel, cp in bad:
+            print("  **FAIL** %-46s cp=%d" % (rel, cp))
+    else:
+        print("  PASS     all %d nodes at cp=%d" % (len(paths), RAD_CP))
+    return ["priority band: %s is cp=%d, want %d" % (r, c, RAD_CP) for r, c in bad]
+
+
 def load_state(state, sources):
     nodes = []
     for label, root in sources:
@@ -222,12 +300,7 @@ def load_state(state, sources):
                 print("  PARSE-ERROR %s: %s" % (f, e))
     ordered = []
     for n in nodes:                      # replicate AnimState.addNode
-        idx = len(ordered)
-        for i, ex in enumerate(ordered):
-            if n.compare(ex) > 0:
-                idx = i
-                break
-        ordered.insert(idx, n)
+        _add_node(ordered, n)
     return ordered
 
 
@@ -324,6 +397,7 @@ def main():
     # (FemaleIdleShared.shouldApplyIdle), so this column is really "that mod is
     # actively posing this character".
     fails = []
+    fails += band_check()
 
     def run(title, cases, want_rad):
         print("\n=== %s ===" % title)

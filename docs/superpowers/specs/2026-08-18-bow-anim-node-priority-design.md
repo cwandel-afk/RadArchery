@@ -123,7 +123,7 @@ into:
 
 The table says *where a competing node exists*, not where a gate is taken. The `actions` row is the
 one place a gate is deliberately declined despite a competitor — see
-[The prone nock](#the-prone-nock-a-latent-bug).
+[The prone nock](#the-prone-nock-a-bug-that-turned-out-not-to-exist).
 
 **Full-body nodes get the gates; masked nodes do not.** This preserves the existing doctrine
 (`animation-masking.md`): a node in `maskingleft`/`maskingright`, and the two `ranged/firearm`
@@ -155,19 +155,25 @@ The six `movement`/`run` nodes keep the `inTrees` gates they already carry: vani
 **`actions/LoadBow.xml` and `actions/UnloadBow.xml` take no carve-out at all** — they win
 unconditionally, like the masked nodes, and this deliberately *changes* behaviour. The carve-out
 principle is "stay out of postures where this mod ships no clip"; here it ships one, and no other
-mod ships a bow prone nock. See [The prone nock](#the-prone-nock-a-latent-bug) for the bug this
-fixes. Cost accepted: the nock clip is full-body, so for its duration a prone player's pose reads
-as the standing nock.
+mod ships a bow prone nock. An earlier revision also justified this as fixing a bug; that bug
+turned out not to exist (see [The prone nock](#the-prone-nock-a-bug-that-turned-out-not-to-exist)),
+and the principled rationale above is the whole of it. No competitor can pass for `bownock`, so
+the gate's presence or absence changes no behaviour today; it is omitted because the carve-out
+principle does not apply, not because anything is broken. Cost accepted: the nock clip is
+full-body, so for its duration a prone player's pose reads as the standing nock.
 
 `aim/sneakAim_bow.xml` needs no prone gate — LethalStealth's `LTSProneKeyHandler.lua` calls
 `player:setSneaking(false)` when going prone, so its `sneaking == true` gate cannot pass there.
 This is the existing argument for that file and is unchanged.
 
-#### The prone nock — a latent bug
+#### The prone nock — a bug that turned out not to exist
 
-Investigating the `actions` state turned up a defect that predates this change. LethalStealth's
-prone reload nodes are **not** at cp 100 like its locomotion and aim nodes; they sit at cp 0 and 2,
-and gate on `ltsproneposition == true` *alone* — one condition:
+**An earlier revision of this spec claimed nocking a bow while prone plays a handgun rack
+animation. That claim was false, and it was mine.** It is kept here, corrected, because the way it
+was produced is a live trap that this repo has already been bitten by twice.
+
+The claim came from scanning LethalStealth's `actions/` nodes for their conditions and finding
+this:
 
 ```
 cp=0   LTS_LoadDblBarrel_Prone.xml    [ltsproneposition=true]
@@ -176,13 +182,32 @@ cp=2   LTS_RackDblBarrel_Prone.xml    [ltsproneposition=true]
 cp=2   LTS_RackHandgun_Prone.xml      [ltsproneposition=true]
 ```
 
-`LoadBow` (cp 0, three conditions) therefore already beats the two cp-0 nodes and loses only to the
-two cp-2 "Rack" nodes, which carry no `PerformingAction` or `WeaponReloadType` gate of their own.
-**So nocking a bow while prone currently plays a handgun rack animation.** No tool in the repo could
-see it: `node-selection-audit.py` skips the `actions` state outright, on the reasoning that its
-nodes are "picked by `WeaponReloadType`, never by this contest" — but selection runs there like
-anywhere else, and `WeaponReloadType` is just another condition. That exclusion is removed as part
-of this change.
+Gated on prone alone, those would pass during *any* prone Reload — including a bow nock — and the
+cp-2 pair would outrank `LoadBow` at cp 0. The reasoning was sound; the input was not. That scan
+read each file's **literal** `<m_Conditions>` elements and never resolved `x_extends`. Resolved,
+the same four nodes read:
+
+```
+cp=0   LTS_LoadHandgun_Prone.xml   [PerformingAction=Reload, WeaponReloadType=handgun,
+                                    isLoading=true,  ltsproneposition=true]
+cp=2   LTS_RackHandgun_Prone.xml   [PerformingAction=Reload, WeaponReloadType=handgun,
+                                    isRacking=true,  ltsproneposition=true]
+```
+
+Every one of them inherits a `WeaponReloadType` of `handgun` or `doublebarrelshotgun`, so **none
+can pass while `WeaponReloadType == bownock`.** `LoadBow` already wins a prone nock today and the
+band changes nothing about it.
+
+This is the identical undercount `animation-nodes.md` records for `LTS_SneakingFirearmSingle` — 1
+literal condition, 7 effective. **Count effective conditions, never literal ones.** The audit's own
+`Node` class resolves `x_extends` correctly; the mistake was scanning with a throwaway parse
+instead of using it.
+
+What survives: the `actions` state genuinely was excluded from the audit on faulty reasoning — its
+nodes are "picked by `WeaponReloadType`, never by this contest", but selection runs there like
+anywhere else and `WeaponReloadType` is just another condition. That exclusion is removed and the
+state gets scenarios, including a prone one asserting the nock stays ours. It is an assertion about
+a property worth holding, not a regression test for a defect.
 
 Moving both nodes to `500` with no prone gate fixes this as a side effect. It is called out
 here so the behaviour change is a recorded decision rather than an unexplained diff.

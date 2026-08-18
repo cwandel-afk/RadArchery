@@ -266,18 +266,29 @@ Append these to the end of the `scen` list in `main`, after the two masking entr
                                               isSprinting=True, isCrawling=True)),
         # ---- the actions state -------------------------------------------
         # Skipped entirely until now, on the reasoning that its nodes are "picked
-        # by WeaponReloadType, never by this contest". Selection runs here like
-        # anywhere else and WeaponReloadType is just another condition -- which is
-        # how LethalStealth's LTS_RackHandgun_Prone, cp 2 and gated on
-        # ltsproneposition ALONE with no PerformingAction or WeaponReloadType of
-        # its own, came to win a prone bow nock and play a handgun rack.
+        # by WeaponReloadType, never by this contest". That reasoning is wrong on
+        # its own terms -- selection runs here like anywhere else and
+        # WeaponReloadType is just another condition -- so the state gets covered.
+        #
+        # It turns out nothing installed can actually take a bow nock: every
+        # LethalStealth prone reload node inherits a WeaponReloadType of "handgun"
+        # or "doublebarrelshotgun" through x_extends, so none of them passes for
+        # "bownock". Worth recording HOW that was nearly missed: reading those
+        # files' LITERAL <m_Conditions> shows only ltsproneposition, which makes
+        # them look like they gate on prone alone and would swallow any prone
+        # Reload. The inherited conditions are invisible until x_extends is
+        # resolved -- the same undercount .claude/rules/animation-nodes.md
+        # documents for LTS_SneakingFirearmSingle (1 literal, 7 effective).
+        # Count effective conditions, never literal ones.
         ("actions", "nock + bow", dict(BOW, PerformingAction="Reload",
                                        WeaponReloadType="bownock",
                                        isLoading=True, isUnloading=False)),
         ("actions", "un-nock + bow", dict(BOW, PerformingAction="Reload",
                                           WeaponReloadType="bownock",
                                           isLoading=False, isUnloading=True)),
-        # The regression test for that bug. It fails before the band change.
+        # Not a regression test -- there is no bug here. It asserts the nock stays
+        # ours while prone, which is what the deliberate absence of a prone gate on
+        # LoadBow/UnloadBow is supposed to buy.
         ("actions", "PRONE nock + bow", dict(BOW, PerformingAction="Reload",
                                              WeaponReloadType="bownock",
                                              isLoading=True, isUnloading=False,
@@ -394,11 +405,11 @@ Three additions to node-selection-audit.py:
 - A synthetic adversary ranked just below the band, carrying every scenario
   variable as a condition, run against all scenarios. Until now the suite
   could only show that we beat the three mods installed on this machine.
-- The actions state, which was skipped outright on the reasoning that its
-  nodes are picked by WeaponReloadType rather than by this contest. They are
-  not: LTS_RackHandgun_Prone is cp 2 gated on ltsproneposition alone, so it
-  wins a prone bow nock and plays a handgun rack. The PRONE nock scenario
-  fails today and is the regression test.
+- The actions state, skipped outright on reasoning that does not hold:
+  selection runs there like anywhere else. Nothing installed can take a bow
+  nock -- every LethalStealth prone reload node inherits a WeaponReloadType
+  of handgun or doublebarrelshotgun through x_extends -- so the prone
+  scenario asserts the nock stays ours rather than fixing anything.
 - Four crawling scenarios asserting we WIN, since no node anywhere is gated
   isCrawling == true and vanilla would otherwise pose a crawling archer with
   a rifle.
@@ -449,8 +460,10 @@ BAND = 500
 #                             LTSProneKeyHandler.lua calls setSneaking(false) when
 #                             going prone, so the two are mutually exclusive.
 #   actions/*              -- decided: the nock wins outright. We ship the clip and
-#                             no mod ships a bow prone nock; gating would preserve
-#                             the handgun-rack bug.
+#                             no mod ships a bow prone nock, so the carve-out
+#                             principle ("stay out of postures we have no clip
+#                             for") simply does not apply. No competitor can pass
+#                             for bownock either way, so this changes no behaviour.
 #   maskingleft, maskingright, ranged/firearm
 #                          -- masked nodes. They own a few bones and COMPOSITE over
 #                             whatever posture is playing rather than driving the
@@ -682,7 +695,7 @@ own conditions rather than on its neighbours' condition counts.
 Masked nodes (both hand masks, both release nodes) take no carve-out: they
 composite over whatever posture is playing rather than driving the body, so
 winning while prone is correct and already shipped. The actions nodes take
-none either, which fixes a prone bow nock playing a handgun rack.
+none either: no mod ships a bow prone nock, so there is no posture to cede.
 
 Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
 EOF
@@ -863,13 +876,12 @@ pose in: standing idle, crouched idle, low crouch (against a wall), walk, run, s
 sneak-walk, sneak-run, aim standing, aim crouched, fire, and nock. Check `console.txt` for parse or
 Lua errors after loading.
 
-- [ ] **Step 3: Verify the carve-outs still hold and the bug is fixed**
+- [ ] **Step 3: Verify the carve-outs still hold**
 
 With Lethal Stealth: go prone with a bow and confirm prone locomotion and prone aim are still posed
-by LS, not by the bow nodes. Walk through trees and confirm the in-trees pose still wins. Then
-**nock an arrow while prone and confirm it plays the bow nock rather than a handgun rack** — the one
-behaviour this change deliberately takes from another mod, and the only item here that is a
-behaviour change rather than a regression check.
+by LS, not by the bow nodes. Walk through trees and confirm the in-trees pose still wins. Nock an
+arrow while prone and confirm it plays the bow nock — it did before this change too, so this is a
+regression check, not a fix to observe.
 
 - [ ] **Step 4: Verify the off-hand grip with Fancy Handwork**
 

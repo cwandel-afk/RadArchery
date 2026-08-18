@@ -50,6 +50,34 @@ if ($placeholders) {
     exit 1
 }
 
+# Refuse to stage a description Steam will reject. SubmitItemUpdate fails with EResult 8
+# (k_EResultInvalidParam) when the description exceeds 8000 characters, and the failure surfaces
+# in-game only as "result=8" -- which reads like a bad workshop ID and sends you hunting the
+# wrong thing. That cost a release on 2026-08-17: the 1.2 listing came to 9094 characters and
+# every upload attempt bounced.
+#
+# The submitted string is NOT just the description= lines. SteamWorkshopItem.getSubmitDescription
+# joins them with newlines and then APPENDS "\n\n" + "Workshop ID: <id>" + "\nMod ID: <modid>"
+# per mod (verified against projectzomboid.jar), so the real budget is ~44 characters tighter
+# than the file suggests. Reproduce that here rather than measuring the file alone.
+$lines = Get-Content (Join-Path $repo "workshop.txt") -Encoding UTF8
+$descBody = ($lines | Where-Object { $_ -like "description=*" } |
+             ForEach-Object { $_.Substring("description=".Length) }) -join "`n"
+$wsId = ($lines | Where-Object { $_ -like "id=*" } | Select-Object -First 1)
+if ($wsId) { $wsId = $wsId.Substring(3) }
+$modId = (Get-Content (Join-Path $repo "mod.info") -Encoding UTF8 |
+          Where-Object { $_ -like "id=*" } | Select-Object -First 1)
+if ($modId) { $modId = $modId.Substring(3) }
+$submitted = "$descBody`n`nWorkshop ID: $wsId`nMod ID: $modId"
+if ($submitted.Length -gt 8000) {
+    Write-Output "workshop.txt description is too long for Steam -- the upload would fail with result=8:"
+    Write-Output "  description= lines : $($descBody.Length) chars"
+    Write-Output "  submitted to Steam : $($submitted.Length) chars (Steam appends the Workshop ID and Mod ID)"
+    Write-Output "  limit              : 8000 chars"
+    Write-Output "  over by            : $($submitted.Length - 8000) chars"
+    exit 1
+}
+
 if (-not (Test-Path $dest)) {
     New-Item -ItemType Directory -Path $dest -Force | Out-Null
     Write-Output "created $dest"
@@ -119,6 +147,7 @@ $excluded = Get-ChildItem $repo -Force |
 Write-Output "synced -> $dest"
 Write-Output "  shipped:  42\ (junction), $($rootFiles -join ', ')"
 Write-Output "  listing:  $($workshopRootFiles -join ', ') -> $workshop"
+Write-Output "  descr:    $($submitted.Length)/8000 chars submitted to Steam ($(8000 - $submitted.Length) spare)"
 if ($excluded) { Write-Output "  excluded: $($excluded -join ', ')" }
 if ($pruned)   { Write-Output "  pruned:   $($pruned -join ', ') (no longer shipped)" }
 Write-Output "OK"

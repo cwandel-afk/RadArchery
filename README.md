@@ -11,7 +11,7 @@ bone, 55% scrap-metal tipped, 90% carbon hunting — and every one of them is a 
 **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3775407541
 **Discord:** https://discord.gg/EgNPzTQzH7
 
-Version 1.1. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it
+Version 1.2. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it
 from the Workshop folder root, and `tools/sync-workshop.ps1` copies and verifies it there. Keep
 it in sync with the Contents section below when items change; it went stale for a whole release
 back when it existed only in the Workshop folder.
@@ -34,12 +34,23 @@ back when it existed only in the Workshop folder.
   One roll of twine or dental floss hafts five arrowheads.
 
 Bows have their own animation set covering idle, walk, run, sprint, crouch and low-crouch
-movement, directional strafing aimed and unaimed, the aim hold, the release and the nock.
+movement, directional strafing aimed and unaimed, the aim hold, the release, the nock, and
+limping on an injured leg — 24 clips.
 
 Every bow can be slung across your back from the hotbar, the same as a rifle or a shotgun, and
 it stays visible there whether or not you are wearing a backpack.
 
+**Choosing an arrow.** Every arrow you are carrying is offered by name in the reload radial, on
+tap-`R` and in the bow's right-click menu, and the bow remembers the choice. Un-nocking returns
+the arrow that was actually on the string.
+
 ## Notes
+- **Multiplayer is supported.** Nocking, un-nocking, arrow choice, Archery XP and the fire sound
+  all work on a dedicated server as of 1.2.
+- Translations: English, Italian, Brazilian Portuguese and Simplified Chinese.
+- Plays alongside Lethal Stealth, Fancy Handwork, Brutal Hands and
+  `[b42]Female Idle Stance Fix` without losing the bow poses. See
+  `.claude/rules/animation-nodes.md` and `animation-masking.md` for how that is held.
 - A crossbow may follow as a separate update. It is not part of this release.
 - Item IDs live in `module Base` (e.g. `Base.CarvedArrow`).
 - Bows train **Archery**, a skill this mod adds, rather than Aiming. Archery has ten levels on

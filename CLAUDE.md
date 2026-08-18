@@ -33,6 +33,7 @@ docs/archive/      # archived reference, not loaded automatically
 | `python tools/reload-timing-audit.py` | server nock/un-nock timers still match the bow clip |
 | `python tools/tracer-config-audit.py` | every AmmoType is script-declared (else firing crashes) |
 | `python tools/muzzle-attachment-audit.py` | every bow's `muzzle` aims down the bore (else hits are culled) |
+| `luajit tools/muzzle-flash-test.lua` | bows put their muzzle-flash light out in the one frame it can be done |
 | `python tools/nocked-arrow-audit.py` | off-hand display arrow items, models, attachment block |
 | `python tools/anim-audit.py` | clip names, presence, non-zero duration; node references |
 | `python tools/graph-audit.py` | anim graph, incl. the masking shadow nodes |
@@ -98,6 +99,7 @@ Topic rules live in `.claude/rules/` and load when you touch the matching files:
 | `arrow-recovery.md` | lodging arrows in zombies, sandbox recovery chances |
 | `bow-back-attachment.md` | `AttachmentType = Rifle` and back-slot fit |
 | `muzzle-attachment.md` | the `muzzle` block — it controls hit registration, not visuals |
+| `muzzle-flash.md` | putting the gunshot light out — and why the arrow tracer cannot be one |
 | `bow-color-variants.md` | adding a compound color |
 | `models-and-icons.md` | model blocks, and why icons must be exactly 32×32 |
 | `animation-nodes.md` | node naming and how selection *actually* ranks |

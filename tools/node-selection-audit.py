@@ -287,6 +287,26 @@ def band_check():
     return ["priority band: %s is cp=%d, want %d" % (r, c, RAD_CP) for r, c in bad]
 
 
+def ceiling_check(sources, scen):
+    """An adversary INSIDE the band must BEAT us.
+
+    This is a documentation test, not a safety property. It records that the band
+    has a top and that nothing in the engine stops a mod from escalating past it,
+    and -- the practical half -- it proves this suite can still SEE a loss. A
+    check that can only ever print PASS is not a check.
+    """
+    st, lbl, v = scen[0]
+    vv = dict(v, isFemale=False)
+    ordered = _add_node(list(load_state(st, sources)),
+                        synthetic('CEILING', RAD_CP, vv))
+    w = select(ordered, vv)
+    got = w[0].origin if w else 'NONE'
+    ok = (got == 'SYNTHETIC')
+    print("\n=== ceiling: an adversary at cp=%d must WIN ===" % RAD_CP)
+    print("  %-8s %-22s -> %s" % ("PASS" if ok else "**FAIL**", lbl, got))
+    return [] if ok else ["ceiling: adversary at cp=%d lost to %s" % (RAD_CP, got)]
+
+
 def load_state(state, sources):
     nodes = []
     for label, root in sources:
@@ -387,6 +407,45 @@ def main():
         ("maskingright", "bow in primary hand",
          dict(BOW, aim=False, sneaking=False, RadArcheryNocked="true",
               RightHandMask="holdinggunright")),
+        # ---- crawling ----------------------------------------------------
+        # These are must-WIN scenarios, not guards, and the distinction is the
+        # whole finding. No node in vanilla or in any installed mod is gated
+        # isCrawling == true. FemaleIdle uses the variable to exclude ITSELF --
+        # every one of its nodes carries isCrawling == false so it steps aside
+        # while crawling -- and vanilla draws no distinction at all: it ships no
+        # crawl-specific node in these four states and no crawling state folder
+        # exists. So there is nobody to hand crawling to, and a crawling bow
+        # player must keep the bow pose rather than drop to vanilla's RIFLE node.
+        # These four also pin the rejected carve-out: adding isCrawling == false
+        # to the bow nodes turns all four red.
+        ("idle", "crawl idle + bow", dict(BOW, aim=False, sneaking=False,
+                                          isCrawling=True)),
+        ("movement", "crawl walk + bow", dict(BOW, aim=False, sneaking=False,
+                                              ismoving=True, isCrawling=True)),
+        ("run", "crawl run  + bow", dict(BOW, aim=False, sneaking=False,
+                                         ismoving=True, isRunning=True,
+                                         isCrawling=True)),
+        ("sprint", "crawl sprint + bow", dict(BOW, aim=False, sneaking=False,
+                                              ismoving=True, isRunning=True,
+                                              isSprinting=True, isCrawling=True)),
+        # ---- the actions state -------------------------------------------
+        # Skipped entirely until now, on the reasoning that its nodes are "picked
+        # by WeaponReloadType, never by this contest". Selection runs here like
+        # anywhere else and WeaponReloadType is just another condition -- which is
+        # how LethalStealth's LTS_RackHandgun_Prone, cp 2 and gated on
+        # ltsproneposition ALONE with no PerformingAction or WeaponReloadType of
+        # its own, came to win a prone bow nock and play a handgun rack.
+        ("actions", "nock + bow", dict(BOW, PerformingAction="Reload",
+                                       WeaponReloadType="bownock",
+                                       isLoading=True, isUnloading=False)),
+        ("actions", "un-nock + bow", dict(BOW, PerformingAction="Reload",
+                                          WeaponReloadType="bownock",
+                                          isLoading=False, isUnloading=True)),
+        # The regression test for that bug. It fails before the band change.
+        ("actions", "PRONE nock + bow", dict(BOW, PerformingAction="Reload",
+                                             WeaponReloadType="bownock",
+                                             isLoading=True, isUnloading=False,
+                                             ltsproneposition=True)),
     ]
     # Every scenario runs for BOTH genders. "isFemale" is a variable invented by
     # FemaleIdle ([b42]Female Idle Stance Fix, workshop 3782704301); it is absent
@@ -399,11 +458,19 @@ def main():
     fails = []
     fails += band_check()
 
-    def run(title, cases, want_rad):
+    def run(title, cases, want_rad, adversary=False):
         print("\n=== %s ===" % title)
         for st, lbl, v in cases:
             for gender, female in (("male", False), ("female", True)):
-                r = select(load_state(st, sources), dict(v, isFemale=female))
+                vv = dict(v, isFemale=female)
+                ordered = load_state(st, sources)
+                if adversary:
+                    # A mod nobody here has installed, ranked just below the band
+                    # and carrying every variable in play as a condition. Losing
+                    # to it would mean our win depends on condition count.
+                    ordered = _add_node(list(ordered),
+                                        synthetic('ADVERSARY', RAD_CP - 1, vv))
+                r = select(ordered, vv)
                 w = r[0] if r else None
                 got = w.origin if w else 'NONE'
                 # select() collects every node that passed at the winner's rank,
@@ -424,6 +491,9 @@ def main():
                          w.name if w else '-', (w.anim or '-') if w else '-', got, note))
 
     run("scenario checks (winner must be RadArchery when a bow is held)", scen, True)
+    run("scenario checks WITH a synthetic adversary at cp %d "
+        "(this is the check that covers mods nobody here has installed)"
+        % (RAD_CP - 1), scen, True, adversary=True)
 
     # ---- guards: where our masking shadows must NOT win ------------------
     # The two maskingleft/maskingright nodes release Bip01_Prop1/Bip01_Prop2 back
@@ -460,6 +530,7 @@ def main():
                                        isRunning=True, intrees=True)),
     ]
     run("guard checks (winner must NOT be RadArchery)", guards, False)
+    fails += ceiling_check(sources, scen)
 
     # ---- informational: who could ever outrank us, ignoring prone -------
     print("\n=== FYI: highest third-party contender per RadArchery node ===")
@@ -469,8 +540,6 @@ def main():
     states = sorted({p.parent.relative_to(RAD).as_posix() for p in RAD.rglob('*.xml')})
     shown = 0
     for st in states:
-        if st == 'actions':
-            continue          # picked by WeaponReloadType, never by this contest
         ordered = load_state(st, sources)
         for o in [n for n in ordered if n.origin == 'RadArchery']:
             above = [n for n in ordered

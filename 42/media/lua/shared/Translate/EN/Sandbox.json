@@ -14,5 +14,7 @@
     "Sandbox_TippedCarvedArrowRecovery": "Tipped Carved Arrow Recovery",
     "Sandbox_TippedCarvedArrowRecovery_tooltip": "Percent chance a Tipped Carved Arrow survives hitting a zombie and lodges in the body, to be recovered by looting the corpse.",
     "Sandbox_HuntingArrowRecovery": "Carbon Hunting Arrow Recovery",
-    "Sandbox_HuntingArrowRecovery_tooltip": "Percent chance a Carbon Hunting Arrow survives hitting a zombie and lodges in the body, to be recovered by looting the corpse."
+    "Sandbox_HuntingArrowRecovery_tooltip": "Percent chance a Carbon Hunting Arrow survives hitting a zombie and lodges in the body, to be recovered by looting the corpse.",
+    "Sandbox_BowStrainFactor": "Bow Muscle Strain",
+    "Sandbox_BowStrainFactor_tooltip": "Scales how much arm muscle strain each bow shot causes. Heavier bows tire the arms faster, and a higher Archery level tires them slower. Set to 0 to remove bow strain entirely. Applied on top of the game's own Muscle Strain Factor setting."
 }

@@ -14,5 +14,7 @@
     "Sandbox_TippedCarvedArrowRecovery": "Recuperação de Flecha Entalhada Afiada",
     "Sandbox_TippedCarvedArrowRecovery_tooltip": "Chance percentual de uma Flecha Entalhada Afiada sobreviver ao impacto contra um zumbi e ficar alojada no corpo, podendo ser recuperada ao saquear o cadáver.",
     "Sandbox_HuntingArrowRecovery": "Recuperação de Flecha de Caça de Carbono",
-    "Sandbox_HuntingArrowRecovery_tooltip": "Chance percentual de uma Flecha de Caça de Carbono sobreviver ao impacto contra um zumbi e ficar alojada no corpo, podendo ser recuperada ao saquear o cadáver."
+    "Sandbox_HuntingArrowRecovery_tooltip": "Chance percentual de uma Flecha de Caça de Carbono sobreviver ao impacto contra um zumbi e ficar alojada no corpo, podendo ser recuperada ao saquear o cadáver.",
+    "Sandbox_BowStrainFactor": "Tensão Muscular do Arco",
+    "Sandbox_BowStrainFactor_tooltip": "Ajusta quanta tensão muscular nos braços cada disparo do arco causa. Arcos mais potentes cansam mais rápido, e um nível maior de Arquearia cansa mais devagar. Defina 0 para remover completamente a tensão do arco. Aplicado junto com a configuração Fator de Tensão Muscular do próprio jogo."
 }

@@ -122,3 +122,39 @@ option RadArchery.HuntingArrowRecovery
     default = 90,
     page    = RadArchery,
 }
+
+/* Bow muscle strain, as a percent of the mod's own baseline. Read by
+   RadArchery.getBowStrainFactor in lua/shared/RadArcheryRegistry.lua and applied in
+   lua/client/RadArcheryStrainShot.lua.
+
+   This is a SECOND multiplier, not a replacement for vanilla's MuscleStrainFactor. That
+   option gates every strain site in the engine (IsoGameCharacter.java:16996, :17057, :17067,
+   :17084), so a server that sets it to 0 has turned muscle strain off game-wide and bows must
+   obey it too -- strainPerShot multiplies by both. This option exists so a player can dial
+   bows alone up or down without touching how tiring axes and rifles are.
+
+   The range is 0..1000 to mirror vanilla's own MuscleStrainFactor, which is a double from 0 to
+   10 (SandboxOptions.java:241); expressed as a percent here because CustomIntegerSandboxOption
+   gives a cleaner slider than a double and the mod's other RadArchery-page options are all
+   integer percents.
+
+   'min', 'max' AND 'default' are all mandatory -- CustomIntegerSandboxOption.parse returns
+   null unless all three are present and the option is then dropped with only a debug-log
+   warning, which in game is indistinguishable from a slider that does nothing. The default
+   mirrors RadArchery.BowStrainFactorDefault in the registry, which is also the fallback used
+   whenever the option cannot be read; tools/bow-strain-audit.py fails on any drift between
+   the two.
+
+   Row label and tooltip come from Translator.getText("Sandbox_BowStrainFactor") and
+   "..._tooltip" (SandboxOptions.java:1341-1342, :1367), supplied by
+   lua/shared/Translate/EN/Sandbox.json. The tooltip must NOT restate the range -- getTooltip()
+   already appends Sandbox_MinMaxDefault with min, max and default filled in. */
+
+option RadArchery.BowStrainFactor
+{
+    type    = integer,
+    min     = 0,
+    max     = 1000,
+    default = 100,
+    page    = RadArchery,
+}

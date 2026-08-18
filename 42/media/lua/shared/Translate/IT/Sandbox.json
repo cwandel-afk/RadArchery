@@ -14,5 +14,7 @@
     "Sandbox_TippedCarvedArrowRecovery": "Recupero Frecce Intagliate a Punte",
     "Sandbox_TippedCarvedArrowRecovery_tooltip": "Percentuale di probabilità che una freccia intagliata con punta sopravviva all'impatto su uno zombie e si incastri nel corpo, da recuperare saccheggiando il cadavere.",
     "Sandbox_HuntingArrowRecovery": "Recupero Frecce da Caccia in Carbonio",
-    "Sandbox_HuntingArrowRecovery_tooltip": "Percentuale di probabilità che una freccia da caccia in carbonio sopravviva all'impatto su uno zombie e si incastri nel corpo, da recuperare saccheggiando il cadavere."
+    "Sandbox_HuntingArrowRecovery_tooltip": "Percentuale di probabilità che una freccia da caccia in carbonio sopravviva all'impatto su uno zombie e si incastri nel corpo, da recuperare saccheggiando il cadavere.",
+    "Sandbox_BowStrainFactor": "Affaticamento Muscolare dell'Arco",
+    "Sandbox_BowStrainFactor_tooltip": "Regola quanto affaticamento muscolare alle braccia provoca ogni tiro con l'arco. Gli archi più potenti affaticano più in fretta, mentre un livello più alto di Tiro con l'Arco affatica più lentamente. Imposta 0 per eliminare del tutto l'affaticamento da arco. Si applica in aggiunta all'impostazione Fattore di Affaticamento Muscolare del gioco."
 }

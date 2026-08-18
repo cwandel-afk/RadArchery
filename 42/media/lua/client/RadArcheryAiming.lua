@@ -50,18 +50,26 @@
 -- CHARACTER, with no weapon field in between. A rifle-trained character therefore still holds
 -- a bow marginally steadier, and kills animals with it faster too.
 --
--- Also not removable, and NOT a TODO -- accepted limitation: muscleStrainMod.
--- HandWeapon.getPerk() (HandWeapon.java:804, ranged branch at :816) returns Perks.Aiming for
--- ANY ranged weapon category, bows included; that feeds HandWeapon.getWeaponSkill() (:827) and
--- HandWeapon.muscleStrainMod() (:820: mod = (1 - skill * 0.075) * getStrainModifier()), which
--- IsoGameCharacter's arm-strain math consumes at :16990, inside the branch gated on
--- weapon.isAimedFirearm() (:16987), which every bow sets TRUE. (There is a second call to
--- muscleStrainMod() at :17034, but it sits in the mutually-exclusive `else if` melee branch,
--- which additionally requires !weapon.isRanged() -- unreachable for a bow, so only :16990
--- applies here.) So Aiming still reduces arm muscle strain from bow use. There is no clean
--- lever: the perk comes from weaponCategories, not a per-weapon field we can zero, and
--- StrainModifier scales the WHOLE term, so no value of it can cancel just the skill factor
--- without also changing the base strain rate.
+-- RESOLVED 2026-08-18 -- muscleStrainMod. This was recorded here for months as an accepted
+-- limitation, on the reasoning that "StrainModifier scales the WHOLE term, so no value of it
+-- can cancel just the skill factor without also changing the base strain rate". That is true,
+-- and it was the wrong thing to want: the answer was to stop correcting the engine's number and
+-- replace it outright.
+--
+-- The problem it described was real. HandWeapon.getPerk() (:804, ranged branch at :816) returns
+-- Perks.Aiming for ANY ranged weapon category, bows included; that feeds getWeaponSkill() (:827)
+-- and muscleStrainMod() (:820: mod = (1 - skill * 0.075) * getStrainModifier()), which
+-- IsoGameCharacter's arm-strain math consumes at :16990 inside the branch gated on
+-- weapon.isAimedFirearm() (:16987) -- TRUE for every bow. So Aiming, and only Aiming, reduced
+-- the arm strain of drawing a bow. (The second muscleStrainMod() call at :17034 sits in the
+-- mutually-exclusive melee `else if`, which additionally requires !weapon.isRanged() and is
+-- unreachable for a bow.)
+--
+-- Every bow now ships StrainModifier = 0, which makes that whole product 0, and the branch
+-- applies nothing at all when it is (`if (value != 0.0F)`, :16997). The engine contributes no
+-- bow strain whatsoever, and lua/client/RadArcheryStrainShot.lua applies an Archery-scaled
+-- replacement instead. NOTHING IN THIS FILE IS INVOLVED -- strain is not one of the three
+-- per-weapon fields above, so do not add it here. See .claude/rules/muscle-strain.md.
 --
 -- HIT CHANCE CAPS AT 95. CombatManager.java:2651 reads min(weapon.getHitChance(), 95)
 -- (MAXIMUM_START_TO_HIT_CHANCE, combat/CombatConfigKey.java:28) BEFORE adding the perk

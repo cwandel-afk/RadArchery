@@ -37,6 +37,22 @@ module Base
         ReloadTime       = 24,
         AimingTime       = 32,
         RecoilDelay      = 18,
+        /* MUSCLE STRAIN IS OURS, NOT THE ENGINE'S. Zero is the only correct value here --
+           do not "restore" it to 1. Every bow ships IsAimedFirearm = TRUE, so without this
+           each shot ran the firearm branch of IsoGameCharacter.addCombatMuscleStrain
+           (:16987-17002), which scales off AIMING -- the one skill this mod took away from
+           bows -- and off RecoilDelay above, whose curve DESCENDS with bow quality and so
+           made the heavy compound the least tiring bow in the mod to shoot.
+
+           muscleStrainMod ends in `* getStrainModifier()` (HandWeapon.java:824), so 0 makes
+           the whole term 0, and the branch guards its application behind `if (value != 0.0F)`
+           (:16997) -- the engine does nothing at all for a bow, no stiffness and no call.
+           strainModifier has exactly one consumer engine-wide, so this has no other effect.
+
+           lua/client/RadArcheryStrainShot.lua applies the replacement, from
+           RadArchery.BowStrain in the registry. Full derivation:
+           .claude/rules/muscle-strain.md */
+        StrainModifier   = 0,
 
         HitChance        = 55,
         CriticalChance   = 42,

@@ -278,3 +278,199 @@ RadArchery.BowArcheryScaling = {
     CompoundBowHeavyYellow = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
     CompoundBowHeavyPink   = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
 }
+
+-- ---------------------------------------------------------------------------------------
+-- Bow muscle strain: drawing a bow tires the arms.
+-- ---------------------------------------------------------------------------------------
+--
+-- THE ENGINE ALREADY DID THIS, BADLY, AND WE TOOK IT OVER. Every bow ships
+-- IsAimedFirearm = TRUE, so before this feature each shot ran the firearm branch of
+-- IsoGameCharacter.addCombatMuscleStrain (:16987-17002) and added arm stiffness on its own.
+-- Two things were wrong with it and neither could be tuned from a script field:
+--
+--   1. IT SCALED OFF AIMING, THE ONE SKILL THIS MOD REMOVED FROM BOWS. Both terms read it --
+--      HandWeapon.getRecoilDelay(owner) (:1571-1578, the 1 - Aiming/40 factor) and
+--      HandWeapon.muscleStrainMod (:820-825, the 1 - Aiming * 0.075 factor). A player who
+--      levelled Archery to 10 and never touched a gun got no relief at all, while a
+--      rifle-trained character picking up a bow for the first time did. lua/client/
+--      RadArcheryAiming.lua carried this as an accepted limitation; this is the fix.
+--
+--   2. THE LADDER RAN BACKWARDS. Strain was driven by the bow RecoilDelay, which is a
+--      HANDLING stat and descends with bow quality on this mod curve (crude 25, carved 24,
+--      fine 22, compound 19, heavy compound 18). So the 2.5 kg heavy compound with the
+--      highest draw weight was the LEAST tiring bow in the mod to shoot -- 0.47 pain per shot
+--      against the crude bow 0.65.
+--
+-- HOW WE TOOK IT OVER, and why it is clean rather than a fight: every bow script now
+-- declares StrainModifier = 0. muscleStrainMod ends in `* getStrainModifier()` (:824), so the
+-- whole term becomes 0, and the firearm branch guards its application behind
+-- `if (value != 0.0F)` (:16997) -- the engine therefore does literally nothing for a bow, no
+-- stiffness and no call. Item.strainModifier has exactly ONE consumer in the engine,
+-- muscleStrainMod (InventoryItem.java:4761 -> HandWeapon.java:824), and its only other call
+-- site is the melee branch at :17034, which additionally requires !weapon.isRanged() and is
+-- structurally unreachable for a bow. So zeroing it has no other effect anywhere.
+--
+-- lua/client/RadArcheryStrainShot.lua then applies the numbers below on each shot. A previous
+-- note in RadArcheryAiming.lua concluded no value of StrainModifier could help "without also
+-- changing the base strain rate" -- true, and beside the point once we stopped trying to
+-- correct the engine number and started replacing it.
+
+-- Base stiffness one shot adds to each PRIMARY arm part, before skill, strength and the
+-- sandbox factors. Keyed to DRAW WEIGHT, which is what actually tires an archer -- deliberately
+-- not to RecoilDelay, whose descending curve caused defect 2 above.
+--
+-- CALIBRATION. The only figure a player can perceive is how many shots it takes to raise the
+-- Pain moodle, because arm stiffness has no other gameplay effect in Build 42 -- tracing every
+-- consumer of getAdditionalPain(true), arms feed the Pain moodle and nothing else; the run-speed
+-- term reads UpperLeg_L (IsoGameCharacter.java:10271) and the crawler-lunge term reads
+-- Torso_Lower (:14760). Converting through the engine own constants -- stiffness/3.5
+-- (BodyPart.java:1110), the per-part pain modifiers (hand 0.5, forearm 0.6, upper arm 0.6) and
+-- the moodle level-1 threshold of 10 (MoodleStat.java:20) -- one shot at base B costs
+-- B * 1.81/3.5 pain, so the moodle lands after 19.34 / B shots.
+--
+-- CarvedBow 1.30 is therefore the ~15-shot reference the feature was specified against, at
+-- Archery 0 with Strength 5, firing continuously. Everything else is placed relative to it:
+--
+--     CrudeCarvedBow  1.15  ~16.8 shots      CompoundBow*        1.50  ~12.9 shots
+--     CarvedBow       1.30  ~14.9 shots      CompoundBowHeavy*   1.70  ~11.4 shots
+--     FineCarvedBow   1.35  ~14.3 shots
+--
+-- Those counts IGNORE DECAY and so are the floor, not the estimate: stiffness bleeds off at
+-- 0.002 x the frame multiplier every tick (BodyPart.java:467-474), so anything short of
+-- continuous fire takes longer. The moodle also lags its own trigger -- pain rises toward its
+-- target at (target - current)/500 per tick but drops to it instantly (BodyDamage.java:2366-2370)
+-- -- so the shot that crosses the threshold sets the moodle up and it fades in over the next
+-- few seconds. That is engine behaviour, not a bug in these numbers.
+--
+-- EVERY COLOUR OF A TIER MUST CARRY THE SAME NUMBER. The colours differ only by texture, so a
+-- single-colour retune is a bug. ADD EVERY NEW BOW -- a bow missing from this table strains
+-- nothing at all, silently, which is exactly the shape of failure the audits exist to catch.
+-- Run `luajit tools/bow-strain-test.lua` and `python tools/bow-strain-audit.py` after editing.
+RadArchery.BowStrain = {
+    CrudeCarvedBow         = 1.15,
+    CarvedBow              = 1.30,
+    FineCarvedBow          = 1.35,
+
+    CompoundBowRed         = 1.50,
+    CompoundBowBlue        = 1.50,
+    CompoundBowGreen       = 1.50,
+    CompoundBowTan         = 1.50,
+    CompoundBowWhite       = 1.50,
+    CompoundBowBlack       = 1.50,
+    CompoundBowYellow      = 1.50,
+    CompoundBowPink        = 1.50,
+
+    CompoundBowHeavyRed    = 1.70,
+    CompoundBowHeavyBlue   = 1.70,
+    CompoundBowHeavyGreen  = 1.70,
+    CompoundBowHeavyTan    = 1.70,
+    CompoundBowHeavyWhite  = 1.70,
+    CompoundBowHeavyBlack  = 1.70,
+    CompoundBowHeavyYellow = 1.70,
+    CompoundBowHeavyPink   = 1.70,
+}
+
+-- WHICH PARTS, AND WHY THESE EXACT ONES. Copied from the engine firearm branch
+-- (IsoGameCharacter.java:16998-17002): full strain to the right hand, forearm and upper arm,
+-- and a tenth of it to the left hand and forearm. The engine gates that off-hand share behind
+-- `getSecondaryHandItem() == weapon`, which is always TRUE for a bow -- every bow ships
+-- RequiresEquippedBothHands = TRUE and TwoHandWeapon = TRUE -- so it is unconditional here.
+--
+-- Kept as STRINGS, resolved to BodyPartType at apply time. That is what lets the pure formula
+-- and tools/bow-strain-test.lua run outside the game at all; the engine enum does not exist in
+-- a bare luajit.
+--
+-- Do not "simplify" this to both arms equally. We are replacing the firearm branch, not adding
+-- beside it, so a bow that strained a different arm than every gun in the game would read as a
+-- bug to any player who noticed.
+RadArchery.StrainParts        = { "Hand_R", "ForeArm_R", "UpperArm_R" }
+RadArchery.StrainPartsOffHand = { "Hand_L", "ForeArm_L" }
+RadArchery.StrainOffHandRatio = 0.1
+
+-- Archery relief per level. Ten levels halve the cost of a shot, which is the "subtle,
+-- nothing crazy" the feature was asked for -- compare vanilla own skill term, which is
+-- steeper (1 - skill * 0.075, i.e. -75% at level 10) and stacks a second reduction through
+-- getRecoilDelay on top.
+RadArchery.StrainArcheryPerLevel = 0.05
+
+-- Default for the RadArchery.BowStrainFactor sandbox option, as a PERCENT. Mirrors the
+-- `default` in 42/media/sandbox-options.txt and is the fallback used whenever the option
+-- cannot be read -- tools/bow-strain-audit.py fails on any drift between the two, the same
+-- contract BowArrows[*].recoverChance has.
+RadArchery.BowStrainFactorDefault = 100
+
+-- Effective bow-strain percent, 0..1000. Same shape and the same reasoning as
+-- getRecoverChance above: the type check is load-bearing rather than defensive noise, because
+-- a non-numeric value compared with `<` against a number is a hard error in Lua and this runs
+-- on every shot.
+--
+-- THE CLAMP AT ZERO IS NOT COSMETIC. A negative factor would produce a negative stiffness, and
+-- addStiffness would then SUBTRACT (BodyPart.java:1942-1944 clamps the part to 0..100 but
+-- happily accepts a negative delta) -- turning the bow into something that cures fatigue from
+-- every other source. The settings UI cannot produce one, but a hand-edited
+-- <server>_SandboxVars.lua or another mod writing the table can.
+function RadArchery.getBowStrainFactor()
+    local vars = SandboxVars and SandboxVars.RadArchery
+    local value = vars and vars.BowStrainFactor
+    if type(value) == "number" then
+        if value < 0 then return 0 end
+        if value > 1000 then return 1000 end
+        return value
+    end
+    return RadArchery.BowStrainFactorDefault
+end
+
+-- Stiffness one shot of `bowType` adds to each PRIMARY arm part, for a character at these
+-- perk levels. The off-hand parts get this value times StrainOffHandRatio.
+--
+-- PURE ON PURPOSE -- numbers in, a number out, no engine objects. Arm stiffness is invisible
+-- until it crosses the Pain moodle threshold about fifteen shots later, so a wrong coefficient
+-- here is indistinguishable from a right one by playing; keeping it pure is what lets
+-- tools/bow-strain-test.lua assert the whole curve offline. Callers pass
+-- character:getPerkLevel(...) results in.
+--
+-- An unknown or nil bowType returns 0 rather than a default. The handlers gate on
+-- RadArchery.Bows before calling, so arriving here with anything else means that gate broke,
+-- and an inert 0 is a far better failure than straining the player arm on every axe swing.
+--
+-- THE PERK LEVELS ARE CLAMPED, and that is not paranoia about getPerkLevel. Strength above 10
+-- makes (15 - Strength)/10 negative, which is the healing-strain sign bug the factor clamp
+-- above also guards; the debug menu, another mod, or a hand-edited save can all produce one.
+--
+-- VANILLA MuscleStrainFactor IS OBEYED, non-negotiably. Every strain site in the engine is
+-- gated on it (IsoGameCharacter.java:16996, :17057, :17067, :17084), so ignoring it would make
+-- bows the one weapon still straining on a server whose owner turned strain off. Note the
+-- fallback when it is unreadable is 1.0, NOT 0 -- a silent degrade to "no strain ever" would
+-- look exactly like the feature failing to install.
+function RadArchery.strainPerShot(bowType, archeryLevel, strengthLevel)
+    local base = bowType and RadArchery.BowStrain[bowType]
+    if type(base) ~= "number" then return 0 end
+
+    local function clampLevel(level)
+        if type(level) ~= "number" then return 0 end
+        if level < 0 then return 0 end
+        if level > 10 then return 10 end
+        return level
+    end
+
+    local archery = clampLevel(archeryLevel)
+    local strength = clampLevel(strengthLevel)
+
+    -- Vanilla own strength curve, verbatim from the firearm branch (:16991) and from every
+    -- other strain site in addCombatMuscleStrain. Strength 5 is the neutral 1.0 the bases
+    -- above are calibrated against.
+    local strengthScale = (15 - strength) / 10
+
+    local skillScale = 1 - archery * RadArchery.StrainArcheryPerLevel
+    if skillScale < 0 then skillScale = 0 end
+
+    local muscleStrainFactor = SandboxVars and SandboxVars.MuscleStrainFactor
+    if type(muscleStrainFactor) ~= "number" then
+        muscleStrainFactor = 1.0
+    elseif muscleStrainFactor < 0 then
+        muscleStrainFactor = 0
+    end
+
+    return base * skillScale * strengthScale * muscleStrainFactor
+        * (RadArchery.getBowStrainFactor() / 100)
+end

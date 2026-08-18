@@ -1,0 +1,130 @@
+# Bow muscle strain — the engine's, taken over
+
+Drawing a bow tires the arms. **The engine already did this before the feature existed**, and the
+work was taking it over rather than adding it. Added 2026-08-18.
+
+## `StrainModifier = 0` on all 19 bows is the whole lever
+
+Every bow ships `IsAimedFirearm = TRUE`, so each shot ran the firearm branch of
+`IsoGameCharacter.addCombatMuscleStrain` (`:16987-17002`) and added arm stiffness unprompted. Two
+defects, neither tunable from a script field:
+
+- **It scaled off Aiming — the one skill this mod removed from bows.** Both terms read it:
+  `HandWeapon.getRecoilDelay(owner)` (`:1571-1578`, the `1 - Aiming/40` factor) and
+  `HandWeapon.muscleStrainMod` (`:820-825`, the `1 - Aiming * 0.075` factor). A pure archer got no
+  relief; a rifle-trained character holding a bow for the first time did.
+- **The ladder ran backwards.** Strain was driven by `RecoilDelay`, a *handling* stat that
+  descends with bow quality here (crude 25 → heavy compound 18), so the 2.5 kg heavy compound was
+  the **least** tiring bow in the mod — 0.47 pain per shot against the crude bow's 0.65.
+
+`muscleStrainMod` ends in `* getStrainModifier()` (`HandWeapon.java:824`), so **`StrainModifier = 0`
+makes the whole product 0, and the branch guards its application behind `if (value != 0.0F)`
+(`:16997)`** — the engine then does literally nothing for a bow, no stiffness and no call.
+`Item.strainModifier` has **exactly one consumer engine-wide** (`InventoryItem.java:4761` →
+`HandWeapon.java:824`), and that method's only other call site is the melee branch at `:17034`,
+which additionally requires `!weapon.isRanged()` and is structurally unreachable for a bow. So
+zeroing it has no other effect anywhere.
+
+`RadArcheryAiming.lua` carried this for months as an accepted limitation, concluding no value of
+`StrainModifier` could cancel just the skill factor "without also changing the base strain rate".
+True — and the wrong thing to want. **Do not "restore" `StrainModifier` to 1.**
+
+## Where the numbers live
+
+`RadArchery.BowStrain` in `RadArcheryRegistry.lua` — base stiffness per shot per primary arm part,
+keyed to **draw weight**, deliberately not to `RecoilDelay`. `RadArchery.strainPerShot` is pure
+(numbers in, number out, no engine objects) so `luajit tools/bow-strain-test.lua` can assert the
+whole curve offline; that purity is the point, because arm stiffness is invisible for ~15 shots
+and a wrong coefficient plays identically to a right one.
+
+```
+strain = base × (1 − Archery × 0.05) × ((15 − Strength)/10) × MuscleStrainFactor × BowStrainFactor/100
+```
+
+The `(15 − Strength)/10` term is vanilla's own, verbatim from every site in
+`addCombatMuscleStrain`. **`MuscleStrainFactor` is obeyed non-negotiably** — every strain site in
+the engine is gated on it (`:16996`, `:17057`, `:17067`, `:17084`), so ignoring it would make bows
+the one weapon still tiring the player on a no-strain server. Its fallback when unreadable is
+**1.0, never 0**.
+
+**The only perceivable unit is shots-to-Pain-moodle**, because arm stiffness has no other effect
+in B42: tracing every consumer of `getAdditionalPain(true)`, arms feed the Pain moodle and nothing
+else — run speed reads `UpperLeg_L` (`:10271`), the crawler-lunge term reads `Torso_Lower`
+(`:14760`). Through the engine's constants — `stiffness/3.5` (`BodyPart.java:1110`), the per-part
+pain modifiers (hand 0.5, forearm 0.6, upper arm 0.6) and the moodle's level-1 threshold of 10
+(`MoodleStat.java:20`) — a shot at base *B* costs `B × 1.81/3.5` pain, so the moodle lands after
+**19.34 / B shots**. CarvedBow's 1.30 is the **~15-shot reference at Archery 0 / Strength 5**, the
+figure the feature was specified against.
+
+Those counts **ignore decay and so are the floor**: stiffness bleeds off at `0.002 ×` the frame
+multiplier per tick (`BodyPart.java:467-474`). The moodle also **lags its own trigger** — pain
+rises toward its target at `(target − current)/500` per tick but drops to it instantly
+(`BodyDamage.java:2366-2370`) — so the crossing shot sets it up and it fades in over a few
+seconds. Engine behaviour, not a tuning bug. **Every colour of a tier must carry the same base.**
+
+## Deployment split — read before touching either half
+
+| | applies locally | sends command | notes |
+|---|---|---|---|
+| Single player | ✔ | ✘ | one `BodyDamage`; sending would double it |
+| MP client | ✔ | ✔ | local copy drives the moodle the player sees |
+| MP server | — | — | `lua/client` never executes here |
+
+- **`lua/client/RadArcheryStrainShot.lua`** detects the shot and applies the local copy. It gates
+  the send on `isClient()`.
+- **`lua/server/RadArcheryStrainCommand.lua`** applies the server's copy. `lua/server` runs in all
+  three deployments (`GameLoadingState.java:150`, `GameServer.java:1454`), hence its
+  `if not isServer() then return end` guard.
+- **`sendClientCommand` LOOPS BACK in single player** — the player-aware overload routes through
+  `SinglePlayerClient` → `SinglePlayerServer`, which triggers `OnClientCommand` locally
+  (`SinglePlayerServer.java:198`). That is why the client must not send in SP, and why the server
+  handler guards anyway. Two locks on one door, deliberately.
+- **Both sides applying is not double-counting.** They are separate `BodyDamage` objects on
+  separate hosts, and the path that reconciles them (`PlayerDamagePacket` → `BodyDamage.load`)
+  **replaces the table wholesale rather than merging**. A dropped packet drifts them by a shot or
+  two and the next sync settles it. The client copy is what the player *sees* —
+  `BodyDamage.Update` returns early for non-local players on a client (`:2115-2118`) — and the
+  server copy is what **persists**, since a dedicated server saves its own `IsoPlayer` and hands
+  those bytes back at the next login.
+- **Four arguments to `sendClientCommand` selects the player-aware overload**
+  (`LuaManager.java:7592` vs `:7613`). The three-argument form associates the command with no
+  player and the server would have nobody to strain.
+- **Only the bow type crosses the wire.** Perk levels are read server-side from the server's own
+  copy, so a modified client cannot dictate its own strain.
+
+## Traps
+
+- **`BodyPartType.FromString` returns the `MAX` sentinel for an unknown name, never nil**
+  (`BodyPartType.java:254-256`). A typo in `RadArchery.StrainParts` does not throw — the strain
+  just lands nowhere. `applyBowStrain` compares against `MAX` explicitly; the audit checks it does.
+- **Use the raw `addStiffness`, as the firearm branch does — never `addArmMuscleStrain`.** That
+  helper multiplies by 2.5 and re-applies `MuscleStrainFactor` (`:17083-17090`), which would both
+  double-count the sandbox factor and inflate every base by 2.5×.
+- **A missing bow strains nothing, silently.** `strainPerShot` returns 0 for an unknown type by
+  design (inert beats straining the player on every axe swing), so a bow left out of
+  `RadArchery.BowStrain` is invisible rather than loud. With 19 bows this is the likely mistake.
+- **The command module and name live once, in `lua/shared/RadArcheryStrain.lua`.** A client
+  sending `bowStrain` to a server listening for `bowstrain` fails on every server forever with
+  nothing in `console.txt`. Neither handler may spell the string out; the audit fails on a literal.
+- **Strain does NOT feed back into bow performance** — no accuracy or damage penalty. That was
+  considered and deliberately left out; it is a separate change, not an oversight.
+- **Shot detection is the anim-variable rising edge**, borrowed from `RadArcheryBowFireSound.lua`
+  (`RadArcheryFiring` + `RadArcheryBowShot`), **not `OnHitZombie`** — a miss must cost the same as
+  a hit. No `isDoShove` guard is needed here, unlike the XP and recovery handlers: a shove never
+  plays the release clip, so the edge never arms.
+
+## Audits
+
+`python tools/bow-strain-audit.py` owns the wiring: `StrainModifier = 0` on all 19 bows (and that
+it is *exactly* 0), every bow present in `BowStrain`, colour tiers agreeing, body-part names that
+resolve, `MuscleStrainFactor` still read, the sandbox option well-formed with its default matching
+the registry, the EN translation keys, both handlers referencing the shared command constants
+rather than literals, the `isServer()` guard's actual shape, and listener removal before
+re-registering. Twelve negative tests were run against it; each check was confirmed to fire.
+
+`luajit tools/bow-strain-test.lua` owns the numbers: the monotonic Archery curve, the strength
+curve, perk-level and factor clamping (a negative factor would make `addStiffness` **subtract**),
+the tier ladder rising with draw weight, and the shots-to-moodle figure at the corners.
+
+**Neither can see multiplayer.** The client→server command path is new plumbing this mod had none
+of before, and it must be exercised on a real server via `RadArcheryMPTest` before release.

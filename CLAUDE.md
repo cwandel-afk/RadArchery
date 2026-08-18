@@ -45,6 +45,8 @@ docs/archive/      # archived reference, not loaded automatically
 | `luajit tools/arrow-recovery-test.lua` | where the recovered arrow is created, in all three deployments |
 | `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` |
 | `luajit tools/xp-award-test.lua` | the Archery award in all three deployments (SP / MP client / MP server) |
+| `python tools/bow-strain-audit.py` | bow muscle strain is wired end to end (a missed bow strains nothing, silently) |
+| `luajit tools/bow-strain-test.lua` | the strain curve and its calibration -- ~15 shots to the Pain moodle at Archery 0 |
 | `python tools/parity-audit.py` | this mod has not drifted from its MP test twin (see below) |
 | `powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1` | stages the Workshop upload — run before every upload |
 
@@ -107,6 +109,7 @@ Topic rules live in `.claude/rules/` and load when you touch the matching files:
 | `animation-clips.md` | clips, anim variables, limping, sound |
 | `archery-skill-xp.md` | the perk and XP interception |
 | `archery-skill-aiming.md` | the per-weapon Aiming replacement |
+| `muscle-strain.md` | bows tiring the arms -- and why `StrainModifier = 0` is the whole lever |
 | `loot.md` | distribution injection |
 | `translations.md` | the JSON translation files |
 | `release-and-workshop.md` | Workshop staging and git facts |

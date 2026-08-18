@@ -430,18 +430,29 @@ def main():
                                               isSprinting=True, isCrawling=True)),
         # ---- the actions state -------------------------------------------
         # Skipped entirely until now, on the reasoning that its nodes are "picked
-        # by WeaponReloadType, never by this contest". Selection runs here like
-        # anywhere else and WeaponReloadType is just another condition -- which is
-        # how LethalStealth's LTS_RackHandgun_Prone, cp 2 and gated on
-        # ltsproneposition ALONE with no PerformingAction or WeaponReloadType of
-        # its own, came to win a prone bow nock and play a handgun rack.
+        # by WeaponReloadType, never by this contest". That reasoning is wrong on
+        # its own terms -- selection runs here like anywhere else and
+        # WeaponReloadType is just another condition -- so the state gets covered.
+        #
+        # It turns out nothing installed can actually take a bow nock: every
+        # LethalStealth prone reload node inherits a WeaponReloadType of "handgun"
+        # or "doublebarrelshotgun" through x_extends, so none of them passes for
+        # "bownock". Worth recording HOW that was nearly missed, because the trap
+        # is live: reading those files' literal <m_Conditions> elements shows only
+        # ltsproneposition, which makes them look like they gate on prone alone and
+        # would swallow any prone Reload. The inherited conditions are invisible
+        # until x_extends is resolved -- the same undercount .claude/rules/
+        # animation-nodes.md documents for LTS_SneakingFirearmSingle (1 literal
+        # condition, 7 effective). Count effective conditions, never literal ones.
         ("actions", "nock + bow", dict(BOW, PerformingAction="Reload",
                                        WeaponReloadType="bownock",
                                        isLoading=True, isUnloading=False)),
         ("actions", "un-nock + bow", dict(BOW, PerformingAction="Reload",
                                           WeaponReloadType="bownock",
                                           isLoading=False, isUnloading=True)),
-        # The regression test for that bug. It fails before the band change.
+        # Not a regression test -- there is no bug here. It asserts the nock stays
+        # ours while prone, which is what the deliberate absence of a prone gate on
+        # LoadBow/UnloadBow is supposed to buy.
         ("actions", "PRONE nock + bow", dict(BOW, PerformingAction="Reload",
                                              WeaponReloadType="bownock",
                                              isLoading=True, isUnloading=False,

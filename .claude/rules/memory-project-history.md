@@ -79,6 +79,13 @@ true` at `m_ConditionPriority 150`, to out-condition FemaleIdle node-by-node. At
 already outranks FemaleIdle's `m_ConditionPriority 0` outright, so the twin could never again be
 selected — dead weight, not a defence. `x_extends` no longer appears anywhere in this mod.
 
+**They were also, unknowingly, a Linux server boot error.** Every one of the fourteen threw
+`PZXmlParserException` / `FileNotFoundException` out of `refreshAnimSets` when a dedicated server
+on ext4 started up, because the engine lowercases the path it builds for an `x_extends` target
+and the mod cache sits under the game base — see `animation-nodes.md`, "Why `x_extends`
+FileNotFounds on a Linux server". The deletion fixed that as a side effect; `graph-audit.py` now
+fails on `x_extends` or `x_include` outright so it cannot come back by another route.
+
 **Reverting the commit would restore files that are dead against the current bases** — the twins'
 `x_extends` chains point at bases whose blend spaces, triangles, events and transitions have kept
 moving, so a resurrected twin would not merely be redundant, it could be wrong. If a genuinely

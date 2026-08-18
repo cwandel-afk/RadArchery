@@ -84,9 +84,16 @@ the `m_ConditionPriority 500` band described below.
 - **The fourteen `femaleIdle_*` twins are gone and must not be recreated.** They existed to
   out-condition FemaleIdle node-by-node at the old per-rival cp values; the 500 band makes that
   unnecessary, since every base node now beats FemaleIdle's `m_ConditionPriority 0` outright before
-  condition count is read. `x_extends` no longer appears anywhere in this mod. See
+  condition count is read. `x_extends` no longer appears anywhere in this mod, and **cannot** —
+  see the ban below. See
   `memory-project-history.md` for the deletion record — re-derive a twin from its base if this is
   ever revisited, do not resurrect the deleted file.
+- **`x_extends` and `x_include` are BANNED in this mod, and the reason is not style — they are
+  unusable from inside any mod on a case-sensitive filesystem.** A node carrying one loads
+  perfectly on Windows and throws `FileNotFoundException` out of `refreshAnimSets` at **server
+  startup** on Linux. The mechanics, and why the failure is invisible from a Windows dev box, are
+  below under "Why `x_extends` FileNotFounds on a Linux server". `tools/graph-audit.py` fails on
+  either attribute; write every node as a self-contained merge instead, as all 19 already are.
 - **`x_extends` merges a NAMED child element by its `x_name` GUID and an UNNAMED one by
   POSITION.** A child `<m_Conditions>` carrying an `x_name` overrides the parent entry with that
   GUID; one *without* an `x_name` is matched against the parent element at the same **per-tag
@@ -120,8 +127,47 @@ the *first* comparator term, before condition count is ever read, so the fourtee
 twins this mod used to ship (each `x_extends`-ing its base plus `isFemale == true` at
 `m_ConditionPriority 150`) were deleted — a base node now wins on its own, and a twin that can
 never win a selection contest is dead weight kept alive only by inertia. **Do not recreate them.**
-`x_extends` no longer appears anywhere in this mod; see `memory-project-history.md` for the
-deletion record.
+`x_extends` no longer appears anywhere in this mod, and must not come back — quite apart from
+being dead weight, every one of those twins was a Linux server boot error (next section); see
+`memory-project-history.md` for the deletion record.
+
+# Why `x_extends` FileNotFounds on a Linux server
+
+Diagnosed 2026-08-18 from a dedicated-server boot log. The fourteen `femaleIdle_*` twins each threw
+
+```
+AnimNode.Parse threw an exception reading file:
+  /home/container/.cache/mods/RadArcheryMPTest/42/media/AnimSets/player/movement/femaleIdle_walk_bow.xml
+zombie.util.PZXmlParserException: Exception thrown while parsing XML file
+  ".cache/mods/radarcherymptest/42/media/animsets/player/movement/walk_bow.xml"
+Caused by: java.io.FileNotFoundException
+```
+
+— note the second path is the first one's **`x_extends` target, lowercased**. The chain:
+
+1. `PZXmlUtil.parseXml` reads the child fine, then resolves its `x_extends` with
+   `ZomboidFileSystem.resolveRelativePath(fileName, "walk_bow.xml")`.
+2. `resolveRelativePath` ends in `getRelativeFile(base.lowercaseUri, …)`, which does
+   `new File(absolutePath.toLowerCase(Locale.ENGLISH)).toURI()` before relativising
+   (`ZomboidFileSystem.java:906-908` — confirmed in the shipped jar, not just the decompile).
+   **The whole path is lowercased, mod folder and filename included.**
+3. On a dedicated server the mod cache sits **under** the game base (`/home/container/.cache/mods/…`),
+   so `URI.relativize` *succeeds* and returns `.cache/mods/radarchery/42/media/animsets/…` instead of
+   bailing out and returning the argument untouched.
+4. `resolveFileOrGUID` (`:1114-1122`) cannot repair it: `activeFileMap` is keyed by paths relative to
+   the mod's **own** version dir (`media/animsets/player/movement/walk_bow.xml`), never by
+   `.cache/mods/…` ones, so the lookup misses and the mangled string is returned verbatim.
+5. `parseXmlInternal` opens it as a literal path. NTFS resolves it case-insensitively; ext4 does not.
+
+**This is why it is startup-only and invisible in play.** The server parses AnimSets exactly once,
+in `LuaManager.refreshAnimSets` from `GameServer.main`, before any player connects; animations
+themselves are computed on each *client*, which on Windows never hits the bug. A Windows dev box,
+a Windows client and even a Windows dedicated server all pass.
+
+There is no casing of our own files that fixes this — the engine lowercases the path it built, not
+one we supply. The only fix is not to use the attribute. Note the same trap applies to third-party
+mods: `LTS_SneakingFirearmSingle.xml` `x_extends` a base, so on a Linux server that node does not
+load at all, which `node-selection-audit.py` models as present.
 
 - **`isFemale` does not mean "the character is female".** FemaleIdle also sets it for men when its
   `enableMaleIdle` option is on (`FemaleIdleShared.shouldApplyIdle:91-100`). It really means "that

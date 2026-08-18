@@ -82,6 +82,13 @@ their `print` output reaches `console.txt` only once you are in-game — deep in
 - **The worst failure mode in this codebase is a silent no-op that reports success.** Prefer an
   offline audit over verifying by playing; where an engine call's success can't be observed,
   confirm it by counting state before and after, not by its return value.
+- **Linux dedicated servers have a case-sensitive filesystem; this dev box does not.** Anything
+  the engine resolves through `ZomboidFileSystem.activeFileMap` is case-insensitive and safe, but
+  paths the engine *builds* are not: `x_extends` / `x_include` in an AnimSet XML lowercases the
+  whole path and `FileNotFound`s at server startup on ext4 while working perfectly here — both are
+  banned and `graph-audit.py` fails on them (`animation-nodes.md`). Directory names walked
+  literally must match vanilla's casing exactly: `media/AnimSets/player/<state>` is the only such
+  path this mod ships (`AnimationSet.java:52`, `AnimState.java:75`).
 - Behaviour is data-driven from `lua/shared/RadArcheryRegistry.lua`. Set `RadArchery.Debug = true`
   there for verbose logging and an automatic loot audit on world load.
 - Lua is 5.1 (Kahlua). **Beware same-arity Java overloads** — this mod has lost a release twice to

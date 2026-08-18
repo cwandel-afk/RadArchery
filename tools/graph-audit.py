@@ -15,7 +15,12 @@ wrong-looking movement. It checks, per node:
     m_ConditionPriority then condition count (AnimNode.compareSelectionConditions;
     m_Priority is only AnimLayer's animation-TRACK blend priority). Selection
     against other installed mods is audited by node-selection-audit.py, not here.
-  * no x_extends against a file the mod does not ship.
+  * no x_extends / x_include AT ALL. Both are unresolvable from inside a mod on
+    a case-sensitive filesystem, so a node carrying one loads on Windows and
+    FileNotFounds at boot on a Linux dedicated server. See the check itself.
+  * every state FOLDER is spelt exactly as vanilla spells it -- the engine walks
+    those by literal path, so a case difference is two states on Linux and one on
+    Windows. Same failure family as the point above, different mechanism.
   * every m_2DBlendTri references a blend slot that exists.
   * no looping node plays a zero-duration clip (currentTimeValue %= 0 -> NaN
     every tick, which collapses the skeleton).
@@ -156,6 +161,25 @@ def _conditions(chain):
     return {(d.get('m_Name'), d.get('m_Value')) for _, d in merged}
 
 
+# The engine walks AnimSet state folders by LITERAL relative path -- AnimationSet.Load
+# lists "media/AnimSets/<set>" (AnimationSet.java:52) and AnimState.Parse then lists each
+# state folder it found (AnimState.java:75), passing the name straight into
+# new File(root, relPath) per game/mod root (ZomboidFileSystem.walkGameAndModFilesInternal).
+# Nothing lowercases it, so on a Linux server a state folder whose casing differs from
+# vanilla's is a SEPARATE state: our files load, vanilla's do not join them, and because
+# AnimationSet.Load keys states by name.toLowerCase() the two folders then collide on one
+# key and the later one silently wins. On Windows the same two folders are one folder.
+# Every state name this mod ships must therefore be byte-identical to vanilla's.
+_van_dirs = {d.name for d in VAN.iterdir() if d.is_dir()}
+for d in sorted({q.parent for q in SETS.rglob('*.xml')}):
+    top = d.relative_to(SETS).parts[0]
+    if top not in _van_dirs:
+        hit = next((v for v in _van_dirs if v.lower() == top.lower()), None)
+        if hit:
+            problems.append("AnimSets/player/%s: vanilla spells this state '%s' -- on a Linux "
+                            "server the two are different folders and one silently shadows the "
+                            "other" % (top, hit))
+
 seen = defaultdict(list)
 print("%-42s %-22s %-4s %-5s %-5s %s" %
       ("file", "m_Name", "pri", "loop", "sync", "gates"))
@@ -180,23 +204,31 @@ for path in sorted(SETS.rglob('*.xml')):
     print("%-42s %-22s %-4s %-5s %-5s %s" %
           (rel, name, pri, loop, sync, ",".join(gates) or "-"))
 
-    # x_extends resolves against the MOD folder, so it only works when the mod
-    # ships the file being extended. Extending a vanilla base the mod does not
-    # ship is a FileNotFound and the node silently never loads.
-    ext = root.get('x_extends')
-    if ext:
-        if (path.parent / ext).is_file():
-            notes.append("%s: x_extends %s, which the mod does ship alongside it, so it "
-                         "resolves. The bow nodes proper are flattened self-contained "
-                         "merges; this mod no longer ships any x_extends of its own. "
-                         "The femaleIdle_* twins used to fill that role and were "
-                         "deleted 2026-08-18 once the priority band made them "
-                         "unselectable, so this branch now exists to describe a "
-                         "future RadArchery node or a third party's."
-                         % (rel, ext))
-        else:
-            problems.append("%s: x_extends %s, which the mod does NOT ship -- resolves "
-                            "against the mod folder, so this node never loads" % (rel, ext))
+    # x_extends / x_include CANNOT be used from inside a mod. Both route through
+    # PZXmlUtil.parseXml -> ZomboidFileSystem.resolveRelativePath -> getRelativeFile,
+    # which LOWERCASES the whole absolute path before relativising it against the
+    # game base URI (ZomboidFileSystem.java:906-908, confirmed in the shipped jar,
+    # not just the decompile). On a Linux dedicated server the mod cache lives UNDER
+    # the game base, so that relativise succeeds and hands back an all-lowercase
+    # relative path such as
+    #   .cache/mods/radarchery/42/media/animsets/player/movement/walk_bow.xml
+    # which resolveFileOrGUID (:1114-1122) cannot repair, because activeFileMap is
+    # keyed by paths relative to the MOD's own version dir (media/animsets/...),
+    # never by .cache/mods/... ones. The miss returns the mangled string verbatim
+    # and parseXmlInternal opens it as a literal path: NTFS resolves it, ext4 does
+    # not. Diagnosed 2026-08-18 from a Linux server boot log -- every one of the
+    # fourteen femaleIdle_* twins threw PZXmlParserException/FileNotFoundException
+    # out of LuaManager.refreshAnimSets, i.e. at STARTUP, before any player joined.
+    # Whether the base is shipped alongside is irrelevant; it always was here.
+    # Flatten the node into a self-contained merge instead, as every other node in
+    # this mod already is.
+    for attr in ('x_extends', 'x_include'):
+        ext = root.get(attr)
+        if ext:
+            problems.append("%s: %s=%s -- unusable from inside a mod. The engine lowercases "
+                            "the resolved path, so this node loads on Windows and throws "
+                            "FileNotFoundException at boot on a Linux server. Flatten it into "
+                            "a self-contained node." % (rel, attr, ext))
 
     shadows = THIRD_PARTY_SHADOW.get(state, {})
     if name in MOD_ONLY:

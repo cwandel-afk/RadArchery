@@ -532,16 +532,25 @@ def has_cond(text, name):
         is not None
 
 
-def set_band(text):
+def set_band(text, rel):
     if '<m_ConditionPriority>' in text:
         return re.sub(r'<m_ConditionPriority>\s*-?\d+\s*</m_ConditionPriority>',
                       '<m_ConditionPriority>%d</m_ConditionPriority>' % BAND, text)
-    # Insert directly after m_Priority so the two ranking fields sit together.
     nl = nl_of(text)
-    return re.sub(r'(<m_Priority>[^<]*</m_Priority>(?:\r?\n))',
-                  lambda m: m.group(1)
-                  + '\t<m_ConditionPriority>%d</m_ConditionPriority>%s' % (BAND, nl),
-                  text, count=1)
+    ins = '\t<m_ConditionPriority>%d</m_ConditionPriority>%s' % (BAND, nl)
+    # Preferred anchor: directly after m_Priority, so the two ranking fields sit
+    # together. actions/LoadBow.xml and actions/UnloadBow.xml carry NO m_Priority
+    # element at all, so they need the fallback below -- without it the sub is a
+    # silent no-op and those two nodes quietly stay at cp 0.
+    out, n = re.subn(r'(<m_Priority>[^<]*</m_Priority>(?:\r?\n))',
+                     lambda m: m.group(1) + ins, text, count=1)
+    if n:
+        return out
+    # Fallback: after the node's own <m_Name>, the first element in every file.
+    out, n = re.subn(r'(<m_Name>[^<]*</m_Name>(?:\r?\n))',
+                     lambda m: m.group(1) + ins, text, count=1)
+    assert n, 'no anchor for m_ConditionPriority in %s' % rel
+    return out
 
 
 def add_cond(text, rel, name, value):
@@ -564,7 +573,7 @@ for p in sorted(RAD.rglob('*.xml')):
     if 'femaleIdle_' in rel:
         continue
     text = original = read(p)
-    text = set_band(text)
+    text = set_band(text, rel)
     wanted = [('ltsproneposition', 'false')] if rel in PRONE else []
     wanted += INTERNAL.get(rel, [])
     for name, value in wanted:
@@ -595,9 +604,9 @@ Then confirm the diff is small, which is the line-ending check:
 git diff --stat -- 42/media/AnimSets/player
 ```
 
-Expected: roughly 120 insertions across 21 files (22 conditions × 5 lines, plus 16 inserted
-`m_ConditionPriority` lines and 19 changed ones), and **no file showing its entire length as
-changed**. A file reporting hundreds of changed lines means newline translation leaked in — discard
+Expected: ~126 insertions and ~5 deletions across 21 files — 22 conditions × 5 lines, plus 16
+`m_ConditionPriority` lines inserted (the 16 nodes that have none today) and 5 replaced (the 5
+already at 150). **No file may show its entire length as changed.** A file reporting hundreds of changed lines means newline translation leaked in — discard
 with `git checkout -- 42/media/AnimSets/player` and fix `read`/`write` before rerunning.
 
 - [ ] **Step 3: Verify the resulting tree mechanically before trusting any audit**

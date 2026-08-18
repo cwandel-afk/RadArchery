@@ -6,7 +6,8 @@
      and root motion, so no m_SubStateBoneWeights mask. m_XPos/m_YPos and blend triangles verbatim
      from sneakWalkLow.xml. Selected when sneaking==true AND nearWallCrouching==true AND
      inTrees==false AND isTurningAround==false AND Weapon==firearm AND RadArcheryRangedType==bow;
-     m_Priority 10 outranks vanilla sneakWalkLowRifle.
+     m_ConditionPriority 500 is what outranks vanilla sneakWalkLowRifle; m_Priority plays no part
+     in selection.
      NODE NAME: m_Name is deliberately "sneakWalkLowRifle", byte-for-byte the vanilla node's own m_Name
      (read from vanilla movement/sneakWalkLowRifle.xml), because a transition is matched against the DESTINATION
      NODE'S name (AnimNode.java:224); a uniquely named node would be unreachable by every

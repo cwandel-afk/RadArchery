@@ -6,8 +6,9 @@
      clip existed. Bob_RadIdleSneak_Bow contains the crouch itself, so the mask is gone - adding
      one back would discard the authored legs and re-expose the vanilla rifle lower body.
      Selected when sneaking==true AND Weapon==firearm AND RadArcheryRangedType==bow (set by
-     lua/client/RadArcheryBowAnim.lua); m_Priority 10 outranks vanilla sneakidleRifle, so bows get
-     this node and every other firearm keeps the vanilla one.
+     lua/client/RadArcheryBowAnim.lua); m_ConditionPriority 500 is what outranks vanilla
+     sneakidleRifle, so bows get this node and every other firearm keeps the vanilla one.
+     m_Priority plays no part in selection.
      NODE NAME: m_Name is deliberately "sneakidleRifle", byte-for-byte the vanilla node's own m_Name
      (read from vanilla idle/sneakidleRifle.xml, note the lowercase i), because transitions resolve
      against the DESTINATION NODE'S name (AnimNode.java:224), so a uniquely named node would be

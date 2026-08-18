@@ -19,8 +19,8 @@
      up, because the centre slot wins the weight the moment you aim while barely moving; the
      unaimed sibling was fine only because its centre slot happened to be a real 0.667s clip.
      Selected when Weapon==firearm AND
-     RadArcheryRangedType==bow (set by lua/client/RadArcheryBowAnim.lua); m_Priority 10 outranks
-     vanilla strafeRifle.
+     RadArcheryRangedType==bow (set by lua/client/RadArcheryBowAnim.lua); m_ConditionPriority 500
+     is what outranks vanilla strafeRifle. m_Priority plays no part in selection.
      NODE NAME: m_Name is deliberately "strafeRifle", byte-for-byte the vanilla node's own m_Name
      (read from vanilla strafe/strafeRifle.xml), because a transition is matched against the DESTINATION
      NODE'S name (AnimNode.java:224); a uniquely named node would be unreachable by every

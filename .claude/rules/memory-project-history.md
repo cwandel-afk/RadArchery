@@ -71,6 +71,21 @@ archery-native optic system. Give it its own fire sound rather than reusing `Bow
 re-register `radarchery:crossbow_bolt` in `42/media/registries.lua` (plus a tracer registrar —
 see `ammo-types.md`). See the 2026-08-07 commit for the model block's `attachment world` values.
 
+## The `femaleIdle_*` twins are gone for good (2026-08-18)
+
+Fourteen `femaleIdle_*` node files were deleted when every bow anim node moved into the uniform
+`m_ConditionPriority 500` band: each twin existed only to `x_extends` its base plus `isFemale ==
+true` at `m_ConditionPriority 150`, to out-condition FemaleIdle node-by-node. At 500 the base
+already outranks FemaleIdle's `m_ConditionPriority 0` outright, so the twin could never again be
+selected — dead weight, not a defence. `x_extends` no longer appears anywhere in this mod.
+
+**Reverting the commit would restore files that are dead against the current bases** — the twins'
+`x_extends` chains point at bases whose blend spaces, triangles, events and transitions have kept
+moving, so a resurrected twin would not merely be redundant, it could be wrong. If a genuinely
+different pose for a female-posed character is ever wanted, re-derive a fresh node from the current
+base rather than reviving a deleted one. See `.claude/rules/animation-nodes.md` for the full
+mechanism.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

@@ -17,7 +17,9 @@
      the run clip; it is reached whenever a limp drags WalkSpeed toward 0 while in the run node,
      so it is part of this feature, not decoration. No
      x_extends. Selected when isTurningAround==false AND Weapon==firearm AND RadArcheryRangedType==bow
-     (set by lua/client/RadArcheryBowAnim.lua); m_Priority 10 outranks vanilla runRifle.
+     AND intrees==false AND ltsproneposition==false AND sneaking==false (set by
+     lua/client/RadArcheryBowAnim.lua); m_ConditionPriority 500 is what outranks vanilla runRifle.
+     m_Priority plays no part in selection.
      NODE NAME: m_Name is deliberately "runRifle", byte-for-byte the vanilla node's own m_Name
      (read from vanilla run/runRifle.xml), because a transition is matched against the DESTINATION
      NODE'S name (AnimNode.java:224); a uniquely named node would be unreachable by every

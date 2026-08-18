@@ -16,7 +16,8 @@
      reversed - reversing a static pose just yields the same static pose. A bow-specific lower needs
      an actual authored lowering clip, not m_AnimReverse on this one.
      Selected when Weapon==firearm AND RadArcheryRangedType==bow (set by RadArcheryBowAnim.lua);
-     m_Priority 10 outranks vanilla aim_rifle.
+     m_ConditionPriority 500 is what outranks vanilla aim_rifle. m_Priority plays no part in
+     selection.
      NODE NAME: m_Name is deliberately "aim_rifle", byte-for-byte the vanilla node's own m_Name
      (read from vanilla aim/aim_rifle.xml), because a transition is matched against the DESTINATION
      NODE'S name (AnimNode.java:224); a uniquely named node would be unreachable by every

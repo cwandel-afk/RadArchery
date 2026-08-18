@@ -3,8 +3,9 @@
      with the idle clip + all three blend slots repointed to Bob_RadIdle_Bow. No x_extends (it resolves
      against the mod folder, and the mod does not ship Idle.xml/IdleRifle.xml, so extending would
      FileNotFound). Selected when Weapon == firearm (bows idle on the rifle path) AND
-     RadArcheryRangedType == bow (set by lua/client/RadArcheryBowAnim.lua); m_Priority 10 outranks
-     vanilla IdleRifle so bows win. Non-bow firearms have RadArcheryRangedType == none, fail the
+     RadArcheryRangedType == bow (set by lua/client/RadArcheryBowAnim.lua); m_ConditionPriority 500
+     is what outranks vanilla IdleRifle so bows win; m_Priority plays no part in selection. Non-bow
+     firearms have RadArcheryRangedType == none, fail the
      condition, and play the vanilla rifle idle. Every transition below (aim / walk / run / sprint /
      climb / turn / sneak, plus the injured + over-encumbered run/sprint variants) is copied verbatim
      from vanilla IdleRifle's effective set so locomotion behaves EXACTLY as vanilla; only the idle
@@ -25,9 +26,10 @@
      Sharing the vanilla name is safe because node identity is parentState + name, not name alone:
      AnimState.Parse loads every .xml in the state folder and AnimState.addNode simply inserts, so
      two same-named nodes coexist in one state (vanilla itself does this, aim/aim_rifle.xml and
-     aim-strafe/aim_rifle.xml). Selection is priority first, then condition count
-     (AnimNode.compareSelectionConditions), so m_Priority 10 plus the RadArcheryRangedType==bow
-     condition wins for bows while the vanilla node remains the fallback for every other firearm.
+     aim-strafe/aim_rifle.xml). Selection ranks on isAbstract, then m_ConditionPriority, then
+     condition count (AnimNode.compareSelectionConditions) - and at m_ConditionPriority 500 the
+     condition count never decides. m_ConditionPriority 500 is what wins for bows while the vanilla
+     node remains the fallback for every other firearm; m_Priority is not part of the comparison.
      FILENAMES are unchanged (*_bow.xml) so the mod file never collides with the vanilla file. -->
 <animNode>
 	<m_Name>IdleRifle</m_Name>

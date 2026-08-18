@@ -4,7 +4,8 @@
      clip with its own crouch and forward root motion, so no m_SubStateBoneWeights mask. The eight
      m_XPos/m_YPos pairs and six blend triangles are verbatim from sneakRun.xml so the blend space
      stays valid. Selected when sneaking==true AND inTrees==false AND isTurningAround==false AND
-     Weapon==firearm AND RadArcheryRangedType==bow; m_Priority 10 outranks vanilla sneakRunRifle.
+     Weapon==firearm AND RadArcheryRangedType==bow; m_ConditionPriority 500 is what outranks
+     vanilla sneakRunRifle. m_Priority plays no part in selection.
      NODE NAME: m_Name is deliberately "sneakRunRifle", byte-for-byte the vanilla node's own m_Name
      (read from vanilla run/sneakRunRifle.xml), because a transition is matched against the DESTINATION
      NODE'S name (AnimNode.java:224); a uniquely named node would be unreachable by every

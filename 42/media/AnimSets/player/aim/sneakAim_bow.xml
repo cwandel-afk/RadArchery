@@ -26,22 +26,27 @@
      THE BUG THIS FIXES: Lethal Stealth (workshop 3531611692, id RET_LethalStealth) ships
      aim/LTS_SneakAimLongFireArm.xml ... node "SneakingAimingLong", conditions
      aim==true + sneaking==true + Weapon==firearm, m_ConditionPriority 100 ... which poses the
-     character with Bob_SneakingAiming_LongFireArm, a RIFLE hold. Our aim/aim_bow.xml has
-     conditionPriority 0, so LS outranked it and crouch-aiming a bow looked like holding a rifle.
+     character with Bob_SneakingAiming_LongFireArm, a RIFLE hold. This was written when
+     aim/aim_bow.xml sat at a low conditionPriority, so LS outranked it and crouch-aiming a bow
+     looked like holding a rifle. Both nodes now sit in the mod's uniform m_ConditionPriority 500
+     band (see below).
      Note vanilla offers NO node to shadow here: not one node in vanilla's aim/ folder carries a
      sneaking condition, because vanilla crouch-aiming simply reuses the standing aim_rifle. LS
      invented the node, so no new bow CLIP could ever have fixed this ... only outranking it can.
 
-     WHY 150, AND WHY THE sneaking GATE IS THE REAL SAFETY: vanilla's conditionPriority tops out at
-     10 and LS's at 100, so 150 wins outright on step 2 and never depends on the condition-count
-     tiebreak (which a mod update could flip by adding one condition). But the number is NOT what
-     keeps this node safe ... the sneaking==true condition is. This node can only ever be selected
-     while the player is crouched, aiming and holding a bow. In particular it CANNOT disturb Lethal
-     Stealth's prone nodes: LTSProneKeyHandler.lua calls player:setSneaking(false) when going prone,
-     so prone and sneaking are mutually exclusive and this node's conditions simply fail there,
-     leaving LS's prone aim to win as it does today. Do NOT "simplify" this by putting a high
-     conditionPriority on aim/aim_bow.xml instead: that node has no sneaking gate, so it would also
-     outrank the prone nodes and break lying-down aiming.
+     WHY 500 FOR BOTH, AND WHY THE sneaking GATE IS THE REAL SAFETY: every RadArchery node,
+     aim/aim_bow.xml included, now sits at m_ConditionPriority 500 - a band above every other
+     installed mod's ceiling (vanilla tops out at 10, Lethal Stealth at 100), so this node does not
+     need to outrank aim_bow.xml itself, only every third-party node, and the uniform band already
+     does that. What separates this node from aim_bow.xml is not a cp difference at all: it is this
+     node's sneaking==true condition against aim_bow.xml's sneaking==false. The two are mutually
+     exclusive at runtime, so they never contend for the same frame and a cp tie between them can
+     never arise. The number is still NOT what keeps this node safe from LS's prone nodes ... the
+     sneaking==true condition is. This node can only ever be selected while the player is crouched,
+     aiming and holding a bow. In particular it CANNOT disturb Lethal Stealth's prone nodes:
+     LTSProneKeyHandler.lua calls player:setSneaking(false) when going prone, so prone and sneaking
+     are mutually exclusive and this node's conditions simply fail there, leaving LS's prone aim to
+     win as it does today.
 
      POSE: deliberately the same standing Bob_RadBow_Aim as aim_bow.xml. That restores exactly the
      vanilla-equivalent behaviour (vanilla crouch-aiming also plays the standing aim_rifle pose).

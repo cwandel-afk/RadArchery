@@ -7,7 +7,7 @@
      WeaponEmptyCheck / ShotDone / playClickSound / AttackAnim events, blend slots and triangles.
      Selected when Weapon==firearm AND FireMode==Single AND RangedWeaponEmpty==true AND
      RadArcheryRangedType==bow (set by RadArcheryBowAnim.lua).
-     m_ConditionPriority 150 IS WHAT SELECTS THIS NODE, not m_Priority; selection ranks by
+     m_ConditionPriority 500 IS WHAT SELECTS THIS NODE, not m_Priority; selection ranks by
      (conditionPriority, condition count) and never reads m_Priority. Same reasoning, same value and
      same safety argument as ranged/firearm/FirearmSingle_Bow.xml - this node is masked to the upper
      body, so winning unconditionally composes the bow arms over whatever posture is playing rather

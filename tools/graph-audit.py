@@ -103,7 +103,9 @@ def _chain(path):
     Every field this audit checks -- m_Name, m_Priority, the Weapon/bow gates --
     can be INHERITED rather than restated, so reading only the file's own root
     reports a node that extends a sibling as nameless, priority-less and
-    ungated. The femaleIdle_* nodes are exactly that shape.
+    ungated. The femaleIdle_* nodes were exactly that shape before their
+    2026-08-18 deletion; this walk still guards against any future node that
+    x_extends a sibling, in this mod or a third party's.
     """
     out, p, visited = [], path, set()
     while p is not None and p.is_file() and p not in visited:
@@ -186,8 +188,11 @@ for path in sorted(SETS.rglob('*.xml')):
         if (path.parent / ext).is_file():
             notes.append("%s: x_extends %s, which the mod does ship alongside it, so it "
                          "resolves. The bow nodes proper are flattened self-contained "
-                         "merges; the femaleIdle_* twins extend them on purpose, so a "
-                         "clip or blend-space edit to a base node reaches its twin."
+                         "merges; this mod no longer ships any x_extends of its own. "
+                         "The femaleIdle_* twins used to fill that role and were "
+                         "deleted 2026-08-18 once the priority band made them "
+                         "unselectable, so this branch now exists to describe a "
+                         "future RadArchery node or a third party's."
                          % (rel, ext))
         else:
             problems.append("%s: x_extends %s, which the mod does NOT ship -- resolves "

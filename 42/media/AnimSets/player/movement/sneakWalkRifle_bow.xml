@@ -6,8 +6,8 @@
      root motion, so no m_SubStateBoneWeights mask. m_XPos/m_YPos and the blend triangles are
      verbatim from sneakWalk.xml so the blend space stays valid. Selected when sneaking==true AND
      inTrees==false AND isTurningAround==false AND Weapon==firearm AND RadArcheryRangedType==bow;
-     m_Priority 10 outranks vanilla sneakWalkRifle, so bows get this node and every other firearm
-     keeps the vanilla one.
+     m_ConditionPriority 500 is what outranks vanilla sneakWalkRifle, so bows get this node and
+     every other firearm keeps the vanilla one. m_Priority plays no part in selection.
      NODE NAME: m_Name is deliberately "sneakWalkRifle", byte-for-byte the vanilla node's own m_Name
      (read from vanilla movement/sneakWalkRifle.xml), because transitions resolve against the
      DESTINATION NODE'S name (AnimNode.java:224); a uniquely named node would be unreachable by any

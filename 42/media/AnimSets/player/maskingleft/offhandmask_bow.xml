@@ -36,9 +36,10 @@
      HOW IT WINS. AnimNode.compareSelectionConditions ranks by m_ConditionPriority, THEN by
      condition count; m_Priority is not consulted at all (it is AnimLayer's track blend
      priority). Fancy Handwork's masking nodes declare no m_ConditionPriority, so they sit at
-     0 with 2-3 conditions. This node is cp 150 with 4, so it outranks them on the first term
-     and would still outrank them on the second if a future version raised its cp to match.
-     m_Priority 10 is house style, kept uniform across every node in this mod.
+     0 with 2-3 conditions. This node is cp 500 - the uniform band every RadArchery node
+     carries - with 4 conditions, so it outranks them outright on the first term alone.
+     m_Priority 10 is house style, kept uniform across every node in this mod, and plays no
+     part in selection.
 
      WHY IT IS SAFE WHEN NO SUCH MOD IS INSTALLED. Nothing in vanilla ever writes
      "holdingitemleft" into LeftHandMask, so the first condition simply never passes and this

@@ -41,32 +41,52 @@ pass, and a node that is outranked is never even evaluated.
 `m_Priority` is read exactly once engine-wide: `AnimLayer` copies `AnimNode.getPriority()` into
 `StartAnimTrackParameters.priority`, i.e. animation **track** blend priority. **Never try to fix a
 selection problem by raising `m_Priority` — it cannot work.** The bow nodes' uniform
-`m_Priority 10` is house style only; what actually makes them beat vanilla is carrying one more
-condition (`RadArcheryRangedType == bow`) than the node they shadow.
+`m_Priority 10` is house style only; what actually makes them beat vanilla and every other mod is
+the `m_ConditionPriority 500` band described below.
 
-- **This is the axis other animation mods collide on, and naming has nothing to do with it.**
-  Vanilla's `m_ConditionPriority` tops out at 10; **Lethal Stealth** (workshop `3531611692`, id
-  `RET_LethalStealth`) uses up to 100. Its `aim/LTS_SneakAimLongFireArm.xml` declares node
-  `SneakingAimingLong` (`aim`+`sneaking`+`Weapon==firearm`, `m_ConditionPriority 100`) which beat
-  our `aim/aim_bow.xml` at cp 0 outright, so crouch-aiming a bow posed it as a rifle. **Vanilla has
-  no crouched-aim node at all** — not one node in vanilla's `aim/` carries a `sneaking` condition,
-  because vanilla crouch-aiming reuses the standing `aim_rifle`. LS invented the node, so no new
-  bow *clip* could ever have fixed it; only outranking it can.
-- **The fix is `aim/sneakAim_bow.xml`** — a crouch-only twin of `aim_bow.xml` at
-  `m_ConditionPriority 150` gated on `sneaking == true`. **The number is not the safety; the
-  `sneaking` gate is.** LS's `LTSProneKeyHandler.lua` calls `player:setSneaking(false)` when going
-  prone, so prone and sneaking are mutually exclusive and this node provably cannot disturb LS's
-  prone nodes. **Do not "simplify" it by putting a high `m_ConditionPriority` on `aim_bow.xml`
-  instead** — that node has no `sneaking` gate, so it would also outrank the prone nodes and break
-  lying-down aiming.
-- **The two fire nodes took the opposite approach on purpose.** `FirearmSingle_Bow.xml` and
-  `FirearmEmptySingle_Bow.xml` just carry `m_ConditionPriority 150` directly, with no crouch twin,
-  because both are masked by `m_SubStateBoneWeights` to the spine/neck/prop bones: they **compose**
-  the release over whatever posture is playing rather than driving the body, so winning
-  unconditionally is correct even while prone. **Masked node → raise cp in place; full-body node →
-  add a narrowly-gated twin.** They needed it: LS's `LTS_SneakingFirearmSingle.xml` `x_extends`
-  `LTS_SneakingFirearmDefault` and so carries **7 effective conditions** against our 5, and
-  crouch-firing a bow played `Bob_SneakingAiming_LongFireArmShoot`.
+- **Every RadArchery node sits at `m_ConditionPriority 500` — exactly, not "at least".**
+  `tools/node-selection-audit.py` fails on any node that drifts from that value. It sits well above
+  the highest condition-priority anywhere else installed: vanilla tops out at 10, **Lethal Stealth**
+  (workshop `3531611692`, id `RET_LethalStealth`) at 100, **GaelGunStore** at 36 (a cp fact only —
+  never reference or copy that mod's assets, they do not exist here and would break silently). At
+  500 a RadArchery node wins the *first* comparator term outright against every third-party node
+  currently installed, before condition count is ever read.
+- **The doctrine inverted.** This file used to teach "the number is not the safety; the gate is" —
+  correct while bow nodes fought for rank on condition count against specific rivals (Lethal
+  Stealth's invented crouch-aim node `aim/LTS_SneakAimLongFireArm.xml`, FemaleIdle's locomotion
+  nodes). With every node uniformly at 500 that is backwards: **the number is now the mechanism
+  that wins the contest, and the gates are the carve-outs that keep this mod from steamrolling
+  postures it has no business overriding** — a prone Lethal Stealth player, a crawling character.
+  Reading the old text against the current tree sends the next person to raise conditions instead
+  of checking gates.
+- **The carve-outs are `ltsproneposition == false`** on the fourteen full-body nodes (every node
+  except the two masked fire nodes and the two masking shadows, which by design take **no**
+  carve-out — see below) **and the `inTrees` gates** the six `movement`/`run` nodes already
+  carried. Without `ltsproneposition == false` a full-body node at 500 would also outrank Lethal
+  Stealth's own prone nodes and pose a prone archer standing up; `LTSProneKeyHandler.lua` sets
+  `ltsproneposition` (and clears `sneaking`) on going prone, so the gate provably cannot disturb LS's
+  prone posing.
+- **Masked nodes take no carve-out, on purpose.** `FirearmSingle_Bow.xml`, `FirearmEmptySingle_Bow.xml`
+  and the two `maskingleft`/`maskingright` shadows are masked by `m_SubStateBoneWeights` to a few
+  bones: they **compose** over whatever posture is playing rather than driving the body, so winning
+  unconditionally — even while prone — is correct. **Masked node → no carve-out needed; full-body
+  node → needs one**, because a full-body node replaces the whole pose if it wins.
+- **`isCrawling` is forbidden on bow nodes.** No node in vanilla or any installed mod is gated
+  `isCrawling == true` — FemaleIdle gates `isCrawling == false` to exclude *itself* while crawling,
+  and vanilla ships no crawl node in these states at all. Gating a bow node on `isCrawling == true`
+  would hand a crawling archer to vanilla's rifle pose instead of leaving crawling alone. Four
+  scenarios in `tools/node-selection-audit.py` pin this.
+- **`aim/sneakAim_bow.xml` still needs its own `sneaking == true` gate against `aim/aim_bow.xml`'s
+  `sneaking == false`.** Both now sit at the same `m_ConditionPriority 500` and are mutually
+  exclusive by that gate rather than by a cp difference — see that file's header for the full
+  reasoning, including why LS's invented crouch-aim node no longer needs a higher number to beat,
+  only the uniform band.
+- **The fourteen `femaleIdle_*` twins are gone and must not be recreated.** They existed to
+  out-condition FemaleIdle node-by-node at the old per-rival cp values; the 500 band makes that
+  unnecessary, since every base node now beats FemaleIdle's `m_ConditionPriority 0` outright before
+  condition count is read. `x_extends` no longer appears anywhere in this mod. See
+  `memory-project-history.md` for the deletion record — re-derive a twin from its base if this is
+  ever revisited, do not resurrect the deleted file.
 - **`x_extends` merges a NAMED child element by its `x_name` GUID and an UNNAMED one by
   POSITION.** A child `<m_Conditions>` carrying an `x_name` overrides the parent entry with that
   GUID; one *without* an `x_name` is matched against the parent element at the same **per-tag
@@ -85,34 +105,35 @@ condition (`RadArcheryRangedType == bow`) than the node they shadow.
 # The second cross-mod collision axis: `isFemale`
 
 **[b42]Female Idle Stance Fix** (workshop `3782704301`, ids `FemaleIdle` and `FemaleIdleWalkRun`)
-beats vanilla exactly the way we do — it shadows the same vanilla `m_Name`s and outranks them by
-carrying extra conditions (`isFemale == true` plus `isCrawling == false`) at `m_ConditionPriority
-0`. So on any character it is posing, its node simply holds more conditions than the bow node
-shadowing the same name, and **14 of our 19 selectable bow nodes lost**: idle, walk, run, sprint,
-both strafe nodes, aim, aim-strafe and the five sneak/low variants. The five that survived were
-exactly the five already at cp 150. Locomotion lost outright; the aim nodes landed on an exact
-**tie**, which `AnimState.addNode` breaks by insertion order — i.e. by the player's **mod load
-order** — which is why aiming while strafing read as subtly off rather than plainly wrong, while
-the cp-150 release nodes kept winning and composited a bow release over a rifle aim pose.
+shadows the same vanilla `m_Name`s we do and outranks vanilla by carrying extra conditions
+(`isFemale == true` plus `isCrawling == false`) at `m_ConditionPriority 0`. Before the
+`m_ConditionPriority 500` band existed, that used to cost this mod 14 of its 19 selectable bow
+nodes on any character it was posing — idle, walk, run, sprint, both strafe nodes, aim, aim-strafe
+and the five sneak/low variants — because at parity on cp (both 0), selection fell through to
+condition count and FemaleIdle's extra `isFemale` gate won outright, or tied it and left the result
+to load order (which is why aiming while strafing used to read as subtly off rather than plainly
+wrong).
 
-- **Fixed by 14 `femaleIdle_*` twins**, one per losing node, each `x_extends`-ing its base and
-  adding `isFemale == true` at `m_ConditionPriority 150`. They are the one place in the mod that
-  uses `x_extends` on purpose: a twin is only ever its base plus a condition, and the bases carry
-  blend spaces, triangles, events and transitions that a flattened copy would let drift.
-- **The `isFemale` gate is the safety, not the number** — the same principle as `sneakAim_bow.xml`.
-  `FemaleIdleSetVariable.lua:143-151` clears `isFemale` while crawling, prone or in trees, so a twin
-  provably cannot be selected there.
+**Fixed by moving every RadArchery node into the `m_ConditionPriority 500` band** (2026-08-18), not
+by out-conditioning FemaleIdle node-by-node. At 500 every bow node now beats FemaleIdle's cp `0` on
+the *first* comparator term, before condition count is ever read, so the fourteen `femaleIdle_*`
+twins this mod used to ship (each `x_extends`-ing its base plus `isFemale == true` at
+`m_ConditionPriority 150`) were deleted — a base node now wins on its own, and a twin that can
+never win a selection contest is dead weight kept alive only by inertia. **Do not recreate them.**
+`x_extends` no longer appears anywhere in this mod; see `memory-project-history.md` for the
+deletion record.
+
 - **`isFemale` does not mean "the character is female".** FemaleIdle also sets it for men when its
   `enableMaleIdle` option is on (`FemaleIdleShared.shouldApplyIdle:91-100`). It really means "that
-  mod is posing this character", which is exactly when we must outrank it. **Gate on the variable,
-  never on the character's gender.**
-- **Every twin also carries `ltsproneposition == false`.** At cp 150 a twin outranks Lethal
-  Stealth's prone nodes (cp 100), and LS ships prone nodes in *every* state the twins occupy. Only
-  FemaleIdle's Lua would otherwise keep them apart — a third mod's code protecting a second mod's
-  nodes, which is too fragile to leave implicit.
-- **`aim/femaleIdle_aim_bow.xml` additionally gates `sneaking == false`**, because
-  `aim/sneakAim_bow.xml` is also cp 150 and owns the crouched case with its own aim-out
-  transitions. Without it the two would tie at cp 150 and load order would choose.
+  mod is posing this character", which is exactly when this mod must outrank it. Nothing here gates
+  on `isFemale` any longer; the 500 band makes doing so unnecessary.
+- **`FemaleIdleSetVariable.lua:143-151` clears `isFemale` while crawling, prone or in trees** — this
+  is no longer load-bearing for RadArchery's own selection (the band wins regardless), but it is why
+  FemaleIdle itself never contests this mod's `ltsproneposition`/`isCrawling` carve-outs on those
+  states.
+- **`aim/sneakAim_bow.xml` still needs its own `sneaking == true` gate against `aim/aim_bow.xml`'s
+  `sneaking == false`**, now that both sit at the identical `m_ConditionPriority 500` — the two are
+  kept apart by that gate, not by a cp difference. See that file's header for the full reasoning.
 
 ## Audit
 

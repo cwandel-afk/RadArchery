@@ -61,7 +61,7 @@
 <animNode>
 	<m_Name>aim_rifle</m_Name>
 	<m_Priority>10</m_Priority>
-	<m_ConditionPriority>150</m_ConditionPriority>
+	<m_ConditionPriority>500</m_ConditionPriority>
 	<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 	<m_BlendTime>1.00</m_BlendTime>
 	<m_SpeedScale>IdleSpeed</m_SpeedScale>

@@ -18,6 +18,7 @@
      pose yields the same static pose. -->
 <animNode>
 	<m_Name>UnloadBow</m_Name>
+	<m_ConditionPriority>500</m_ConditionPriority>
 	<m_AnimName>Bob_RadReload_Bow</m_AnimName>
 	<m_AnimReverse>true</m_AnimReverse>
 	<m_Looped>false</m_Looped>

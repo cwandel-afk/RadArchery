@@ -21,6 +21,7 @@
 <animNode>
 	<m_Name>aim_rifle</m_Name>
 	<m_Priority>10</m_Priority>
+	<m_ConditionPriority>500</m_ConditionPriority>
 	<m_AnimName>Bob_RadBow_Aim</m_AnimName>
 	<m_BlendTime>0.30</m_BlendTime>
 	<m_SpeedScale>IdleSpeed</m_SpeedScale>
@@ -72,6 +73,11 @@
 		<m_Name>RadArcheryRangedType</m_Name>
 		<m_Type>STRING</m_Type>
 		<m_Value>bow</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="b113a10b-e570-5e2d-aa41-c432731fa7e3">
+		<m_Name>ltsproneposition</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
 	</m_Conditions>
 	<m_2DBlendTri>
 		<node1>6</node1>

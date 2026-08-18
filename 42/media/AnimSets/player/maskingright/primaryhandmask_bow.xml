@@ -35,7 +35,7 @@
 <animNode>
 	<m_Name>FHholdinggunright</m_Name>
 	<m_Priority>10</m_Priority>
-	<m_ConditionPriority>150</m_ConditionPriority>
+	<m_ConditionPriority>500</m_ConditionPriority>
 	<m_AnimName>Bob_RadIdle_Bow</m_AnimName>
 	<m_BlendTime>0.20</m_BlendTime>
 	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>

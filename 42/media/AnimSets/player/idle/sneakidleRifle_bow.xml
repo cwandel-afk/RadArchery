@@ -19,6 +19,7 @@
 <animNode>
 	<m_Name>sneakidleRifle</m_Name>
 	<m_Priority>10</m_Priority>
+	<m_ConditionPriority>500</m_ConditionPriority>
 	<m_AnimName>Bob_RadIdleSneak_Bow</m_AnimName>
 	<m_BlendTime>0.20</m_BlendTime>
 	<m_SpeedScale>0.48</m_SpeedScale>
@@ -67,6 +68,16 @@
 		<m_Name>RadArcheryRangedType</m_Name>
 		<m_Type>STRING</m_Type>
 		<m_Value>bow</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="c63e0282-4cca-59a3-b2d5-e19c2495d32a">
+		<m_Name>ltsproneposition</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="6e22d3e4-ea26-5756-abb2-1077dd5739b4">
+		<m_Name>nearWallCrouching</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
 	</m_Conditions>
 	<m_2DBlendTri>
 		<node1>1</node1>

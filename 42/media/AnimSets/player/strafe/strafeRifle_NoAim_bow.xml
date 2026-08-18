@@ -19,6 +19,7 @@
 <animNode>
 	<m_Name>strafeRifle_NoAim</m_Name>
 	<m_Priority>10</m_Priority>
+	<m_ConditionPriority>500</m_ConditionPriority>
 	<m_AnimName>Bob_RadIdle_Bow</m_AnimName>
 	<m_BlendTime>0.20</m_BlendTime>
 	<m_SpeedScale>StrafeSpeed</m_SpeedScale>
@@ -92,6 +93,11 @@
 		<m_Name>RadArcheryRangedType</m_Name>
 		<m_Type>STRING</m_Type>
 		<m_Value>bow</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="e3f2d837-3d24-5dc7-9576-b96b2a96b1bf">
+		<m_Name>ltsproneposition</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
 	</m_Conditions>
 	<m_Events x_name="0739a42f-94c8-417e-e567-000000000101">
 		<m_EventName>Footstep</m_EventName>

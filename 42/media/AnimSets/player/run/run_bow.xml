@@ -29,6 +29,7 @@
 <animNode>
 	<m_Name>runRifle</m_Name>
 	<m_Priority>10</m_Priority>
+	<m_ConditionPriority>500</m_ConditionPriority>
 	<m_AnimName>Bob_RadRun_Bow</m_AnimName>
 	<m_BlendTime>0.35</m_BlendTime>
 	<m_SpeedScale>1.04</m_SpeedScale>
@@ -106,6 +107,16 @@
 	     this one did not. -->
 	<m_Conditions x_name="d5f0e1a2-b0c3-4d44-9e55-6f77aa88bb14">
 		<m_Name>intrees</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="89799be4-8f50-5680-a260-3d229eed1bd0">
+		<m_Name>ltsproneposition</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="66478afc-32cd-56c2-8482-e7457da4fc16">
+		<m_Name>sneaking</m_Name>
 		<m_Type>BOOL</m_Type>
 		<m_Value>false</m_Value>
 	</m_Conditions>

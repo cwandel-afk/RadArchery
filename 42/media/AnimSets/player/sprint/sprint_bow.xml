@@ -17,6 +17,7 @@
 <animNode>
 	<m_Name>sprintFirearm</m_Name>
 	<m_Priority>10</m_Priority>
+	<m_ConditionPriority>500</m_ConditionPriority>
 	<m_AnimName>Bob_RadSprint_Bow</m_AnimName>
 	<m_BlendTime>0.15</m_BlendTime>
 	<m_SpeedScale>0.96</m_SpeedScale>
@@ -61,6 +62,11 @@
 		<m_Name>RadArcheryRangedType</m_Name>
 		<m_Type>STRING</m_Type>
 		<m_Value>bow</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="727b4a78-e549-5cf4-aa64-8205edc717ab">
+		<m_Name>ltsproneposition</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
 	</m_Conditions>
 	<m_Events x_name="1ca49916-b59e-4514-98cd-bbff7ca246f8">
 		<m_EventName>Footstep</m_EventName>

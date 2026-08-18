@@ -30,6 +30,7 @@
 <animNode>
 	<m_Name>walkrifle</m_Name>
 	<m_Priority>10</m_Priority>
+	<m_ConditionPriority>500</m_ConditionPriority>
 	<m_AnimName>Bob_RadWalk_Bow</m_AnimName>
 	<m_BlendTime>0.20</m_BlendTime>
 	<m_SpeedScale>1.04</m_SpeedScale>
@@ -95,6 +96,16 @@
 	     inTrees; this one did not. -->
 	<m_Conditions x_name="d5f0e1a2-b0c3-4d44-9e55-6f77aa88bb13">
 		<m_Name>intrees</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="c997ffef-fae9-5cf2-82b2-88970f78a187">
+		<m_Name>ltsproneposition</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="c6fc8b22-eab8-5d2b-8aad-17c735b1f170">
+		<m_Name>sneaking</m_Name>
 		<m_Type>BOOL</m_Type>
 		<m_Value>false</m_Value>
 	</m_Conditions>

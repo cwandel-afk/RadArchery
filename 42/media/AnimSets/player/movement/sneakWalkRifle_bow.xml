@@ -17,6 +17,7 @@
 <animNode>
 	<m_Name>sneakWalkRifle</m_Name>
 	<m_Priority>10</m_Priority>
+	<m_ConditionPriority>500</m_ConditionPriority>
 	<m_AnimName>Bob_RadWalkSneak</m_AnimName>
 	<m_BlendTime>0.50</m_BlendTime>
 	<m_SpeedScale>sneakLimpSpeedScale</m_SpeedScale>
@@ -82,6 +83,16 @@
 		<m_Name>RadArcheryRangedType</m_Name>
 		<m_Type>STRING</m_Type>
 		<m_Value>bow</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="56b08d47-7273-5f91-ac12-8b25e0a630a4">
+		<m_Name>ltsproneposition</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="df875964-063c-5735-bbb3-ecb3ebf06a65">
+		<m_Name>nearWallCrouching</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
 	</m_Conditions>
 	<m_Events x_name="b2d85ea1-4f73-4c29-9012-000000000101">
 		<m_EventName>Footstep</m_EventName>

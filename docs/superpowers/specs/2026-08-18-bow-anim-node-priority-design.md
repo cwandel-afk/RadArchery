@@ -16,8 +16,9 @@ locomotion nodes).
 
 ## Non-goals
 
-- Winning in postures where this mod ships no bow clip. Prone, crawling and pushing through trees
-  stay with whoever owns them — see [Carve-outs](#carve-outs).
+- Winning in postures where this mod ships no bow clip. Prone and pushing through trees stay with
+  whoever owns them — see [Carve-outs](#2-carve-outs). Crawling was investigated and needs no
+  carve-out; see [the rejected candidates](#two-candidate-carve-outs-both-rejected-on-evidence).
 - Changing any clip, blend space, transition or pose. This is a *selection* change only.
 - Guaranteeing a win against a mod that deliberately picks a higher priority than ours. No such
   guarantee exists in the engine; see [Known limits](#known-limits).
@@ -70,7 +71,9 @@ member, and a Lua `setVariable` would be overwritten by the engine on the next u
 
 Three questions were settled before design:
 
-1. **Carve-outs are kept.** Prone, in-trees and crawling stay with the mod that owns them.
+1. **Carve-outs are kept.** Prone and in-trees stay with the mod that owns them. Crawling was
+   part of this decision as put, but verification found no mod or vanilla node owns it in these
+   states, so no gate is warranted — the decision stands, the gate does not.
 2. **The fourteen `femaleIdle_*` twins are deleted**, not kept as dead files.
 3. **Built in `RadArchery` first**, then ported to `RadArcheryMPTest` for parity. Selection is
    client-side and script-parsed at startup; nothing here crosses the wire, so the MP-only failure
@@ -104,19 +107,19 @@ out of postures it ships no clip for. Which gates a node needs was determined by
 installed source for nodes carrying each variable, restricted to the eleven states this mod ships
 into:
 
-| State | `ltsproneposition` | `isCrawling` | `inTrees` |
-|---|---|---|---|
-| `actions` | LethalStealth | — | — |
-| `aim` | LethalStealth | — | — |
-| `aim-strafe` | LethalStealth | — | — |
-| `idle` | LethalStealth | FemaleIdle | — |
-| `maskingleft` | LethalStealth | — | — |
-| `maskingright` | LethalStealth | — | — |
-| `movement` | LethalStealth | FemaleIdle, FemaleIdleWalkRun | vanilla, FemaleIdle, LethalStealth |
-| `ranged/firearm` | LethalStealth | — | — |
-| `run` | LethalStealth | FemaleIdle, FemaleIdleWalkRun | vanilla, FemaleIdle, LethalStealth |
-| `sprint` | LethalStealth | FemaleIdle, FemaleIdleWalkRun | LethalStealth |
-| `strafe` | LethalStealth | — | — |
+| State | `ltsproneposition` | `inTrees` |
+|---|---|---|
+| `actions` | LethalStealth | — |
+| `aim` | LethalStealth | — |
+| `aim-strafe` | LethalStealth | — |
+| `idle` | LethalStealth | — |
+| `maskingleft` | LethalStealth | — |
+| `maskingright` | LethalStealth | — |
+| `movement` | LethalStealth | vanilla, FemaleIdle, LethalStealth |
+| `ranged/firearm` | LethalStealth | — |
+| `run` | LethalStealth | vanilla, FemaleIdle, LethalStealth |
+| `sprint` | LethalStealth | LethalStealth (prone only) |
+| `strafe` | LethalStealth | — |
 
 The table says *where a competing node exists*, not where a gate is taken. The `actions` row is the
 one place a gate is deliberately declined despite a competitor — see
@@ -128,14 +131,26 @@ release nodes, is masked by `m_SubStateBoneWeights` to a handful of bones and *c
 whatever posture is playing rather than driving the body. Winning there while prone is correct and
 is already the shipped behaviour at cp 150. Adding a prone gate to them would be a regression.
 
-Two carve-outs are **new** and close gaps the current code does not cover:
+#### Two candidate carve-outs, both rejected on evidence
 
-- **`isCrawling == false`** on the ten full-body nodes in `idle`, `movement`, `run`, `sprint`. No
-  node in the mod carries it today, and the audit has no crawling scenario, so it is not currently
-  known whether a crawling bow player is posed correctly. At `500` we would certainly win, so
-  the gate is required.
-- **`inTrees == false`** on `sprint/sprint_bow.xml`. The six `movement`/`run` full-body nodes
-  already carry it; sprint does not, and LethalStealth ships an in-trees sprint node.
+An earlier revision of this spec called for two additional gates. Verification showed neither is
+real, and adding them would have been actively harmful. They are recorded here so the question is
+not reopened.
+
+- **`isCrawling == false` — rejected.** **No node in vanilla or in any installed mod is gated
+  `isCrawling == true`.** The variable is FemaleIdle's *self-exclusion* switch: every one of its
+  nodes carries `isCrawling == false` so that it steps aside while crawling and lets a **vanilla**
+  node pose the character. Vanilla in turn draws no distinction — it ships no crawl-specific node
+  in `idle`, `movement`, `run` or `sprint`, and no `crawling` state folder exists. So gating our
+  bow nodes on it would not hand crawling to a mod that owns it; it would hand a crawling bow
+  player to **vanilla's rifle pose**. That is a regression, not a carve-out.
+- **`inTrees == false` on `sprint/sprint_bow.xml` — rejected.** The only in-trees competitor in
+  `sprint` is `LTS_proneSprint2.xml`, which is itself gated `ltsproneposition == true`. The prone
+  gate already excludes it, and vanilla ships no in-trees sprint node. The gate would be dead
+  weight.
+
+The six `movement`/`run` nodes keep the `inTrees` gates they already carry: vanilla's
+`inTreesRifle` is a genuine, non-prone competitor in exactly those two states.
 
 **`actions/LoadBow.xml` and `actions/UnloadBow.xml` take no carve-out at all** — they win
 unconditionally, like the masked nodes, and this deliberately *changes* behaviour. The carve-out
@@ -225,16 +240,16 @@ merged by per-tag index and *overwrites* the entry at that index rather than app
 | `aim/aim_bow.xml` | full-body | prone |
 | `aim/sneakAim_bow.xml` | full-body | — (sneaking gate covers prone) |
 | `aim-strafe/aim_bow.xml` | full-body | prone |
-| `idle/idle_bow.xml` | full-body | prone, crawl |
-| `idle/sneakidleRifle_bow.xml` | full-body | prone, crawl |
-| `idle/sneakIdleLowRifle_bow.xml` | full-body | prone, crawl |
-| `movement/walk_bow.xml` | full-body | prone, crawl, trees |
-| `movement/sneakWalkRifle_bow.xml` | full-body | prone, crawl, trees |
-| `movement/sneakWalkLowRifle_bow.xml` | full-body | prone, crawl, trees |
-| `run/run_bow.xml` | full-body | prone, crawl, trees |
-| `run/sneakRunRifle_bow.xml` | full-body | prone, crawl, trees |
-| `run/sneakRunLowRifle_bow.xml` | full-body | prone, crawl, trees |
-| `sprint/sprint_bow.xml` | full-body | prone, crawl, trees |
+| `idle/idle_bow.xml` | full-body | prone |
+| `idle/sneakidleRifle_bow.xml` | full-body | prone |
+| `idle/sneakIdleLowRifle_bow.xml` | full-body | prone |
+| `movement/walk_bow.xml` | full-body | prone, trees |
+| `movement/sneakWalkRifle_bow.xml` | full-body | prone, trees |
+| `movement/sneakWalkLowRifle_bow.xml` | full-body | prone, trees |
+| `run/run_bow.xml` | full-body | prone, trees |
+| `run/sneakRunRifle_bow.xml` | full-body | prone, trees |
+| `run/sneakRunLowRifle_bow.xml` | full-body | prone, trees |
+| `sprint/sprint_bow.xml` | full-body | prone |
 | `strafe/strafeRifle_bow.xml` | full-body | prone |
 | `strafe/strafeRifle_NoAim_bow.xml` | full-body | prone |
 | `ranged/firearm/FirearmSingle_Bow.xml` | masked | none, by design |
@@ -264,9 +279,13 @@ only prove "we beat the three mods installed on this machine".
    *"we beat these three mods"* to *"we beat anything below the band, installed or not."*
 3. **Ceiling test.** A second adversary at `RAD_CP` with one more condition must **win**,
    documenting exactly where the band ends and proving the audit can still detect a loss.
-4. **New guard scenarios** for `isCrawling == true` in `idle`, `movement`, `run`, `sprint`, and
-   for `inTrees == true` in `sprint`. Existing prone and in-trees guards stay — they are now the
-   primary safety net for the carve-outs rather than a secondary check.
+4. **New crawling *scenarios*, not guards.** Because no node anywhere owns crawling in these
+   states, RadArchery must **win** with `isCrawling == true` in `idle`, `movement`, `run` and
+   `sprint` — a crawling bow player should keep the bow pose, not fall back to vanilla's rifle.
+   These are added to the must-win list, which also pins the rejected carve-out so a future reader
+   cannot quietly reintroduce it without turning four scenarios red. Existing prone and in-trees
+   guards stay — they are now the primary safety net for the carve-outs rather than a secondary
+   check.
 5. **Three new `actions/` scenarios** — nock, un-nock, and **nock while prone** — each with the
    synthetic adversary. This state is skipped outright today on the reasoning that it is "picked by
    `WeaponReloadType`, never by this contest"; that exclusion is what hid the handgun-rack bug, and
@@ -311,7 +330,7 @@ reload any of this.
   the ceiling test documents where it ends.
 - **The trade accepted here is directional.** Before: another mod could break our bow pose. After:
   we can break another mod's *newly invented* posture, if it introduces one that none of
-  `ltsproneposition` / `isCrawling` / `inTrees` covers. Given the goal, this is the right side to
+  `ltsproneposition` / `inTrees` covers. Given the goal, this is the right side to
   err on, but it is a real exposure and the reason the carve-out list is written down.
 - **The audit still cannot see multiplayer** — irrelevant here, since nothing in this change
   crosses the wire, but stated so the exclusion is not mistaken for coverage.

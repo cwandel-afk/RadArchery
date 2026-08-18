@@ -10,11 +10,16 @@
 -- Data-driven by RadArchery.Bows in RadArcheryRegistry.lua; adding a bow there needs no change here.
 
 require "RadArcheryRegistry"
+require "RadArcheryAnimVars"
 
 -- Debug: set true to trace variable changes in console.txt; false for release.
 local DEBUG = false
 
-local RANGED_VAR = "RadArcheryRangedType"
+-- Name and network registration both live in lua/shared/RadArcheryAnimVars.lua. Referenced
+-- rather than spelled out here so the setter and the sync list cannot disagree: without the
+-- registration this variable never leaves this machine and every other player sees vanilla
+-- rifle animations. tools/anim-var-sync-audit.py fails on a literal here.
+local RANGED_VAR = RadArchery.AnimVars.RangedType
 
 -- Per-player cache of the last value we wrote, so we only call setVariable on an actual change
 -- (OnPlayerUpdate runs every tick; a redundant set every tick is wasteful).

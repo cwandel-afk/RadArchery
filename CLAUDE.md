@@ -38,6 +38,7 @@ docs/archive/      # archived reference, not loaded automatically
 | `python tools/anim-audit.py` | clip names, presence, non-zero duration; node references |
 | `python tools/graph-audit.py` | anim graph, incl. the masking shadow nodes |
 | `python tools/node-selection-audit.py` | node selection *with other anim mods installed* |
+| `python tools/anim-var-sync-audit.py` | the mod's anim variables reach OTHER players (else only the archer sees bow anims) |
 | `python tools/translation-audit.py` | non-EN languages against EN |
 | `python tools/icon-audit.py` | every `Icon =` resolves to an existing 32×32 PNG |
 | `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod |
@@ -105,6 +106,7 @@ Topic rules live in `.claude/rules/` and load when you touch the matching files:
 | `bow-color-variants.md` | adding a compound color |
 | `models-and-icons.md` | model blocks, and why icons must be exactly 32×32 |
 | `animation-nodes.md` | node naming and how selection *actually* ranks |
+| `animation-variable-sync.md` | why a node condition that works in SP shows vanilla anims to everyone else in MP |
 | `animation-masking.md` | the hand-mask collision surface with other mods |
 | `animation-clips.md` | clips, anim variables, limping, sound |
 | `archery-skill-xp.md` | the perk and XP interception |

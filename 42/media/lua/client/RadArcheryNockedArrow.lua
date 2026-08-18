@@ -34,13 +34,14 @@
 -- tools/nocked-arrow-audit.py after editing the registry -- a bad name here fails silently.
 
 require "RadArcheryRegistry"
+require "RadArcheryAnimVars"
 
 -- Debug: set true to trace off-hand swaps in console.txt; false for release.
 local DEBUG = false
 
 local FIRING_VAR = "RadArcheryFiring"
 local SHOT_VAR   = "RadArcheryBowShot"
-local WEAPON_VAR = "Weapon"
+local WEAPON_VAR = RadArchery.AnimVars.Weapon
 local WEAPON_BOW = "firearm"
 
 -- "Our display arrow is in the off-hand THIS TICK." Read only by the two masking-layer
@@ -59,7 +60,7 @@ local WEAPON_BOW = "firearm"
 -- overloaded on (String,String), (String,boolean) and (String,float) at the same arity, and
 -- the string form is the one proven in this codebase; this mod has been bitten twice by
 -- Kahlua picking the wrong overload silently (ItemContainer.AddItem, IsoPlayer.isLocalPlayer).
-local NOCKED_VAR = "RadArcheryNocked"
+local NOCKED_VAR = RadArchery.AnimVars.Nocked
 
 -- Set of display item full types, for "is this ours?" tests.
 local isDisplayType = {}

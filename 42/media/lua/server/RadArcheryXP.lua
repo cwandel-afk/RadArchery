@@ -230,7 +230,7 @@ end
 -- before `wielder.setLastHitCharacter(this)` and three before the `super.Hit(...)` that
 -- resolves damage and can kill. Nothing gates it but the tutorial-immortal early return. It
 -- is the literal "an arrow connected with this zombie" signal, which is what players asked
--- for, and it is the same event RadArcheryBow.lua uses for arrow recovery -- confirmed
+-- for, and it is the same event lua/server/RadArcheryRecovery.lua uses for arrow recovery -- confirmed
 -- firing in game on 2026-08-09, so we know it reaches bow-on-zombie hits in this mod.
 --
 -- SCOPE IS ZOMBIES ONLY, deliberately. Bow hits on animals and NPCs no longer train

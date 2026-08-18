@@ -1,15 +1,17 @@
 ---
 paths:
+  - "42/media/lua/server/RadArcheryRecovery.lua"
   - "42/media/lua/client/RadArcheryBow.lua"
   - "42/media/lua/shared/RadArcheryRegistry.lua"
   - "42/media/sandbox-options.txt"
   - "tools/recover-chance-test.lua"
+  - "tools/arrow-recovery-test.lua"
 ---
 
 # Arrow recovery lodges the arrow IN the zombie, not on the floor
 
 Arrows have a per-hit `recoverChance` and the recovered item is the same one fired;
-`RadArcheryBow.lua`'s `lodgeArrow` puts it inside the zombie so it is looted off the corpse, and a
+`RadArcheryRecovery.lua`'s `lodgeArrow` puts it inside the zombie so it is looted off the corpse, and a
 zombie that survives the shot carries it until something finally kills it. Confirmed in game
 2026-08-09, after two earlier attempts that both failed silently — read all of the below first.
 
@@ -37,9 +39,7 @@ zombie that survives the shot carries it until something finally kills it. Confi
 - **No capacity check:** `ItemContainer.AddItem` (`ItemContainer.java:546-585`) appends
   unconditionally — a "full" zombie is not a failure mode. The ground drop
   (`square:AddWorldInventoryItem`) survives only as the no-container fallback. A zombie
-  destroyed without leaving a corpse takes its arrows with it; accepted. MULTIPLAYER
-  UNVERIFIED — this is a client-side handler, and `onKilled` guards the wipe with
-  `if (!GameClient.client)`, so on a server the rebuild happens server-side.
+  destroyed without leaving a corpse takes its arrows with it; accepted.
 - **NEVER pass a type string to `ItemContainer:AddItem` from Lua. Build the item with
   `instanceItem(key)` and pass the object.** `AddItem` is overloaded on both `InventoryItem`
   and `String` at the same arity, and from Kahlua the string form silently added **nothing**
@@ -68,6 +68,64 @@ zombie that survives the shot carries it until something finally kills it. Confi
   Its loot does not exist until `onKilled` runs `DoZombieInventory`, and the `IsoDeadBody`
   itself only appears once the death animation resolves. Nothing in RadArchery can advance
   or delay that. Do not read it as a symptom of the recovery handler.
+
+## THE HANDLER LIVES IN `lua/server/`, AND MOVING IT BACK BREAKS EVERY SERVER
+
+**Fixed 2026-08-17. Before that, recovery was 0% on every multiplayer server** — at any sandbox
+setting, carbon hunting arrows at 90% included. Reported and reproduced in game. The handler was
+in `lua/client/RadArcheryBow.lua`, and three engine facts stack up so that the roll ran only
+where its result could not survive, and was skipped on the one host whose zombie becomes the
+corpse. None of them logs anything.
+
+- **`lua/client` IS NOT EXECUTED ON A DEDICATED SERVER.** `GameServer` loads it as
+  `LuaManager.LoadDirBase("client", true)` (`GameServer.java:1453`) — `onlyChecksum = true`, so
+  the files are hashed for the client integrity check and never run. The roll never happened
+  server-side at all. `lua/server`, by contrast, runs in **all three** deployments:
+  `GameLoadingState.java:150` loads it unconditionally, MP clients included, and
+  `GameServer.java:1454` loads it on the server.
+- **On the MP client the handler did run, and it did lodge the arrow — into a copy that is
+  thrown away.** `CombatManager` calls `hitObject.Hit(...)` locally when the owner is the local
+  player (`:1099-1101`), so `OnHitZombie` fires there (`IsoZombie.java:1363`). But `onKilled()`
+  runs `DoZombieInventory()` only under `!GameClient.client` (`:5466-5468`), so the client never
+  even consumes its own `itemsToSpawnAtDeath`.
+- **The corpse comes from the server and it does not merge.** On death the server sends
+  `DeadZombiePacket`, and `DeadCharacterPacket.parseCharacterInventory` **clears the character's
+  container, inventory, worn items and attached items** before reading the server's list in.
+  Anything the client lodged is destroyed on the way to the corpse, unconditionally.
+
+So the guards are `recoveryRunsHere()` (`not isClient()` — which mirrors the `!GameClient.client`
+that gates `DoZombieInventory`, since `isClient`/`isServer` return those exact two flags,
+`LuaManager.java:3921-3934`) plus `recoverableWielder()` (presence of the arity-0 method as the
+*is-an-IsoPlayer* test, then `isServer() or wielder:isLocalPlayer()`). **Do not collapse these to
+one `isLocalPlayer()` call:** `IsoPlayer.isLocalPlayer()` opens with
+`if (GameServer.server) return false;` (`:6538-6540`), so on a dedicated server it is false for
+every player. That single guard is what broke this, and it is the same pair of engine facts that
+broke the Archery XP award the same day — see `archery-skill-xp.md`. **The rule this generalises
+to: anything that must CREATE AN ITEM THAT SURVIVES belongs in `lua/server/`.** The damage and
+hit-bonus tweaks stay in `lua/client/RadArcheryBow.lua` because they only mutate the local copy
+of the weapon and create nothing.
+
+`OnHitZombie` reaches the server: the client sends `PlayerHitZombie` for a ranged hit exactly as
+for a melee one (`CombatManager.java:1139`), and `PlayerHitZombiePacket.process()` →
+`hit.process(...)` → `target.Hit(...)` (`WeaponHit.java:99`) runs `IsoZombie.Hit` server-side with
+the real wielder. `RadArchery.loadedArrow(weapon)` is readable there because
+`RadArcheryNockAction:loadAmmo` writes `RadArchery_loadedArrow` **server-side**, vanilla having
+gated the insert `if not isClient()`.
+
+**A SHOVE IS NOT A SHOT.** Shoving with a bow in hand still routes through `Hit()` with the bow
+as the weapon (`CombatManager.java:1179-1181`), so `OnHitZombie` fires for an arrow that was never
+fired. Without an `isDoShove` guard recovery mints an arrow out of nothing, repeatable at will,
+naming whichever arrow was nocked last. The guard was missing until 2026-08-17 — harmless-looking
+in single player, and server-authoritative once recovery moved to `lua/server/`, which is what
+made it worth closing. `isDoShove()` is trustworthy on the server too: `PlayerHit.preProcess()`
+runs `wielder.process()` (`:84-86`), applying the packet's shove flag via `setDoShove`
+(`network/fields/hit/Player.java:105`), before `process()` calls `hit.process()`.
+`RadArcheryXP.lua` carries the identical guard for the identical reason.
+
+**Audit:** `luajit tools/arrow-recovery-test.lua` drives the real `OnHitZombie` listener with
+`isClient()` / `isServer()` stubbed to each of the three deployments and asserts *where the arrow
+is created* — not merely that the roll happened. Its MP-server and MP-client blocks both failed
+before this change, and both shove assertions fail if that guard is removed.
 
 ## The chance is player-configurable
 

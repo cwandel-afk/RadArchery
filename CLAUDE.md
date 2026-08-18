@@ -41,6 +41,7 @@ docs/archive/      # archived reference, not loaded automatically
 | `python tools/icon-audit.py` | every `Icon =` resolves to an existing 32×32 PNG |
 | `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod |
 | `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance` |
+| `luajit tools/arrow-recovery-test.lua` | where the recovered arrow is created, in all three deployments |
 | `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` |
 | `luajit tools/xp-award-test.lua` | the Archery award in all three deployments (SP / MP client / MP server) |
 | `python tools/parity-audit.py` | this mod has not drifted from its MP test twin (see below) |

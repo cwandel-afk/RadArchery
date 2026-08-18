@@ -147,7 +147,8 @@ function RadArchery.getRecoverChance(entry)
     return entry.recoverChance
 end
 
--- All bow item types (getType()) handled by RadArcheryBow.lua. ADD EVERY NEW BOW.
+-- All bow item types (getType()) handled by RadArcheryBow.lua, RadArcheryRecovery.lua and
+-- RadArcheryXP.lua's isBow(). ADD EVERY NEW BOW.
 RadArchery.Bows = {
     CrudeCarvedBow         = true,
     CarvedBow              = true,

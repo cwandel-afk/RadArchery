@@ -593,7 +593,7 @@ def check_recovery_options(defects):
                            .format(option, values.get("page")))
         if values.get("min") != "0" or values.get("max") != "100":
             defects.append("{} is min={!r} max={!r}, expected 0 and 100 -- the value is "
-                           "rolled against ZombRand(100) in RadArcheryBow.lua."
+                           "rolled against ZombRand(100) in RadArcheryRecovery.lua."
                            .format(option, values.get("min"), values.get("max")))
 
         expected = row.get("recoverChance")

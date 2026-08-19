@@ -30,10 +30,28 @@ Vanilla never writes that combination. Its cordage rows carry no mode at all --
 `item 1 [Base.Twine;Base.Thread_Sinew] flags[Prop1]` (recipes_bone.txt:510), which leaves
 destroy = false and lets UseItem remove the roll only once it actually empties.
 
+An alternates list may price each entry separately -- `item 2 [1:Base.Twine;2:Base.Thread]`
+-- which is how one row can charge cordages that hold different numbers of uses the same
+FRACTION of an item. InputScript.Load reads the `N:` prefix into a per-item amount
+(:632-639) and getRelativeScale returns `entryAmount / rowAmount` (:438-441).
+
+That grammar has its own silent trap. Consumption CLAMPS to the row amount:
+
+    CraftRecipeData.processDestroyAndUsedItems (:562-564)
+        itemscale = input.getRelativeScale(item.getFullName())   # entryAmount / rowAmount
+        toConsume = (int)(reqtally * itemscale)
+        toConsume = Math.min(toConsume, (int)reqtally)            # <-- never exceeds the row
+
+So an entry priced ABOVE the row amount is quietly charged the row amount instead. There is
+no error; the recipe just undercharges that alternative forever. A ratio can only ever make
+an alternative CHEAPER than the row, which means the row amount must be set to the dearest
+alternative and every other entry scaled down from it.
+
 Checks:
   * no input row that can be satisfied by a drainable item carries `mode:destroy`
   * no input row mixes drainable and non-drainable alternates, where the same `item N`
     would mean N uses of one and N whole items of the other
+  * no ratio entry exceeds its row amount, which the engine silently clamps away
 
 Both need the vanilla item registry to know what is drainable, so a missing Project
 Zomboid install is a FAILURE here, not a skipped check.
@@ -121,8 +139,25 @@ def scan_items(roots):
     return drainables, fluid_holders, known
 
 
+def split_entry(entry):
+    """`1:Base.Twine` -> ("Twine", 1.0); `Base.Twine` -> ("Twine", None).
+
+    The `N:` prefix is InputScript.Load's per-item amount (:632-639). None means the entry
+    inherits the row amount, which is the ordinary unpriced form.
+    """
+    ratio = None
+    m = re.match(r"\s*([0-9]*\.?[0-9]+)\s*:\s*(.+)$", entry)
+    if m:
+        ratio, entry = float(m.group(1)), m.group(2)
+    return entry.strip().split(".")[-1], ratio
+
+
 def input_rows(scripts_root):
-    """Yield (path, recipe, lineno, line, amount, items, has_destroy, flags) per input row."""
+    """Yield (path, recipe, lineno, line, amount, items, ratios, has_destroy, flags) per row.
+
+    `ratios` maps item name -> the per-entry amount where one was written, and omits the
+    entry where it was not. Callers read a missing key as "inherits the row amount".
+    """
     for path in sorted(scripts_root.rglob("*.txt")):
         text = path.read_text(encoding="utf-8", errors="replace")
         for recipe, body, body_off in blocks(text, RECIPE_RE):
@@ -132,18 +167,24 @@ def input_rows(scripts_root):
                     rest = m.group("rest").strip()
                     bracket = re.match(r"\[([^\]]*)\]", rest)
                     if bracket:
-                        items = [s.strip() for s in bracket.group(1).split(";") if s.strip()]
+                        raw = [s.strip() for s in bracket.group(1).split(";") if s.strip()]
                     elif rest.lower().startswith("tags["):
-                        items = []          # tag rows are resolved by item-tag-audit.py
+                        raw = []            # tag rows are resolved by item-tag-audit.py
                     else:
-                        items = rest.split()[:1]
-                    items = [i.split(".")[-1] for i in items]
+                        raw = rest.split()[:1]
+                    items, ratios = [], {}
+                    for entry in raw:
+                        name, ratio = split_entry(entry)
+                        items.append(name)
+                        if ratio is not None:
+                            ratios[name] = ratio
                     has_destroy = bool(re.search(r"\bmode:destroy\b", rest, re.I))
                     fm = re.search(r"flags\[([^\]]*)\]", rest, re.I)
                     flags = {f.strip().lower() for f in fm.group(1).split(";")} if fm else set()
                     abs_off = body_off + inner_off + m.start()
                     lineno = text.count("\n", 0, abs_off) + 1
-                    yield path, recipe, lineno, line, m.group("amount"), items, has_destroy, flags
+                    yield (path, recipe, lineno, line, m.group("amount"), items, ratios,
+                           has_destroy, flags)
 
 
 def main():
@@ -163,7 +204,7 @@ def main():
     print(f"fluid-container items known  : {len(fluid)}")
     print(f"recipe input rows audited    : {len(rows)}")
 
-    for path, recipe, lineno, line, _amount, items, _d, _f in rows:
+    for path, recipe, lineno, line, _amount, items, _r, _d, _f in rows:
         for missing in (i for i in items if i not in known):
             near = [k for k in known if k.lower() == missing.lower()]
             hint = f" -- did you mean Base.{near[0]}?" if near else ""
@@ -173,8 +214,34 @@ def main():
                 f"appear in the recipe."
             )
 
+    # A ratio entry priced above its row amount is silently clamped back down to the row
+    # (CraftRecipeData.java:562-564), so the alternative undercharges forever with nothing
+    # logged. Checked on every row, drainable or not -- the clamp is not drainable-specific.
+    for path, recipe, lineno, line, amount, items, ratios, _d, _f in rows:
+        if not ratios:
+            continue
+        rel = path.relative_to(MOD)
+        try:
+            row_amount = float(amount)
+        except ValueError:
+            problems.append(
+                f"{rel}:{lineno} {recipe}: `{line}` prices entries with a `N:` ratio but the "
+                f"row amount `{amount}` is not a plain number, so the per-entry scale "
+                f"getRelativeScale computes cannot be checked. Use a fixed row amount."
+            )
+            continue
+        for name, ratio in sorted(ratios.items()):
+            if ratio > row_amount:
+                problems.append(
+                    f"{rel}:{lineno} {recipe}: `{line}` prices Base.{name} at {ratio:g} on a "
+                    f"row of {row_amount:g}. Consumption clamps to the row amount "
+                    f"(CraftRecipeData.java:564), so Base.{name} is charged {row_amount:g}, "
+                    f"not {ratio:g} -- silently. Raise the row amount to {ratio:g} and scale "
+                    f"the other entries down from it."
+                )
+
     checked = 0
-    for path, recipe, lineno, line, amount, items, has_destroy, flags in rows:
+    for path, recipe, lineno, line, amount, items, ratios, has_destroy, flags in rows:
         hits = [i for i in items if i in drain]
         wet = [i for i in items if i in fluid]
         if not hits and not wet:
@@ -207,6 +274,17 @@ def main():
                 f"Add flags[ItemCount]."
             )
         print(f"  [{'FAIL' if bad else 'ok  '}] {recipe}: {line}")
+        # Spell out what each drainable alternative actually costs. The whole point of a
+        # ratio row is that `item N` is no longer the per-item price, so the accounting has
+        # to be visible rather than inferred from the row amount.
+        for name in hits:
+            try:
+                cost = min(float(ratios.get(name, amount)), float(amount))
+            except ValueError:
+                continue
+            per_item = drain[name]
+            print(f"           {name}: {cost:g} of {per_item} use(s) "
+                  f"-> {per_item / cost:g} craft(s) per item")
 
     print(f"rows needing either check    : {checked}")
 

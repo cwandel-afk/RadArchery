@@ -251,14 +251,37 @@ module Base
        mode:destroy head row. Omitting the row removes the ambiguity rather than betting on
        how the engine resolves it.
 
-       CORDAGE COSTS ONE *USE*, NOT ONE ITEM -- AND THE ROW MUST CARRY NO MODE AT ALL.
-       Base.Twine and Base.DentalFloss are both base:drainable with UseDelta = 0.2, so a
-       full roll holds five uses. CraftRecipeData.processDestroyAndUsedItems (:520-575)
-       passes the `item N` amount to ItemUser.UseItem as a USE count, which deducts it at
-       ItemUser.java:33-35 -- so `item 1` spends one fifth of a roll and ONE ROLL HAFTS
-       FIVE HEADS. That is why the count is 1 and not something larger. (The same is true
-       of the `item 2 [Base.Twine]` on the carved bows above: two fifths of a roll.)
-       Both cordage items share UseDelta = 0.2, so the two alternatives cost the same.
+       CORDAGE COSTS *USES*, NOT ITEMS -- AND THE ROW MUST CARRY NO MODE AT ALL.
+       Every cordage here is base:drainable, so CraftRecipeData.processDestroyAndUsedItems
+       (:520-575) passes the amount to ItemUser.UseItem as a USE count, deducted at
+       ItemUser.java:33-35. A roll is spent a fraction at a time, never swallowed whole.
+       (The same is true of the `item 2 [Base.Twine]` on the carved bows above: two fifths
+       of a roll.)
+
+       THE FOUR CORDAGES DO NOT HOLD THE SAME NUMBER OF USES, hence the `N:` ratios. Left
+       unpriced they would all cost one use, and thread -- which holds four times what a
+       roll of twine does at a fifth of the weight -- would trivially outclass every other
+       binding in the mod. UseDelta per item and what this row charges:
+
+           Base.Twine        0.2   ->  5 uses    costs 1  ->   5 arrows per roll
+           Base.DentalFloss  0.2   ->  5 uses    costs 1  ->   5 arrows per roll
+           Base.Thread_Sinew 0.1   -> 10 uses    costs 1  ->  10 arrows per item
+           Base.Thread       0.05  -> 20 uses    costs 2  ->  10 arrows per spool
+
+       Sinew is the crafted, archery-appropriate heavy thread and vanilla lists it beside
+       Twine at `item 1` (recipes_bone.txt:510), so it keeps thread's arrow count rather
+       than twine's. InputScript.Load reads the `N:` prefix into a per-item amount
+       (:632-639) and getRelativeScale returns entryAmount / rowAmount (:438-441); the
+       availability check scales the same way (`requses = uses / scale`,
+       CraftRecipeData.java:1045), so a part-used roll still reads correctly.
+
+       THE ROW AMOUNT IS 2 BECAUSE IT MUST EQUAL THE DEAREST ALTERNATIVE. Consumption is
+       `toConsume = min((int)(reqtally * itemscale), (int)reqtally)`
+       (CraftRecipeData.java:562-564) -- the clamp means a ratio can only ever make an
+       entry CHEAPER than its row. Writing `item 1 [...;2:Base.Thread]` would not charge
+       two uses of thread; it would charge one, silently, forever. Ratios scale down from
+       the row amount, never up. `python tools/recipe-consumption-audit.py` fails on an
+       entry priced above its row and prints the arrows-per-item for every row.
 
        These rows carried `mode:destroy` until 2026-08-19 and it ate the whole roll every
        craft. mode:destroy is NOT "consume the amount I asked for": it is a separate,
@@ -309,7 +332,7 @@ module Base
         {
             item 1 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
             item 1 [Base.SharpedStone] mode:destroy,
-            item 1 [Base.Twine;Base.DentalFloss],
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread],
         }
         outputs
         {
@@ -330,7 +353,7 @@ module Base
         {
             item 1 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
             item 1 [Base.SharpBoneFragment] mode:destroy,
-            item 1 [Base.Twine;Base.DentalFloss],
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread],
         }
         outputs
         {
@@ -351,7 +374,7 @@ module Base
         {
             item 1 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
             item 1 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty] mode:destroy flags[IsEmpty;ItemCount],
-            item 1 [Base.Twine;Base.DentalFloss],
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread],
         }
         outputs
         {

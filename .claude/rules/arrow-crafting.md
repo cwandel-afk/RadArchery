@@ -30,9 +30,23 @@ Wood", `Base.SharpedStone` is "Sharp Flint Flake" (there is no "flint stake").
 - **`item N` on a DRAINABLE input consumes N USES, NOT N ITEMS.** `Base.Twine` and
   `Base.DentalFloss` are `base:drainable` with `UseDelta = 0.2`, so a roll holds five uses;
   `CraftRecipeData.processDestroyAndUsedItems` (`:520-575`) hands the `item N` amount to
-  `ItemUser.UseItem` as a use count, deducted at `ItemUser.java:33-35`. Hence `item 1` of
+  `ItemUser.UseItem` as a use count, deducted at `ItemUser.java:33-35`. Hence one use of
   cordage = one fifth of a roll, and one roll hafts five heads. The carved bows'
-  `item 2 [Base.Twine]` is likewise two fifths of a roll, not two rolls.
+  `item 2 [Base.Twine]` is likewise two fifths of a roll, not two rolls. On the tipped-arrow
+  rows the amount a given cordage costs is set per alternative — see the next bullet.
+- **A `N:` prefix prices one alternative apart from its row — and it can only ever price it
+  DOWN.** `item 2 [1:Base.Twine;2:Base.Thread]` charges one use of twine and two of thread.
+  `InputScript.Load` reads the prefix into a per-item amount (`:632-639`), `getRelativeScale`
+  returns `entryAmount / rowAmount` (`:438-441`), and both consumption
+  (`CraftRecipeData.java:562-564`) and availability (`:1045`, `CraftRecipeManager.java:555`)
+  scale by it. **But consumption ends in `Math.min(toConsume, (int)reqtally)`** — an entry
+  priced above its row is silently charged the row amount instead, with nothing logged. **The
+  row amount must therefore equal the dearest alternative**, every other entry scaling down
+  from it. This is what lets the three tipped-arrow recipes accept four cordages of different
+  capacity at a flat five-or-ten arrows per item: `item 2 [1:Base.Twine;1:Base.DentalFloss;
+  1:Base.Thread_Sinew;2:Base.Thread]`. `recipe-consumption-audit.py` fails on an entry above
+  its row, on ratios over a variable row amount, and prints arrows-per-item for every row.
+  Vanilla ships no example of this grammar — it is decompile-verified, not precedented.
 - **NEVER put `mode:destroy` on a drainable input row.** It is not "consume the amount I
   asked for" — it is a separate, unconditional `if (destroy) RemoveItem(item)` at
   `ItemUser.java:68` that runs *after* the use deduction, so `item 1 [Base.Twine]

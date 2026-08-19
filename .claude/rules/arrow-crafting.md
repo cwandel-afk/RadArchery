@@ -44,9 +44,23 @@ Wood", `Base.SharpedStone` is "Sharp Flint Flake" (there is no "flint stake").
   fails on the combination, and on a row that mixes drainable with non-drainable alternates —
   where the same `item N` would mean N uses of one and N whole items of the other.
 - **An input row is either `tags[...]` or an item list `[Base.A;Base.B]`, never both** — no
-  vanilla recipe mixes the forms. That is why fletching lists the two feathers and two credit
-  cards explicitly instead of using `tags[base:feather]`, which the cards do not carry. Cost:
-  other mods' feathers will not satisfy it.
+  vanilla recipe mixes the forms. That is why fletching lists the two feathers, two credit cards
+  and five ID cards explicitly instead of using `tags[base:feather]`, which the cards do not
+  carry. (`tags[base:idcard]` would not serve either — `IDcard_Blank` lacks it.) Cost: other
+  mods' feathers will not satisfy it.
+- **An item id that resolves to nothing is silent.** `InputScript.Load` keeps whatever string it
+  is handed, so a misspelling just makes that alternative never appear. Ids are case sensitive
+  and vanilla's casing is not guessable — the ID cards are `Base.IDcard*`, lowercase `c`.
+  `recipe-consumption-audit.py` fails on an id no item script defines and suggests the right
+  casing.
+- **A row offering an item with a `component FluidContainer` MUST carry `flags[ItemCount]`, or
+  the item is never consumed.** `CraftRecipeData.processDestroyAndUsedItems` (`:541-543`)
+  `continue`s past any non-`ItemCount` row whose matched item has a fluid container, skipping
+  `ItemUser.UseItem` — the craft succeeds, the output appears, and the input stays in the bag.
+  This bites the empty cans on `TipArrowMetal`; every vanilla can recipe carries the flag
+  (`recipes_improvised_weapons.txt:135`, `recipes_gasmasks.txt:108`). Pair it with
+  `flags[IsEmpty]` so the recipe cannot eat a can the player is storing water in. The flag is a
+  no-op for `base:normal` inputs like `Base.ScrapMetal`.
 - **The head recipes take no knife on purpose.** `Base.SharpedStone` carries the tag
   `base:sharpknife`, so a `tags[base:sharpknife] mode:keep` row could plausibly be satisfied
   by the same flake the recipe destroys as the head.

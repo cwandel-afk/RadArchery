@@ -207,10 +207,17 @@ module Base
 
     /* THE FLETCHING INPUT MUST BE AN EXPLICIT ITEM LIST, NOT tags[base:feather].
        An input row is either a tag row or an item-list row -- no vanilla recipe mixes the
-       two forms -- and the credit cards carry no feather tag, so a tag row could not offer
-       them. Listing the four items covers both vanilla feathers and both credit cards in
-       one row. Accepted trade-off: feathers added by other mods will not satisfy it. Do
-       not "simplify" this to a tag without also dropping the credit-card option.
+       two forms -- and the plastic cards carry no feather tag, so a tag row could not
+       offer them. Listing the nine items covers both vanilla feathers, both credit cards
+       and all five ID cards in one row. Accepted trade-off: feathers added by other mods
+       will not satisfy it. Do not "simplify" this to a tag without also dropping the card
+       options -- and note tags[base:idcard] would not cover them either, since
+       IDcard_Blank does not carry it.
+
+       THE ID CARD IDs ARE `IDcard`, LOWERCASE c (literature.txt:4799-4855). `Base.IDCard`
+       parses without complaint and simply never matches anything -- InputScript.Load keeps
+       whatever string it is given. recipe-consumption-audit.py fails on an id no item
+       script defines, and suggests the right casing.
 
        Fletching is an ACCURACY upgrade, not a damage one: FineCarvedArrow carries
        hitBonus = 3 and recoverChance = 40 in RadArchery.BowArrows, with damage still at
@@ -229,7 +236,7 @@ module Base
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
             item 1 [Base.CarvedArrow] mode:destroy flags[Prop2],
-            item 1 [Base.ChickenFeather;Base.TurkeyFeather;Base.CreditCard;Base.CreditCard_Stolen] mode:destroy,
+            item 1 [Base.ChickenFeather;Base.TurkeyFeather;Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male] mode:destroy,
         }
         outputs
         {
@@ -269,7 +276,25 @@ module Base
        Stone and bone out-damage the metal head (0.20/0.30 vs 0.15/0.25) while the metal
        head recovers more often (55% vs 50%) -- a knapped point is sharper and wider, a
        metal shard survives an impact that chips flint or snaps bone. Urban players get
-       durability, rural players get damage. The numbers live in RadArchery.BowArrows. */
+       durability, rural players get damage. The numbers live in RadArchery.BowArrows.
+
+       THE METAL HEAD ACCEPTS EMPTY CANS 1:1 WITH SCRAP METAL, AND flags[ItemCount] ON THAT
+       ROW IS LOAD-BEARING -- WITHOUT IT THE CAN IS NEVER CONSUMED. Every empty can declares
+       a `component FluidContainer`, and CraftRecipeData.processDestroyAndUsedItems hits
+       `continue` for any non-ItemCount row whose item has one (:541-543), skipping
+       ItemUser.UseItem entirely. The craft would succeed, hand over the arrow, and leave
+       the can in the player's bag -- the same silent-accounting family as the twine bug
+       below, pointing the other way. Every vanilla can recipe carries the flag for exactly
+       this reason (recipes_improvised_weapons.txt:135/167/191, recipes_gasmasks.txt:108).
+       It is a no-op for Base.ScrapMetal, which is base:normal with a single use.
+
+       flags[IsEmpty] keeps the recipe from eating a can the player is storing water in
+       (InputScript.java:1101-1107 tests fc.isEmpty() for a fluid container), as vanilla's
+       gas-mask recipe does. Base.BeerCan -- the SEALED one -- is deliberately absent even
+       though it carries base:emptycan; that is a vanilla tagging quirk, and it is a full
+       beer. A can is worth less metal than scrap (MetalValue 10-20 vs 30); 1:1 is a
+       deliberate generosity, and the grammar supports [1:Base.ScrapMetal;2:Base.TinCanEmpty]
+       if that ever needs tightening. */
 
     craftRecipe TipArrowStone
     {
@@ -325,7 +350,7 @@ module Base
         inputs
         {
             item 1 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
-            item 1 [Base.ScrapMetal] mode:destroy,
+            item 1 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty] mode:destroy flags[IsEmpty;ItemCount],
             item 1 [Base.Twine;Base.DentalFloss],
         }
         outputs

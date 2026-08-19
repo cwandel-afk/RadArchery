@@ -58,6 +58,7 @@ PZ_CANDIDATES = [
 ITEM_RE = re.compile(r"\bitem\s+([A-Za-z0-9_]+)\s*\{", re.I)
 RECIPE_RE = re.compile(r"\bcraftRecipe\s+([A-Za-z0-9_]+)\s*\{", re.I)
 INPUTS_RE = re.compile(r"\b(inputs)\s*\{", re.I)
+FLUID_COMPONENT_RE = re.compile(r"\bcomponent\s+FluidContainer\s*\{", re.I)
 # An input row: `item <amount> [A;B] mode:... flags[...]`. Rows naming a bare item
 # (`item 4 Base.CarvedArrow`) count too, hence the optional brackets.
 INPUT_RE = re.compile(r"^[ \t]*item\s+(?P<amount>\S+)\s+(?P<rest>.*?),?[ \t]*$", re.I | re.M)
@@ -81,13 +82,21 @@ def field(body, name):
     return m.group(1).strip() if m else None
 
 
-def drainable_items(roots):
-    """Map item name -> uses per full item, for partial-use drainables.
+def scan_items(roots):
+    """Scan every item script once.
 
-    UseDelta >= 1 (or absent) means one use is the whole item, so destroying it is
-    equivalent to spending it and the trap does not apply.
+    Returns (drainables, fluid_holders, known):
+      drainables    name -> uses per full item, for base:drainable with UseDelta < 1.
+                    UseDelta >= 1 (or absent) means one use is the whole item, so
+                    destroying it is equivalent to spending it and the trap does not apply.
+      fluid_holders set of names declaring a `component FluidContainer`.
+      known         every item name that exists at all. Item ids are case sensitive and
+                    vanilla's casing is not guessable -- `Base.IDcard` is real,
+                    `Base.IDCard` is not. An id that resolves to nothing does not error:
+                    InputScript.Load keeps the string and the alternative silently never
+                    appears in the recipe.
     """
-    drainables = {}
+    drainables, fluid_holders, known = {}, set(), set()
     for root in roots:
         if not root.is_dir():
             continue
@@ -97,6 +106,9 @@ def drainable_items(roots):
             except OSError:
                 continue
             for name, body, _ in blocks(text, ITEM_RE):
+                known.add(name)
+                if FLUID_COMPONENT_RE.search(body):
+                    fluid_holders.add(name)
                 itype = (field(body, "ItemType") or "").lower()
                 if "drainable" not in itype:
                     continue
@@ -106,11 +118,11 @@ def drainable_items(roots):
                     delta = 1.0
                 if 0.0 < delta < 1.0:
                     drainables[name] = round(1 / delta)
-    return drainables
+    return drainables, fluid_holders, known
 
 
 def input_rows(scripts_root):
-    """Yield (path, recipe, lineno, line, amount, items, has_destroy) per input row."""
+    """Yield (path, recipe, lineno, line, amount, items, has_destroy, flags) per input row."""
     for path in sorted(scripts_root.rglob("*.txt")):
         text = path.read_text(encoding="utf-8", errors="replace")
         for recipe, body, body_off in blocks(text, RECIPE_RE):
@@ -127,9 +139,11 @@ def input_rows(scripts_root):
                         items = rest.split()[:1]
                     items = [i.split(".")[-1] for i in items]
                     has_destroy = bool(re.search(r"\bmode:destroy\b", rest, re.I))
+                    fm = re.search(r"flags\[([^\]]*)\]", rest, re.I)
+                    flags = {f.strip().lower() for f in fm.group(1).split(";")} if fm else set()
                     abs_off = body_off + inner_off + m.start()
                     lineno = text.count("\n", 0, abs_off) + 1
-                    yield path, recipe, lineno, line, m.group("amount"), items, has_destroy
+                    yield path, recipe, lineno, line, m.group("amount"), items, has_destroy, flags
 
 
 def main():
@@ -142,15 +156,28 @@ def main():
         print("      PZ_CANDIDATES.")
         return 1
 
-    drain = drainable_items([pz / "media" / "scripts", SCRIPTS])
+    drain, fluid, known = scan_items([pz / "media" / "scripts", SCRIPTS])
     rows = list(input_rows(SCRIPTS))
+    print(f"item scripts known           : {len(known)}")
     print(f"partial-use drainables known : {len(drain)}")
+    print(f"fluid-container items known  : {len(fluid)}")
     print(f"recipe input rows audited    : {len(rows)}")
 
+    for path, recipe, lineno, line, _amount, items, _d, _f in rows:
+        for missing in (i for i in items if i not in known):
+            near = [k for k in known if k.lower() == missing.lower()]
+            hint = f" -- did you mean Base.{near[0]}?" if near else ""
+            problems.append(
+                f"{path.relative_to(MOD)}:{lineno} {recipe}: `{line}` names Base.{missing}, "
+                f"which no item script defines{hint}. The alternative will silently never "
+                f"appear in the recipe."
+            )
+
     checked = 0
-    for path, recipe, lineno, line, amount, items, has_destroy in rows:
+    for path, recipe, lineno, line, amount, items, has_destroy, flags in rows:
         hits = [i for i in items if i in drain]
-        if not hits:
+        wet = [i for i in items if i in fluid]
+        if not hits and not wet:
             continue
         checked += 1
         rel = path.relative_to(MOD)
@@ -170,9 +197,18 @@ def main():
                 f"with non-drainable ({'/'.join(normal)}); `item {amount}` would mean "
                 f"{amount} uses of one and {amount} whole items of the other."
             )
+        if wet and "itemcount" not in flags:
+            bad = True
+            problems.append(
+                f"{rel}:{lineno} {recipe}: `{line}` -- {'/'.join(wet)} declares a "
+                f"FluidContainer, and processDestroyAndUsedItems skips any non-ItemCount "
+                f"row whose item has one (CraftRecipeData.java:541-543), so it is validated "
+                f"and NEVER consumed -- the craft succeeds and the player keeps it. "
+                f"Add flags[ItemCount]."
+            )
         print(f"  [{'FAIL' if bad else 'ok  '}] {recipe}: {line}")
 
-    print(f"rows touching a drainable    : {checked}")
+    print(f"rows needing either check    : {checked}")
 
     if problems:
         print(f"\n{len(problems)} problem(s):")
@@ -180,7 +216,7 @@ def main():
             print(f"  * {p}")
         return 1
 
-    print("\nclean -- no recipe destroys a drainable it only means to spend a use of")
+    print("\nclean -- drainables spend uses, and fluid-container inputs are actually consumed")
     return 0
 
 

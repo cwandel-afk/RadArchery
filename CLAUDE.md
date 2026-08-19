@@ -41,6 +41,7 @@ docs/archive/      # archived reference, not loaded automatically
 | `python tools/anim-var-sync-audit.py` | the mod's anim variables reach OTHER players (else only the archer sees bow anims) |
 | `python tools/translation-audit.py` | non-EN languages against EN |
 | `python tools/item-tag-audit.py` | every item tag resolves, and no vanilla recipe eats an item for carrying one |
+| `python tools/recipe-consumption-audit.py` | no recipe row destroys a whole drainable (twine, floss) to spend one use of it |
 | `python tools/icon-audit.py` | every `Icon =` resolves to an existing 32×32 PNG |
 | `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod |
 | `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance` |

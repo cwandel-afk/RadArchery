@@ -29,10 +29,20 @@ Wood", `Base.SharpedStone` is "Sharp Flint Flake" (there is no "flint stake").
 
 - **`item N` on a DRAINABLE input consumes N USES, NOT N ITEMS.** `Base.Twine` and
   `Base.DentalFloss` are `base:drainable` with `UseDelta = 0.2`, so a roll holds five uses;
-  `CraftRecipeManager.java:765-772` reads `input.getAmount()` straight into
-  `setCurrentUses(getCurrentUses() - useAmount)`. Hence `item 1` of cordage = one fifth of a
-  roll, and one roll hafts five heads. The carved bows' `item 2 [Base.Twine]` is likewise two
-  fifths of a roll, not two rolls.
+  `CraftRecipeData.processDestroyAndUsedItems` (`:520-575`) hands the `item N` amount to
+  `ItemUser.UseItem` as a use count, deducted at `ItemUser.java:33-35`. Hence `item 1` of
+  cordage = one fifth of a roll, and one roll hafts five heads. The carved bows'
+  `item 2 [Base.Twine]` is likewise two fifths of a roll, not two rolls.
+- **NEVER put `mode:destroy` on a drainable input row.** It is not "consume the amount I
+  asked for" — it is a separate, unconditional `if (destroy) RemoveItem(item)` at
+  `ItemUser.java:68` that runs *after* the use deduction, so `item 1 [Base.Twine]
+  mode:destroy` spends one use and then deletes the other four. All six cordage rows shipped
+  that way until 2026-08-19; the craft succeeded and the output was correct, so the only
+  symptom was a roll of twine disappearing. On a `base:normal` input both branches remove the
+  item, which is exactly why the flag reads as harmless boilerplate and spread. Vanilla's own
+  cordage rows carry no mode (`recipes_bone.txt:510`). `python tools/recipe-consumption-audit.py`
+  fails on the combination, and on a row that mixes drainable with non-drainable alternates —
+  where the same `item N` would mean N uses of one and N whole items of the other.
 - **An input row is either `tags[...]` or an item list `[Base.A;Base.B]`, never both** — no
   vanilla recipe mixes the forms. That is why fletching lists the two feathers and two credit
   cards explicitly instead of using `tags[base:feather]`, which the cards do not carry. Cost:

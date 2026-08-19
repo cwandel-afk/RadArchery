@@ -25,7 +25,7 @@ module Base
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
             item 1 [Base.TreeBranch2] flags[Prop2],
-            item 1 [Base.Twine] mode:destroy,
+            item 1 [Base.Twine],
         }
         outputs
         {
@@ -46,7 +46,7 @@ module Base
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
             item 1 [Base.LargeBranch] flags[Prop2],
-            item 2 [Base.Twine] mode:destroy,
+            item 2 [Base.Twine],
         }
         outputs
         {
@@ -76,7 +76,7 @@ module Base
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
             item 1 [Base.LargeBranch] flags[Prop2],
-            item 2 [Base.Twine] mode:destroy,
+            item 2 [Base.Twine],
             item 1 [Base.LeatherStrips] mode:destroy,
         }
         outputs
@@ -244,14 +244,24 @@ module Base
        mode:destroy head row. Omitting the row removes the ambiguity rather than betting on
        how the engine resolves it.
 
-       CORDAGE COSTS ONE *USE*, NOT ONE ITEM. Base.Twine and Base.DentalFloss are both
-       base:drainable with UseDelta = 0.2, so a full roll holds five uses. For a drainable
-       input the engine reads input.getAmount() straight through as a use count --
-       CraftRecipeManager.java:765-772 does setCurrentUses(getCurrentUses() - useAmount) --
-       so `item 1` deducts one fifth of a roll and ONE ROLL HAFTS FIVE HEADS. That is why
-       the count is 1 and not something larger. (The same is true of the `item 2
-       [Base.Twine]` on the carved bows above: two fifths of a roll, not two rolls.)
+       CORDAGE COSTS ONE *USE*, NOT ONE ITEM -- AND THE ROW MUST CARRY NO MODE AT ALL.
+       Base.Twine and Base.DentalFloss are both base:drainable with UseDelta = 0.2, so a
+       full roll holds five uses. CraftRecipeData.processDestroyAndUsedItems (:520-575)
+       passes the `item N` amount to ItemUser.UseItem as a USE count, which deducts it at
+       ItemUser.java:33-35 -- so `item 1` spends one fifth of a roll and ONE ROLL HAFTS
+       FIVE HEADS. That is why the count is 1 and not something larger. (The same is true
+       of the `item 2 [Base.Twine]` on the carved bows above: two fifths of a roll.)
        Both cordage items share UseDelta = 0.2, so the two alternatives cost the same.
+
+       These rows carried `mode:destroy` until 2026-08-19 and it ate the whole roll every
+       craft. mode:destroy is NOT "consume the amount I asked for": it is a separate,
+       unconditional `if (destroy) RemoveItem(item)` at ItemUser.java:68, run AFTER the
+       use deduction. On a base:normal input the two agree, so it reads as harmless
+       boilerplate; on a drainable they differ by the rest of the roll. Vanilla's cordage
+       rows carry no mode either -- recipes_bone.txt:510 is
+       `item 1 [Base.Twine;Base.Thread_Sinew] flags[Prop1]`. With no mode, UseItem removes
+       the roll only once it actually empties. `python tools/recipe-consumption-audit.py`
+       fails if the mode comes back.
 
        All three stay at Carving:1: what gates a stone-tipped arrow is finding flint, not
        grinding the skill.
@@ -274,7 +284,7 @@ module Base
         {
             item 1 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
             item 1 [Base.SharpedStone] mode:destroy,
-            item 1 [Base.Twine;Base.DentalFloss] mode:destroy,
+            item 1 [Base.Twine;Base.DentalFloss],
         }
         outputs
         {
@@ -295,7 +305,7 @@ module Base
         {
             item 1 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
             item 1 [Base.SharpBoneFragment] mode:destroy,
-            item 1 [Base.Twine;Base.DentalFloss] mode:destroy,
+            item 1 [Base.Twine;Base.DentalFloss],
         }
         outputs
         {
@@ -316,7 +326,7 @@ module Base
         {
             item 1 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
             item 1 [Base.ScrapMetal] mode:destroy,
-            item 1 [Base.Twine;Base.DentalFloss] mode:destroy,
+            item 1 [Base.Twine;Base.DentalFloss],
         }
         outputs
         {

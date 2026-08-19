@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Audit that no recipe input row destroys a DRAINABLE item it only means to spend a use of.
+
+The failure this catches is silent overcharging: the recipe crafts, the player gets the
+output, and a full roll of twine vanishes where one fifth of it should have.
+
+`mode:destroy` is not "consume the amount I asked for". It is a separate, unconditional
+delete that runs AFTER the amount has already been deducted:
+
+    CraftRecipeData.processDestroyAndUsedItems (:520-575)
+        toConsume = (int)(ceil(requiredTally) * itemscale)     # the `item N` amount
+        destroy   = input.isDestroy()                          # `mode:destroy`
+        ItemUser.UseItem(item, true, false, toConsume, keep, destroy)
+
+    ItemUser.UseItem (:27-79)
+        consumed = min(item.getCurrentUses(), consumes)
+        if (!keep) item.setCurrentUses(item.getCurrentUses() - consumed)   # 5 uses -> 4
+        ...
+        if (destroy)      RemoveItem(item)                                # ... then all 5 gone
+        else if (item.getCurrentUses() <= 0 && !item.isKeepOnDeplete())
+                          RemoveItem(item)
+
+For a `base:normal` item the two branches agree -- one use is all it has, so it is removed
+either way and `mode:destroy` is merely redundant. For a `base:drainable` with
+UseDelta < 1 they disagree by the whole rest of the roll. Base.Twine and Base.DentalFloss
+are both `ItemType = base:drainable, UseDelta = 0.2`, so `item 1 [Base.Twine] mode:destroy`
+deducts one of five uses and then deletes the roll.
+
+Vanilla never writes that combination. Its cordage rows carry no mode at all --
+`item 1 [Base.Twine;Base.Thread_Sinew] flags[Prop1]` (recipes_bone.txt:510), which leaves
+destroy = false and lets UseItem remove the roll only once it actually empties.
+
+Checks:
+  * no input row that can be satisfied by a drainable item carries `mode:destroy`
+  * no input row mixes drainable and non-drainable alternates, where the same `item N`
+    would mean N uses of one and N whole items of the other
+
+Both need the vanilla item registry to know what is drainable, so a missing Project
+Zomboid install is a FAILURE here, not a skipped check.
+
+Usage:  python RadArchery/tools/recipe-consumption-audit.py
+Exit code 0 = clean, 1 = problems found.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+MOD = Path(__file__).resolve().parent.parent
+SCRIPTS = MOD / "42" / "media" / "scripts"
+
+PZ_CANDIDATES = [
+    Path(r"D:/SteamLibrary/steamapps/common/ProjectZomboid"),
+    Path(r"C:/Program Files (x86)/Steam/steamapps/common/ProjectZomboid"),
+    Path(r"C:/Program Files/Steam/steamapps/common/ProjectZomboid"),
+]
+
+ITEM_RE = re.compile(r"\bitem\s+([A-Za-z0-9_]+)\s*\{", re.I)
+RECIPE_RE = re.compile(r"\bcraftRecipe\s+([A-Za-z0-9_]+)\s*\{", re.I)
+INPUTS_RE = re.compile(r"\b(inputs)\s*\{", re.I)
+# An input row: `item <amount> [A;B] mode:... flags[...]`. Rows naming a bare item
+# (`item 4 Base.CarvedArrow`) count too, hence the optional brackets.
+INPUT_RE = re.compile(r"^[ \t]*item\s+(?P<amount>\S+)\s+(?P<rest>.*?),?[ \t]*$", re.I | re.M)
+
+
+def blocks(text, header_re):
+    """Yield (name, body, body_offset) for each brace-matched block matching header_re."""
+    for m in header_re.finditer(text):
+        depth, i = 1, m.end()
+        while i < len(text) and depth:
+            if text[i] == "{":
+                depth += 1
+            elif text[i] == "}":
+                depth -= 1
+            i += 1
+        yield m.group(1), text[m.end():i - 1], m.end()
+
+
+def field(body, name):
+    m = re.search(rf"^\s*{name}\s*=\s*([^,\r\n]+)", body, re.I | re.M)
+    return m.group(1).strip() if m else None
+
+
+def drainable_items(roots):
+    """Map item name -> uses per full item, for partial-use drainables.
+
+    UseDelta >= 1 (or absent) means one use is the whole item, so destroying it is
+    equivalent to spending it and the trap does not apply.
+    """
+    drainables = {}
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for path in sorted(root.rglob("*.txt")):
+            try:
+                text = path.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            for name, body, _ in blocks(text, ITEM_RE):
+                itype = (field(body, "ItemType") or "").lower()
+                if "drainable" not in itype:
+                    continue
+                try:
+                    delta = float(field(body, "UseDelta") or "1")
+                except ValueError:
+                    delta = 1.0
+                if 0.0 < delta < 1.0:
+                    drainables[name] = round(1 / delta)
+    return drainables
+
+
+def input_rows(scripts_root):
+    """Yield (path, recipe, lineno, line, amount, items, has_destroy) per input row."""
+    for path in sorted(scripts_root.rglob("*.txt")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for recipe, body, body_off in blocks(text, RECIPE_RE):
+            for _, inner, inner_off in blocks(body, INPUTS_RE):
+                for m in INPUT_RE.finditer(inner):
+                    line = m.group(0).strip().rstrip(",")
+                    rest = m.group("rest").strip()
+                    bracket = re.match(r"\[([^\]]*)\]", rest)
+                    if bracket:
+                        items = [s.strip() for s in bracket.group(1).split(";") if s.strip()]
+                    elif rest.lower().startswith("tags["):
+                        items = []          # tag rows are resolved by item-tag-audit.py
+                    else:
+                        items = rest.split()[:1]
+                    items = [i.split(".")[-1] for i in items]
+                    has_destroy = bool(re.search(r"\bmode:destroy\b", rest, re.I))
+                    abs_off = body_off + inner_off + m.start()
+                    lineno = text.count("\n", 0, abs_off) + 1
+                    yield path, recipe, lineno, line, m.group("amount"), items, has_destroy
+
+
+def main():
+    problems = []
+
+    pz = next((p for p in PZ_CANDIDATES if (p / "projectzomboid.jar").is_file()), None)
+    if pz is None:
+        print("FAIL: Project Zomboid install not found -- cannot tell which inputs are")
+        print("      drainable, so this audit proves nothing. Add this box's path to")
+        print("      PZ_CANDIDATES.")
+        return 1
+
+    drain = drainable_items([pz / "media" / "scripts", SCRIPTS])
+    rows = list(input_rows(SCRIPTS))
+    print(f"partial-use drainables known : {len(drain)}")
+    print(f"recipe input rows audited    : {len(rows)}")
+
+    checked = 0
+    for path, recipe, lineno, line, amount, items, has_destroy in rows:
+        hits = [i for i in items if i in drain]
+        if not hits:
+            continue
+        checked += 1
+        rel = path.relative_to(MOD)
+        bad = False
+        if hits and has_destroy:
+            bad = True
+            problems.append(
+                f"{rel}:{lineno} {recipe}: `{line}` -- {'/'.join(hits)} is drainable "
+                f"({drain[hits[0]]} uses per item), so mode:destroy deducts {amount} use(s) "
+                f"and then deletes the whole item (ItemUser.java:68). Drop mode:destroy."
+            )
+        if hits and len(hits) != len(items):
+            bad = True
+            normal = [i for i in items if i not in drain]
+            problems.append(
+                f"{rel}:{lineno} {recipe}: `{line}` -- mixes drainable ({'/'.join(hits)}) "
+                f"with non-drainable ({'/'.join(normal)}); `item {amount}` would mean "
+                f"{amount} uses of one and {amount} whole items of the other."
+            )
+        print(f"  [{'FAIL' if bad else 'ok  '}] {recipe}: {line}")
+
+    print(f"rows touching a drainable    : {checked}")
+
+    if problems:
+        print(f"\n{len(problems)} problem(s):")
+        for p in problems:
+            print(f"  * {p}")
+        return 1
+
+    print("\nclean -- no recipe destroys a drainable it only means to spend a use of")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

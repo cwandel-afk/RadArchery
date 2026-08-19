@@ -26,6 +26,10 @@ docs/archive/      # archived reference, not loaded automatically
 **No build step.** Symlink/copy into `ProjectZomboid/mods/`, enable, spawn via the debug spawner
 (`` ` ``), check `%USERPROFILE%\Zomboid\console.txt` for parse/Lua errors.
 
+**Setting up a new box?** `docs/dev-setup.md` is the onboarding guide — prerequisites, why the
+clone location is load-bearing, wiring the audits to a Project Zomboid install that is not on
+`D:\`, the decompile and the jar, and the MP twin.
+
 | Command | Checks |
 |---|---|
 | `python tools/archery-skill-audit.py` | perks, sandbox options, Archery translations, bow stat drift |

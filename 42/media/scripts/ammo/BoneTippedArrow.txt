@@ -21,6 +21,6 @@ module Base
         Weight           = 0.025,
         count            = 1,
         WorldStaticModel = CarvedArrow,
-        Tags             = base:ammo,
+        Tags             = radarchery:arrow,
     }
 }

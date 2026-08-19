@@ -36,6 +36,10 @@ Data-driven by `RadArchery.Bows` / `RadArchery.BowArrows` / `RadArchery.BowArrow
   through modData, never `setAmmoType`. See `arrow-nocking.md`.
 - Every custom AmmoType needs a parser-only registrar item or firing it crashes the game. See
   `ammo-types.md`.
+- **A tag you cannot register is a null on the item, and a tag you can is a promise to every
+  recipe the player has installed.** The six arrows carry `radarchery:arrow`, registered in
+  `registries.lua`; they carried `base:ammo` until it turned out vanilla's GatherGunpowder eats
+  it. See `item-tags.md`.
 - **`tools/archery-skill-audit.py` requires each bow's script file to be named `<ItemID>.txt`**
   (it globs `scripts/bows/*.txt` and fails on any stem missing from `RadArchery.Bows`), so never
   put two bow items in one file.

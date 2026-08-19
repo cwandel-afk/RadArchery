@@ -11,7 +11,7 @@ module Base
         count            = 1,
         MetalValue       = 0.3,
         WorldStaticModel = HuntingArrow,
-        Tags             = base:ammo,
+        Tags             = radarchery:arrow,
     }
 	model CarbonHuntingArrow
     {

@@ -11,7 +11,7 @@ module Base
         Weight           = 0.025,
         count            = 1,
         WorldStaticModel = CarvedArrow,
-        Tags             = base:ammo,
+        Tags             = radarchery:arrow,
     }
     /* No MetalValue: this arrow is all wood. Base.TippedCarvedArrow is the scrap-headed
        variant and carries MetalValue = 0.2. Both share this model block and the

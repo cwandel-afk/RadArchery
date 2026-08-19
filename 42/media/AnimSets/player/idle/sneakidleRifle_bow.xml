@@ -102,7 +102,7 @@
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>aim_rifle</m_Target>
-		<m_AnimName>Bob_IdleToAim_Rifle</m_AnimName>
+		<m_AnimName>Bob_Rad_IdleToAim_Bow</m_AnimName>
 		<m_blendInTime>0.5</m_blendInTime>
 		<m_speedScale>1.5</m_speedScale>
 	</m_Transitions>

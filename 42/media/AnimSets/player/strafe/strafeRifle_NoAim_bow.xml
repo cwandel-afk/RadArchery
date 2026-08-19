@@ -3,8 +3,14 @@
      strafe/strafeDefault_NoAim.xml + strafe/strafeRifle_NoAim.xml. Sibling of strafeRifle_bow.xml;
      the nine m_XPos/m_YPos pairs and eight blend triangles are verbatim from strafeDefault_NoAim.xml.
      Slots without a dedicated authored clip borrow the nearest on hand: forward and backward walk
-     both take Bob_RadWalk_Bow, each diagonal takes the cardinal strafe clip on its side, and the
-     centre slot holds the lowered-bow idle Bob_RadIdle_Bow.
+     both take Bob_RadWalk_Bow, and the centre slot holds the lowered-bow idle Bob_RadIdle_Bow.
+     DIAGONALS (2026-08-19): slots 6-9 used to borrow the cardinal strafe clip on their side; they now
+     take the four authored diagonal clips, SHARED with the aimed sibling strafe/strafeRifle_bow.xml.
+     Sharing is correct - see that file's header for why (the aimed and unaimed cardinal strafe clips
+     in this mod are already the same drawn-bow pose) and for the slot table.
+     NOTE the _DiagL / _DiagR suffixes on these clips are the OPPOSITE of vanilla's: the L-named clip
+     is a RIGHT-side motion and sits in the +X slots. Wiring it the obvious way shipped backwards
+     diagonals on 2026-08-19. Full evidence in strafeRifle_bow.xml's header - do not "correct" this.
      CONDITION NOTE: vanilla gates on (Weapon=="" AND Aim==false) OR (Weapon=="1handed" AND
      Aim==false), and strafeRifle_NoAim rewrites both Weapon values to "firearm", which makes the two
      OR branches identical. This node collapses that to a single AND-group - same effective gate,
@@ -56,25 +62,25 @@
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="6">
-		<m_AnimName>Bob_RadStrafe_Left_Bow</m_AnimName>
+		<m_AnimName>Bob_RadStrafeBwd_DiagR_Bow</m_AnimName>
 		<m_XPos>-0.55</m_XPos>
 		<m_YPos>-0.55</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="7">
-		<m_AnimName>Bob_RadStrafe_Right_Bow</m_AnimName>
+		<m_AnimName>Bob_RadStrafeBwd_DiagL_Bow</m_AnimName>
 		<m_XPos>0.55</m_XPos>
 		<m_YPos>-0.55</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="8">
-		<m_AnimName>Bob_RadStrafe_Right_Bow</m_AnimName>
+		<m_AnimName>Bob_RadStrafe_DiagL_Bow</m_AnimName>
 		<m_XPos>0.55</m_XPos>
 		<m_YPos>0.55</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="9">
-		<m_AnimName>Bob_RadStrafe_Left_Bow</m_AnimName>
+		<m_AnimName>Bob_RadStrafe_DiagR_Bow</m_AnimName>
 		<m_XPos>-0.55</m_XPos>
 		<m_YPos>0.55</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>

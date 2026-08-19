@@ -3,13 +3,39 @@
      strafe/strafeDefault.xml + strafe/strafeRifle.xml. The mod never overrode strafe/ before, so
      bows strafed with vanilla rifle clips (Bob_StrafeAimRifle_Left/Right). The nine m_XPos/m_YPos
      pairs and eight blend triangles are copied verbatim from strafeDefault.xml so the blend
-     triangles stay valid; only the clips change. Four slots are authored: centre holds the drawn-bow
-     pose Bob_RadBow_Aim (the same clip aim/aim_bow.xml uses), forward walk takes Bob_RadWalk_Bow,
-     backward walk takes Bob_RadWalkBwdAimRifle_Bow, and left/right take the two
-     Bob_RadStrafeAimRifle_*_Bow clips. The four DIAGONAL slots have no dedicated clip and borrow the
-     cardinal strafe clip on their side, so a backward diagonal currently reads as a pure sideways
-     step. Vanilla authors those separately (Bob_WalkBwdAimShotgun_DiagL/DiagR,
-     Bob_WalkAimShotgun_DiagL/DiagR); if diagonals ever look wrong, that is the gap to fill.
+     triangles stay valid; only the clips change. All nine slots now hold a dedicated clip: centre
+     holds the drawn-bow pose Bob_RadBow_Aim (the same clip aim/aim_bow.xml uses), forward walk takes
+     Bob_RadWalk_Bow, backward walk takes Bob_RadWalkBwdAimRifle_Bow, and left/right take the two
+     Bob_RadStrafeAimRifle_*_Bow clips.
+     DIAGONALS (2026-08-19): slots 6-9 used to borrow the cardinal strafe clip on their side, so a
+     backward diagonal read as a pure sideways step. They now take the four authored diagonal clips,
+     the equivalent of what vanilla authors separately as Bob_WalkBwdAimShotgun_DiagL/DiagR and
+     Bob_WalkAimShotgun_DiagL/DiagR.
+     *** THE _DiagL / _DiagR SUFFIXES ON OUR CLIPS ARE THE OPPOSITE OF VANILLA'S. ***
+     Bob_RadStrafe_DiagL_Bow is a RIGHT-side motion and belongs in the +X slots; Bob_RadStrafe_DiagR_Bow
+     is a LEFT-side motion and belongs in the -X slots. Same for the Bwd pair. This is NOT a mistake in
+     the wiring to be tidied up - it was wired the "obvious" way first (L-named clip into the -X slot,
+     following vanilla) and shipped visibly backwards: holding forward+right walked the character
+     through a forward-LEFT step, and both backward diagonals were mirrored too. Confirmed in play
+     2026-08-19 and independently offline: over the leg bones (Thigh/Calf/Foot/Toe/Pelvis)
+     Bob_RadStrafe_DiagL_Bow sits at 0.014 from Bob_RadStrafe_Right_Bow against 0.048 from
+     Bob_RadStrafe_Left_Bow, and Bob_RadStrafe_DiagR_Bow is the mirror of that. The clips are in-place
+     (Bip01_Root translation is all zero), so there is no root motion to read the direction from -
+     the leg-pose comparison against the two known-good cardinals is the offline check, and the game
+     is the arbiter. IF THESE CLIPS ARE EVER RE-EXPORTED, re-check the sides before trusting the
+     filenames. THE SAME FOUR CLIPS ARE SHARED WITH THE UNAIMED SIBLING
+     strafe/strafeRifle_NoAim_bow.xml, and that is correct, not an oversight: this mod's aimed and
+     unaimed cardinal strafe clips are already the same pose (Bob_RadStrafe_Left_Bow and
+     Bob_RadStrafeAimRifle_Left_Bow are byte-identical on 114 of their 115 rotation channels, ditto
+     the Right pair), because a bow is drawn in both states. Do not "fix" the naming by authoring a
+     second aimed-only set unless the two states genuinely diverge in the art.
+     Slot geometry is vanilla's, verified against strafeDefault_NoAim.xml (+X is the character's
+     right, matching cardinal slots 4/5 which have always been correct):
+         slot 6 = (-0.55,-0.55) back-left      -> Bob_RadStrafeBwd_DiagR_Bow
+         slot 7 = (+0.55,-0.55) back-right     -> Bob_RadStrafeBwd_DiagL_Bow
+         slot 8 = (+0.55,+0.55) forward-right  -> Bob_RadStrafe_DiagL_Bow
+         slot 9 = (-0.55,+0.55) forward-left   -> Bob_RadStrafe_DiagR_Bow
+     The right-hand column looks transposed because it is; see the suffix warning above.
      EVERY CLIP IN THIS BLEND SPACE MUST HAVE A NON-ZERO DURATION, including the static centre pose.
      This node leaves m_SyncTrackingEnabled at its default (true), so AnimLayer.findSyncTrack
      (AnimLayer.java:1047) picks whichever slot currently has the highest blend weight as the sync
@@ -67,25 +93,25 @@
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="6">
-		<m_AnimName>Bob_RadStrafeAimRifle_Left_Bow</m_AnimName>
+		<m_AnimName>Bob_RadStrafeBwd_DiagR_Bow</m_AnimName>
 		<m_XPos>-0.55</m_XPos>
 		<m_YPos>-0.55</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="7">
-		<m_AnimName>Bob_RadStrafeAimRifle_Right_Bow</m_AnimName>
+		<m_AnimName>Bob_RadStrafeBwd_DiagL_Bow</m_AnimName>
 		<m_XPos>0.55</m_XPos>
 		<m_YPos>-0.55</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="8">
-		<m_AnimName>Bob_RadStrafeAimRifle_Right_Bow</m_AnimName>
+		<m_AnimName>Bob_RadStrafe_DiagL_Bow</m_AnimName>
 		<m_XPos>0.55</m_XPos>
 		<m_YPos>0.55</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="9">
-		<m_AnimName>Bob_RadStrafeAimRifle_Left_Bow</m_AnimName>
+		<m_AnimName>Bob_RadStrafe_DiagR_Bow</m_AnimName>
 		<m_XPos>-0.55</m_XPos>
 		<m_YPos>0.55</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>

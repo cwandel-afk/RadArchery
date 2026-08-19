@@ -7,8 +7,9 @@
      aim-strafe/aim.xml + aim-strafe/aim_rifle.xml, all six verticalAimAngle slots on Bob_RadBow_Aim
      - the same pose the stationary aim node uses; the old design had a separate strafe-tuned pose
      and the new clip set does not. No up/down arm blend on bows (all six slots identical). Aim-out
-     plays vanilla Bob_AimToIdle_Rifle, not this clip reversed - reversing a static pose yields the
-     same static pose (see aim/aim_bow.xml). Selected when Weapon==firearm AND
+     plays the authored Bob_Rad_AimToIdle_Bow (2026-08-19; vanilla Bob_AimToIdle_Rifle before it
+     existed), and never this clip reversed - reversing a static pose yields the same static pose
+     (see aim/aim_bow.xml). Selected when Weapon==firearm AND
      RadArcheryRangedType==bow; m_Priority 10
      outranks vanilla aim_rifle.
      NODE NAME: m_Name is deliberately "aim_rifle", byte-for-byte the vanilla node's own m_Name
@@ -101,21 +102,21 @@
 	</m_2DBlendTri>
 	<m_Transitions>
 		<m_Target>IdleRifle</m_Target>
-		<m_AnimName>Bob_AimToIdle_Rifle</m_AnimName>
+		<m_AnimName>Bob_Rad_AimToIdle_Bow</m_AnimName>
 		<m_blendInTime>0.3</m_blendInTime>
 		<m_blendOutTime>0.3</m_blendOutTime>
 		<m_speedScale>1.2</m_speedScale>
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>sneakIdle</m_Target>
-		<m_AnimName>Bob_AimToIdle_Rifle</m_AnimName>
+		<m_AnimName>Bob_Rad_AimToIdle_Bow</m_AnimName>
 		<m_blendInTime>0.3</m_blendInTime>
 		<m_blendOutTime>0.6</m_blendOutTime>
 		<m_speedScale>1.2</m_speedScale>
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>sneakIdleLow</m_Target>
-		<m_AnimName>Bob_AimToIdle_Rifle</m_AnimName>
+		<m_AnimName>Bob_Rad_AimToIdle_Bow</m_AnimName>
 		<m_blendInTime>0.3</m_blendInTime>
 		<m_blendOutTime>0.6</m_blendOutTime>
 		<m_speedScale>1.2</m_speedScale>

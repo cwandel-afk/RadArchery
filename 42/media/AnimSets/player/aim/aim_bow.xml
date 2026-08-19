@@ -12,9 +12,13 @@
      looping track in the layer to NaN time, collapsing the skeleton. That is what broke
      strafe-while-aiming. m_Looped is left at its default (true), matching vanilla aim.xml: a static
      pose loops invisibly, and looping keeps the node from ever reporting finished mid-aim.
-     AIM-OUT: the three lowering transitions play vanilla Bob_AimToIdle_Rifle, NOT this clip
-     reversed - reversing a static pose just yields the same static pose. A bow-specific lower needs
-     an actual authored lowering clip, not m_AnimReverse on this one.
+     AIM-OUT: the three lowering transitions play the authored Bob_Rad_AimToIdle_Bow (2026-08-19;
+     they played vanilla Bob_AimToIdle_Rifle before it existed). They must NEVER be expressed as this
+     node's clip reversed - reversing a static pose just yields the same static pose, which is why a
+     bow-specific lower had to wait on an actual authored lowering clip rather than m_AnimReverse.
+     The raise into this node is the mirror case: idle/idle_bow.xml's transition to aim_rifle plays
+     Bob_Rad_IdleToAim_Bow. Note the raise and the lower live in the TRANSITIONS, not here - this
+     node itself still only samples a pose, and its m_BlendTime is what covers the transition clip.
      Selected when Weapon==firearm AND RadArcheryRangedType==bow (set by RadArcheryBowAnim.lua);
      m_ConditionPriority 500 is what outranks vanilla aim_rifle. m_Priority plays no part in
      selection.
@@ -111,21 +115,21 @@
 	</m_2DBlendTri>
 	<m_Transitions>
 		<m_Target>IdleRifle</m_Target>
-		<m_AnimName>Bob_AimToIdle_Rifle</m_AnimName>
+		<m_AnimName>Bob_Rad_AimToIdle_Bow</m_AnimName>
 		<m_blendInTime>0.3</m_blendInTime>
 		<m_blendOutTime>0.3</m_blendOutTime>
 		<m_speedScale>1.2</m_speedScale>
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>sneakIdle</m_Target>
-		<m_AnimName>Bob_AimToIdle_Rifle</m_AnimName>
+		<m_AnimName>Bob_Rad_AimToIdle_Bow</m_AnimName>
 		<m_blendInTime>0.3</m_blendInTime>
 		<m_blendOutTime>0.6</m_blendOutTime>
 		<m_speedScale>1.2</m_speedScale>
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>sneakIdleLow</m_Target>
-		<m_AnimName>Bob_AimToIdle_Rifle</m_AnimName>
+		<m_AnimName>Bob_Rad_AimToIdle_Bow</m_AnimName>
 		<m_blendInTime>0.3</m_blendInTime>
 		<m_blendOutTime>0.6</m_blendOutTime>
 		<m_speedScale>1.2</m_speedScale>

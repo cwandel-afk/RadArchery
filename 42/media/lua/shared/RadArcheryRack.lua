@@ -1,0 +1,168 @@
+-- THE RACK DOOR: pressing 'x' with a bow in hand.
+--
+-- 'x' is bound to "Rack Firearm" (vanilla shared/keyBinding.lua:84), which fires
+-- Events.OnPressRackButton -> ISReloadWeaponAction.OnPressRackButton (:387-406) -> ISRackFirearm.
+-- Bows ship HaveChamber = FALSE, so a nocked bow satisfies canRack's no-chamber branch
+-- (ISReloadWeaponAction.lua:33-35) and rackBullet takes its `else` at :69-77, which calls
+-- removeBullet -- and removeBullet builds the returned item from
+-- self.gun:getAmmoType():getItemKey() (ISRackFirearm.lua:82-87).
+--
+-- THAT IS THE SAME DEFECT RadArcheryUnnockAction WAS WRITTEN TO FIX, THROUGH A SECOND DOOR.
+-- Read that file's header: the AmmoType of every bow is permanently the script value
+-- radarchery:carved_arrow, because RadArcheryBow.lua stopped rebinding the live AmmoType on
+-- 2026-08-13 (see its header for why rebinding could never work on a server). So racking a bow
+-- with a hunting arrow nocked handed back a CARVED arrow -- silently, in every deployment,
+-- single-player included. Reported and fixed 2026-08-20.
+--
+-- This file shuts the door twice, on purpose, because the door has more than one handle:
+--
+--   1. THE ROUTING. For a bow the rack button queues RadArcheryUnnockAction instead of
+--      ISRackFirearm, so 'x' becomes byte-identical to the radial's un-nock slice -- the arrow
+--      that is actually nocked, the UnloadBow clip, and RadArchery.BowActionEndMs timing.
+--      Without it 'x' also played the wrong ANIMATION: ISRackFirearm:start seeds
+--      WeaponReloadType from the item script (:20), and every bow declares handgun, so the
+--      character un-nocked a bow using vanilla's UnloadHandgun clip.
+--
+--   2. THE ITEM SOURCE. ISRackFirearm:removeBullet is corrected for a bow regardless. The
+--      routing only covers the key; vanilla reaches the same action from the inventory context
+--      menu's "Unload Round From <bow>" (ISInventoryPaneContextMenu.lua:1904-1906) and from the
+--      radial's CRack slice (ISFirearmRadialMenu.lua:216-220). Those doors are NOT re-routed --
+--      the context-menu one can fire on a bow that is not even in hand -- so the correction is
+--      the backstop under all of them at once.
+--
+-- WHY lua/shared AND NOT lua/client. rackBullet -> removeBullet runs under `if not isClient()`
+-- (ISRackFirearm.lua:154-166), i.e. on the SERVER in multiplayer, and a dedicated server loads
+-- lua/client with onlyChecksum = true (GameServer.java:1453) -- it never executes. The same trap
+-- that put both timed-action classes in lua/shared/TimedActions/ puts this here. The listener
+-- swap rides along in the same file: Events.OnPressRackButton is only ever fired by client key
+-- input, so registering it server-side is inert, and keeping both halves of the rack story in
+-- one file is worth more than shaving a dead listener.
+--
+-- The server can answer the question because the server is the side that wrote the answer:
+-- RadArcheryNockAction:loadAmmo sets RadArchery_loadedArrow inside vanilla's own
+-- `if not isClient()` insert branch.
+
+require "TimedActions/ISReloadWeaponAction"
+require "TimedActions/ISRackFirearm"
+require "TimedActions/RadArcheryUnnockAction"
+require "RadArcheryRegistry"
+
+local function isBow(item)
+    return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
+end
+
+-- THE ONE PLACE THAT STARTS AN UN-NOCK. Both doors call this: the radial slice, via
+-- RadArcheryArrowSelect.unnock, and the rack button below. Two copies of these two lines would
+-- be two things to keep in step, and this mod's whole failure history is things that drifted
+-- apart quietly.
+--
+-- The ammo guard is not decoration: RadArcheryUnnockAction inherits vanilla's animEvent count
+-- check (ISUnloadBulletsFromFirearm.lua:60-64), and queueing an un-nock on an empty bow leaves
+-- an action that returns nothing while the character plays the clip.
+function RadArchery.unnock(character, bow)
+    if not (character and bow) then return end
+    if bow:getCurrentAmmoCount() <= 0 then return end
+    ISTimedActionQueue.add(RadArcheryUnnockAction:new(character, bow))
+end
+
+-- ---------------------------------------------------------------------------
+-- 2. The item source.
+-- ---------------------------------------------------------------------------
+-- Captured ONCE. /reloadalllua re-runs vanilla's ISRackFirearm.lua before this file, restoring
+-- the original, and `/reloadlua "RadArcheryRack.lua"` re-runs this file while our wrapper is
+-- installed. The `or` keeps the first capture in both cases, so the wrapper can never end up
+-- wrapping itself -- which would recurse until the stack blew, on a keypress.
+RadArchery._vanillaRemoveBullet = RadArchery._vanillaRemoveBullet or ISRackFirearm.removeBullet
+
+-- Firearms are handed straight back to vanilla. Nothing in this file may change how a firearm
+-- racks.
+--
+-- The bow branch is vanilla's body (:82-87) with ONE substitution: the item key comes from the
+-- bow's modData instead of its AmmoType. Same substitution, same reason and same fallback as
+-- RadArcheryUnnockAction:animEvent -- the two must agree, because they are the two ways one
+-- arrow comes back out of one bow.
+--
+-- instanceItem() first, then hand AddItem the OBJECT: ItemContainer.AddItem is overloaded on
+-- InventoryItem and String at the same arity, and Kahlua has already once picked the string form
+-- here, adding nothing while returning non-nil (CLAUDE.md).
+function ISRackFirearm:removeBullet()
+    if not isBow(self.gun) then
+        return RadArchery._vanillaRemoveBullet(self)
+    end
+
+    local arrow = RadArchery.loadedArrow(self.gun)
+    local newArrow = instanceItem(arrow and arrow.item or "Base.CarvedArrow")
+    local inventory = self.character:getInventory()
+    inventory:AddItem(newArrow)
+    sendAddItemToContainer(inventory, newArrow)
+end
+
+-- ---------------------------------------------------------------------------
+-- 1. The routing.
+-- ---------------------------------------------------------------------------
+-- REASSIGNING ISReloadWeaponAction.OnPressRackButton WOULD BE A SILENT NO-OP. Vanilla registers
+-- it with Events.OnPressRackButton.Add(ISReloadWeaponAction.OnPressRackButton) at
+-- ISReloadWeaponAction.lua:541, and Add stores the FUNCTION VALUE as it was at that moment.
+-- Overwriting the field afterwards leaves the event holding the original: the reassignment reads
+-- as installed, nothing errors, and 'x' still racks. The listener has to be swapped by
+-- reference, which is the same discipline RadArcheryXP.lua's install() uses on OnWeaponHitXp.
+local function installRackHook()
+    -- Idempotent under /reloadlua, and deliberately NOT guarded on an "already installed"
+    -- boolean: /reloadalllua re-runs vanilla's ISReloadWeaponAction.lua too, which re-adds its
+    -- own listener. A guard that made us skip would leave vanilla registered alongside our
+    -- wrapper and 'x' would un-nock AND rack. Removing by stored reference has neither problem;
+    -- Remove on a listener that is not registered is a no-op.
+    if RadArchery._rackHook then
+        Events.OnPressRackButton.Remove(RadArchery._rackHook)
+        RadArchery._rackHook = nil
+    end
+
+    local vanilla = ISReloadWeaponAction and ISReloadWeaponAction.OnPressRackButton
+    if not vanilla then
+        -- Install NOTHING rather than half of it. Adding our listener without being able to
+        -- remove vanilla's would leave both registered, and a bow would un-nock and rack on one
+        -- keypress. The removeBullet correction above is unaffected and still returns the right
+        -- arrow through every door, so this degrades to "the animation is wrong", not to the bug.
+        print("[RadArchery] rack hook NOT installed: ISReloadWeaponAction.OnPressRackButton was "
+            .. "not found, so vanilla's listener could not be removed. 'x' still returns the "
+            .. "nocked arrow, but un-nocks using the handgun clip. A game patch probably renamed "
+            .. "that function.")
+        return
+    end
+
+    Events.OnPressRackButton.Remove(vanilla)
+
+    -- VANILLA'S GUARDS, IN VANILLA'S ORDER (:387-406), with one branch deliberately not
+    -- reproduced: the `shift and gun:isSelectFire()` fire-mode cycle at :388-392.
+    -- HandWeapon.isSelectFire is `fireModePossibilities.size() > 1` (verified against
+    -- projectzomboid.jar), and all 19 bows declare FireModePossibilities = Single, so that
+    -- branch is structurally unreachable for a bow -- not silently dropped.
+    RadArchery._rackHook = function(player, gun, shift)
+        if not isBow(gun) then
+            return vanilla(player, gun, shift)
+        end
+        if ISReloadWeaponAction.disableReloading then return end
+
+        -- canRack rather than a bare ammo test, to stay on vanilla's footing. For a bow it
+        -- reduces to "an arrow is nocked": JamGunChance = 0 so it never jams, HaveChamber =
+        -- FALSE removes all three chamber branches, and ManuallyRemoveSpentRounds = FALSE means
+        -- spent rounds never accumulate.
+        if not ISReloadWeaponAction.canRack(gun) then return end
+
+        -- Vanilla cancels an in-progress load when you press rack (:402-404). Its
+        -- `not gun:isRoundChambered()` half is constantly true for a chamberless bow, so this is
+        -- the same condition. Pressing 'x' mid-nock therefore cancels the nock: the queue is
+        -- cleared, and RadArchery.unnock then finds the bow still empty and queues nothing. The
+        -- arrow is not lost -- RadArcherySelect.nock only moves it to the main inventory, and it
+        -- does not enter the bow until loadAmmo.
+        if player:getVariableBoolean("isLoading") then
+            ISTimedActionQueue.clear(player)
+        end
+
+        RadArchery.unnock(player, gun)
+    end
+
+    Events.OnPressRackButton.Add(RadArchery._rackHook)
+end
+
+installRackHook()

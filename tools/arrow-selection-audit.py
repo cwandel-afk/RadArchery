@@ -21,6 +21,15 @@ Checks:
   * Every RadArchery.BowArrows entry's item resolves to an `item X` block in 42/media/scripts.
   * Every bow declares the same AmmoType, so no bow can restrict which arrows it accepts, and no
     bow declares a MagazineType, which would route it down vanilla's magazine path instead.
+  * THE RACK DOOR IS SHUT. 'x' is bound to "Rack Firearm", which fires Events.OnPressRackButton
+    -> vanilla ISRackFirearm, whose removeBullet builds the returned item from
+    getAmmoType():getItemKey() (ISRackFirearm.lua:82-87). Every bow's AmmoType is permanently the
+    script value radarchery:carved_arrow, so an un-intercepted rack hands back a carved arrow
+    whatever is nocked. That shipped. The audit requires the interception, requires the
+    removeBullet correction to live in lua/shared (rackBullet runs under `not isClient()`, and
+    lua/client never executes on a dedicated server), and requires the listener swap to REMOVE
+    vanilla's callback rather than merely reassign the function -- Events.Add captured the
+    original value at load, so reassignment is a silent no-op.
   * Every getText key the selection module uses exists in EN/IG_UI.json.
 
 Usage:  python tools/arrow-selection-audit.py
@@ -40,6 +49,16 @@ ACTIONS = ["RadArcheryNockAction", "RadArcheryUnnockAction"]
 
 def _read(path):
     return path.read_text(encoding="utf-8") if path.exists() else None
+
+
+def _code(src):
+    """Lua source with -- line comments stripped.
+
+    The rack checks below are presence tests, and a presence test that reads comments passes on
+    a file that only TALKS about the call it is supposed to make. quiver-audit.py learned this
+    the same way (commit 09604be).
+    """
+    return "\n".join(line.split("--", 1)[0] for line in (src or "").splitlines())
 
 
 def audit(mod):
@@ -140,6 +159,73 @@ def audit(mod):
             "bows declare more than one AmmoType (%s) -- every bow must accept every arrow, "
             "and the type is only a tracer-config anchor now" % ", ".join(sorted(map(str, distinct))))
 
+    # --- the rack door: pressing 'x' ------------------------------------------
+    # Vanilla offers THREE ways into ISRackFirearm -- the 'x' key (Events.OnPressRackButton),
+    # the inventory context menu's "Unload Round From" (ISInventoryPaneContextMenu.lua:1904-1906)
+    # and the radial's CRack slice -- and all three return getAmmoType():getItemKey(). Routing
+    # the key is not enough on its own, which is why the removeBullet correction is required
+    # separately: it is the backstop under every door at once.
+    rack_overrides = []
+    rack_add = []
+    rack_remove = set()
+    rack_routes = set()
+    for path in lua_root.rglob("*.lua"):
+        code = _code(_read(path))
+        rel = path.relative_to(mod).as_posix()
+        m = re.search(r"function\s+ISRackFirearm:removeBullet\((.*?)\)(.*?)\nend",
+                      code, re.S)
+        if m:
+            rack_overrides.append((rel, m.group(2)))
+        if "Events.OnPressRackButton.Add(" in code:
+            rack_add.append(rel)
+            if "RadArcheryUnnockAction" in code:
+                rack_routes.add(rel)
+        if "Events.OnPressRackButton.Remove(" in code:
+            rack_remove.add(rel)
+        for line_no, line in enumerate(code.splitlines(), 1):
+            if re.search(r"ISReloadWeaponAction\.OnPressRackButton\s*=", line):
+                problems.append(
+                    "%s:%d reassigns ISReloadWeaponAction.OnPressRackButton -- vanilla already "
+                    "registered the ORIGINAL function value with Events.Add (ISReloadWeaponAction"
+                    ".lua:541), so the reassignment is a silent no-op and 'x' still racks"
+                    % (rel, line_no))
+
+    if not rack_overrides:
+        problems.append(
+            "nothing overrides ISRackFirearm:removeBullet -- vanilla returns "
+            "getAmmoType():getItemKey(), which is radarchery:carved_arrow on every bow, so "
+            "racking a nocked bow hands back a carved arrow whatever was nocked")
+    for rel, body in rack_overrides:
+        if not rel.startswith("42/media/lua/shared/"):
+            problems.append(
+                "the ISRackFirearm:removeBullet override is at %s -- it MUST be under "
+                "lua/shared/, because rackBullet runs under `not isClient()` and lua/client is "
+                "loaded checksum-only on a dedicated server (GameServer.java:1453)" % rel)
+        if "RadArchery.loadedArrow" not in body:
+            problems.append(
+                "%s overrides ISRackFirearm:removeBullet but never asks RadArchery.loadedArrow "
+                "for the nocked arrow -- the bow's modData is the only place that knows it" % rel)
+        if "getAmmoType" in body:
+            problems.append(
+                "%s's ISRackFirearm:removeBullet still reads getAmmoType -- that field is "
+                "permanently the script value on every bow, which is the whole defect" % rel)
+
+    if not rack_add:
+        problems.append(
+            "nothing registers a listener on Events.OnPressRackButton -- 'x' is bound to "
+            "\"Rack Firearm\" (keyBinding.lua:84) and falls straight through to vanilla, which "
+            "plays the handgun unload clip instead of UnloadBow")
+    for rel in rack_add:
+        if rel not in rack_remove:
+            problems.append(
+                "%s adds an Events.OnPressRackButton listener without removing vanilla's -- "
+                "Events keeps BOTH, so 'x' would queue our un-nock AND vanilla's ISRackFirearm"
+                % rel)
+        if rel not in rack_routes:
+            problems.append(
+                "%s intercepts Events.OnPressRackButton but never names RadArcheryUnnockAction "
+                "-- the interception has to route the bow somewhere or 'x' does nothing" % rel)
+
     # --- translation keys ------------------------------------------------------
     select = _read(mod / "42/media/lua/client/RadArcheryArrowSelect.lua") or ""
     en_path = mod / "42/media/lua/shared/Translate/EN/IG_UI.json"
@@ -155,6 +241,21 @@ def audit(mod):
                 "getText returns the raw key in game, with no error" % key)
 
     return problems
+
+
+# The smallest rack interception the audit accepts, kept as one string so the negative cases can
+# break exactly one line of it at a time.
+RACK_FIXTURE = """local vanilla = ISReloadWeaponAction.OnPressRackButton
+Events.OnPressRackButton.Remove(vanilla)
+RadArchery._rackHook = function(player, gun, shift)
+    ISTimedActionQueue.add(RadArcheryUnnockAction:new(player, gun))
+end
+Events.OnPressRackButton.Add(RadArchery._rackHook)
+
+function ISRackFirearm:removeBullet()
+    local arrow = RadArchery.loadedArrow(self.gun)
+end
+"""
 
 
 def _fixture():
@@ -190,6 +291,7 @@ def _fixture():
         "module Base { item CompoundBowRed { AmmoType = radarchery:carved_arrow, } }\n",
         encoding="utf-8")
     (en / "IG_UI.json").write_text('{"IGUI_RadArchery_Nock": "Nock %1"}', encoding="utf-8")
+    (shared / "RadArcheryRack.lua").write_text(RACK_FIXTURE, encoding="utf-8")
     return root
 
 
@@ -209,6 +311,20 @@ def _patch_nock(root, old, new):
 
 def _write(root, rel, text):
     (root / rel).write_text(text, encoding="utf-8")
+
+
+RACK = "42/media/lua/shared/RadArcheryRack.lua"
+
+
+def _patch_rack(root, old, new):
+    rack = root / RACK
+    rack.write_text(rack.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+
+
+def _move_rack_to_client(root):
+    rack = root / RACK
+    _write(root, "42/media/lua/client/RadArcheryRack.lua", rack.read_text(encoding="utf-8"))
+    rack.unlink()
 
 
 CASES = [
@@ -237,6 +353,23 @@ CASES = [
                          "MagazineType = Base.Mag, } }\n")),
     ("a getText key is missing from EN",
      lambda root: _write(root, "42/media/lua/shared/Translate/EN/IG_UI.json", "{}")),
+    ("nothing intercepts the rack button at all",
+     lambda root: (root / RACK).unlink()),
+    ("the rack correction sits under lua/client", _move_rack_to_client),
+    ("removeBullet still reads the bow's AmmoType",
+     lambda root: _patch_rack(root, "RadArchery.loadedArrow(self.gun)",
+                              "self.gun:getAmmoType():getItemKey()")),
+    ("the rack listener is added without removing vanilla's",
+     lambda root: _patch_rack(root, "Events.OnPressRackButton.Remove(vanilla)", "")),
+    ("the rack listener is registered but routes nowhere",
+     lambda root: _patch_rack(root, "RadArcheryUnnockAction:new(player, gun)",
+                              "ISRackFirearm:new(player, gun)")),
+    ("the interception reassigns OnPressRackButton instead of swapping the listener",
+     lambda root: _patch_rack(root, "RadArchery._rackHook = function",
+                              "ISReloadWeaponAction.OnPressRackButton = function")),
+    ("the rack correction is only described in a comment",
+     lambda root: _patch_rack(root, "    local arrow = RadArchery.loadedArrow(self.gun)",
+                              "    -- local arrow = RadArchery.loadedArrow(self.gun)")),
 ]
 
 

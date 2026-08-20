@@ -81,6 +81,49 @@ delivering it sets that node's `transitioningOut` (`LiveAnimNode.java:531-538`, 
   before `unloadFinished` is emulated or the count guard refuses to complete.
 - Every branch added for this is gated on `isClient()`, so single-player behaviour is unchanged.
 
+## The rack door — `x` is a second way out of the bow
+
+**Un-nocking has two entry points, and only one of them is the radial slice.** `x` is bound to
+"Rack Firearm" (`keyBinding.lua:84`) and fires `Events.OnPressRackButton` →
+`ISReloadWeaponAction.OnPressRackButton` (`:387-406`) → `ISRackFirearm`, which the mod did not
+intercept until 2026-08-20. Bows are `HaveChamber = FALSE`, so a nocked bow passes `canRack`'s
+no-chamber branch (`:33-35`) and `rackBullet` reaches `removeBullet`
+(`ISRackFirearm.lua:82-87`) — **which builds the returned item from
+`getAmmoType():getItemKey()`, the exact call `RadArcheryUnnockAction` exists to avoid.** Every
+bow's AmmoType is permanently `radarchery:carved_arrow`, so `x` handed back a carved arrow
+whatever was nocked, in every deployment including single player. Same defect, second door.
+
+`lua/shared/RadArcheryRack.lua` shuts it twice, and both halves are load-bearing:
+
+- **The routing.** For a bow the rack button queues `RadArcheryUnnockAction`, making `x`
+  identical to the radial slice. Without it `x` also played the **wrong clip**:
+  `ISRackFirearm:start` seeds `WeaponReloadType` from the item script (`:20`) and every bow
+  declares `handgun`, so the bow un-nocked using vanilla's `UnloadHandgun`.
+- **The item source.** `ISRackFirearm:removeBullet` is corrected for a bow regardless, because
+  the key is not the only handle: the inventory context menu's "Unload Round From *(bow)*"
+  (`ISInventoryPaneContextMenu.lua:1904-1906`) and the radial's `CRack` slice
+  (`ISFirearmRadialMenu.lua:216-220`) reach the same action. Those are deliberately **not**
+  re-routed — the context-menu one can fire on a bow that is not in hand — so the correction is
+  the backstop under all of them.
+
+- **It must live in `lua/shared`.** `rackBullet` → `removeBullet` runs under `if not isClient()`
+  (`:154-166`), i.e. server-side in MP, and `lua/client` is loaded checksum-only on a dedicated
+  server (`GameServer.java:1453`). Same trap as the two action classes.
+- **Never reassign `ISReloadWeaponAction.OnPressRackButton`.** Vanilla registered the *function
+  value* with `Events.Add` at `ISReloadWeaponAction.lua:541`, so overwriting the field leaves the
+  event holding the original — the change reads as installed, nothing errors, and `x` still
+  racks. Swap the listener by reference, as `RadArcheryXP.lua`'s `install()` does on
+  `OnWeaponHitXp`, and never behind an "already installed" boolean: `/reloadalllua` re-runs
+  vanilla's file and re-adds its listener, so a skip would leave both registered and `x` would
+  un-nock *and* rack.
+- **`RadArchery.unnock` in that file is the only place an un-nock is queued.**
+  `RadArcherySelect.unnock` delegates to it. Two copies of the queue call would be two things to
+  keep in step.
+- Vanilla's `shift and gun:isSelectFire()` fire-mode branch (`:388-392`) is **not** reproduced.
+  `HandWeapon.isSelectFire` is `fireModePossibilities.size() > 1` (verified against
+  `projectzomboid.jar`) and all 19 bows declare `FireModePossibilities = Single`, so it is
+  structurally unreachable for a bow — not silently dropped.
+
 ## Arrow hit bonus belongs to the aiming handler
 
 **`RadArchery.BowArrows[*].hitBonus` is applied in `RadArcheryAiming.lua`, never in
@@ -100,7 +143,11 @@ catches are silent **only in multiplayer** — a timed-action class outside `lua
 amount of single-player testing can find them. It also fails on any reintroduced `setAmmoType`,
 on a `~= getPlayer()` guard (which excludes split-screen player 2), on the ambiguous static
 `IsoPlayer.isLocalPlayer(x)`, on an arrow with no item script, on bows declaring different
-AmmoTypes, and on a `getText` key missing from EN.
+AmmoTypes, and on a `getText` key missing from EN. It also owns the rack door: the interception
+must exist, the `removeBullet` correction must sit in `lua/shared` and must ask
+`RadArchery.loadedArrow` rather than `getAmmoType`, the listener must be *swapped* rather than
+reassigned, and the checks read comment-stripped source so a file that only *describes* the fix
+cannot pass.
 
 `python tools/reload-timing-audit.py` re-derives `RadArchery.BowActionEndMs` from the clip file
 and the two node files rather than trusting the constant, so re-exporting a longer animation or

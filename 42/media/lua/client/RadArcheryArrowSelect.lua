@@ -12,6 +12,7 @@ require "ISUI/ISFirearmRadialMenu"
 require "TimedActions/ISReloadWeaponAction"
 require "TimedActions/RadArcheryNockAction"
 require "TimedActions/RadArcheryUnnockAction"
+require "RadArcheryRack"
 require "RadArcheryRegistry"
 
 RadArcherySelect = RadArcherySelect or {}
@@ -79,10 +80,11 @@ function RadArcherySelect.nock(character, bow, itemKey)
     ISTimedActionQueue.add(RadArcheryNockAction:new(character, bow, itemKey))
 end
 
+-- Delegates rather than queueing the action itself, because the radial slice is no longer the
+-- only door: the rack button ('x') reaches the same un-nock through RadArcheryRack.lua. Both go
+-- through RadArchery.unnock so the two can never drift apart.
 function RadArcherySelect.unnock(character, bow)
-    if not (character and bow) then return end
-    if bow:getCurrentAmmoCount() <= 0 then return end
-    ISTimedActionQueue.add(RadArcheryUnnockAction:new(character, bow))
+    RadArchery.unnock(character, bow)
 end
 
 -- ---------------------------------------------------------------------------

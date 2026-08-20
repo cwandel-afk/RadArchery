@@ -50,6 +50,27 @@ ALLOW = {
         "per-machine Claude Code permissions, not mod content.",
 }
 
+# Whole subtrees that are meant to differ, matched by path prefix. Same contract as
+# ALLOW -- keep the reason -- but for directories whose contents are not enumerable
+# in advance. Use sparingly: a prefix hides every file beneath it forever, so it is
+# only appropriate where NOTHING under the path can ever be mod content.
+ALLOW_PREFIXES = {
+    'docs/superpowers/specs/':
+        "design specs. Documentation of decisions, not shipped mod content -- the "
+        "twin is a disposable MP test harness and carries no design history. Note "
+        "this hides the whole subtree, so never put anything the game loads here.",
+}
+
+
+def allowed_reason(rel):
+    """Why `rel` is permitted to differ, or None if it is drift."""
+    if rel in ALLOW:
+        return ALLOW[rel]
+    for prefix, why in ALLOW_PREFIXES.items():
+        if rel.startswith(prefix):
+            return why
+    return None
+
 # Never compared: version control internals and build noise.
 SKIP_DIRS = {'.git', '__pycache__', '.vscode', 'node_modules'}
 SKIP_SUFFIX = {'.pyc', '.pyo'}
@@ -112,11 +133,15 @@ def main():
 
     mine, theirs = walk(MOD), walk(other)
     problems, allowed = [], []
+    allowed_by_prefix = 0
 
     for rel in sorted(mine | theirs):
         in_a, in_b = rel in mine, rel in theirs
         if rel in ALLOW:
             allowed.append(rel)
+            continue
+        if allowed_reason(rel) is not None:
+            allowed_by_prefix += 1
             continue
         if in_a and not in_b:
             problems.append(("ONLY IN %s" % MOD.name, rel,
@@ -127,11 +152,22 @@ def main():
         elif not same(MOD / rel, other / rel):
             problems.append(("DIFFERS", rel, "content drift"))
 
-    print("\n=== intentionally divergent (%d) ===" % len(allowed))
+    print("\n=== intentionally divergent (%d) ===" % (len(allowed) + allowed_by_prefix))
     for rel in allowed:
         print("  %-32s %s" % (rel, ALLOW[rel]))
+    # Prefixes collapse to one line each. Listing every file under them would bury the
+    # per-file entries above, which are the ones a reader actually has to weigh.
+    for prefix, why in ALLOW_PREFIXES.items():
+        n = sum(1 for r in (mine | theirs) if r.startswith(prefix))
+        print("  %-32s %s" % ("%s (%d files)" % (prefix, n), why))
 
-    missing_allow = [r for r in ALLOW if r not in mine and r not in theirs]
+    every = mine | theirs
+    missing_allow = [r for r in ALLOW if r not in every]
+    # A prefix earns its place only while something is actually under it; an empty
+    # one is a standing exemption for files nobody has written, which is exactly the
+    # kind of silent hole this audit exists to close.
+    missing_allow += ["%s (prefix)" % p for p in ALLOW_PREFIXES
+                      if not any(r.startswith(p) for r in every)]
     if missing_allow:
         print("\n=== stale allowlist entries (%d) ===" % len(missing_allow))
         for rel in missing_allow:

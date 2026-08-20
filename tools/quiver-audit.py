@@ -37,6 +37,8 @@ CLOTHING_DIR = MEDIA / "clothing" / "clothingItems"
 MODELS_DIR = MEDIA / "models_x"
 TEXTURES_DIR = MEDIA / "textures"
 
+LOOT_FILE = MEDIA / "lua" / "server" / "item" / "RadArcheryLoot.lua"
+
 PROPS_SCRIPT = MEDIA / "scripts" / "quivers" / "RadArcheryQuiverArrows.txt"
 REGISTRY_FILE = MEDIA / "lua" / "shared" / "RadArcheryRegistry.lua"
 DISPLAY_FILE = MEDIA / "lua" / "client" / "RadArcheryQuiverDisplay.lua"
@@ -635,6 +637,24 @@ def check_recipe(defects):
                         .format(RECIPE_FILE.name, recipe_name))
 
 
+def check_loot(defects):
+    text = read_lua_source(LOOT_FILE)
+    if text is None:
+        defects.append("MISSING {}".format(LOOT_FILE))
+        return
+
+    if "QUIVER_LISTS" not in text:
+        defects.append(
+            "{} has no QUIVER_LISTS. The quiver is specified as lootable, not craft-only."
+            .format(LOOT_FILE.name))
+        return
+
+    if not re.search(r'addFlat\(\s*"' + QUIVER_ITEM + r'"\s*,\s*QUIVER_LISTS\s*\)', text):
+        defects.append(
+            "{} defines QUIVER_LISTS but never injects it -- a table nothing reads spawns "
+            "nothing, with no error.".format(LOOT_FILE.name))
+
+
 def main():
     defects = []
     check_body_location(defects)
@@ -644,6 +664,7 @@ def main():
     check_registry_covers_items(defects)
     check_props(defects)
     check_recipe(defects)
+    check_loot(defects)
 
     for warning in warnings:
         print(warning)

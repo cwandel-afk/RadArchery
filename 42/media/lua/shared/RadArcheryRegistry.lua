@@ -474,3 +474,42 @@ function RadArchery.strainPerShot(bowType, archeryLevel, strengthLevel)
     return base * skillScale * strengthScale * muscleStrainFactor
         * (RadArchery.getBowStrainFactor() / 100)
 end
+
+-- Quivers ------------------------------------------------------------------------------
+--
+-- CAPACITY IS WRITTEN ONCE, HERE, PER QUIVER. The item script's `Capacity =` field is a
+-- WEIGHT budget, not a slot count -- an arrow weighs 0.025, so any sane Capacity would
+-- admit hundreds. The arrow limit is enforced solely by AcceptItemFunction.RadArchery_Quiver
+-- (lua/shared/RadArcheryQuiver.lua), which reads the number from this table. A second copy
+-- of the limit anywhere is drift waiting to happen.
+RadArchery.Quivers = {
+    LeatherQuiver = { capacity = 15 },
+}
+
+-- How many arrows the character is SEEN to carry. Descending by `min`; first match wins.
+--
+-- Buckets: 1 / 2 / 3-4 / 5-9 / 10+. The top tier is deliberately open-ended, so a later
+-- quiver with a larger capacity needs no new mesh and no change here.
+--
+-- These are display buckets, NOT balance numbers -- but they are still checked offline by
+-- luajit tools/quiver-prop-test.lua, because a wrong boundary renders a perfectly
+-- plausible bundle and cannot be told from a right one by playing.
+RadArchery.QuiverArrowTiers = {
+    { min = 10, prop = "RadArcheryQuiverArrows_05" },
+    { min = 5,  prop = "RadArcheryQuiverArrows_04" },
+    { min = 3,  prop = "RadArcheryQuiverArrows_03" },
+    { min = 2,  prop = "RadArcheryQuiverArrows_02" },
+    { min = 1,  prop = "RadArcheryQuiverArrows_01" },
+}
+
+-- The display prop for a given arrow count, or nil when nothing should be worn.
+--
+-- Pure: a number in, a string or nil out, no engine objects. That is what lets
+-- tools/quiver-prop-test.lua assert every boundary with no game running.
+function RadArchery.quiverProp(count)
+    if type(count) ~= "number" or count <= 0 then return nil end
+    for _, tier in ipairs(RadArchery.QuiverArrowTiers) do
+        if count >= tier.min then return tier.prop end
+    end
+    return nil
+end

@@ -30,8 +30,15 @@ MEDIA = ROOT / "42" / "media"
 
 REGISTRIES_FILE = MEDIA / "registries.lua"
 LOCATION_FILE = MEDIA / "lua" / "shared" / "RadArcheryQuiverLocation.lua"
+ACCEPT_FILE = MEDIA / "lua" / "shared" / "RadArcheryQuiver.lua"
 
 BODY_LOCATION_ID = "radarchery:quiverarrows"
+# The tag's NAME, used only to assert the literal string is ABSENT from the accept function.
+# hasTag() takes the ItemTag OBJECT registries.lua keeps on RadArchery.ArrowTag
+# (InventoryItem.java:3180,3184 -- both overloads take ItemTag, neither takes a String), so
+# RadArcheryQuiver.lua must never hold this string at all. Task 5 may reuse this constant for
+# its own checks; do not repurpose it into a "must contain" assertion here.
+ARROW_TAG = "radarchery:arrow"
 
 
 def read(path):
@@ -128,9 +135,69 @@ def check_body_location(defects):
             .format(LOCATION_FILE.name))
 
 
+def check_accept_function(defects):
+    text = read_lua_source(ACCEPT_FILE)
+    if text is None:
+        defects.append("MISSING {}".format(ACCEPT_FILE))
+        return
+
+    # lua/server never executes on a dedicated-server client, and the accept function is
+    # called wherever the transfer runs -- which includes the client UI.
+    stray = MEDIA / "lua" / "server" / "RadArcheryQuiver.lua"
+    if stray.is_file():
+        defects.append(
+            "the accept function is in lua/server. It must be in lua/shared: it runs on "
+            "whichever host performs the transfer, and lua/server never executes on a "
+            "dedicated-server client.")
+
+    if "AcceptItemFunction.RadArchery_Quiver" not in text:
+        defects.append(
+            "{} does not define AcceptItemFunction.RadArchery_Quiver -- the item script "
+            "names that exact function.".format(ACCEPT_FILE.name))
+
+    # hasTag() takes an ItemTag OBJECT, never a String -- InventoryItem.hasTag has only
+    # hasTag(ItemTag...) and hasTag(ItemTag) (InventoryItem.java:3180,3184), and no vanilla
+    # Lua call site passes a bare tag name. A literal "radarchery:arrow" here would compile
+    # and match nothing at runtime: hasTag(String) does not exist, so Kahlua either errors
+    # or -- if some overload absorbs it -- silently returns false forever, and the quiver
+    # refuses every arrow with nothing in console.txt. RadArchery.ArrowTag is the only
+    # correct handle, so require it and refuse the literal outright.
+    if "RadArchery.ArrowTag" not in text:
+        defects.append(
+            "{} does not read RadArchery.ArrowTag. hasTag() takes the ItemTag OBJECT "
+            "(InventoryItem.java:3180,3184), not the tag's name -- there is no string "
+            "overload to fall back to.".format(ACCEPT_FILE.name))
+
+    if ARROW_TAG in text:
+        defects.append(
+            "{} spells the tag id '{}' as a literal string. hasTag() has no String "
+            "overload -- pass RadArchery.ArrowTag instead, the object registries.lua "
+            "already keeps for exactly this call.".format(ACCEPT_FILE.name, ARROW_TAG))
+
+    if "RadArchery.Quivers" not in text:
+        defects.append(
+            "{} does not read its cap from RadArchery.Quivers. Capacity is written once, "
+            "per quiver, in the registry.".format(ACCEPT_FILE.name))
+
+    # A literal cap here would be a second copy of a number the registry already owns.
+    # Matches a magnitude comparison against a bare number: `< 15`, `>= 15`. Deliberately
+    # narrower than a general number match: `==`/`~=` guard against nil (`quiver == nil`)
+    # and are not capacity comparisons, and a bare digit inside a comment or a string like
+    # "radarchery:arrow" must not trip this -- read_lua_source() already strips comments,
+    # and no digit appears in the tag id, but the operator restriction is what keeps this
+    # from firing on unrelated equality checks anywhere else in the file.
+    literal_cap = re.search(r'[<>]=?\s*(\d+)', text)
+    if literal_cap:
+        defects.append(
+            "{} compares against the literal {}. Read the capacity from "
+            "RadArchery.Quivers instead -- a second copy of the limit is drift waiting "
+            "to happen.".format(ACCEPT_FILE.name, literal_cap.group(1)))
+
+
 def main():
     defects = []
     check_body_location(defects)
+    check_accept_function(defects)
 
     for defect in defects:
         print(defect)

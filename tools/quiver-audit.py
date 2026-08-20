@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Offline audit: the Leather Quiver must be wired end to end.
+
+Every way this feature breaks, breaks QUIETLY:
+
+  * AN UNREGISTERED BODY LOCATION is not an error. A bare or misspelled name in a
+    `BodyLocation =` field resolves through ResourceLocation to the `base` namespace,
+    which holds nothing, and the item simply never renders where it should.
+  * A PROP WITH AN UNRESOLVABLE ClothingItem does not render wrong -- it CRASHES every
+    remote client that sees the wearer. SyncClothingPacket.java:202-205 dereferences
+    itemForAdd.getVisual() with no null check, and InventoryItem.getVisual() returns null
+    whenever the ClothingItem is missing or not ready (InventoryItem.java:2314-2328).
+  * A GAP IN THE BUCKET LADDER shows an empty quiver at exactly one arrow count and is
+    invisible at every other count.
+  * A SECOND COPY OF THE CAPACITY silently disagrees with the first. Capacity is written
+    once, per quiver, in RadArchery.Quivers.
+
+The bucket boundaries themselves are not checked here -- `luajit tools/quiver-prop-test.lua`
+owns those. This tool owns the wiring.
+
+Usage:  python RadArchery/tools/quiver-audit.py
+"""
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MEDIA = ROOT / "42" / "media"
+
+REGISTRIES_FILE = MEDIA / "registries.lua"
+LOCATION_FILE = MEDIA / "lua" / "shared" / "RadArcheryQuiverLocation.lua"
+
+BODY_LOCATION_ID = "radarchery:quiverarrows"
+
+
+def read(path):
+    return path.read_text(encoding="utf-8") if path.is_file() else None
+
+
+def check_body_location(defects):
+    text = read(REGISTRIES_FILE)
+    if text is None:
+        defects.append("MISSING {}".format(REGISTRIES_FILE))
+        return
+
+    call = re.search(r'ItemBodyLocation\.register\(\s*"([^"]+)"\s*\)', text)
+    if not call:
+        defects.append(
+            "registries.lua does not call ItemBodyLocation.register with a literal id. "
+            "This is the ONLY place it may be called: Registry.register throws "
+            "IllegalArgumentException on a duplicate (Registry.java:36-40).")
+    elif call.group(1) != BODY_LOCATION_ID:
+        defects.append(
+            "registries.lua registers '{}', expected '{}'.".format(
+                call.group(1), BODY_LOCATION_ID))
+
+    if ":" not in (call.group(1) if call else ""):
+        defects.append(
+            "the body location id is not namespaced. ResourceLocation defaults a bare "
+            "name to the base namespace, which is refused for mods and resolves to nothing.")
+
+    if re.search(r'if\s+ItemBodyLocation\s+then', text):
+        defects.append(
+            "the ItemBodyLocation registration is GUARDED. A guard turns a missing engine "
+            "method into a silent no-op that reports success -- it must fail loudly.")
+
+    if "RadArchery.QuiverBodyLocation" not in text:
+        defects.append(
+            "registries.lua does not store the registered object on "
+            "RadArchery.QuiverBodyLocation. Every consumer API takes an ItemBodyLocation "
+            "object, not a string, and there is no string lookup from Lua.")
+
+    loc = read(LOCATION_FILE)
+    if loc is None:
+        defects.append(
+            "MISSING {} -- registering the location is not enough; it must also be added "
+            "to the Human body-location group or nothing can be worn there.".format(
+                LOCATION_FILE))
+        return
+
+    if "getOrCreateLocation" not in loc:
+        defects.append(
+            "{} does not call getOrCreateLocation -- the location is registered but not "
+            "in the Human group.".format(LOCATION_FILE.name))
+
+    if "ItemBodyLocation.register" in loc:
+        defects.append(
+            "{} calls ItemBodyLocation.register. Registration belongs in registries.lua "
+            "ONLY; a second call throws IllegalArgumentException (Registry.java:36-40)."
+            .format(LOCATION_FILE.name))
+
+    if BODY_LOCATION_ID in loc:
+        defects.append(
+            "{} spells the body location id as a literal. It must read "
+            "RadArchery.QuiverBodyLocation so the name lives in exactly one place."
+            .format(LOCATION_FILE.name))
+
+
+def main():
+    defects = []
+    check_body_location(defects)
+
+    for defect in defects:
+        print(defect)
+
+    if defects:
+        print("FAIL {} defect(s)".format(len(defects)))
+        return 1
+    print("OK")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -493,6 +493,41 @@ def check_registry_covers_items(defects):
             "function refuses everything put into it.".format(QUIVER_ITEM))
 
 
+RECIPE_FILE = MEDIA / "scripts" / "crafting" / "RadArcheryQuiverRecipes.txt"
+RECIPE_NAME = "SewLeatherQuiver"
+
+
+def check_recipe(defects):
+    text = read(RECIPE_FILE)
+    if text is None:
+        defects.append("MISSING {}".format(RECIPE_FILE))
+        return
+
+    if "craftRecipe {}".format(RECIPE_NAME) not in text:
+        defects.append("{} does not declare craftRecipe {}.".format(
+            RECIPE_FILE.name, RECIPE_NAME))
+
+    m = re.search(r"\bSkillRequired\s*=\s*([^,\n]+)", text)
+    if not m:
+        defects.append("{} has no SkillRequired.".format(RECIPE_FILE.name))
+    elif m.group(1).strip() != "Tailoring:2":
+        defects.append("{} sets SkillRequired = {}, expected Tailoring:2.".format(
+            RECIPE_FILE.name, m.group(1).strip()))
+
+    if "Base.{}".format(QUIVER_ITEM) not in text:
+        defects.append("{} does not output Base.{}.".format(
+            RECIPE_FILE.name, QUIVER_ITEM))
+
+    # heavythread is a drainable. Destroying one to spend two units is the exact defect
+    # recipe-consumption-audit.py exists to catch; vanilla's own satchel recipe omits the flag.
+    for line in text.splitlines():
+        if "heavythread" in line and "mode:destroy" in line:
+            defects.append(
+                "{} destroys a whole heavythread drainable to spend a few units of it. "
+                "Drop mode:destroy, as vanilla SewHideSatchel does."
+                .format(RECIPE_FILE.name))
+
+
 def main():
     defects = []
     check_body_location(defects)
@@ -501,6 +536,7 @@ def main():
     check_quiver_item(defects)
     check_registry_covers_items(defects)
     check_props(defects)
+    check_recipe(defects)
 
     for warning in warnings:
         print(warning)

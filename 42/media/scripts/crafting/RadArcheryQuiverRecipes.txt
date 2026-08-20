@@ -1,0 +1,46 @@
+module Base
+{
+    /* Modelled directly on vanilla craftRecipe SewHideSatchel
+       (recipes_tailoring_leatherAndHide.txt:356), one skill level lower -- a quiver is a
+       simpler object than a shoulder bag, and SewHideSatchel outputs Bag_HideSatchel, which
+       wears on the same base:satchel slot this quiver does.
+
+       Tailoring, not Carving and not Archery. Tailoring is unambiguously B42's leather
+       skill (145 recipes against Carving's 58, and every leather and hide recipe is there).
+       No Archery requirement by design: a brand-new archer must be able to make the thing
+       that carries their arrows, and a tailor who never draws a bow can craft one to trade.
+
+       NeedToBeLearn = false matches the mod's own bow recipes -- always visible in the
+       Tailoring tab, greyed with its requirement until the player qualifies, so the item is
+       discoverable from level 1 rather than hidden behind a magazine that would also have
+       to be built.
+
+       base:heavythread is a DRAINABLE. Destroying a whole one to spend two units of it
+       is exactly the defect tools/recipe-consumption-audit.py exists to catch. Do NOT add
+       the mode:destroy flag. Vanilla's own satchel recipe omits this flag for the same reason.
+       Base.LeatherStrips is not drainable, so its flag is correct. */
+
+    craftRecipe SewLeatherQuiver
+    {
+        timedAction     = SewingCloth,
+        time            = 200,
+        SkillRequired   = Tailoring:2,
+        NeedToBeLearn   = false,
+        xpAward         = Tailoring:15,
+        category        = Tailoring,
+        Tags            = AnySurfaceCraft,
+        AllowBatchCraft = false,
+        inputs
+        {
+            item 1 tags[base:scissors;base:sharpknife] mode:keep flags[IsNotDull;MayDegradeLight],
+            item 1 tags[base:sewingneedle] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:leathercrudetannedmedium;base:leatherfurtannedmedium],
+            item 2 tags[base:heavythread],
+            item 1 [Base.LeatherStrips] mode:destroy,
+        }
+        outputs
+        {
+            item 1 Base.LeatherQuiver,
+        }
+    }
+}

@@ -55,7 +55,7 @@ def check_body_location(defects):
             "registries.lua registers '{}', expected '{}'.".format(
                 call.group(1), BODY_LOCATION_ID))
 
-    if ":" not in (call.group(1) if call else ""):
+    if call and ":" not in call.group(1):
         defects.append(
             "the body location id is not namespaced. ResourceLocation defaults a bare "
             "name to the base namespace, which is refused for mods and resolves to nothing.")

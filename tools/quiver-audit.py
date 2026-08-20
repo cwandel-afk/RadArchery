@@ -497,35 +497,130 @@ RECIPE_FILE = MEDIA / "scripts" / "crafting" / "RadArcheryQuiverRecipes.txt"
 RECIPE_NAME = "SewLeatherQuiver"
 
 
+def extract_recipe_block(text, recipe_name):
+    """Extract the named craftRecipe block from text, or None if not found.
+
+    Brace-balanced extraction to avoid false matches on comments or strings.
+    Later checks can safely parse a single recipe independently without interference
+    from other recipes in the same file. This enables per-recipe SkillRequired and
+    output validation as more recipes are added.
+    """
+    pattern = r"craftRecipe\s+" + re.escape(recipe_name) + r"\s*\{"
+    m = re.search(pattern, text)
+    if not m:
+        return None
+
+    start = m.start()
+    # Find the opening brace and extract the block
+    depth = 0
+    brace_start = text.find("{", m.start())
+    if brace_start == -1:
+        return None
+
+    for i in range(brace_start, len(text)):
+        if text[i] == "{":
+            depth += 1
+        elif text[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return text[brace_start:i+1]
+    return None  # unbalanced braces
+
+
 def check_recipe(defects):
     text = read(RECIPE_FILE)
     if text is None:
         defects.append("MISSING {}".format(RECIPE_FILE))
         return
 
-    if "craftRecipe {}".format(RECIPE_NAME) not in text:
+    # Check the named recipe specifically exists and is well-formed
+    recipe_block = extract_recipe_block(text, RECIPE_NAME)
+    if recipe_block is None:
         defects.append("{} does not declare craftRecipe {}.".format(
             RECIPE_FILE.name, RECIPE_NAME))
+        return
 
-    m = re.search(r"\bSkillRequired\s*=\s*([^,\n]+)", text)
+    # Check SkillRequired within this recipe's block only, not the whole file
+    m = re.search(r"\bSkillRequired\s*=\s*([^,\n]+)", recipe_block)
     if not m:
-        defects.append("{} has no SkillRequired.".format(RECIPE_FILE.name))
+        defects.append("{} recipe {} has no SkillRequired.".format(
+            RECIPE_FILE.name, RECIPE_NAME))
     elif m.group(1).strip() != "Tailoring:2":
-        defects.append("{} sets SkillRequired = {}, expected Tailoring:2.".format(
-            RECIPE_FILE.name, m.group(1).strip()))
+        defects.append("{} recipe {} sets SkillRequired = {}, expected Tailoring:2.".format(
+            RECIPE_FILE.name, RECIPE_NAME, m.group(1).strip()))
 
-    if "Base.{}".format(QUIVER_ITEM) not in text:
-        defects.append("{} does not output Base.{}.".format(
-            RECIPE_FILE.name, QUIVER_ITEM))
+    # Check output within this recipe's outputs block only, not the whole file
+    # Find the outputs block within this recipe
+    outputs_match = re.search(r"outputs\s*\{", recipe_block)
+    if outputs_match:
+        # Extract from outputs block start to its closing brace
+        depth = 0
+        outputs_start = outputs_match.start()
+        brace_pos = recipe_block.find("{", outputs_match.start())
+        if brace_pos != -1:
+            for i in range(brace_pos, len(recipe_block)):
+                if recipe_block[i] == "{":
+                    depth += 1
+                elif recipe_block[i] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        outputs_block = recipe_block[brace_pos:i+1]
+                        # Check for the output item, but only in actual item declarations
+                        # (not in comments). Look for the specific pattern "item N Base.X"
+                        found_output = False
+                        for line in outputs_block.splitlines():
+                            # Skip comment lines
+                            line_content = line.split("#")[0].split("//")[0].split("--")[0]
+                            if "Base.{}".format(QUIVER_ITEM) in line_content and "item" in line_content:
+                                found_output = True
+                                break
+                        if not found_output:
+                            defects.append("{} recipe {} does not output Base.{}.".format(
+                                RECIPE_FILE.name, RECIPE_NAME, QUIVER_ITEM))
+                        break
+    else:
+        defects.append("{} recipe {} has no outputs block.".format(
+            RECIPE_FILE.name, RECIPE_NAME))
 
     # heavythread is a drainable. Destroying one to spend two units is the exact defect
     # recipe-consumption-audit.py exists to catch; vanilla's own satchel recipe omits the flag.
-    for line in text.splitlines():
-        if "heavythread" in line and "mode:destroy" in line:
-            defects.append(
-                "{} destroys a whole heavythread drainable to spend a few units of it. "
-                "Drop mode:destroy, as vanilla SewHideSatchel does."
-                .format(RECIPE_FILE.name))
+    # Check only within the inputs block of this recipe.
+    inputs_match = re.search(r"inputs\s*\{", recipe_block)
+    if inputs_match:
+        depth = 0
+        brace_pos = recipe_block.find("{", inputs_match.start())
+        if brace_pos != -1:
+            for i in range(brace_pos, len(recipe_block)):
+                if recipe_block[i] == "{":
+                    depth += 1
+                elif recipe_block[i] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        inputs_block = recipe_block[brace_pos:i+1]
+                        for line in inputs_block.splitlines():
+                            if "heavythread" in line and "mode:destroy" in line:
+                                defects.append(
+                                    "{} recipe {} destroys a whole heavythread drainable to spend a few units of it. "
+                                    "Drop mode:destroy, as vanilla SewHideSatchel does."
+                                    .format(RECIPE_FILE.name, RECIPE_NAME))
+                        break
+
+    # Check all recipes in the file for the same pattern violations so future recipes
+    # are automatically validated. Find all craftRecipe blocks and validate each independently.
+    for recipe_match in re.finditer(r"craftRecipe\s+(\w+)\s*\{", text):
+        recipe_name = recipe_match.group(1)
+        block = extract_recipe_block(text, recipe_name)
+        if block is None:
+            continue
+
+        # All recipes must have SkillRequired = Tailoring:2
+        m = re.search(r"\bSkillRequired\s*=\s*([^,\n]+)", block)
+        if not m:
+            defects.append("{} recipe {} has no SkillRequired.".format(
+                RECIPE_FILE.name, recipe_name))
+        elif m.group(1).strip() != "Tailoring:2":
+            defects.append("{} recipe {} sets SkillRequired = {}, expected Tailoring:2.".format(
+                RECIPE_FILE.name, recipe_name, m.group(1).strip()))
 
 
 def main():

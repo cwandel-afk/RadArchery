@@ -1,0 +1,52 @@
+module Base
+{
+    /* The Leather Quiver. An arrows-only container worn on base:satchel, the same slot
+       vanilla's Bag_HideSatchel uses.
+
+       CAPACITY IS NOT THE ARROW LIMIT. `Capacity` is a WEIGHT budget -- an arrow weighs
+       0.025, so even this deliberately small value admits far more than fifteen. The
+       fifteen-arrow limit is enforced entirely by AcceptItemFunction.RadArchery_Quiver
+       (lua/shared/RadArcheryQuiver.lua), which reads the real number from
+       RadArchery.Quivers. Capacity is set low only so nothing ELSE would fit even if the
+       accept function were somehow bypassed.
+
+       The visible arrows are NOT part of this item. They are a separate worn prop in
+       radarchery:quiverarrows, swapped by lua/client/RadArcheryQuiverDisplay.lua. Swapping
+       this item instead would mean moving its contents on every arrow drawn.
+
+       No Tags. Nothing in the mod addresses quivers by tag, and a tag is a promise to
+       every recipe in every mod the player has installed -- see .claude/rules/item-tags.md
+       and the vanilla GatherGunpowder recipe that ate our arrows. */
+
+    item LeatherQuiver
+    {
+        DisplayCategory    = Container,
+        Type               = Container,
+        ItemType           = base:container,
+        DisplayName        = Leather Quiver,
+        Icon               = LeatherQuiver,
+        Tooltip            = Tooltip_LeatherQuiver,
+        Weight             = 0.8,
+        Capacity           = 1,
+        WeightReduction    = 70,
+        BodyLocation       = base:satchel,
+        CanBeEquipped      = base:satchel,
+        ClothingItem       = RadArchery_LeatherQuiver,
+        AcceptItemFunction = AcceptItemFunction.RadArchery_Quiver,
+        RunSpeedModifier   = 1.0,
+        WorldStaticModel   = LeatherQuiver,
+    }
+
+    model LeatherQuiver
+    {
+        mesh    = LeatherQuiver,
+        texture = LeatherQuiver,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+}

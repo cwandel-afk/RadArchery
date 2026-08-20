@@ -32,6 +32,16 @@ REGISTRIES_FILE = MEDIA / "registries.lua"
 LOCATION_FILE = MEDIA / "lua" / "shared" / "RadArcheryQuiverLocation.lua"
 ACCEPT_FILE = MEDIA / "lua" / "shared" / "RadArcheryQuiver.lua"
 
+QUIVER_SCRIPT = MEDIA / "scripts" / "quivers" / "LeatherQuiver.txt"
+CLOTHING_DIR = MEDIA / "clothing" / "clothingItems"
+MODELS_DIR = MEDIA / "models_x"
+TEXTURES_DIR = MEDIA / "textures"
+
+QUIVER_ITEM = "LeatherQuiver"
+SATCHEL_LOCATION = "base:satchel"
+
+warnings = []
+
 BODY_LOCATION_ID = "radarchery:quiverarrows"
 # The tag's NAME, used only to assert the literal string is ABSENT from the accept function.
 # hasTag() takes the ItemTag OBJECT registries.lua keeps on RadArchery.ArrowTag
@@ -194,10 +204,96 @@ def check_accept_function(defects):
             "to happen.".format(ACCEPT_FILE.name, literal_cap.group(1)))
 
 
+def clothing_asset_check(defects, clothing_name, owner):
+    """The ClothingItem must exist and name a model + texture. Missing ART is a warning;
+    a missing or malformed XML is a defect.
+
+    This is the remote-client NPE guard. SyncClothingPacket.java:202-205 dereferences
+    itemForAdd.getVisual() with NO null check, and InventoryItem.getVisual() returns null
+    whenever the ClothingItem is missing or not ready (InventoryItem.java:2314-2328). A
+    prop whose XML does not load therefore crashes every remote client that sees the
+    wearer -- it does not merely render wrong.
+    """
+    xml_path = CLOTHING_DIR / (clothing_name + ".xml")
+    if not xml_path.is_file():
+        defects.append(
+            "{} names ClothingItem '{}' but {} does not exist. getVisual() returns null "
+            "for an unresolvable ClothingItem and SyncClothingPacket.java:202-205 "
+            "dereferences it unchecked -- this CRASHES every remote client that sees the "
+            "wearer.".format(owner, clothing_name, xml_path))
+        return
+
+    xml = read(xml_path)
+
+    model = re.search(r"<m_MaleModel>([^<]+)</m_MaleModel>", xml or "")
+    if not model or not model.group(1).strip():
+        defects.append("{} has no m_MaleModel.".format(xml_path.name))
+    else:
+        art = MEDIA / model.group(1).strip().replace("\\", "/")
+        if not art.is_file():
+            warnings.append(
+                "ART NOT YET PRESENT: {} referenced by {}".format(art, xml_path.name))
+
+    tex = re.search(r"<textureChoices>([^<]+)</textureChoices>", xml or "")
+    if not tex or not tex.group(1).strip():
+        defects.append("{} has no textureChoices.".format(xml_path.name))
+    else:
+        art = TEXTURES_DIR / (tex.group(1).strip().replace("\\", "/") + ".png")
+        if not art.is_file():
+            warnings.append(
+                "ART NOT YET PRESENT: {} referenced by {}".format(art, xml_path.name))
+
+
+def check_quiver_item(defects):
+    text = read(QUIVER_SCRIPT)
+    if text is None:
+        defects.append("MISSING {}".format(QUIVER_SCRIPT))
+        return
+
+    if "module Base" not in text:
+        defects.append("{} must declare its item in module Base.".format(
+            QUIVER_SCRIPT.name))
+
+    for field, want in (("BodyLocation", SATCHEL_LOCATION),
+                        ("CanBeEquipped", SATCHEL_LOCATION)):
+        m = re.search(r"\b" + field + r"\s*=\s*([^,\n]+)", text)
+        if not m:
+            defects.append("{} has no {}.".format(QUIVER_SCRIPT.name, field))
+        elif m.group(1).strip() != want:
+            defects.append("{} sets {} = {}, expected {}.".format(
+                QUIVER_SCRIPT.name, field, m.group(1).strip(), want))
+
+    if "AcceptItemFunction.RadArchery_Quiver" not in text:
+        defects.append(
+            "{} does not set AcceptItemFunction = AcceptItemFunction.RadArchery_Quiver -- "
+            "without it the quiver accepts any item at all.".format(QUIVER_SCRIPT.name))
+
+    m = re.search(r"\bClothingItem\s*=\s*([^,\n]+)", text)
+    if not m:
+        defects.append(
+            "{} has no ClothingItem, so the quiver would be invisible when worn."
+            .format(QUIVER_SCRIPT.name))
+    else:
+        clothing_asset_check(defects, m.group(1).strip(), QUIVER_SCRIPT.name)
+
+
+def check_registry_covers_items(defects):
+    registry = read(MEDIA / "lua" / "shared" / "RadArcheryRegistry.lua")
+    if registry and QUIVER_ITEM not in registry:
+        defects.append(
+            "{} ships as an item but has no RadArchery.Quivers entry, so the accept "
+            "function refuses everything put into it.".format(QUIVER_ITEM))
+
+
 def main():
     defects = []
     check_body_location(defects)
     check_accept_function(defects)
+    check_quiver_item(defects)
+    check_registry_covers_items(defects)
+
+    for warning in warnings:
+        print(warning)
 
     for defect in defects:
         print(defect)

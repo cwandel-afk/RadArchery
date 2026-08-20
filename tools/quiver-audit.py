@@ -38,8 +38,39 @@ def read(path):
     return path.read_text(encoding="utf-8") if path.is_file() else None
 
 
+def read_lua_source(path):
+    """Read a Lua file with whole-line comments stripped, or None if missing.
+
+    Every check in this file that searches LUA source must go through this, never through
+    read() directly. A bare regex over raw text cannot tell an ACTIVE `Foo.register(...)`
+    call from one sitting inside a `-- Foo.register(...)` comment, so a commented-out (or
+    since-deleted-but-still-matched-in-a-comment) registration would search exactly like
+    live code while at runtime it registers nothing -- the audit reports OK and the feature
+    silently does nothing. That is the worst failure mode CLAUDE.md names for this codebase:
+    a silent no-op that reports success. tools/item-tag-audit.py's registered_tags() already
+    guards ItemTag.register the same way, by skipping lines whose stripped form starts with
+    "--"; this generalizes that rule so every later check added to this file inherits it for
+    free instead of reintroducing the same hole once per check.
+
+    Only whole-line comments are handled (a stripped line starting with "--" is dropped
+    entirely) -- matching item-tag-audit.py's precedent and every comment style this mod's
+    Lua actually uses. No block comments, long-bracket strings, or trailing `code -- comment`
+    stripping; none of those appear in this codebase's registries or shared Lua.
+
+    Out of scope on purpose: item scripts (.txt) and JSON are not Lua and are not run
+    through this -- a future check over those file types should not reach for this helper.
+    """
+    text = read(path)
+    if text is None:
+        return None
+    return "\n".join(
+        "" if line.strip().startswith("--") else line
+        for line in text.splitlines()
+    )
+
+
 def check_body_location(defects):
-    text = read(REGISTRIES_FILE)
+    text = read_lua_source(REGISTRIES_FILE)
     if text is None:
         defects.append("MISSING {}".format(REGISTRIES_FILE))
         return
@@ -71,7 +102,7 @@ def check_body_location(defects):
             "RadArchery.QuiverBodyLocation. Every consumer API takes an ItemBodyLocation "
             "object, not a string, and there is no string lookup from Lua.")
 
-    loc = read(LOCATION_FILE)
+    loc = read_lua_source(LOCATION_FILE)
     if loc is None:
         defects.append(
             "MISSING {} -- registering the location is not enough; it must also be added "

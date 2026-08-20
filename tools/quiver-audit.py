@@ -497,6 +497,32 @@ RECIPE_FILE = MEDIA / "scripts" / "crafting" / "RadArcheryQuiverRecipes.txt"
 RECIPE_NAME = "SewLeatherQuiver"
 
 
+def extract_brace_block(text, header_pattern):
+    """First balanced {...} block whose opening brace follows a match of `header_pattern`,
+    or None if the header is absent or the braces never close.
+
+    Brace-balanced (like call_arguments()), not a `[^}]*` regex capture -- a nested block
+    (an `inputs{}` or `outputs{}` inside a `craftRecipe{}`) would close the capture at the
+    FIRST '}', truncating the block. Shared by every per-block check in this file: a
+    craftRecipe block, and the inputs/outputs blocks nested inside one.
+    """
+    m = re.search(header_pattern, text)
+    if not m:
+        return None
+    brace_start = text.find("{", m.start())
+    if brace_start == -1:
+        return None
+    depth = 0
+    for i in range(brace_start, len(text)):
+        if text[i] == "{":
+            depth += 1
+        elif text[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return text[brace_start:i + 1]
+    return None  # unbalanced braces -- e.g. a file truncated mid-edit
+
+
 def extract_recipe_block(text, recipe_name):
     """Extract the named craftRecipe block from text, or None if not found.
 
@@ -505,26 +531,24 @@ def extract_recipe_block(text, recipe_name):
     from other recipes in the same file. This enables per-recipe SkillRequired and
     output validation as more recipes are added.
     """
-    pattern = r"craftRecipe\s+" + re.escape(recipe_name) + r"\s*\{"
-    m = re.search(pattern, text)
-    if not m:
-        return None
+    return extract_brace_block(
+        text, r"craftRecipe\s+" + re.escape(recipe_name) + r"\s*\{")
 
-    start = m.start()
-    # Find the opening brace and extract the block
-    depth = 0
-    brace_start = text.find("{", m.start())
-    if brace_start == -1:
-        return None
 
-    for i in range(brace_start, len(text)):
-        if text[i] == "{":
-            depth += 1
-        elif text[i] == "}":
-            depth -= 1
-            if depth == 0:
-                return text[brace_start:i+1]
-    return None  # unbalanced braces
+def quiver_registry_keys():
+    """Item ids (without the 'Base.' prefix) that RadArchery.Quivers in RadArcheryRegistry.lua
+    declares as known quivers, e.g. ["LeatherQuiver"].
+
+    check_recipe() uses this to generalise the output check to every craftRecipe block in
+    this file: RadArchery.Quivers is the single registry of what a quiver IS (capacity is
+    written once, per quiver, there -- see the module docstring), so a recipe here that
+    outputs anything else is either a mistake or a file that has outgrown its name.
+    """
+    registry = read_lua_source(REGISTRY_FILE) or ""
+    block = re.search(r"RadArchery\.Quivers\s*=\s*\{(.*?)\n\}", registry, re.S)
+    if not block:
+        return []
+    return re.findall(r"^\s*(\w+)\s*=\s*\{", block.group(1), re.M)
 
 
 def check_recipe(defects):
@@ -533,87 +557,29 @@ def check_recipe(defects):
         defects.append("MISSING {}".format(RECIPE_FILE))
         return
 
-    # Check the named recipe specifically exists and is well-formed
-    recipe_block = extract_recipe_block(text, RECIPE_NAME)
-    if recipe_block is None:
+    if extract_recipe_block(text, RECIPE_NAME) is None:
         defects.append("{} does not declare craftRecipe {}.".format(
             RECIPE_FILE.name, RECIPE_NAME))
         return
 
-    # Check SkillRequired within this recipe's block only, not the whole file
-    m = re.search(r"\bSkillRequired\s*=\s*([^,\n]+)", recipe_block)
-    if not m:
-        defects.append("{} recipe {} has no SkillRequired.".format(
-            RECIPE_FILE.name, RECIPE_NAME))
-    elif m.group(1).strip() != "Tailoring:2":
-        defects.append("{} recipe {} sets SkillRequired = {}, expected Tailoring:2.".format(
-            RECIPE_FILE.name, RECIPE_NAME, m.group(1).strip()))
+    quiver_keys = quiver_registry_keys()
+    if not quiver_keys:
+        defects.append(
+            "could not read RadArchery.Quivers out of {} -- the recipe output check "
+            "below depends on it.".format(REGISTRY_FILE.name))
 
-    # Check output within this recipe's outputs block only, not the whole file
-    # Find the outputs block within this recipe
-    outputs_match = re.search(r"outputs\s*\{", recipe_block)
-    if outputs_match:
-        # Extract from outputs block start to its closing brace
-        depth = 0
-        outputs_start = outputs_match.start()
-        brace_pos = recipe_block.find("{", outputs_match.start())
-        if brace_pos != -1:
-            for i in range(brace_pos, len(recipe_block)):
-                if recipe_block[i] == "{":
-                    depth += 1
-                elif recipe_block[i] == "}":
-                    depth -= 1
-                    if depth == 0:
-                        outputs_block = recipe_block[brace_pos:i+1]
-                        # Check for the output item, but only in actual item declarations
-                        # (not in comments). Look for the specific pattern "item N Base.X"
-                        found_output = False
-                        for line in outputs_block.splitlines():
-                            # Skip comment lines
-                            line_content = line.split("#")[0].split("//")[0].split("--")[0]
-                            if "Base.{}".format(QUIVER_ITEM) in line_content and "item" in line_content:
-                                found_output = True
-                                break
-                        if not found_output:
-                            defects.append("{} recipe {} does not output Base.{}.".format(
-                                RECIPE_FILE.name, RECIPE_NAME, QUIVER_ITEM))
-                        break
-    else:
-        defects.append("{} recipe {} has no outputs block.".format(
-            RECIPE_FILE.name, RECIPE_NAME))
-
-    # heavythread is a drainable. Destroying one to spend two units is the exact defect
-    # recipe-consumption-audit.py exists to catch; vanilla's own satchel recipe omits the flag.
-    # Check only within the inputs block of this recipe.
-    inputs_match = re.search(r"inputs\s*\{", recipe_block)
-    if inputs_match:
-        depth = 0
-        brace_pos = recipe_block.find("{", inputs_match.start())
-        if brace_pos != -1:
-            for i in range(brace_pos, len(recipe_block)):
-                if recipe_block[i] == "{":
-                    depth += 1
-                elif recipe_block[i] == "}":
-                    depth -= 1
-                    if depth == 0:
-                        inputs_block = recipe_block[brace_pos:i+1]
-                        for line in inputs_block.splitlines():
-                            if "heavythread" in line and "mode:destroy" in line:
-                                defects.append(
-                                    "{} recipe {} destroys a whole heavythread drainable to spend a few units of it. "
-                                    "Drop mode:destroy, as vanilla SewHideSatchel does."
-                                    .format(RECIPE_FILE.name, RECIPE_NAME))
-                        break
-
-    # Check all recipes in the file for the same pattern violations so future recipes
-    # are automatically validated. Find all craftRecipe blocks and validate each independently.
+    # Every craftRecipe block in this file is checked, not just RECIPE_NAME -- a recipe
+    # added here later must be checked as strictly as this one, or loudly unrecognised,
+    # never silently skipped because it wasn't the recipe this file shipped with.
     for recipe_match in re.finditer(r"craftRecipe\s+(\w+)\s*\{", text):
         recipe_name = recipe_match.group(1)
         block = extract_recipe_block(text, recipe_name)
         if block is None:
+            defects.append(
+                "{} recipe {} has braces that never balance.".format(
+                    RECIPE_FILE.name, recipe_name))
             continue
 
-        # All recipes must have SkillRequired = Tailoring:2
         m = re.search(r"\bSkillRequired\s*=\s*([^,\n]+)", block)
         if not m:
             defects.append("{} recipe {} has no SkillRequired.".format(
@@ -621,6 +587,52 @@ def check_recipe(defects):
         elif m.group(1).strip() != "Tailoring:2":
             defects.append("{} recipe {} sets SkillRequired = {}, expected Tailoring:2.".format(
                 RECIPE_FILE.name, recipe_name, m.group(1).strip()))
+
+        # Output: must land on a known quiver, i.e. a key in RadArchery.Quivers. Only actual
+        # 'item N Base.X' lines count -- read() does not strip comments, so a name that
+        # merely appears in a comment must not satisfy this.
+        outputs_block = extract_brace_block(block, r"outputs\s*\{")
+        if outputs_block is None:
+            defects.append("{} recipe {} has no outputs block.".format(
+                RECIPE_FILE.name, recipe_name))
+        else:
+            output_item = None
+            for line in outputs_block.splitlines():
+                code = line.split("#")[0].split("//")[0].split("--")[0]
+                m2 = re.search(r"\bitem\s+\d+\s+\[?Base\.(\w+)", code)
+                if m2:
+                    output_item = m2.group(1)
+                    break
+
+            if output_item is None:
+                defects.append(
+                    "{} recipe {} declares an outputs block with no recognisable "
+                    "'item N Base.X' line.".format(RECIPE_FILE.name, recipe_name))
+            elif quiver_keys and output_item not in quiver_keys:
+                defects.append(
+                    "{} recipe {} outputs Base.{}, which is not a key in "
+                    "RadArchery.Quivers -- this file makes quivers; either the output or "
+                    "the recipe is in the wrong place.".format(
+                        RECIPE_FILE.name, recipe_name, output_item))
+
+            # RECIPE_NAME specifically must output QUIVER_ITEM exactly -- the generic
+            # "is it A quiver" check above is not enough for the one recipe this task
+            # actually specifies.
+            if recipe_name == RECIPE_NAME and output_item != QUIVER_ITEM:
+                defects.append("{} recipe {} does not output Base.{}.".format(
+                    RECIPE_FILE.name, RECIPE_NAME, QUIVER_ITEM))
+
+        # heavythread is a drainable. Destroying one to spend two units is the exact defect
+        # recipe-consumption-audit.py exists to catch; vanilla's own satchel recipe omits the
+        # flag. Checked in EVERY recipe in this file, not just the first one it shipped with.
+        inputs_block = extract_brace_block(block, r"inputs\s*\{")
+        if inputs_block:
+            for line in inputs_block.splitlines():
+                if "heavythread" in line and "mode:destroy" in line:
+                    defects.append(
+                        "{} recipe {} destroys a whole heavythread drainable to spend a "
+                        "few units of it. Drop mode:destroy, as vanilla SewHideSatchel does."
+                        .format(RECIPE_FILE.name, recipe_name))
 
 
 def main():

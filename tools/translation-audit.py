@@ -37,6 +37,17 @@ consequences this tool is built around:
     never exists, tryFillMapFromFile's `file.exists()` returns false, and the whole
     language is skipped without a word in console.txt.
 
+  * AN ItemName KEY IN THE WRONG SHAPE IS SILENT, AND LOOKS CORRECT IN ENGLISH. The
+    itemName map is keyed by the item's FULL TYPE and nothing else --
+    Translator.getItemNameFromFullType(fullType) demands a "." and then does a bare
+    map.get(fullType) (verified in the shipped jar). On a miss it falls back to
+    ScriptManager.getItem(fullType).getDisplayName() -- the item script's own DisplayName
+    field -- and caches THAT under the full type. So a key written `ItemName_Base.Foo` or
+    bare `Foo` is never read, English still renders perfectly because DisplayName is
+    English, and every other language quietly shows English item names forever. This mod
+    shipped both wrong shapes, one after the other, before the key format was checked
+    against the vanilla file (`Base.3030Box`) and the bytecode.
+
 Two more are loud rather than silent, but they take down translation loading for the
 entire game rather than just this mod, so they are worth catching before upload:
 
@@ -66,6 +77,29 @@ TRANSLATE_DIR = ROOT / "42" / "media" / "lua" / "shared" / "Translate"
 
 REFERENCE_LANG = "EN"
 MOD_ID = "RadArchery"
+
+# The one category whose keys the engine looks up by item full type rather than by a name
+# the mod chooses for itself. Every other category is free-form.
+ITEM_NAME_CATEGORY = "ItemName"
+
+# item blocks, not the `item 1 Base.Foo,` input rows inside a craftRecipe -- hence the
+# end-of-line anchor.
+SCRIPT_ITEM = re.compile(r"^[ 	]*item[ 	]+([A-Za-z0-9_]+)[ 	]*$", re.M)
+
+SCRIPTS_DIR = ROOT / "42" / "media" / "scripts"
+
+# Items that ship without a translated name ON PURPOSE, with the reason. Everything else
+# in the roster must have one, or it renders its English DisplayName in every language.
+UNTRANSLATED_ITEMS = {
+    "Base.NockedArrowCarved": "off-hand display prop, never in a container or a tooltip",
+    "Base.NockedArrowHunting": "off-hand display prop, never in a container or a tooltip",
+    "Base.RadArcheryTracerRegistrarCarved": "AmmoType registrar, never held",
+    "Base.RadArcheryTracerRegistrarFineCarved": "AmmoType registrar, never held",
+    "Base.RadArcheryTracerRegistrarStoneTipped": "AmmoType registrar, never held",
+    "Base.RadArcheryTracerRegistrarBoneTipped": "AmmoType registrar, never held",
+    "Base.RadArcheryTracerRegistrarTipped": "AmmoType registrar, never held",
+    "Base.RadArcheryTracerRegistrarHunting": "AmmoType registrar, never held",
+}
 
 # Used only to validate folder names. The audit degrades to a note if absent.
 VANILLA_TRANSLATE = Path(
@@ -129,6 +163,20 @@ def read_json_object(path):
     return data, defects
 
 
+def shipped_item_ids(scripts_dir):
+    """Full types of every item the mod declares, or None when the scripts are absent."""
+    if not scripts_dir.is_dir():
+        return None
+    ids = set()
+    for path in sorted(scripts_dir.rglob("*.txt")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        module = re.search(r"^[ 	]*module[ 	]+([A-Za-z0-9_]+)", text, re.M)
+        prefix = module.group(1) if module else "Base"
+        for match in SCRIPT_ITEM.finditer(text):
+            ids.add("{}.{}".format(prefix, match.group(1)))
+    return ids
+
+
 def known_vanilla_languages(vanilla_dir):
     """Folder names the base game ships, or None when the game is not installed here."""
     if not vanilla_dir.is_dir():
@@ -136,7 +184,8 @@ def known_vanilla_languages(vanilla_dir):
     return {p.name for p in vanilla_dir.iterdir() if p.is_dir()}
 
 
-def audit(translate_dir, vanilla_dir=VANILLA_TRANSLATE):
+def audit(translate_dir, vanilla_dir=VANILLA_TRANSLATE, scripts_dir=SCRIPTS_DIR,
+          exempt=UNTRANSLATED_ITEMS):
     defects = []
     notes = []
 
@@ -153,6 +202,48 @@ def audit(translate_dir, vanilla_dir=VANILLA_TRANSLATE):
     if not reference:
         return defects or ["{} reference folder has no readable files".format(
             REFERENCE_LANG)], []
+
+    # ItemName is keyed by the item's full type. A key in any other shape is never read,
+    # and English hides it completely because the engine falls back to the script's own
+    # DisplayName. Only EN needs checking: a key EN does not have is already a hard
+    # failure below, so every other language's ItemName keys are a subset of these.
+    item_ids = shipped_item_ids(scripts_dir)
+    if item_ids is None:
+        notes.append(
+            "no scripts at {} -- ItemName keys not checked against the item roster".format(
+                scripts_dir))
+    elif ITEM_NAME_CATEGORY not in reference:
+        notes.append("no {}/{}.json -- item names not checked".format(
+            REFERENCE_LANG, ITEM_NAME_CATEGORY))
+    else:
+        named = {k for k in reference[ITEM_NAME_CATEGORY] if not k.startswith("HEADER_")}
+        for key in sorted(named - item_ids):
+            hint = ""
+            bare = key.rsplit(".", 1)[-1].replace("ItemName_", "")
+            for candidate in sorted(item_ids):
+                if candidate.rsplit(".", 1)[-1] == bare:
+                    hint = " Did you mean {!r}?".format(candidate)
+                    break
+            defects.append(
+                "{}/{}.json: key {!r} is not the full type of any item this mod ships. "
+                "Translator.getItemNameFromFullType does a bare map.get(fullType) and, on "
+                "a miss, falls back to the item script's own English DisplayName -- so "
+                "this key is never read and every non-English player sees the English "
+                "name, with nothing in console.txt. Keys look like 'Base.CarvedArrow', "
+                "exactly as in the game's own ItemName.json.{}".format(
+                    REFERENCE_LANG, ITEM_NAME_CATEGORY, key, hint))
+        for item in sorted(item_ids - named - set(exempt)):
+            defects.append(
+                "{}/{}.json: no key for {!r}. Every item a player can see needs one, or "
+                "it renders its English DisplayName in all four languages. If it is a "
+                "prop or a registrar nobody ever holds, add it to UNTRANSLATED_ITEMS in "
+                "this script with the reason.".format(
+                    REFERENCE_LANG, ITEM_NAME_CATEGORY, item))
+        for stale in sorted(set(exempt) - item_ids):
+            defects.append(
+                "UNTRANSLATED_ITEMS lists {!r}, which this mod no longer ships. Remove "
+                "the entry -- a stale exemption silently covers for the next item that "
+                "happens to reuse the id.".format(stale))
 
     vanilla_languages = known_vanilla_languages(vanilla_dir)
     if vanilla_languages is None:
@@ -264,19 +355,50 @@ def negative_tests():
         it = root / "IT"
         en.mkdir()
         it.mkdir()
-        _write(en / "ItemName.json", {
+
+        # A miniature item roster, laid out and read exactly as the shipped scripts are.
+        scripts = sandbox / "scripts"
+        scripts.mkdir()
+        (scripts / "items.txt").write_text("\n".join([
+            "module Base",
+            "{",
+            "\titem CarvedArrow",
+            "    {",
+            "        DisplayName = Carved Arrow,",
+            "    }",
+            "\titem Placeheld",
+            "    {",
+            "        DisplayName = Placeheld,",
+            "    }",
+            "\titem NockedProp",
+            "    {",
+            "        DisplayName = Nocked Arrow,",
+            "    }",
+            "    /* an input row, which must NOT read as an item block */",
+            "    craftRecipe Carve",
+            "    {",
+            "        item 1 Base.CarvedArrow,",
+            "    }",
+            "}",
+            "",
+        ]), encoding="utf-8")
+        exempt = {"Base.NockedProp": "off-hand display prop, never seen in a tooltip"}
+
+        en_good = {
             "HEADER_ItemName_EN_RadArchery": "RadArchery",
-            "ItemName_Base.CarvedArrow": "Carved Arrow",
+            "Base.CarvedArrow": "Carved Arrow",
             # Stands in for the nock strings: EN carries a placeholder here on purpose,
             # so the good fixture keeps it and the audit must not flag it.
-            "ItemName_Base.Placeheld": "Nock %1",
-        })
+            "Base.Placeheld": "Nock %1",
+        }
         good = {
             "HEADER_ItemName_IT_RadArchery": "RadArchery",
-            "ItemName_Base.CarvedArrow": "Freccia Intagliata",
-            "ItemName_Base.Placeheld": "Incocca %1",
+            "Base.CarvedArrow": "Freccia Intagliata",
+            "Base.Placeheld": "Incocca %1",
         }
+        source = en / "ItemName.json"
         target = it / "ItemName.json"
+        _write(source, en_good)
         _write(target, good)
 
         # The fixture cannot see a real game install, so pin the language list.
@@ -284,51 +406,79 @@ def negative_tests():
         for name in ("EN", "IT", "PTBR"):
             (vanilla / name).mkdir(parents=True)
 
-        baseline, _ = audit(root, vanilla)
+        def run(exempt_override=None):
+            return audit(root, vanilla, scripts,
+                         exempt if exempt_override is None else exempt_override)[0]
+
+        baseline = run()
         if baseline:
             print("  *** the known-good fixture already fails: {}".format(baseline))
             return False
-        print("  {:<46} {}".format("known-good tree passes", "ok"))
+        print("  {:<46} {}".format("known-good fixture passes", "ok"))
 
         def rename_lang_dir():
             it.rename(root / "PT-BR")
+
+        def rekey(mapping, old, new):
+            return {new if k == old else k: v for k, v in mapping.items()}
+
+        def both(old, new):
+            """Rewrite one ItemName key in EN and IT alike -- a shape mistake, not a typo."""
+            _write(source, rekey(en_good, old, new))
+            _write(target, rekey(good, old, new))
 
         cases = [
             ("UTF-8 BOM on the file",
              lambda: _write(target, good, bom=True)),
             ("saved as Cp1252 instead of UTF-8",
-             lambda: _write(target, {**good, "ItemName_Base.CarvedArrow": "Frecc\u00eca"},
+             lambda: _write(target, {**good, "Base.CarvedArrow": "Freccìa"},
                             encoding="cp1252")),
             ("malformed JSON",
              lambda: target.write_bytes(b'{"a": ')),
             ("top level is a list",
              lambda: target.write_bytes(b'["nope"]')),
             ("non-string value",
-             lambda: _write(target, {**good, "ItemName_Base.CarvedArrow": 7})),
+             lambda: _write(target, {**good, "Base.CarvedArrow": 7})),
             ("missing HEADER marker key",
              lambda: _write(target, {k: v for k, v in good.items()
                                      if not k.startswith("HEADER_")})),
             ("HEADER marker names the wrong language",
              lambda: _write(target, {"HEADER_ItemName_EN_RadArchery": "RadArchery",
-                                     "ItemName_Base.CarvedArrow": "Freccia"})),
+                                     "Base.CarvedArrow": "Freccia"})),
             ("typo'd key not present in EN",
-             lambda: _write(target, {**good, "ItemName_Base.CarvedArow": "Freccia"})),
+             lambda: _write(target, {**good, "Base.CarvedArow": "Freccia"})),
             ("category filename EN does not have",
              lambda: _write(it / "Tooltips.json", good)),
             ("%<digit> placeholder EN does not have",
-             lambda: _write(target, {**good, "ItemName_Base.CarvedArrow": "50%1"})),
+             lambda: _write(target, {**good, "Base.CarvedArrow": "50%1"})),
             ("placeholder EN has dropped from the translation",
-             lambda: _write(target, {**good, "ItemName_Base.Placeheld": "Incocca"})),
+             lambda: _write(target, {**good, "Base.Placeheld": "Incocca"})),
             ("language folder name the game has no entry for", rename_lang_dir),
+            # The shape mistakes. Both of these shipped, one after the other, and both
+            # render correctly in English because the engine falls back to DisplayName.
+            ("ItemName key with no module prefix",
+             lambda: both("Base.CarvedArrow", "CarvedArrow")),
+            ("ItemName key carrying the category name",
+             lambda: both("Base.CarvedArrow", "ItemName_Base.CarvedArrow")),
+            ("ItemName key for an item that does not exist",
+             lambda: both("Base.CarvedArrow", "Base.CarvedArrowe")),
+            ("shipped item with no ItemName key at all",
+             lambda: (_write(source, {k: v for k, v in en_good.items()
+                                      if k != "Base.CarvedArrow"}),
+                      _write(target, {k: v for k, v in good.items()
+                                      if k != "Base.CarvedArrow"}))),
+            ("exemption for an item no longer shipped",
+             lambda: {**exempt, "Base.Removed": "deleted two releases ago"}),
         ]
         for label, break_it in cases:
             shutil.rmtree(it, ignore_errors=True)
             for stale in (root / "PT-BR",):
                 shutil.rmtree(stale, ignore_errors=True)
             it.mkdir(exist_ok=True)
+            _write(source, en_good)
             _write(target, good)
-            break_it()
-            found, _ = audit(root, vanilla)
+            override = break_it()
+            found = run(override if isinstance(override, dict) else None)
             print("  {:<46} {}".format(
                 label, "detected" if found else "*** MISSED ***"))
             all_ok = all_ok and bool(found)

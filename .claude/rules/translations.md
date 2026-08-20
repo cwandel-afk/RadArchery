@@ -34,6 +34,25 @@ The loader is `Translator.tryFillMapFromFile`, verified against the shipped jar
   in the map where nothing reads it while the correct key falls back to English — the string
   just stays English in-game with no error anywhere. Same for a category filename EN does not
   have (`Tooltips.json`): the engine only asks for the names it knows.
+- **`ItemName` keys are the item's FULL TYPE and nothing else — `Base.CarvedArrow`.** This is the
+  one category the mod does not get to name its own keys in.
+  `Translator.getItemNameFromFullType(fullType)` demands a `.`, then does a bare
+  `itemName.get(fullType)` (verified in the shipped jar). **On a miss it falls back to
+  `ScriptManager.getItem(fullType).getDisplayName()`** — the item script's own `DisplayName`
+  field — and caches *that* under the full type. So a key in the wrong shape is never read,
+  **English renders perfectly because `DisplayName` is English**, and every other language shows
+  English item names forever with nothing in `console.txt`. Ground the shape in the game's own
+  `Translate/EN/ItemName.json` (`"Base.3030Box": "Box of .30-30 Rounds"`), not in this file's
+  history: **this mod shipped two wrong shapes in a row** — `ItemName_Base.CarvedArrow` from the
+  first translation commit through 1.3, then bare `CarvedArrow`, before the format was checked
+  against vanilla and the bytecode and corrected in 1.4. Item names had never once been
+  translated. The other four categories *are* free-form and match vanilla's conventions already
+  (`IGUI_`, `Sandbox_`, `Tooltip_`, bare recipe names).
+- **Every item a player can see needs an `ItemName` key**, or it renders its English
+  `DisplayName` in all four languages — the same silence, arrived at by omission. The audit
+  fails on a missing one; genuinely invisible items (the off-hand display props, the tracer
+  registrars) are listed in `UNTRANSLATED_ITEMS` in the audit **with the reason**, and a stale
+  entry there is itself a failure.
 - **UTF-8, no BOM, or translation loading dies for the whole game.**
   `Files.readString(Path)` is the single-arg overload — fixed to UTF-8, `CodingErrorAction
   .REPORT` — so a file an editor saved as ANSI/Cp1252 throws `MalformedInputException` the
@@ -68,4 +87,12 @@ names the right language, no key EN lacks, and the same `%<digit>` placeholders 
 key it translates. Untranslated and absent keys are reported as notes,
 not failures — they fall back to English by design. Every defect it catches is either silent
 in-game or takes down translation loading for the whole game at startup. It carries its own
-negative tests.
+negative tests — seventeen as of 1.4, each confirmed to fire.
+
+It also reads the item roster out of `42/media/scripts` and holds `ItemName` to it: every key
+must be the full type of an item the mod ships, and every item must have a key unless it is
+exempted with a reason. **EN alone is checked there, and that is sufficient** — a key EN does
+not have is already a hard failure, so every other language's `ItemName` keys are a subset.
+That check is the one that would have caught the two wrong key shapes; the rest of the audit
+passed cleanly on both, because both were wrong in EN too and the audit's only reference *was*
+EN. It degrades to a note when the scripts are absent, as the vanilla-language check does.

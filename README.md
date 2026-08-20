@@ -11,7 +11,7 @@ bone, 55% scrap-metal tipped, 90% carbon hunting — and every one of them is a 
 **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3775407541
 **Discord:** https://discord.gg/EgNPzTQzH7
 
-Version 1.3. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it
+Version 1.4. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it
 from the Workshop folder root, and `tools/sync-workshop.ps1` copies and verifies it there. Keep
 it in sync with the Contents section below when items change; it went stale for a whole release
 back when it existed only in the Workshop folder.
@@ -24,18 +24,30 @@ back when it existed only in the Workshop folder.
 - **Arrows:** five crafted, one looted. Arrow crafting is an upgrade chain:
   - **Carved Arrow** — the shaft, and the only recipe with no skill requirement. Carve it from
     a plank (4 arrows), a large branch (4), a tree branch (3) or scrap wood (1).
-  - **Fine Carved Arrow** — a carved arrow fletched with a feather or a credit card. Flies
-    straighter and comes back far more often. Carving 1.
+  - **Fine Carved Arrow** — a carved arrow fletched with a chicken or turkey feather, a
+    credit card or any ID card — nine materials. Flies straighter and comes back far more
+    often. Carving 1.
   - **Stone-Tipped** / **Bone-Tipped** / **Tipped Carved** — a fine carved arrow with a sharp
-    flint flake, a sharp bone fragment or scrap metal lashed on with twine or dental floss.
-    Stone and bone hit hardest; the metal head survives the shot most often. Carving 1.
+    flint flake, a sharp bone fragment, or scrap metal or an empty can, lashed on with twine,
+    dental floss, sinew thread or thread. Stone and bone hit hardest; the metal head survives
+    the shot most often. Carving 1.
   - **Carbon Hunting Arrow** — loot only, and still the best arrow in the mod.
 
-  One roll of twine or dental floss hafts five arrowheads.
+  Cordage is priced by how much it actually holds, so no one of them is the obvious answer:
+  twine and dental floss haft five arrowheads per roll, sinew thread ten, and a spool of thread
+  ten. See `.claude/rules/arrow-crafting.md` for the `N:` ratio grammar that does it — it can
+  only ever price an entry *down*, which is a silent trap.
+
+  Arrows carry the item tag `radarchery:arrow`. Nothing in this mod reads it; it exists so a
+  quiver or storage mod can match on a tag rather than hardcode six item IDs. See
+  `.claude/rules/item-tags.md` — the tag they used to carry was `base:ammo`, copied off
+  vanilla's loose bullets, which made every arrow an input to the Gather Gunpowder recipe.
 
 Bows have their own animation set covering idle, walk, run, sprint, crouch and low-crouch
-movement, directional strafing aimed and unaimed, the aim hold, the release, the nock, and
-limping on an injured leg — 24 clips.
+movement, eight-way strafing aimed and unaimed, raising and lowering the bow, the aim hold, the
+release, the nock, and limping on an injured leg — 30 clips. The four diagonal strafe clips
+carry `_DiagL`/`_DiagR` suffixes that are the **opposite** of vanilla's; see the warning in
+`42/media/AnimSets/player/strafe/strafeRifle_bow.xml`, which shipped visibly mirrored once.
 
 Every bow can be slung across your back from the hotbar, the same as a rifle or a shotgun, and
 it stays visible there whether or not you are wearing a backpack.
@@ -48,7 +60,11 @@ the arrow that was actually on the string.
 - **Multiplayer is supported.** Nocking, un-nocking, arrow choice, Archery XP, arrow recovery,
   muscle strain, the fire sound and the bow animations *other players see* all work on a
   dedicated server as of 1.3.
-- Translations: English, Italian, Brazilian Portuguese and Simplified Chinese.
+- Translations: English, Italian, Brazilian Portuguese and Simplified Chinese. **`ItemName`
+  keys are the item's full type** — `Base.CarvedArrow`, exactly as in the game's own file. Any
+  other shape is never read and falls back to the script's English `DisplayName`, which is why
+  item names went untranslated from the first release through 1.3 with nothing looking wrong in
+  English. `tools/translation-audit.py` now holds the keys to the item roster.
 - Plays alongside Lethal Stealth, Fancy Handwork, Brutal Hands and
   `[b42]Female Idle Stance Fix` without losing the bow poses. As of 1.3 every bow node sits at
   `m_ConditionPriority` 500, a band above every other mod's, so selection never reaches the
@@ -83,7 +99,10 @@ the arrow that was actually on the string.
   compound tier are equally common everywhere; the heavy tier is half as common as the normal
   one.
 
-## Upgrading a server to 1.3
+## Upgrading a server from 1.2 or earlier
+
+Still relevant in 1.4 for any server that has not been cleaned out since — Steam never deletes,
+so the stale files sit there until someone removes them by hand.
 
 Fourteen `femaleIdle_*_bow.xml` animation nodes were **deleted** in 1.3. Steam does not remove
 deleted files when it updates a subscription, so a server that already had RadArchery keeps its

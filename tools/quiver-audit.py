@@ -37,6 +37,9 @@ CLOTHING_DIR = MEDIA / "clothing" / "clothingItems"
 MODELS_DIR = MEDIA / "models_x"
 TEXTURES_DIR = MEDIA / "textures"
 
+PROPS_SCRIPT = MEDIA / "scripts" / "quivers" / "RadArcheryQuiverArrows.txt"
+REGISTRY_FILE = MEDIA / "lua" / "shared" / "RadArcheryRegistry.lua"
+
 QUIVER_ITEM = "LeatherQuiver"
 SATCHEL_LOCATION = "base:satchel"
 
@@ -244,6 +247,80 @@ def clothing_asset_check(defects, clothing_name, owner):
                 "ART NOT YET PRESENT: {} referenced by {}".format(art, xml_path.name))
 
 
+def tier_props():
+    """Prop item names in RadArchery.QuiverArrowTiers, in file order."""
+    registry = read(REGISTRY_FILE) or ""
+    block = re.search(r"RadArchery\.QuiverArrowTiers\s*=\s*\{(.*?)\n\}",
+                      registry, re.S)
+    if not block:
+        return []
+    return re.findall(r'prop\s*=\s*"([^"]+)"', block.group(1))
+
+
+def check_props(defects):
+    props = tier_props()
+    if not props:
+        defects.append(
+            "could not read RadArchery.QuiverArrowTiers out of {} -- every prop check "
+            "below depends on it.".format(REGISTRY_FILE.name))
+        return
+
+    text = read(PROPS_SCRIPT)
+    if text is None:
+        defects.append("MISSING {}".format(PROPS_SCRIPT))
+        return
+
+    declared = set(re.findall(r"^\s*item\s+(RadArcheryQuiverArrows_\w+)",
+                              text, re.M))
+
+    # Both directions. A tier naming a nonexistent item renders nothing at that count; an
+    # item no tier names is dead weight that will drift.
+    for prop in props:
+        if prop not in declared:
+            defects.append(
+                "RadArchery.QuiverArrowTiers names '{}' but no such item is declared in "
+                "{}. That bucket renders an EMPTY quiver.".format(prop, PROPS_SCRIPT.name))
+    for item in sorted(declared - set(props)):
+        defects.append(
+            "{} declares '{}' but no tier references it -- dead item.".format(
+                PROPS_SCRIPT.name, item))
+
+    location_id = BODY_LOCATION_ID
+    for prop in props:
+        block = re.search(
+            r"item\s+" + re.escape(prop) + r"\s*\{(.*?)\n\s*\}", text, re.S)
+        if not block:
+            continue
+        body = block.group(1)
+
+        m = re.search(r"\bBodyLocation\s*=\s*([^,\n]+)", body)
+        if not m or m.group(1).strip() != location_id:
+            defects.append(
+                "{} must set BodyLocation = {}.".format(prop, location_id))
+
+        m = re.search(r"\bClothingItem\s*=\s*([^,\n]+)", body)
+        if not m:
+            defects.append(
+                "{} has no ClothingItem. getVisual() returns null without one and "
+                "SyncClothingPacket.java:202-205 dereferences it unchecked -- this CRASHES "
+                "every remote client that sees the wearer.".format(prop))
+        else:
+            clothing_asset_check(defects, m.group(1).strip(), prop)
+
+        # The props are engine-managed and must never reach a recipe or a loot table.
+        if re.search(r"\bTags\s*=", body):
+            defects.append(
+                "{} carries Tags. The display props must never be offered to any recipe; "
+                "in particular they must NOT carry {}.".format(prop, ARROW_TAG))
+
+    loot = read(MEDIA / "lua" / "server" / "item" / "RadArcheryLoot.lua") or ""
+    for prop in props:
+        if prop in loot:
+            defects.append(
+                "{} appears in RadArcheryLoot.lua. The display props are engine-managed "
+                "and must never spawn as loot.".format(prop))
+
+
 def check_quiver_item(defects):
     text = read(QUIVER_SCRIPT)
     if text is None:
@@ -291,6 +368,7 @@ def main():
     check_accept_function(defects)
     check_quiver_item(defects)
     check_registry_covers_items(defects)
+    check_props(defects)
 
     for warning in warnings:
         print(warning)

@@ -366,6 +366,25 @@ def check_display_handler(defects):
             "{} does not remove its listener before adding it. A reload would leave the "
             "old closure registered alongside the new one.".format(DISPLAY_FILE.name))
 
+    # setWornItem's arity-2 form delegates to the arity-3 form with forceDropTooHeavy = true
+    # (IsoGameCharacter.java:3770-3771), which at :3791 REMOVEs the outgoing prop and
+    # AddWorldInventoryItems it onto the square whenever the player is over capacity --
+    # hasRoomFor's floatingPointCorrection(capacityWeight) + weightVal <= effectiveCapacity
+    # (ItemContainer.java:267) already fails before the Weight = 0.0 prop is even added.
+    # Being overweight is routine, not an edge case, so a two-argument call here litters the
+    # ground with a stray "Quiver Arrows" item on every bucket crossing. The failure is
+    # cosmetic-but-silent -- nothing in console.txt -- so it needs this guard, not a human
+    # remembering. Every setWornItem( call in this file must carry a third argument.
+    for call in re.finditer(r"setWornItem\s*\(([^)]*)\)", text):
+        args = [a for a in call.group(1).split(",") if a.strip() != ""]
+        if len(args) < 3:
+            defects.append(
+                "{} calls setWornItem with only {} argument(s): 'setWornItem({})'. The "
+                "two-argument form defaults forceDropTooHeavy to true "
+                "(IsoGameCharacter.java:3770-3771) and will drop the outgoing prop on the "
+                "ground the moment the player is overweight. Pass false explicitly."
+                .format(DISPLAY_FILE.name, len(args), call.group(1).strip()))
+
     # hasTag() takes an ItemTag OBJECT, never a String -- same trap and same fix as the
     # accept function's check_accept_function above. Require the object, and refuse the
     # literal tag id outright so a typo or a "simplification" back to a string cannot pass.

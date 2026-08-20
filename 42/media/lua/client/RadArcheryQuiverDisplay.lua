@@ -77,8 +77,23 @@ local function sync(player)
     local current = currentItem and currentItem:getType() or nil
     if current == want then return end
 
+    -- The THIRD ARGUMENT (forceDropTooHeavy) is NOT a redundant default -- it must be false.
+    -- The arity-2 setWornItem delegates to the arity-3 form with forceDropTooHeavy = true
+    -- (IsoGameCharacter.java:3770-3771), which at :3791 fires
+    --   forceDropTooHeavy && itemCur != null && this instanceof IsoPlayer
+    --       && !this.getInventory().hasRoomFor(this, itemCur)
+    -- and on a true reading REMOVES the outgoing prop from the slot and
+    -- AddWorldInventoryItems it onto the square under the player. These props are Weight =
+    -- 0.0, which sounds safe, but hasRoomFor ends in floatingPointCorrection(capacityWeight)
+    -- + weightVal <= effectiveCapacity (ItemContainer.java:267) -- for an overweight player
+    -- capacityWeight already exceeds effectiveCapacity, so adding zero still fails. Being
+    -- overweight is routine, not an edge case, so an unguarded call would litter the ground
+    -- with a stray icon-less "Quiver Arrows" item on every bucket crossing and every clear.
+    -- forceDropTooHeavy exists to rehome items the PLAYER owns; these props are never in the
+    -- player's inventory at all, so there is nothing legitimate for it to rehome -- decline
+    -- the drop outright rather than clean up after it.
     if want == nil then
-        player:setWornItem(location, nil)
+        player:setWornItem(location, nil, false)
         if DEBUG then print("[RadArchery] quiver bundle cleared") end
         return
     end
@@ -88,7 +103,8 @@ local function sync(player)
     -- create would make a script typo look like a working empty quiver.
     local prop = instanceItem(want)
     if prop then
-        player:setWornItem(location, prop)
+        -- See the forceDropTooHeavy comment above -- same reasoning, same false.
+        player:setWornItem(location, prop, false)
         if DEBUG then print("[RadArchery] quiver bundle -> " .. want) end
     end
 end

@@ -90,6 +90,47 @@ def read_lua_source(path):
     )
 
 
+def call_arguments(text, open_paren_index):
+    """Top-level, comma-split arguments of the call whose '(' sits at open_paren_index in
+    text -- (list_of_args, index_just_past_close_paren), or (None, None) if the parentheses
+    never balance (e.g. a file truncated mid-edit).
+
+    PAREN-BALANCED ON PURPOSE, not a `[^)]*` regex capture. That capture stops at the FIRST
+    close-paren, so a nested call inside an argument -- setWornItem(a, f(b, c)) -- truncates
+    the capture and desyncs the comma count in BOTH directions: a real 3-argument call can
+    read as 2 (a false failure, merely annoying), and a real 2-argument call can read as 3
+    because the nested call's OWN comma gets counted -- a false PASS, the dangerous
+    direction, since the call this is used to guard leaves no trace in console.txt. A guard
+    with a false-pass hole is worse than no guard: it reads as protection that is not there.
+
+    A free-standing helper rather than inlined into one check: more checks are coming to
+    this file, and "top-level arguments of a Lua call" is generic enough to be wanted again.
+    """
+    assert text[open_paren_index] == "("
+    depth = 0
+    current = []
+    args = []
+    for i in range(open_paren_index, len(text)):
+        ch = text[i]
+        if ch == "(":
+            depth += 1
+            if depth > 1:
+                current.append(ch)
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                args.append("".join(current).strip())
+                # foo() must read as zero arguments, not one empty one.
+                return ([] if args == [""] else args), i + 1
+            current.append(ch)
+        elif ch == "," and depth == 1:
+            args.append("".join(current).strip())
+            current = []
+        else:
+            current.append(ch)
+    return None, None  # never closed -- unbalanced, e.g. a truncated file mid-edit
+
+
 def check_body_location(defects):
     text = read_lua_source(REGISTRIES_FILE)
     if text is None:
@@ -375,15 +416,25 @@ def check_display_handler(defects):
     # ground with a stray "Quiver Arrows" item on every bucket crossing. The failure is
     # cosmetic-but-silent -- nothing in console.txt -- so it needs this guard, not a human
     # remembering. Every setWornItem( call in this file must carry a third argument.
-    for call in re.finditer(r"setWornItem\s*\(([^)]*)\)", text):
-        args = [a for a in call.group(1).split(",") if a.strip() != ""]
-        if len(args) < 3:
+    #
+    # Extracted via call_arguments(), NOT a `[^)]*` regex capture -- that stops at the first
+    # ')', so a nested call in an argument (setWornItem(location, instanceItem(want), false))
+    # would desync the comma count and could pass a genuinely broken two-argument call. See
+    # call_arguments' own docstring for why that direction of the bug is the dangerous one.
+    for call in re.finditer(r"setWornItem\s*(\()", text):
+        args, _ = call_arguments(text, call.start(1))
+        if args is None:
+            defects.append(
+                "{} has a setWornItem( call whose parentheses never close (starting at "
+                "text offset {}). Cannot verify it carries a third argument."
+                .format(DISPLAY_FILE.name, call.start()))
+        elif len(args) < 3:
             defects.append(
                 "{} calls setWornItem with only {} argument(s): 'setWornItem({})'. The "
                 "two-argument form defaults forceDropTooHeavy to true "
                 "(IsoGameCharacter.java:3770-3771) and will drop the outgoing prop on the "
                 "ground the moment the player is overweight. Pass false explicitly."
-                .format(DISPLAY_FILE.name, len(args), call.group(1).strip()))
+                .format(DISPLAY_FILE.name, len(args), ", ".join(args)))
 
     # hasTag() takes an ItemTag OBJECT, never a String -- same trap and same fix as the
     # accept function's check_accept_function above. Require the object, and refuse the

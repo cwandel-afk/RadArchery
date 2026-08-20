@@ -39,6 +39,7 @@ TEXTURES_DIR = MEDIA / "textures"
 
 PROPS_SCRIPT = MEDIA / "scripts" / "quivers" / "RadArcheryQuiverArrows.txt"
 REGISTRY_FILE = MEDIA / "lua" / "shared" / "RadArcheryRegistry.lua"
+DISPLAY_FILE = MEDIA / "lua" / "client" / "RadArcheryQuiverDisplay.lua"
 
 QUIVER_ITEM = "LeatherQuiver"
 SATCHEL_LOCATION = "base:satchel"
@@ -321,6 +322,66 @@ def check_props(defects):
                 "and must never spawn as loot.".format(prop))
 
 
+def check_display_handler(defects):
+    text = read_lua_source(DISPLAY_FILE)
+    if text is None:
+        defects.append("MISSING {}".format(DISPLAY_FILE))
+        return
+
+    if BODY_LOCATION_ID in text:
+        defects.append(
+            "{} spells the body location id as a literal. Read "
+            "RadArchery.QuiverBodyLocation instead -- a setter and a registration that "
+            "disagree by one character desync forever with nothing in console.txt."
+            .format(DISPLAY_FILE.name))
+
+    if "RadArchery.quiverProp" not in text:
+        defects.append(
+            "{} does not call RadArchery.quiverProp. The bucket ladder is asserted offline "
+            "only while it stays in the registry.".format(DISPLAY_FILE.name))
+
+    # The arity-0 instance method. The static IsoPlayer.isLocalPlayer(x) is overloaded at
+    # the same arity and Kahlua has picked the wrong one twice in this mod's history.
+    if not re.search(r"player[\w]*[:.]isLocalPlayer\s*\(\s*\)", text):
+        defects.append(
+            "{} does not gate on the arity-0 player:isLocalPlayer(). OnPlayerUpdate never "
+            "fires for remote players (IsoPlayer.java:2238-2287), and the static overload "
+            "is a Kahlua dispatch hazard.".format(DISPLAY_FILE.name))
+
+    if re.search(r"==\s*getPlayer\s*\(\s*\)", text):
+        defects.append(
+            "{} compares against getPlayer(), which only ever returns player 0 and would "
+            "silently exclude split-screen player 2.".format(DISPLAY_FILE.name))
+
+    # Compare-then-set. setWornItem resets the model AND sends a packet.
+    if not re.search(r"getWornItem", text):
+        defects.append(
+            "{} never reads the current worn prop, so it cannot be comparing before it "
+            "writes. setWornItem calls resetModelNextFrame and sends SyncClothing; an "
+            "unconditional per-tick write does both every frame."
+            .format(DISPLAY_FILE.name))
+
+    if "Events.OnPlayerUpdate.Remove" not in text:
+        defects.append(
+            "{} does not remove its listener before adding it. A reload would leave the "
+            "old closure registered alongside the new one.".format(DISPLAY_FILE.name))
+
+    # hasTag() takes an ItemTag OBJECT, never a String -- same trap and same fix as the
+    # accept function's check_accept_function above. Require the object, and refuse the
+    # literal tag id outright so a typo or a "simplification" back to a string cannot pass.
+    if "RadArchery.ArrowTag" not in text:
+        defects.append(
+            "{} does not read RadArchery.ArrowTag. hasTag() takes the ItemTag OBJECT "
+            "(InventoryItem.java:3180,3184), not the tag's name -- there is no string "
+            "overload to fall back to.".format(DISPLAY_FILE.name))
+
+    if ARROW_TAG in text:
+        defects.append(
+            "{} spells the tag id '{}' as a literal string. hasTag() has no String "
+            "overload -- pass RadArchery.ArrowTag instead, the object registries.lua "
+            "already keeps for exactly this call.".format(DISPLAY_FILE.name, ARROW_TAG))
+
+
 def check_quiver_item(defects):
     text = read(QUIVER_SCRIPT)
     if text is None:
@@ -366,6 +427,7 @@ def main():
     defects = []
     check_body_location(defects)
     check_accept_function(defects)
+    check_display_handler(defects)
     check_quiver_item(defects)
     check_registry_covers_items(defects)
     check_props(defects)

@@ -1,0 +1,103 @@
+-- Shows the arrows in a worn quiver on the character.
+--
+-- The quiver item itself is never touched. A separate display prop is worn in
+-- radarchery:quiverarrows and swapped as the count crosses a bucket boundary, so the
+-- container -- which the player may have open -- is never replaced and its contents never
+-- move. Same engine-managed-prop pattern as the off-hand nocked arrow.
+--
+-- LOCAL PLAYER ONLY, and that is not a limitation to work around. OnPlayerUpdate is
+-- triggered inside the else-branch of `if (this.updateRemotePlayer())` in IsoPlayer.update;
+-- a remote player returns early at :2240 and never reaches the trigger
+-- (IsoPlayer.java:2238-2287), so THE EVENT DOES NOT FIRE FOR OTHER PLAYERS' CHARACTERS AT
+-- ALL. Remote characters get the prop from the network instead: setWornItem sends
+-- SyncClothing (IsoGameCharacter.java:3823-3824) and the server relays it
+-- (SyncClothingPacket.java:231). Dropping the isLocalPlayer guard would not help anyone --
+-- it would just be a less obvious no-op.
+--
+-- COMPARE BEFORE WRITING. setWornItem calls resetModelNextFrame (IsoGameCharacter.java:3814)
+-- and sends a packet, so an unconditional per-tick write would rebuild the character model
+-- and hit the network every frame.
+
+require "RadArcheryRegistry"
+
+local DEBUG = RadArchery.Debug
+
+-- How many arrows are in this container. Counted by TAG, item by item, rather than taking
+-- container:getItems():size() wholesale -- that would look equivalent, since the accept
+-- function already restricts this container to arrows, but it is not: ItemContainer.AddItem
+-- (:466) and AddItemBlind (:515) do NOT consult isItemAllowed, which is where the accept
+-- function actually runs (called from hasRoomFor, :210-213). A debug spawner, admin tool or
+-- scripted transfer can place a non-arrow into a quiver regardless of the accept function, and
+-- counting by tag means such an item cannot inflate the displayed arrow count. Same seam the
+-- accept function uses (RadArchery.ArrowTag, lua/shared/RadArcheryQuiver.lua), so an arrow
+-- added later is counted with no change here.
+--
+-- THE TAG IS AN OBJECT, NOT A STRING. InventoryItem.hasTag has exactly two overloads --
+-- hasTag(ItemTag...) and hasTag(ItemTag) (InventoryItem.java:3180,3184) -- neither takes a
+-- String. RadArchery.ArrowTag, set in registries.lua to the object ItemTag.register(...)
+-- returns, is the only handle to it.
+local function arrowCount(container)
+    local n = 0
+    local items = container:getItems()
+    for i = 0, items:size() - 1 do
+        local item = items:get(i)
+        if item and item:hasTag(RadArchery.ArrowTag) then n = n + 1 end
+    end
+    return n
+end
+
+-- The quiver the character is wearing, or nil. Identified by its registry entry rather than
+-- by a hardcoded id, so later quiver types are picked up for free.
+local function wornQuiver(player)
+    local item = player:getWornItem(ItemBodyLocation.SATCHEL)
+    if item == nil then return nil end
+    if RadArchery.Quivers[item:getType()] == nil then return nil end
+    return item
+end
+
+local function sync(player)
+    -- The ARITY-0 INSTANCE method, never the static IsoPlayer.isLocalPlayer(x) -- that one
+    -- is overloaded at the same arity on (IsoGameCharacter) and (Object), and Kahlua's
+    -- dispatch across it has already cost this mod two releases. Comparing against
+    -- getPlayer() would be wrong for a different reason: it only ever returns player 0.
+    if not (player.isLocalPlayer and player:isLocalPlayer()) then return end
+
+    local location = RadArchery.QuiverBodyLocation
+
+    local want = nil
+    local quiver = wornQuiver(player)
+    if quiver then
+        local container = quiver:getItemContainer()
+        if container then
+            want = RadArchery.quiverProp(arrowCount(container))
+        end
+    end
+
+    local currentItem = player:getWornItem(location)
+    local current = currentItem and currentItem:getType() or nil
+    if current == want then return end
+
+    if want == nil then
+        player:setWornItem(location, nil)
+        if DEBUG then print("[RadArchery] quiver bundle cleared") end
+        return
+    end
+
+    -- instanceItem() can return nil if the item failed to parse. Leave the slot as it is
+    -- rather than clearing it: a stale bundle is a cosmetic error, and clearing on a failed
+    -- create would make a script typo look like a working empty quiver.
+    local prop = instanceItem(want)
+    if prop then
+        player:setWornItem(location, prop)
+        if DEBUG then print("[RadArchery] quiver bundle -> " .. want) end
+    end
+end
+
+local function onPlayerUpdate(player)
+    sync(player)
+end
+
+-- Removed before adding so a /reloadlua does not leave the old closure registered alongside
+-- the new one, swapping the prop twice per tick.
+Events.OnPlayerUpdate.Remove(onPlayerUpdate)
+Events.OnPlayerUpdate.Add(onPlayerUpdate)

@@ -637,6 +637,32 @@ def check_recipe(defects):
                         .format(RECIPE_FILE.name, recipe_name))
 
 
+EN_DIR = MEDIA / "lua" / "shared" / "Translate" / "EN"
+
+
+def check_translations(defects):
+    item_names = read(EN_DIR / "ItemName.json") or ""
+    recipes = read(EN_DIR / "Recipes.json") or ""
+    tooltips = read(EN_DIR / "Tooltip.json") or ""
+
+    if '"Base.{}"'.format(QUIVER_ITEM) not in item_names:
+        defects.append("EN/ItemName.json has no Base.{} entry.".format(QUIVER_ITEM))
+
+    for prop in tier_props():
+        if '"Base.{}"'.format(prop) not in item_names:
+            defects.append(
+                "EN/ItemName.json has no Base.{} entry. The props should never surface, "
+                "but an unnamed one would show a raw item id if they ever did."
+                .format(prop))
+
+    if '"{}"'.format(RECIPE_NAME) not in recipes:
+        defects.append("EN/Recipes.json has no {} entry.".format(RECIPE_NAME))
+
+    if '"Tooltip_{}"'.format(QUIVER_ITEM) not in tooltips:
+        defects.append("EN/Tooltip.json has no Tooltip_{} entry, which the item script "
+                       "references.".format(QUIVER_ITEM))
+
+
 def check_loot(defects):
     text = read_lua_source(LOOT_FILE)
     if text is None:
@@ -665,6 +691,7 @@ def main():
     check_props(defects)
     check_recipe(defects)
     check_loot(defects)
+    check_translations(defects)
 
     for warning in warnings:
         print(warning)

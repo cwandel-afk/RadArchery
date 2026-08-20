@@ -24,5 +24,11 @@
     "Base.StoneTippedArrow": "Stone-Tipped Arrow",
     "Base.BoneTippedArrow": "Bone-Tipped Arrow",
     "Base.TippedCarvedArrow": "Tipped Carved Arrow",
-    "Base.CarbonHuntingArrow": "Carbon Hunting Arrow"
+    "Base.CarbonHuntingArrow": "Carbon Hunting Arrow",
+    "Base.LeatherQuiver": "Leather Quiver",
+    "Base.RadArcheryQuiverArrows_01": "Quiver Arrows",
+    "Base.RadArcheryQuiverArrows_02": "Quiver Arrows",
+    "Base.RadArcheryQuiverArrows_03": "Quiver Arrows",
+    "Base.RadArcheryQuiverArrows_04": "Quiver Arrows",
+    "Base.RadArcheryQuiverArrows_05": "Quiver Arrows"
 }

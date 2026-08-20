@@ -92,6 +92,33 @@ def read_lua_source(path):
     )
 
 
+def read_script_source(path):
+    """Read an item script (.txt) with its C-style /* ... */ block comments stripped, or
+    None if missing.
+
+    Every check in this file that searches item-script source must go through this, never
+    through read() directly -- the .txt analogue of read_lua_source() above, closing the same
+    hole for a different comment syntax. Item scripts do not use Lua's `--`; they use C-style
+    block comments, and this mod's own item scripts open with a long `/* ... */` docstring
+    that is prone to naming the very field a check is looking for, in prose. That is not
+    hypothetical: LeatherQuiver.txt's own top-of-file comment says "the fifteen-arrow limit is
+    enforced entirely by AcceptItemFunction.RadArchery_Quiver", and check_quiver_item's
+    accept-function check searched raw, uncommented text -- so deleting the real
+    `AcceptItemFunction = AcceptItemFunction.RadArchery_Quiver` field still left that exact
+    substring sitting in the docstring above it, and the audit reported OK with the wiring
+    gone. Found by task 10's negative test N8, the same failure class read_lua_source()
+    exists to close for Lua.
+
+    Regex, not a state machine: this codebase's item scripts have no string literal
+    containing `/*`, so a DOTALL non-greedy match is sufficient and matches how the rest of
+    this file already parses script grammar (call_arguments, extract_brace_block).
+    """
+    text = read(path)
+    if text is None:
+        return None
+    return re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+
+
 def call_arguments(text, open_paren_index):
     """Top-level, comma-split arguments of the call whose '(' sits at open_paren_index in
     text -- (list_of_args, index_just_past_close_paren), or (None, None) if the parentheses
@@ -455,7 +482,7 @@ def check_display_handler(defects):
 
 
 def check_quiver_item(defects):
-    text = read(QUIVER_SCRIPT)
+    text = read_script_source(QUIVER_SCRIPT)
     if text is None:
         defects.append("MISSING {}".format(QUIVER_SCRIPT))
         return

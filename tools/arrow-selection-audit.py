@@ -233,7 +233,10 @@ def audit(mod):
                 "jams EMPTY (checkJam runs after the shot's decrement), and then 'R' returns at "
                 "BeginAutomaticReload's `if gun:isJammed()` while 'x' lands on RadArchery.unnock, "
                 "which refuses an empty bow. Both keys dead-end and the jam is unclearable except "
-                "through the radial. Hand a jammed bow back to vanilla's ISRackFirearm" % rel)
+                "through the radial. Hand a jammed bow back to vanilla's ISRackFirearm. The "
+                "branch is DORMANT (JamGunChance = 0 on all 19 bows) and so reads as dead code, "
+                "which is exactly why this check exists -- see item 3 of that file's header "
+                "comment, and `git log` it before concluding it was removed on purpose" % rel)
 
     # --- the unequip door ------------------------------------------------------
     # A bow taken out of the hand must not keep an arrow on the string. Every failure below is

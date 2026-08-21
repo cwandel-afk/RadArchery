@@ -14,7 +14,9 @@
 -- with a hunting arrow nocked handed back a CARVED arrow -- silently, in every deployment,
 -- single-player included. Reported and fixed 2026-08-20.
 --
--- This file shuts the door twice, on purpose, because the door has more than one handle:
+-- This file does THREE things, on purpose, because the door has more than one handle.
+-- If you are here to delete something, read item 3 first -- it is the one that looks
+-- optional and is not.
 --
 --   1. THE ROUTING. For a bow the rack button queues RadArcheryUnnockAction instead of
 --      ISRackFirearm, so 'x' becomes byte-identical to the radial's un-nock slice -- the arrow
@@ -29,6 +31,16 @@
 --      radial's CRack slice (ISFirearmRadialMenu.lua:216-220). Those doors are NOT re-routed --
 --      the context-menu one can fire on a bow that is not even in hand -- so the correction is
 --      the backstop under all of them at once.
+--
+--   3. THE JAM ESCAPE, AND IT IS DORMANT BY DESIGN. The routing in (1) has to step aside for a
+--      jammed bow and hand it to vanilla, or a jam cannot be cleared at all. Today that branch
+--      NEVER RUNS -- all 19 bows ship JamGunChance = 0 and cannot jam -- so it reads like dead
+--      code and it is not. It is a guard against a one-character change in a DIFFERENT file
+--      (any bow script) silently making this mod unplayable. THE COMMENT DEFENDING IT LIVES
+--      INSIDE THE BRANCH, so deleting the branch deletes its own defence: that is why it is
+--      also written here, and why tools/arrow-selection-audit.py fails when the branch is gone.
+--      If this list ever has only two items again, something was removed that should not have
+--      been -- go and read git log for this file before assuming otherwise.
 --
 -- WHY lua/shared AND NOT lua/client. rackBullet -> removeBullet runs under `if not isClient()`
 -- (ISRackFirearm.lua:154-166), i.e. on the SERVER in multiplayer, and a dedicated server loads
@@ -141,13 +153,17 @@ local function installRackHook()
         end
 
         -- A JAMMED BOW GOES BACK TO VANILLA, AND WITHOUT THIS IT IS UNRECOVERABLE.
+        -- This is item 3 of the three in the file header. DO NOT DELETE IT.
         --
         -- DORMANT ON PURPOSE, AND NOT DEAD CODE. All 19 bows ship JamGunChance = 0, so
-        -- isJammed() is false today and this branch never runs. It stays because the day
-        -- somebody raises that field -- as happened on 2026-08-21 -- the trap below arms
-        -- itself instantly and silently, and the symptom it produces is indistinguishable
-        -- from the bug that was being hunted at the time. arrow-selection-audit.py fails if
-        -- this branch is removed, precisely because it reads as deletable.
+        -- isJammed() is false today and this branch never runs. Every reason to delete it is
+        -- therefore true and irrelevant: it is unreachable, it is untested in play, and it
+        -- guards a state the mod does not currently produce. It stays because the day somebody
+        -- raises that field in a bow script -- as happened on 2026-08-21 -- the trap below arms
+        -- itself instantly and silently, and the symptom it produces is indistinguishable from
+        -- the bug that was being hunted at the time. tools/arrow-selection-audit.py fails if
+        -- this branch is removed, precisely because it reads as deletable; if that audit is
+        -- telling you about a jammed-bow branch, THIS is the code it wants back.
         --
         -- checkJam runs AFTER the shot's ammo decrement (ISReloadWeaponAction.lua:509-520), so a
         -- bow always jams EMPTY. Both of the player's keys then dead-end:

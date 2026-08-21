@@ -63,6 +63,24 @@ module Base
         AimingPerkMinAngleModifier = 0.05,
         AimingPerkRangeModifier = 1,
 
+        /* BOWS DO NOT JAM, AND 0 IS THE WHOLE LEVER. HandWeapon.checkJam returns at
+           `if (chance == 0.0F)` (:2428-2431) BEFORE it rolls, and chance is jamGunChance
+           times the sandbox FirearmJamMultiplier -- so no server setting can resurrect it.
+           Both Lua callers skip the call outright as well (ISReloadWeaponAction.lua:518,
+           ISRackFirearm.lua:65), and nothing else in vanilla or this mod ever calls
+           setJammed(true).
+
+           Raised to 1 on 2026-08-21 to test whether jamming was behind a "cannot reload
+           every 15-25 shots" report, and returned to 0 the same day: that report came from a
+           build which provably shipped 0, so jamming cannot have caused it, and a jam every
+           ~40-65 shots would only have added noise shaped like the bug being hunted.
+
+           IF YOU EVER RAISE THIS, READ RadArcheryRack.lua's JAM BRANCH FIRST. A bow jams
+           EMPTY -- checkJam runs after the shot's ammo decrement -- and an empty jammed bow
+           dead-ends both keys ('R' returns at BeginAutomaticReload's isJammed guard, 'x'
+           reaches RadArchery.unnock, which refuses an empty bow). That branch is what hands
+           it back to vanilla's rack. Without it, jamming is unrecoverable and presents
+           exactly like the bug above. */
         JamGunChance     = 0,
         ConditionLowerChanceOneIn = 15,
         ConditionMax     = 3,

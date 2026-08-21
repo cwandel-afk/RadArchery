@@ -169,6 +169,7 @@ def audit(mod):
     rack_add = []
     rack_remove = set()
     rack_routes = set()
+    rack_code = {}
     for path in lua_root.rglob("*.lua"):
         code = _code(_read(path))
         rel = path.relative_to(mod).as_posix()
@@ -178,6 +179,7 @@ def audit(mod):
             rack_overrides.append((rel, m.group(2)))
         if "Events.OnPressRackButton.Add(" in code:
             rack_add.append(rel)
+            rack_code[rel] = code
             if "RadArcheryUnnockAction" in code:
                 rack_routes.add(rel)
         if "Events.OnPressRackButton.Remove(" in code:
@@ -225,6 +227,58 @@ def audit(mod):
             problems.append(
                 "%s intercepts Events.OnPressRackButton but never names RadArcheryUnnockAction "
                 "-- the interception has to route the bow somewhere or 'x' does nothing" % rel)
+        if "isJammed" not in rack_code.get(rel, ""):
+            problems.append(
+                "%s intercepts Events.OnPressRackButton without a jammed-bow branch -- a bow "
+                "jams EMPTY (checkJam runs after the shot's decrement), and then 'R' returns at "
+                "BeginAutomaticReload's `if gun:isJammed()` while 'x' lands on RadArchery.unnock, "
+                "which refuses an empty bow. Both keys dead-end and the jam is unclearable except "
+                "through the radial. Hand a jammed bow back to vanilla's ISRackFirearm" % rel)
+
+    # --- the unequip door ------------------------------------------------------
+    # A bow taken out of the hand must not keep an arrow on the string. Every failure below is
+    # silent, and three of them are silent only on a dedicated server.
+    unequip = []
+    for path in lua_root.rglob("*.lua"):
+        code = _code(_read(path))
+        if "Events.OnEquipPrimary.Add(" in code and "setCurrentAmmoCount" in code:
+            unequip.append((path.relative_to(mod).as_posix(), code))
+    if not unequip:
+        problems.append(
+            "nothing un-nocks a bow when it leaves the primary hand -- the bow keeps "
+            "getCurrentAmmoCount() == 1 across an unequip, and re-equipping it races "
+            "RadArcheryNockedArrow.lua for the off-hand slot, which is how vanilla rifle "
+            "animations get selected for a bow (reported 2026-08-21)")
+    for rel, code in unequip:
+        if not rel.startswith("42/media/lua/shared/"):
+            problems.append(
+                "the un-nock-on-unequip handler is at %s -- it MUST be under lua/shared/, "
+                "because the ammo count belongs to the authoritative host and in multiplayer "
+                "that is the SERVER, which loads lua/client checksum-only "
+                "(GameServer.java:1453) and never executes it" % rel)
+        if "isClient()" not in code:
+            problems.append(
+                "%s un-nocks on unequip without an isClient() guard -- OnEquipPrimary also "
+                "fires on an MP client for REMOTE players (EquipPacket.processClient), so an "
+                "unguarded handler hands somebody else's character an arrow out of our copy "
+                "of the world, and desyncs our own bow from the server's" % rel)
+        if "RadArchery.stowArrow" not in code:
+            problems.append(
+                "%s un-nocks on unequip but does not route the arrow through "
+                "RadArchery.stowArrow -- that function owns WHERE a returned arrow goes (the "
+                "worn quiver, then the inventory) for all the other doors, and a fourth door "
+                "with its own answer is exactly the drift this mod keeps losing releases to"
+                % rel)
+        if "syncHandWeaponFields" not in code:
+            problems.append(
+                "%s empties the bow without calling syncHandWeaponFields -- the server's copy "
+                "goes to 0 and the owning client's stays at 1, so the client keeps drawing the "
+                "off-hand arrow and still thinks the bow is loaded" % rel)
+        if not re.search(r"setCurrentAmmoCount\s*\(\s*0\s*\)", code):
+            problems.append(
+                "%s never sets the bow's ammo count to exactly 0 -- returning the arrow while "
+                "leaving the count non-zero is the reported bug with an extra arrow spent on it"
+                % rel)
 
     # --- translation keys ------------------------------------------------------
     select = _read(mod / "42/media/lua/client/RadArcheryArrowSelect.lua") or ""
@@ -248,6 +302,7 @@ def audit(mod):
 RACK_FIXTURE = """local vanilla = ISReloadWeaponAction.OnPressRackButton
 Events.OnPressRackButton.Remove(vanilla)
 RadArchery._rackHook = function(player, gun, shift)
+    if gun:isJammed() then return vanilla(player, gun, shift) end
     ISTimedActionQueue.add(RadArcheryUnnockAction:new(player, gun))
 end
 Events.OnPressRackButton.Add(RadArchery._rackHook)
@@ -255,6 +310,18 @@ Events.OnPressRackButton.Add(RadArchery._rackHook)
 function ISRackFirearm:removeBullet()
     local arrow = RadArchery.loadedArrow(self.gun)
 end
+"""
+
+
+UNEQUIP_FIXTURE = """local lastBow = {}
+Events.OnEquipPrimary.Add(function(character, item)
+    local previous = lastBow[character]
+    lastBow[character] = item
+    if isClient() then return end
+    RadArchery.stowArrow(character, "Base.CarvedArrow")
+    previous:setCurrentAmmoCount(0)
+    syncHandWeaponFields(character, previous)
+end)
 """
 
 
@@ -292,6 +359,7 @@ def _fixture():
         encoding="utf-8")
     (en / "IG_UI.json").write_text('{"IGUI_RadArchery_Nock": "Nock %1"}', encoding="utf-8")
     (shared / "RadArcheryRack.lua").write_text(RACK_FIXTURE, encoding="utf-8")
+    (shared / "RadArcheryUnequip.lua").write_text(UNEQUIP_FIXTURE, encoding="utf-8")
     return root
 
 
@@ -325,6 +393,20 @@ def _move_rack_to_client(root):
     rack = root / RACK
     _write(root, "42/media/lua/client/RadArcheryRack.lua", rack.read_text(encoding="utf-8"))
     rack.unlink()
+
+
+UNEQUIP = "42/media/lua/shared/RadArcheryUnequip.lua"
+
+
+def _patch_unequip(root, old, new):
+    f = root / UNEQUIP
+    f.write_text(f.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+
+
+def _move_unequip_to_client(root):
+    f = root / UNEQUIP
+    _write(root, "42/media/lua/client/RadArcheryUnequip.lua", f.read_text(encoding="utf-8"))
+    f.unlink()
 
 
 CASES = [
@@ -367,6 +449,21 @@ CASES = [
     ("the interception reassigns OnPressRackButton instead of swapping the listener",
      lambda root: _patch_rack(root, "RadArchery._rackHook = function",
                               "ISReloadWeaponAction.OnPressRackButton = function")),
+    ("the rack hook drops its jammed-bow branch",
+     lambda root: _patch_rack(root, "if gun:isJammed() then return vanilla(player, gun, shift) end",
+                              "")),
+    ("nothing un-nocks a bow when it leaves the hand",
+     lambda root: (root / UNEQUIP).unlink()),
+    ("the unequip handler sits under lua/client", _move_unequip_to_client),
+    ("the unequip handler drops its isClient() guard",
+     lambda root: _patch_unequip(root, "if isClient() then return end", "")),
+    ("the unequip handler bypasses RadArchery.stowArrow",
+     lambda root: _patch_unequip(root, "RadArchery.stowArrow(character,",
+                                 "character:getInventory():AddItem(")),
+    ("the unequip handler never syncs the emptied bow",
+     lambda root: _patch_unequip(root, "syncHandWeaponFields(character, previous)", "")),
+    ("the unequip handler returns the arrow but leaves the count non-zero",
+     lambda root: _patch_unequip(root, "setCurrentAmmoCount(0)", "setCurrentAmmoCount(1)")),
     ("the rack correction is only described in a comment",
      lambda root: _patch_rack(root, "    local arrow = RadArchery.loadedArrow(self.gun)",
                               "    -- local arrow = RadArchery.loadedArrow(self.gun)")),

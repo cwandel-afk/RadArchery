@@ -3,12 +3,33 @@ module Base
     /* The Leather Quiver. An arrows-only container worn on base:satchel, the same slot
        vanilla's Bag_HideSatchel uses.
 
-       CAPACITY IS NOT THE ARROW LIMIT. `Capacity` is a WEIGHT budget -- an arrow weighs
-       0.025, so even this deliberately small value admits far more than fifteen. The
-       fifteen-arrow limit is enforced entirely by AcceptItemFunction.RadArchery_Quiver
-       (lua/shared/RadArcheryQuiver.lua), which reads the real number from
-       RadArchery.Quivers. Capacity is set low only so nothing ELSE would fit even if the
-       accept function were somehow bypassed.
+       CAPACITY IS THE ARROW LIMIT, AND IT IS THE ONLY ONE. `Capacity` is a WEIGHT budget,
+       not a slot count; an arrow weighs 0.025, so 1 admits FORTY arrows (and eighty for an
+       Organized character, whose bonus is max(capacity * 1.3, capacity + 1) = 2 --
+       ItemContainer.java:195-208). A Disorganized character gets no penalty at all here,
+       because that same method floors the result at 1.
+
+       1 IS THE SMALLEST NUMBER THAT MEANS ANYTHING. Item.capacity is an int parsed with
+       Integer.parseInt (Item.java:196, :2977) and getEffectiveCapacity returns int, so
+       there is no fractional value below this -- forty arrows is the floor of what a
+       weight-governed quiver can hold. A tighter limit would have to be a count rule
+       again, and the count rule was removed on 2026-08-21 for being unenforceable in
+       multiplayer: ISInventoryTransferAction:isValid returns true at :75 for any MP client
+       and never reaches its isItemAllowed call at :117, so dragging ignored the cap while
+       un-nocking obeyed it, and an overfilled quiver then refused every returned arrow.
+       See lua/server/RadArcheryQuiver.lua for the whole account before reinstating one.
+
+       AcceptItemFunction.RadArchery_Quiver still governs WHAT goes in -- the
+       radarchery:arrow tag, nothing else. It lives in lua/SERVER because vanilla's own
+       lua/server/Items/AcceptItemFunction.lua resets that global table and would wipe a
+       definition made from lua/shared.
+
+       THE `model` BLOCK BELOW IS THE GROUND ITEM ONLY. WorldStaticModel resolves through
+       it; the WORN model is an entirely separate path through ClothingItem ->
+       clothing/clothingItems/RadArchery_LeatherQuiver.xml. The two share nothing but the
+       mesh file, which is why the quiver once rendered perfectly on the ground while being
+       invisible on the character. Fixing one never fixes the other -- and a correct ground
+       model is not evidence about the worn one.
 
        The visible arrows are NOT part of this item. They are a separate worn prop in
        radarchery:quiverarrows, swapped by lua/client/RadArcheryQuiverDisplay.lua. Swapping
@@ -18,7 +39,7 @@ module Base
        every recipe in every mod the player has installed -- see .claude/rules/item-tags.md
        and the vanilla GatherGunpowder recipe that ate our arrows. */
 
-    item LeatherQuiver
+	item LeatherQuiver
     {
         DisplayCategory    = Container,
         Type               = Container,
@@ -36,8 +57,7 @@ module Base
         RunSpeedModifier   = 1.0,
         WorldStaticModel   = LeatherQuiver,
     }
-
-    model LeatherQuiver
+	model LeatherQuiver
     {
         mesh    = LeatherQuiver,
         texture = LeatherQuiver,
@@ -45,8 +65,8 @@ module Base
 
         attachment world
         {
-            offset = 0.0000 0.0000 0.0000,
-            rotate = 0.0000 0.0000 0.0000,
+            offset = 0.0509 0.0004 -0.0000,
+            rotate = 0.0000 0.0000 90.4054,
         }
     }
 }

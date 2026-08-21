@@ -30,12 +30,32 @@ MEDIA = ROOT / "42" / "media"
 
 REGISTRIES_FILE = MEDIA / "registries.lua"
 LOCATION_FILE = MEDIA / "lua" / "shared" / "RadArcheryQuiverLocation.lua"
-ACCEPT_FILE = MEDIA / "lua" / "shared" / "RadArcheryQuiver.lua"
+# lua/SERVER, deliberately. Vanilla lua/server/Items/AcceptItemFunction.lua opens with
+# `AcceptItemFunction = {}`, which replaces the global table; LoadDirBase runs "shared"
+# at boot and "server" at world load, vanilla ahead of mods in each pass, so a
+# definition made from lua/shared is wiped before the world exists. check_accept_file
+# below fails if this file moves back.
+ACCEPT_FILE = MEDIA / "lua" / "server" / "RadArcheryQuiver.lua"
+
+# lua/SHARED, deliberately, and for the mirror image of the reason ACCEPT_FILE is lua/server.
+# Both callers place the arrow inside `if not isClient()` -- the SP host and the MP SERVER --
+# and a dedicated server loads lua/client with onlyChecksum = true (GameServer.java:1453), so a
+# lua/client home would make un-nocking into the quiver a no-op on every server with nothing in
+# console.txt. check_stow() below fails if the file moves.
+STOW_FILE = MEDIA / "lua" / "shared" / "RadArcheryQuiverStow.lua"
+
+# The two -- and only two -- ways one arrow comes back out of one bow. Both must route through
+# RadArchery.stowArrow and neither may place the arrow itself; see check_stow().
+STOW_CALLERS = (
+    MEDIA / "lua" / "shared" / "TimedActions" / "RadArcheryUnnockAction.lua",
+    MEDIA / "lua" / "shared" / "RadArcheryRack.lua",
+)
 
 QUIVER_SCRIPT = MEDIA / "scripts" / "quivers" / "LeatherQuiver.txt"
 CLOTHING_DIR = MEDIA / "clothing" / "clothingItems"
 MODELS_DIR = MEDIA / "models_x"
 TEXTURES_DIR = MEDIA / "textures"
+GUID_TABLE = MEDIA / "fileGuidTable.xml"
 
 LOOT_FILE = MEDIA / "lua" / "server" / "item" / "RadArcheryLoot.lua"
 
@@ -55,6 +75,39 @@ BODY_LOCATION_ID = "radarchery:quiverarrows"
 # RadArcheryQuiver.lua must never hold this string at all. Task 5 may reuse this constant for
 # its own checks; do not repurpose it into a "must contain" assertion here.
 ARROW_TAG = "radarchery:arrow"
+
+# The bone every quiver mesh hangs off. Bip01_Pelvis is where the quiver sits as of
+# 2026-08-20 -- hip-carried rather than on the back, and the same bone vanilla's own
+# belt_left_upside attachment point hangs from (models_characters.txt: offset
+# 0.057 0.087 -0.022, rotate 144 3 109, bone Bip01_Pelvis).
+#
+# THE CLOTHING PATH CANNOT REPRODUCE THAT offset/rotate. ClothingItemXML has 18 elements and
+# none of them is a transform, so a clothing model lands at its bone's origin and every bit
+# of placement is baked into the mesh. Vanilla's numbers above are therefore a reference for
+# where the artist should put the mesh origin, NOT something that can be written down here.
+# The attachment system (AttachmentType -> ISHotbarAttachDefinition -> AttachedLocations)
+# is the subsystem that owns offset/rotate/scale; see the note in models-and-icons.md before
+# proposing a move to it, because it is a hotbar slot and not a worn slot.
+#
+# Both halves of the display -- the quiver body and whichever arrow bundle is showing -- must
+# name the SAME bone, or the arrows drift off the quiver as the character moves.
+# check_guid_table's sibling check below enforces that; do not relax it to "any valid bone".
+QUIVER_ATTACH_BONE = "Bip01_Pelvis"
+
+# The character skeleton, verbatim from SkeletonBone.java. A bone name that is not in this
+# enum does not raise: SkeletonBone.getBoneOrdinal falls back to `None` via tryParseEnum,
+# so a typo attaches the model to nothing at all, silently. The three non-bone sentinels at
+# the end of the enum (Translation_Data, BONE_COUNT, None) are deliberately excluded.
+SKELETON_BONES = {
+    "Dummy01", "Bip01", "Bip01_Pelvis", "Bip01_Spine", "Bip01_Spine1", "Bip01_Neck",
+    "Bip01_Head", "Bip01_L_Clavicle", "Bip01_L_UpperArm", "Bip01_L_Forearm", "Bip01_L_Hand",
+    "Bip01_L_Finger0", "Bip01_L_Finger1", "Bip01_R_Clavicle", "Bip01_R_UpperArm",
+    "Bip01_R_Forearm", "Bip01_R_Hand", "Bip01_R_Finger0", "Bip01_R_Finger1",
+    "Bip01_BackPack", "Bip01_L_Thigh", "Bip01_L_Calf", "Bip01_L_Foot", "Bip01_L_Toe0",
+    "Bip01_R_Thigh", "Bip01_R_Calf", "Bip01_R_Foot", "Bip01_R_Toe0", "Bip01_DressFront",
+    "Bip01_DressFront02", "Bip01_DressBack", "Bip01_DressBack02", "Bip01_Prop1",
+    "Bip01_Prop2",
+}
 
 
 def read(path):
@@ -101,8 +154,8 @@ def read_script_source(path):
     hole for a different comment syntax. Item scripts do not use Lua's `--`; they use C-style
     block comments, and this mod's own item scripts open with a long `/* ... */` docstring
     that is prone to naming the very field a check is looking for, in prose. That is not
-    hypothetical: LeatherQuiver.txt's own top-of-file comment says "the fifteen-arrow limit is
-    enforced entirely by AcceptItemFunction.RadArchery_Quiver", and check_quiver_item's
+    hypothetical: LeatherQuiver.txt's own top-of-file comment says "AcceptItemFunction
+    .RadArchery_Quiver still governs WHAT goes in", and check_quiver_item's
     accept-function check searched raw, uncommented text -- so deleting the real
     `AcceptItemFunction = AcceptItemFunction.RadArchery_Quiver` field still left that exact
     substring sitting in the docstring above it, and the audit reported OK with the wiring
@@ -225,14 +278,27 @@ def check_accept_function(defects):
         defects.append("MISSING {}".format(ACCEPT_FILE))
         return
 
-    # lua/server never executes on a dedicated-server client, and the accept function is
-    # called wherever the transfer runs -- which includes the client UI.
-    stray = MEDIA / "lua" / "server" / "RadArcheryQuiver.lua"
+    # THE DIRECTION OF THIS CHECK WAS BACKWARDS AND IT SHIPPED THE BUG. It used to insist
+    # the accept function live in lua/shared, reasoning that lua/server does not run on a
+    # dedicated-server client. That premise is simply false -- LoadDirBase("server") is
+    # called from GameLoadingState.java:150, which is the loading state for single player
+    # AND the multiplayer client, as well as from GameServer.java:1454. lua/CLIENT is the
+    # directory a dedicated server skips, not lua/server.
+    #
+    # Meanwhile lua/shared is the one place this definition CANNOT survive: vanilla
+    # media/lua/server/Items/AcceptItemFunction.lua opens with `AcceptItemFunction = {}`,
+    # replacing the table wholesale, and the "server" pass runs after the "shared" pass with
+    # vanilla files ordered ahead of mod files (LuaManager.java:1180-1182, :1232). The key
+    # was defined at boot and gone by the time a world existed, so every transfer logged
+    # `no such function "AcceptItemFunction.RadArchery_Quiver"` and the container fell back
+    # to accepting anything.
+    stray = MEDIA / "lua" / "shared" / "RadArcheryQuiver.lua"
     if stray.is_file():
         defects.append(
-            "the accept function is in lua/server. It must be in lua/shared: it runs on "
-            "whichever host performs the transfer, and lua/server never executes on a "
-            "dedicated-server client.")
+            "the accept function is in lua/shared. It must be in lua/server: vanilla's "
+            "lua/server/Items/AcceptItemFunction.lua assigns `AcceptItemFunction = {}`, "
+            "and the server pass runs after the shared pass with vanilla ahead of mods, so "
+            "a definition made from lua/shared is wiped before the world loads.")
 
     if "AcceptItemFunction.RadArchery_Quiver" not in text:
         defects.append(
@@ -258,24 +324,132 @@ def check_accept_function(defects):
             "overload -- pass RadArchery.ArrowTag instead, the object registries.lua "
             "already keeps for exactly this call.".format(ACCEPT_FILE.name, ARROW_TAG))
 
-    if "RadArchery.Quivers" not in text:
+    # THIS CHECK WAS INVERTED ON 2026-08-21, AND THE INVERSION IS THE POINT. It used to
+    # REQUIRE a count cap here, read from RadArchery.Quivers. That cap was removed because a
+    # Lua-side count rule cannot be enforced in multiplayer and its half-enforcement was
+    # itself a shipped bug:
+    #
+    #   ISInventoryTransferAction:isValid() opens its MP branch with `if isClient()` and
+    #   RETURNS TRUE at :75 -- ahead of the hasRoomFor call at :110 and the isItemAllowed
+    #   call at :117. A drag on an MP client therefore never runs this function, and a real
+    #   session put 20 arrows into a 15-arrow quiver.
+    #
+    #   RadArchery.stowArrow runs under `if not isClient()` and DOES run it. So the drag
+    #   ignored the cap while un-nocking obeyed it, and every arrow returned to an
+    #   overfilled quiver went to the main inventory instead -- the exact behaviour the
+    #   quiver exists to prevent.
+    #
+    # How many arrows fit is now the item script's `Capacity =` weight budget, applied by
+    # the engine on every path that applies any limit at all. Reinstating a count rule here
+    # would re-create a limit that one path obeys and another cannot see, so the audit
+    # refuses it rather than merely preferring the registry.
+    #
+    # Matched on the count expression itself and on magnitude comparisons against a bare
+    # number (`< 15`, `>= 15`). `==`/`~=` are excluded deliberately: they guard against nil
+    # (`item == nil`) and are not capacity tests. read_lua_source() has already stripped
+    # comments, so the prose above cannot trip this.
+    if re.search(r"getItems\(\)\s*:\s*size\(\)", text):
         defects.append(
-            "{} does not read its cap from RadArchery.Quivers. Capacity is written once, "
-            "per quiver, in the registry.".format(ACCEPT_FILE.name))
+            "{} counts the container's items. A count cap here is unenforceable in "
+            "multiplayer -- ISInventoryTransferAction:isValid returns true at :75 for an "
+            "MP client and never reaches its isItemAllowed call at :117, so a drag "
+            "bypasses this function entirely while stowArrow obeys it. Let the item "
+            "script's Capacity weight budget be the limit.".format(ACCEPT_FILE.name))
 
-    # A literal cap here would be a second copy of a number the registry already owns.
-    # Matches a magnitude comparison against a bare number: `< 15`, `>= 15`. Deliberately
-    # narrower than a general number match: `==`/`~=` guard against nil (`quiver == nil`)
-    # and are not capacity comparisons, and a bare digit inside a comment or a string like
-    # "radarchery:arrow" must not trip this -- read_lua_source() already strips comments,
-    # and no digit appears in the tag id, but the operator restriction is what keeps this
-    # from firing on unrelated equality checks anywhere else in the file.
-    literal_cap = re.search(r'[<>]=?\s*(\d+)', text)
+    literal_cap = re.search(r"[<>]=?\s*(\d+)", text)
     if literal_cap:
         defects.append(
-            "{} compares against the literal {}. Read the capacity from "
-            "RadArchery.Quivers instead -- a second copy of the limit is drift waiting "
-            "to happen.".format(ACCEPT_FILE.name, literal_cap.group(1)))
+            "{} compares against the literal {}. The quiver's limit is the item script's "
+            "`Capacity =` weight budget, not a number in Lua -- a Lua-side cap is invisible "
+            "to the MP drag path (ISInventoryTransferAction.lua:75) and so would be "
+            "enforced against un-nocking only.".format(ACCEPT_FILE.name, literal_cap.group(1)))
+
+
+def guid_table():
+    r"""{clothing item name: guid} declared in the mod's fileGuidTable.xml, or None if the
+    file is absent.
+
+    THE GATE EVERY MOD-ADDED CLOTHING ITEM MUST PASS, AND THE ONE NOTHING TELLS YOU ABOUT.
+    A `ClothingItem = Foo` field is NOT resolved by looking for Foo.xml. OutfitManager
+    .java:423-428 turns the name into the path "media/clothing/clothingItems/Foo.xml", asks
+    ZomboidFileSystem.getGuidFromFilePath for that path's GUID, and -- crucially --
+
+        if (guid != null) { ... scriptItem.setClothingItemAsset(...); }
+
+    simply SKIPS the assignment when the lookup misses. That map is built only from
+    fileGuidTable.xml files: the game's own, plus each mod's, read from
+    <mod>/media/fileGuidTable.xml and <mod>/<version>/media/fileGuidTable.xml
+    (ZomboidFileSystem.java:1063-1084). A mod that ships none contributes no entries, and
+    the FileNotFoundException raised for the missing file is caught and DISCARDED at :1071
+    with no log line.
+
+    Downstream, Item.clothingItemAsset stays null, InventoryItem.getVisual() returns null
+    (InventoryItem.java:2314-2317), and WornItems.getItemVisuals:162 skips any worn item
+    whose visual is null. The character wears the item, the inventory shows it equipped, the
+    tooltip is right -- and nothing renders, with an empty console.
+
+    This audit previously checked that each clothing XML existed and named a model and a
+    texture, all of which was true, while the item was unreachable. Existence is not
+    reachability.
+    """
+    text = read(GUID_TABLE)
+    if text is None:
+        return None
+    out = {}
+    for block in re.findall(r"<files>(.*?)</files>", text, re.S):
+        path = re.search(r"<path>([^<]+)</path>", block)
+        guid = re.search(r"<guid>([^<]+)</guid>", block)
+        if path and guid:
+            stem = path.group(1).strip().replace("\\", "/").rsplit("/", 1)[-1]
+            if stem.lower().endswith(".xml"):
+                stem = stem[:-4]
+            out[stem] = guid.group(1).strip()
+    return out
+
+
+def resolve_clothing_model(raw):
+    r"""The file a ClothingItem's m_MaleModel/m_FemaleModel actually loads, or None.
+
+    MIRRORS THE ENGINE, WHICH DOES NOT TREAT THIS PATH AS media-RELATIVE. This check used
+    to join the raw value onto 42/media/ and call it resolved. That is wrong, and it is why
+    `models_x\LeatherQuiver.fbx` -- which exists at 42/media/models_x/LeatherQuiver.fbx and
+    so passed -- rendered nothing on a worn quiver while the ground model was fine. The real
+    sequence is:
+
+      PopTemplateManager.processModelFileName  backslashes -> slashes, then lowercase.
+      FileTask_AbstractLoadModel.checkExtensionType:67-73  if the name contains "." or
+        "media/", use it as-is; if it does NOT contain "media/", PREPEND "media/models_x/".
+      :90-105  otherwise try "media/models_x/<name>" with .fbx, .glb and .x appended.
+
+    So the value is rooted at media/models_x ALREADY, and writing the directory out again
+    yields media/models_x/models_x/... -- which does not exist, loads nothing, and logs
+    nothing. Bare "LeatherQuiver" and "LeatherQuiver.fbx" both work; "models_x/..." never
+    does. Vanilla writes the full "media\models_X\..." form, which also works via the
+    contains("media/") branch, but no mod needs it.
+
+    The ground model is a completely separate path -- WorldStaticModel resolves through the
+    item script's own `model` block -- which is exactly why the ground item looked correct
+    while the worn item was invisible. Never infer one from the other.
+
+    Case is not consulted: the engine lowercases the name and then resolves it through
+    ZomboidFileSystem, which is case-insensitive. Extension case is normalized here for the
+    same reason.
+    """
+    name = raw.strip().replace("\\", "/").lower()
+    if not name:
+        return None
+    if "media/" in name:
+        # Absolute-from-root form. Only vanilla uses it; resolve against the mod tree.
+        candidate = ROOT / "42" / name[name.index("media/"):]
+        return candidate if candidate.is_file() else None
+    if "." in name:
+        candidate = MODELS_DIR / name
+        return candidate if candidate.is_file() else None
+    for ext in (".fbx", ".glb", ".x"):
+        candidate = MODELS_DIR / (name + ext)
+        if candidate.is_file():
+            return candidate
+    return None
 
 
 def clothing_asset_check(defects, clothing_name, owner):
@@ -299,23 +473,92 @@ def clothing_asset_check(defects, clothing_name, owner):
 
     xml = read(xml_path)
 
-    model = re.search(r"<m_MaleModel>([^<]+)</m_MaleModel>", xml or "")
-    if not model or not model.group(1).strip():
-        defects.append("{} has no m_MaleModel.".format(xml_path.name))
+    # Reachability, checked before anything about the XML's contents: an item the engine
+    # never loads cannot be fixed by correcting the model path inside it.
+    table = guid_table()
+    if table is None:
+        # check_guid_table() reports the missing table once. Repeating it per clothing item
+        # would bury the six other defects behind six copies of the same sentence.
+        pass
+    elif clothing_name not in table:
+        defects.append(
+            "{} is not listed in {}. OutfitManager.java:423-428 looks up "
+            "'media/clothing/clothingItems/{}.xml' in the file-GUID map and skips the "
+            "item entirely when it misses -- {} would wear nothing, silently."
+            .format(clothing_name, GUID_TABLE.name, clothing_name, owner))
     else:
-        art = MEDIA / model.group(1).strip().replace("\\", "/")
-        if not art.is_file():
-            warnings.append(
-                "ART NOT YET PRESENT: {} referenced by {}".format(art, xml_path.name))
+        declared = re.search(r"<m_GUID>([^<]+)</m_GUID>", xml or "")
+        if declared and declared.group(1).strip() != table[clothing_name]:
+            defects.append(
+                "{} declares m_GUID {} but {} maps its path to {}. The engine keys the "
+                "loaded asset by the TABLE's guid, so the two disagreeing is not fatal "
+                "today -- but outfit references and any future lookup by m_GUID resolve to "
+                "different things. Keep them identical."
+                .format(xml_path.name, declared.group(1).strip(), GUID_TABLE.name,
+                        table[clothing_name]))
+
+    for field in ("m_MaleModel", "m_FemaleModel"):
+        model = re.search(r"<{0}>([^<]*)</{0}>".format(field), xml or "")
+        if not model or not model.group(1).strip():
+            defects.append("{} has no {}.".format(xml_path.name, field))
+            continue
+        raw = model.group(1).strip()
+        if raw.replace("\\", "/").lower().startswith("models_x/"):
+            defects.append(
+                "{} {} is '{}'. Clothing model paths are ALREADY rooted at media/models_x "
+                "(FileTask_AbstractLoadModel.checkExtensionType:67-73), so naming the "
+                "directory again resolves to media/models_x/models_x/... -- nothing loads, "
+                "nothing is logged, and the item is invisible when worn while its "
+                "WorldStaticModel keeps rendering fine on the ground. Write '{}'."
+                .format(xml_path.name, field, raw, raw.replace("\\", "/").split("/", 1)[1]))
+            continue
+        # A DEFECT, NOT A WARNING. This was a warning while the meshes were still being
+        # authored; the art landed 2026-08-20 and the grace period is over. A clothing
+        # model that resolves to nothing produces no console line of any kind -- the
+        # character simply wears nothing -- so a warning that still exits 0 is precisely
+        # the silent-no-op-reporting-success failure this repo bans. If a future quiver is
+        # added ahead of its mesh, add the mesh as an empty placeholder rather than
+        # softening this back to a warning.
+        if resolve_clothing_model(raw) is None:
+            defects.append(
+                "{} {} names '{}', which resolves to no file under {}. The engine logs "
+                "nothing for this -- the item is simply invisible when worn."
+                .format(xml_path.name, field, raw, MODELS_DIR))
+
+    # These meshes are STATIC props, not meshes skinned to the character skeleton. With an
+    # empty m_AttachBone the engine takes the skinned path -- PopTemplateManager
+    # .addClothingItem:88-93 calls newAdditionalModelInstance, which binds to the character's
+    # animPlayer -- and an unrigged mesh has nothing to bind to, so it renders nowhere. A
+    # non-empty bone routes to newStaticInstance instead, which is the rigid-prop path.
+    # Vanilla's own bags CAN leave this blank because their meshes live under
+    # models_X/Skinned/ and are rigged; ours are not.
+    bone = re.search(r"<m_AttachBone>([^<]*)</m_AttachBone>", xml or "")
+    if not bone or not bone.group(1).strip():
+        defects.append(
+            "{} has an empty m_AttachBone. This mod's clothing meshes are unrigged static "
+            "props, so an empty bone sends them down the skinned path "
+            "(PopTemplateManager.addClothingItem:88-93) and they render nowhere. Name a "
+            "skeleton bone -- this mod uses {}.".format(
+                xml_path.name, QUIVER_ATTACH_BONE))
+    elif bone.group(1).strip() not in SKELETON_BONES:
+        defects.append(
+            "{} attaches to '{}', which is not a bone in the character skeleton "
+            "(SkeletonBone.java). An unknown bone attaches the model to nothing."
+            .format(xml_path.name, bone.group(1).strip()))
 
     tex = re.search(r"<textureChoices>([^<]+)</textureChoices>", xml or "")
     if not tex or not tex.group(1).strip():
         defects.append("{} has no textureChoices.".format(xml_path.name))
     else:
+        # Rooted at media/textures with .png appended -- Model.java:92 builds exactly
+        # "media/textures/" + name + ".png". Same promotion from warning to defect as the
+        # mesh check above, for the same reason: a missing texture is silent.
         art = TEXTURES_DIR / (tex.group(1).strip().replace("\\", "/") + ".png")
         if not art.is_file():
-            warnings.append(
-                "ART NOT YET PRESENT: {} referenced by {}".format(art, xml_path.name))
+            defects.append(
+                "{} names textureChoices '{}', but {} does not exist. Model.java:92 "
+                "resolves this as media/textures/<name>.png.".format(
+                    xml_path.name, tex.group(1).strip(), art))
 
 
 def tier_props():
@@ -708,10 +951,215 @@ def check_loot(defects):
             "nothing, with no error.".format(LOOT_FILE.name))
 
 
+def check_guid_table(defects):
+    """The file-GUID table itself: complete, unambiguous and free of dead rows.
+
+    clothing_asset_check() proves each item this feature needs is listed. This proves the
+    table as a whole is sane, which the per-item check cannot see:
+
+      * a clothing XML in the tree that NOBODY listed is unreachable the moment some item
+        script names it -- cheaper to fail now than to rediscover the invisible-item
+        symptom once per new quiver;
+      * two paths sharing one guid collapse in FileGuidTable.guidToPath (FileGuidTable
+        .java:32, a plain map put), so one of the two items silently loads the OTHER's mesh
+        -- a wrong model, not a missing one, which is much harder to read as a wiring bug;
+      * a row pointing at a file that no longer exists resolves to a GUID whose path load
+        then throws inside OutfitManager.getClothingItem's try block, which logs "Failed to
+        load ClothingItem" and returns null.
+    """
+    table = guid_table()
+    if table is None:
+        defects.append(
+            "{} does not exist. Without it NO clothing item this mod ships is reachable -- "
+            "OutfitManager.java:423-428 resolves `ClothingItem =` through the file-GUID "
+            "map and silently skips the item when the path is absent, and "
+            "ZomboidFileSystem.java:1071 discards the FileNotFoundException for a missing "
+            "table. Every worn item renders nothing, with an empty console."
+            .format(GUID_TABLE))
+        return
+
+    on_disk = {p.stem for p in CLOTHING_DIR.glob("*.xml")}
+
+    for name in sorted(on_disk - set(table)):
+        defects.append(
+            "{}.xml exists but is not listed in {}. An unlisted clothing item is "
+            "unreachable -- any item script naming it wears nothing, silently."
+            .format(name, GUID_TABLE.name))
+
+    for name in sorted(set(table) - on_disk):
+        defects.append(
+            "{} lists '{}.xml', which does not exist in {}. Drop the row."
+            .format(GUID_TABLE.name, name, CLOTHING_DIR))
+
+    seen = {}
+    for name, guid in sorted(table.items()):
+        if guid in seen:
+            defects.append(
+                "{} gives '{}' and '{}' the same guid {}. FileGuidTable.java:32 keeps only "
+                "the last path per guid, so one of them silently loads the other's model."
+                .format(GUID_TABLE.name, seen[guid], name, guid))
+        seen[guid] = name
+
+
+def check_attach_bones_agree(defects):
+    """Every clothing item this mod ships must name the SAME attach bone.
+
+    The quiver body and the five arrow bundles are separate worn items drawn independently;
+    they only look like one object because they hang off one bone and their mesh origins
+    agree. Move the quiver and leave a bundle behind -- or update four bundles out of five --
+    and the arrows detach from the quiver at exactly the arrow counts you did not re-test.
+    That is a partial, count-dependent breakage that reads as an art bug rather than a
+    config one, which is why it is worth a check rather than a convention.
+    """
+    bones = {}
+    for xml_path in sorted(CLOTHING_DIR.glob("*.xml")):
+        m = re.search(r"<m_AttachBone>([^<]*)</m_AttachBone>", read(xml_path) or "")
+        if m and m.group(1).strip():
+            bones.setdefault(m.group(1).strip(), []).append(xml_path.name)
+
+    if len(bones) > 1:
+        detail = "; ".join("%s: %s" % (b, ", ".join(f)) for b, f in sorted(bones.items()))
+        defects.append(
+            "the clothing items disagree on m_AttachBone ({}). The quiver body and every "
+            "arrow bundle must hang off one bone or the arrows detach from the quiver at "
+            "some arrow counts and not others.".format(detail))
+    elif bones and QUIVER_ATTACH_BONE not in bones:
+        defects.append(
+            "the clothing items all attach to '{}', but QUIVER_ATTACH_BONE in this audit "
+            "says '{}'. One of the two is stale -- decide which, and update it here with "
+            "the reason.".format(next(iter(bones)), QUIVER_ATTACH_BONE))
+
+
+def check_stow(defects):
+    """An arrow leaving a bow must go into the worn quiver, through ONE shared decision.
+
+    Every defect here is invisible in play. A quiver that is never stowed into looks exactly
+    like a quiver the player forgot to fill; the arrow does come back either way, just to the
+    wrong container, so there is no error, no missing item and nothing in console.txt. The
+    only way to notice by playing is to count arrows across a reload cycle.
+
+    Note the file this does NOT check: RadArcheryArrowSelect.lua takes arrows OUT via
+    transferBullets, which searches the whole inventory including bag contents, so the quiver
+    needs no special handling on the way in. This is the return trip only.
+    """
+    source = read_lua_source(STOW_FILE)
+    if source is None:
+        defects.append(
+            "MISSING {} -- the shared un-nock destination. Without it both callers fall back "
+            "to whatever they do inline, which is how they drifted apart before."
+            .format(STOW_FILE))
+        return
+
+    for name in ("RadArchery.wornQuiver", "RadArchery.stowArrow"):
+        if "function {}(".format(name) not in source:
+            defects.append("{} does not define {}.".format(STOW_FILE.name, name))
+
+    # TWO GATES, ASKING TWO DIFFERENT QUESTIONS. Both are required.
+    #
+    # isItemAllowed runs the container's AcceptItemFunction (ItemContainer.java:300-309) --
+    # for a quiver, the radarchery:arrow tag and nothing else. It answers "what kind of thing
+    # is this", and contains no capacity branch of any sort.
+    if "isItemAllowed" not in source:
+        defects.append(
+            "{} does not gate the quiver add on isItemAllowed, so un-nocking can put "
+            "anything the accept function would have refused into a quiver."
+            .format(STOW_FILE.name))
+
+    # hasRoomFor answers "does it fit", and since the count cap was removed on 2026-08-21 it
+    # is the quiver's ONLY limit on this path. isItemAllowed does not check weight, so
+    # without this un-nocking could pile arrows into a quiver indefinitely.
+    #
+    # THE ARITY IS THE CHECK. hasRoomFor(IsoGameCharacter, InventoryItem) at :210 and
+    # hasRoomFor(IsoGameCharacter, float) at :233 have the SAME ARITY, and Kahlua has picked
+    # the wrong same-arity overload in this mod twice. Only the (chr, float, float) form at
+    # :237 is unambiguous. The item form must not be used for a second reason as well: its
+    # branch at :216-224 decides a worn container's room from the WEARER's total carry
+    # weight whenever the item is not already in their inventory -- and a freshly
+    # instanceItem'd arrow never is -- so an over-encumbered archer, routine in this game,
+    # would stop stowing to the quiver entirely. That is the behaviour the feature replaced.
+    #
+    # Counts arguments at the top level of the call so a nested call in an argument cannot
+    # be miscounted.
+    room_calls = re.findall(r"hasRoomFor\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)", source)
+    if not room_calls:
+        defects.append(
+            "{} does not call hasRoomFor. The item script's `Capacity =` weight budget is "
+            "the quiver's only limit since the count cap was removed, and isItemAllowed "
+            "does not check weight -- without this, un-nocking fills a quiver forever."
+            .format(STOW_FILE.name))
+    for args in room_calls:
+        if args.count(",") != 2:
+            defects.append(
+                "{} calls hasRoomFor with {} arguments. Use the three-argument "
+                "(chr, weight, weight) form: it is the only arity Kahlua cannot confuse "
+                "with another overload, and the two-argument item form gates the quiver on "
+                "the WEARER's carry weight (ItemContainer.java:216-224) so an encumbered "
+                "archer stops stowing to it.".format(STOW_FILE.name, args.count(",") + 1))
+
+    # CONFIRM THE ADD BY COUNTING, not by AddItem's return value -- ItemContainer.AddItem is
+    # overloaded on InventoryItem and String at the same arity and Kahlua has picked the wrong
+    # one in this mod before, adding nothing while returning non-nil. A trusted return makes
+    # the inventory fallback unreachable and loses the arrow.
+    if len(re.findall(r"getItems\(\)\s*:\s*size\(\)", source)) < 2:
+        defects.append(
+            "{} does not read getItems():size() on both sides of the quiver AddItem, so it "
+            "is trusting AddItem's return value to prove the add landed.".format(
+                STOW_FILE.name))
+
+    # BOTH destinations must sync. An add on the server that never sends leaves the client's
+    # copy of the container short by one arrow until something else resyncs it -- and the
+    # arrow-count display prop is driven off that client-side count.
+    if len(re.findall(r"sendAddItemToContainer\s*\(", source)) < 2:
+        defects.append(
+            "{} does not call sendAddItemToContainer for both the quiver and the inventory "
+            "fallback; the unsynced branch leaves an MP client an arrow short."
+            .format(STOW_FILE.name))
+
+    if "getInventory()" not in source:
+        defects.append(
+            "{} has no main-inventory fallback, so an arrow leaving a bow with no quiver "
+            "worn (or a full one) is destroyed.".format(STOW_FILE.name))
+
+    # The slot wornQuiver() looks in. check_quiver_item() already pins LeatherQuiver's
+    # BodyLocation to base:satchel; this pins the LOOKUP to the same constant so the two
+    # cannot drift into a quiver that is worn, visible, and never stowed into.
+    if "ItemBodyLocation.SATCHEL" not in source:
+        defects.append(
+            "{} does not look the quiver up on ItemBodyLocation.SATCHEL, which is the slot "
+            "{} declares.".format(STOW_FILE.name, QUIVER_SCRIPT.name))
+
+    for caller in STOW_CALLERS:
+        text = read_lua_source(caller)
+        if text is None:
+            defects.append("MISSING {}".format(caller))
+            continue
+
+        if "RadArchery.stowArrow" not in text:
+            defects.append(
+                "{} returns an arrow to the player without going through "
+                "RadArchery.stowArrow, so that door ignores the quiver."
+                .format(caller.name))
+
+        # A leftover inline add is worse than a missing one: it would put the arrow in the
+        # main inventory IN ADDITION to the quiver copy stowArrow made, duplicating it.
+        if re.search(r"getInventory\(\)\s*:\s*AddItem\s*\(", text):
+            defects.append(
+                "{} still adds the returned arrow to the main inventory itself. stowArrow "
+                "owns the add; a second one duplicates the arrow.".format(caller.name))
+
+        if 'require "RadArcheryQuiverStow"' not in text:
+            defects.append(
+                '{} does not require "RadArcheryQuiverStow". Load order would decide whether '
+                "RadArchery.stowArrow exists when the arrow comes back.".format(caller.name))
+
+
 def main():
     defects = []
+    check_guid_table(defects)
+    check_attach_bones_agree(defects)
     check_body_location(defects)
     check_accept_function(defects)
+    check_stow(defects)
     check_display_handler(defects)
     check_quiver_item(defects)
     check_registry_covers_items(defects)

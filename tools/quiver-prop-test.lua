@@ -50,7 +50,7 @@ check("4 arrows (bucket ceiling)", RadArchery.quiverProp(4), propForTier(3))
 check("5 arrows (bucket floor)", RadArchery.quiverProp(5), propForTier(2))
 check("9 arrows (bucket ceiling)", RadArchery.quiverProp(9), propForTier(2))
 check("10 arrows (bucket floor)", RadArchery.quiverProp(10), propForTier(1))
-check("15 arrows (Leather Quiver full)", RadArchery.quiverProp(15), propForTier(1))
+check("15 arrows (a well-stocked quiver)", RadArchery.quiverProp(15), propForTier(1))
 check("99 arrows (top tier is open-ended)", RadArchery.quiverProp(99), propForTier(1))
 
 print("")
@@ -69,12 +69,18 @@ check("tiers strictly descending by min", ok, true)
 check("bottom tier is min = 1",
       RadArchery.QuiverArrowTiers[#RadArchery.QuiverArrowTiers].min, 1)
 
--- Every count from 1 to the largest capacity the mod ships must resolve. A gap renders an
--- empty quiver at exactly one count and is invisible at every other.
-local largest = 0
-for _, quiver in pairs(RadArchery.Quivers) do
-    if quiver.capacity > largest then largest = quiver.capacity end
-end
+-- Every count a quiver can actually reach must resolve. A gap renders an empty quiver at
+-- exactly one count and is invisible at every other.
+--
+-- THE CEILING IS NO LONGER READ FROM RadArchery.Quivers. Each row used to carry
+-- `capacity = 15` and this swept 1..15; the count cap was removed on 2026-08-21 (see
+-- lua/server/RadArcheryQuiver.lua) and the limit is now the item script's `Capacity =`
+-- weight budget -- 1 against an arrow's 0.025, so forty arrows, or eighty for an Organized
+-- character (ItemContainer.java:195-208). 200 is deliberately far above both: an MP drag
+-- reaches no limit at all (ISInventoryTransferAction.lua:75), so a quiver in the wild can
+-- hold more than any budget predicts, and the top display tier is open-ended precisely so
+-- that it still renders when it does.
+local largest = 200
 local gaps = 0
 for n = 1, largest do
     if RadArchery.quiverProp(n) == nil then gaps = gaps + 1 end

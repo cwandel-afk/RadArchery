@@ -477,13 +477,23 @@ end
 
 -- Quivers ------------------------------------------------------------------------------
 --
--- CAPACITY IS WRITTEN ONCE, HERE, PER QUIVER. The item script's `Capacity =` field is a
--- WEIGHT budget, not a slot count -- an arrow weighs 0.025, so any sane Capacity would
--- admit hundreds. The arrow limit is enforced solely by AcceptItemFunction.RadArchery_Quiver
--- (lua/shared/RadArcheryQuiver.lua), which reads the number from this table. A second copy
--- of the limit anywhere is drift waiting to happen.
+-- WHICH WORN ITEMS ARE QUIVERS. That is all this table is. Every quiver lookup in the mod
+-- is a membership test against it -- RadArchery.wornQuiver, the display handler, the accept
+-- function's callers -- so a second quiver type is picked up everywhere by adding a key
+-- here and nothing else.
+--
+-- IT NO LONGER CARRIES A COUNT. Each row used to read `{ capacity = 15 }`, enforced by
+-- AcceptItemFunction.RadArchery_Quiver. Removed 2026-08-21: a client-side cap cannot hold in
+-- multiplayer, because ISInventoryTransferAction:isValid returns true at :75 for any MP
+-- client and never reaches the isItemAllowed call at :117 -- so dragging ignored the cap
+-- while un-nocking obeyed it, and an overfilled quiver stopped accepting returned arrows.
+-- How many arrows fit is now the item script's `Capacity =` weight budget, which the engine
+-- applies uniformly. See lua/server/RadArcheryQuiver.lua for the full account.
+--
+-- The rows stay tables rather than `true` so a future per-quiver property has somewhere to
+-- go without touching every membership test.
 RadArchery.Quivers = {
-    LeatherQuiver = { capacity = 15 },
+    LeatherQuiver = {},
 }
 
 -- How many arrows the character is SEEN to carry. Descending by `min`; first match wins.

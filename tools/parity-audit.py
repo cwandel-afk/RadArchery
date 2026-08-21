@@ -55,6 +55,12 @@ ALLOW = {
 # in advance. Use sparingly: a prefix hides every file beneath it forever, so it is
 # only appropriate where NOTHING under the path can ever be mod content.
 ALLOW_PREFIXES = {
+    '.superpowers/':
+        "gitignored local working state -- .superpowers/sdd/.gitignore is `*`, so NEITHER "
+        "repo tracks a byte of it. These are per-session implementation ledgers belonging to "
+        "whichever twin did the work (the twin still holds its own arrow-selection ledger), "
+        "and they were burying real drift 37 lines deep. Never parity-check untracked "
+        "scratch.",
     'docs/superpowers/specs/':
         "design specs. Documentation of decisions, not shipped mod content -- the "
         "twin is a disposable MP test harness and carries no design history. Note "

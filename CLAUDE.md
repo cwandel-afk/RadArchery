@@ -3,8 +3,10 @@
 Standalone Project Zomboid **Build 42** archery mod (id: `RadArchery`) — bows, arrows, arrow
 crafting and a custom Archery skill. No dependency on RadGunMod. Item IDs stay in `module Base`.
 
-Ships 19 bow items (5 distinct bows: 3 carved, 2 compound × 8 cosmetic colors) and 6 arrows.
-No crossbow, no quivers — both were removed and cannot be restored by reverting a commit.
+Ships 19 bow items (5 distinct bows: 3 carved, 2 compound × 8 cosmetic colors), 6 arrows and
+the Leather Quiver. No crossbow — it was removed and cannot be restored by reverting a commit.
+Quivers were also cut before v1; the Leather Quiver added 2026-08-19 is a **rebuild**, not that
+code revived — see `memory-project-history.md`.
 
 ## Layout
 
@@ -39,6 +41,7 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 | `python tools/muzzle-attachment-audit.py` | every bow's `muzzle` aims down the bore (else hits are culled) |
 | `luajit tools/muzzle-flash-test.lua` | bows put their muzzle-flash light out in the one frame it can be done |
 | `python tools/nocked-arrow-audit.py` | off-hand display arrow items, models, attachment block |
+| `python tools/quiver-audit.py` | the quiver end to end — incl. that every clothing item is *reachable*, not merely present |
 | `python tools/anim-audit.py` | clip names, presence, non-zero duration; node references |
 | `python tools/graph-audit.py` | anim graph, incl. the masking shadow nodes |
 | `python tools/node-selection-audit.py` | node selection *with other anim mods installed* |
@@ -51,6 +54,7 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 | `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance` |
 | `luajit tools/arrow-recovery-test.lua` | where the recovered arrow is created, in all three deployments |
 | `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` |
+| `luajit tools/quiver-prop-test.lua` | which arrow bundle shows at which arrow count |
 | `luajit tools/xp-award-test.lua` | the Archery award in all three deployments (SP / MP client / MP server) |
 | `python tools/bow-strain-audit.py` | bow muscle strain is wired end to end (a missed bow strains nothing, silently) |
 | `luajit tools/bow-strain-test.lua` | the strain curve and its calibration -- ~15 shots to the Pain moodle at Archery 0 |
@@ -59,7 +63,9 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 
 **Risky bow, model-attachment and animation changes are developed in the sibling mod
 `RadArcheryMPTest`, tested on a real MP server, and only then ported here** — those bugs only
-reproduce with a server and a full restart, since scripts parse at startup only. **Run
+reproduce with a server and a full restart, since scripts parse at startup only. **The two mods
+must never be enabled together** — they define the same `Base.*` item IDs and the same Lua
+globals, so testing the twin means disabling this one first. **Run
 `python tools/parity-audit.py` before starting a fix, not just after.** The failure mode is
 silent: the two trees drift and the next fix gets developed against a stale baseline. That has
 already happened once — the muzzle fix was ported here for all 19 bows while the twin kept the

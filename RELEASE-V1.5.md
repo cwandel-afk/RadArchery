@@ -11,8 +11,20 @@ It wears on the hip, takes arrows and nothing else, and holds about 20 — 40 if
 Organized — at 30% of their weight. Un-nock a bow and the arrow goes back into the quiver
 rather than your pack.
 
-It also shows: the bundle on your hip matches the number of arrows actually in it, across
-seven models from a single arrow up to ten or more.
+It also shows. The bundle on your hip is the number of arrows actually in it:
+
+| Arrows carried | Arrows on the model |
+|---|---|
+| 1 | 1 |
+| 2 | 2 |
+| 3 | 3 |
+| 4 | 4 |
+| 5–6 | 5 |
+| 7–9 | 7 |
+| 10 or more | 10 |
+
+An empty quiver wears no arrows at all, and shooting your way down a quiverful steps it
+back down the table as you go.
 
 **A new Carbon Hunting Arrow**, remodelled and retextured. Bow models were re-scaled to match
 and their in-hand fit re-tuned.

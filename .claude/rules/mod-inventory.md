@@ -27,10 +27,17 @@ Data-driven by `RadArchery.Bows` / `RadArchery.BowArrows` / `RadArchery.BowArrow
 `42/media/registries.lua` under the `radarchery:` namespace.
 
 **One quiver**, the Leather Quiver -- an arrows-only container worn on `base:satchel`, crafted at
-Tailoring 2 and lootable. It ships with **five display-only arrow-bundle props**
-(`RadArcheryQuiverArrows_01`..`_05`) that are not real items: they never enter an inventory, never
+Tailoring 2 and lootable. It ships with **seven display-only arrow-bundle props** (`RadArcheryQuiverArrows_01`, `_02`,
+`_03`, `_04`, `_05`, `_07`, `_10`) that are not real items: they never enter an inventory, never
 craft and never spawn, and the client handler swaps whichever one matches the arrow count into a
-mod-registered body location. The bundle shown per count is `RadArchery.QuiverArrowTiers`;
+mod-registered body location.
+
+The bundle shown per count is `RadArchery.QuiverArrowTiers`, and **the suffix is the arrow count
+that prop's mesh draws** -- `_07` is the seven-arrow bundle and wears `QuiverArrows_7.fbx`.
+Buckets are 1 / 2 / 3 / 4 / 5-6 / 7-9 / 10+, so only `_07` and `_10` ever show at a count above
+their own name. **A new bundle is five files, not one**: the prop item, a
+`clothing/clothingItems/` XML, a `fileGuidTable.xml` row, an `ItemName.json` key and a tier row --
+miss any of them and the bundle silently renders nothing at exactly the counts it owns.
 `RadArchery.Quivers` is the registry of **which worn items are quivers** and nothing more. More
 quiver types are planned, so keep both tables the single source.
 

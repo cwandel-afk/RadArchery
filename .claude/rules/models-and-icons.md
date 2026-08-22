@@ -79,9 +79,9 @@ mesh this mod ships is a static prop**, so every clothing XML here must name a b
 Valid names are the `SkeletonBone` enum; an unknown one does not raise, because
 `SkeletonBone.getBoneOrdinal` falls back to `None` via `tryParseEnum`, so a typo attaches the
 model to nothing. `Bip01_BackPack` is the back; the quiver moved to `Bip01_Pelvis` on 2026-08-20
-to carry at the hip. **All six quiver clothing items must name the same bone** — body and arrow
+to carry at the hip. **All eight quiver clothing items must name the same bone** — body and arrow
 bundles are drawn independently and only look like one object because they share a bone and their
-mesh origins agree, so moving five of six detaches the arrows at exactly the arrow counts nobody
+mesh origins agree, so moving seven of eight detaches the arrows at exactly the arrow counts nobody
 re-tested. `quiver-audit.py` fails on any disagreement.
 
 ## Placement is baked into the mesh here, and that is the system's real limit

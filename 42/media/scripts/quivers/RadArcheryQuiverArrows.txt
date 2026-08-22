@@ -26,7 +26,12 @@ module Base
        (.claude/rules/nocked-arrow-display.md).
 
        Which bundle shows at which arrow count is RadArchery.QuiverArrowTiers, not anything
-       in this file. Buckets: 1 / 2 / 3-4 / 5-9 / 10+. All five share one texture; only the
+       in this file. Buckets: 1 / 2 / 3 / 4 / 5-6 / 7-9 / 10+.
+
+       THE SUFFIX IS THE ARROW COUNT THE MESH DRAWS. _07 is the seven-arrow bundle and its
+       ClothingItem loads QuiverArrows_7.fbx; keep the two numbers equal when adding one,
+       because nothing downstream can tell a mismatched pair from a matched one -- both
+       render a perfectly plausible bundle of arrows. All seven share one texture; only the
        mesh differs. */
 
     item RadArcheryQuiverArrows_01
@@ -86,6 +91,30 @@ module Base
         Weight          = 0.0,
         BodyLocation    = radarchery:quiverarrows,
         ClothingItem    = RadArchery_QuiverArrows_05,
+        Cosmetic        = true,
+    }
+
+    item RadArcheryQuiverArrows_07
+    {
+        DisplayCategory = Container,
+        Type            = Clothing,
+        ItemType        = base:clothing,
+        DisplayName     = Quiver Arrows,
+        Weight          = 0.0,
+        BodyLocation    = radarchery:quiverarrows,
+        ClothingItem    = RadArchery_QuiverArrows_07,
+        Cosmetic        = true,
+    }
+
+    item RadArcheryQuiverArrows_10
+    {
+        DisplayCategory = Container,
+        Type            = Clothing,
+        ItemType        = base:clothing,
+        DisplayName     = Quiver Arrows,
+        Weight          = 0.0,
+        BodyLocation    = radarchery:quiverarrows,
+        ClothingItem    = RadArchery_QuiverArrows_10,
         Cosmetic        = true,
     }
 }

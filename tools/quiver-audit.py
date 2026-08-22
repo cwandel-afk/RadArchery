@@ -1004,9 +1004,9 @@ def check_guid_table(defects):
 def check_attach_bones_agree(defects):
     """Every clothing item this mod ships must name the SAME attach bone.
 
-    The quiver body and the five arrow bundles are separate worn items drawn independently;
+    The quiver body and the seven arrow bundles are separate worn items drawn independently;
     they only look like one object because they hang off one bone and their mesh origins
-    agree. Move the quiver and leave a bundle behind -- or update four bundles out of five --
+    agree. Move the quiver and leave a bundle behind -- or update six bundles out of seven --
     and the arrows detach from the quiver at exactly the arrow counts you did not re-test.
     That is a partial, count-dependent breakage that reads as an art bug rather than a
     config one, which is why it is worth a check rather than a convention.

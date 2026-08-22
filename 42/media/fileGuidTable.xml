@@ -24,4 +24,12 @@
 		<path>media/clothing/clothingItems/RadArchery_QuiverArrows_05.xml</path>
 		<guid>0f4a787f-6c72-4266-9447-54c25c178838</guid>
 	</files>
+	<files>
+		<path>media/clothing/clothingItems/RadArchery_QuiverArrows_07.xml</path>
+		<guid>71807a30-a163-429c-866c-0ca35cb413d6</guid>
+	</files>
+	<files>
+		<path>media/clothing/clothingItems/RadArchery_QuiverArrows_10.xml</path>
+		<guid>376ee6f4-54e6-4da2-95ab-9e46847049fb</guid>
+	</files>
 </fileGuidTable>

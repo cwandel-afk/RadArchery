@@ -19,7 +19,7 @@ dependency on RadGunMod.
 ## Quivers — cut before v1 (2026-08-07)
 
 **Superseded: the Leather Quiver was built fresh on 2026-08-19 and is NOT this code revived.** It
-is a container worn on `base:satchel` plus five display-only arrow-bundle props on a mod-registered
+is a container worn on `base:satchel` plus display-only arrow-bundle props on a mod-registered
 body location, with the accept function in `lua/server` (vanilla's own
 `lua/server/Items/AcceptItemFunction.lua` resets that global table, so `lua/shared` is wiped before
 a world exists). Nothing below was restored; treat this section as history only.

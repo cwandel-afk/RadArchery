@@ -22,7 +22,7 @@ module Base
         DisplayName      = Fine Carved Arrow,
         Icon             = HuntingArrow,
         Tooltip          = Tooltip_FineCarvedArrow,
-        Weight           = 0.025,
+        Weight           = 0.05,
         count            = 1,
         WorldStaticModel = CarvedArrow,
         Tags             = radarchery:arrow,

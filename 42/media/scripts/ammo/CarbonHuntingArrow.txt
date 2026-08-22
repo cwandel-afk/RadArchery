@@ -7,7 +7,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Carbon Hunting Arrow,
         Icon             = HuntingArrow,
-        Weight           = 0.025,
+        Weight           = 0.05,
         count            = 1,
         MetalValue       = 0.3,
         WorldStaticModel = HuntingArrow,

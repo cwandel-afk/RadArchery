@@ -42,7 +42,7 @@ miss any of them and the bundle silently renders nothing at exactly the counts i
 quiver types are planned, so keep both tables the single source.
 
 **How much the quiver holds is the item script's `Capacity =` weight budget, and nothing in Lua.**
-`Capacity = 1` against an arrow's 0.025 is forty arrows, or eighty for an Organized character
+`Capacity = 1` against an arrow's 0.05 is twenty arrows, or forty for an Organized character
 (`ItemContainer.java:195-208`); 1 is the floor, since `Item.capacity` is an int. It carried a
 fifteen-arrow cap in `AcceptItemFunction.RadArchery_Quiver` until 2026-08-21, and **that cap was
 a bug, not a feature**: `ISInventoryTransferAction:isValid` returns `true` at `:75` for any MP

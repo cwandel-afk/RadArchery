@@ -104,7 +104,7 @@ check("closed buckets wear the mesh named for their count",
 -- THE CEILING IS NO LONGER READ FROM RadArchery.Quivers. Each row used to carry
 -- `capacity = 15` and this swept 1..15; the count cap was removed on 2026-08-21 (see
 -- lua/server/RadArcheryQuiver.lua) and the limit is now the item script's `Capacity =`
--- weight budget -- 1 against an arrow's 0.025, so forty arrows, or eighty for an Organized
+-- weight budget -- 1 against an arrow's 0.05, so twenty arrows, or forty for an Organized
 -- character (ItemContainer.java:195-208). 200 is deliberately far above both: an MP drag
 -- reaches no limit at all (ISInventoryTransferAction.lua:75), so a quiver in the wild can
 -- hold more than any budget predicts, and the top display tier is open-ended precisely so

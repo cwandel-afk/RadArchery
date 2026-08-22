@@ -11,7 +11,7 @@ bone, 55% scrap-metal tipped, 90% carbon hunting — and every one of them is a 
 **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3775407541
 **Discord:** https://discord.gg/EgNPzTQzH7
 
-Version 1.4.1. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it
+Version 1.5. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it
 from the Workshop folder root, and `tools/sync-workshop.ps1` copies and verifies it there. Keep
 it in sync with the Contents section below when items change; it went stale for a whole release
 back when it existed only in the Workshop folder.
@@ -55,6 +55,20 @@ it stays visible there whether or not you are wearing a backpack.
 **Choosing an arrow.** Every arrow you are carrying is offered by name in the reload radial, on
 tap-`R` and in the bow's right-click menu, and the bow remembers the choice. Un-nocking returns
 the arrow that was actually on the string.
+
+**The Leather Quiver.** Sewn at Tailoring 2 from tanned leather, heavy thread and leather
+strips, or looted from the same lists the compound bows use. It wears in the `base:satchel`
+slot, carries arrows and nothing else — enforced by `AcceptItemFunction.RadArchery_Quiver` on
+the `radarchery:arrow` tag — and holds about 20 at a 70% weight reduction. That 20 is the
+item script's `Capacity = 1` weight budget, not a count rule: a count rule shipped first and
+was removed, because `ISInventoryTransferAction:isValid` returns early for any MP client, so
+the cap bound un-nocking but never bound a drag. The full account is in
+`42/media/lua/server/RadArcheryQuiver.lua`.
+
+An un-nocked arrow goes to the worn quiver first and the main inventory only as a fallback,
+through the single `RadArchery.stowArrow` entry point. The quiver renders on the character
+with one of seven arrow-bundle props chosen by the count it holds — 1, 2, 3, 4, 5–6, 7–9 and
+10 or more.
 
 ## Notes
 - **Multiplayer is supported.** Nocking, un-nocking, arrow choice, Archery XP, arrow recovery,

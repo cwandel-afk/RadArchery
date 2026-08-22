@@ -1,7 +1,12 @@
--- A BOW THAT IS NOT IN YOUR HAND DOES NOT HOLD AN ARROW.
+-- A BOW THAT IS NOT IN YOUR HAND DOES NOT HOLD AN ARROW -- AND ONE ARRIVING IN IT DOES NOT
+-- EITHER.
 --
 -- Taking a nocked bow out of the primary hand returns the arrow and empties the bow, the same
--- way the un-nock action and the rack door do. Added 2026-08-21.
+-- way the un-nock action and the rack door do. A bow that arrives in the hand already carrying
+-- one is emptied for the same reason: that arrow is stale state saved by an earlier session,
+-- and no nock clip ever played for it. Added 2026-08-21; the arrival half the same day, after
+-- the departure half alone was shown on a real server to fix every case except the first bow
+-- equipped after a restart. See DOOR 1 / DOOR 2 in the handler.
 --
 -- WHY. Before this, a nocked bow kept getCurrentAmmoCount() == 1 across an unequip, and
 -- re-equipping it put the character back in a state the mod's animation nodes cannot select
@@ -53,6 +58,13 @@ require "RadArcheryQuiverStow"
 -- which would persist the state into the save file and defeat the whole point of this file.
 local lastBow = {}
 
+-- "Is there an arrow on this bow's string, as far as THIS host is concerned?" Guards the method
+-- as well as the value: a non-weapon reaching here would otherwise be a hard error, and this
+-- runs on the server for every hand change every player makes.
+local function nocked(bow)
+    return bow ~= nil and bow.getCurrentAmmoCount ~= nil and bow:getCurrentAmmoCount() > 0
+end
+
 local function isBow(item)
     return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
 end
@@ -95,17 +107,38 @@ local function onEquipPrimary(character, item)
     local previous = lastBow[character]
     lastBow[character] = isBow(item) and item or nil
 
-    -- Nothing was being held, or the same bow is still in hand (setPrimaryHandItem only fires
-    -- this event when the item actually changes, but the identity test costs nothing and states
-    -- the intent).
-    if previous == nil or previous == item then return end
-
     -- The archer's own client is not the side that owns the ammo count; see the header.
     if isClient() then return end
 
-    if previous.getCurrentAmmoCount == nil or previous:getCurrentAmmoCount() <= 0 then return end
+    -- DOOR 1 -- a bow LEAVING the hand. The original case: taking a nocked bow out of the
+    -- primary hand returns the arrow. Proven working on a real server, six unequips for six.
+    if previous ~= nil and previous ~= item and nocked(previous) then
+        unnock(character, previous)
+    end
 
-    unnock(character, previous)
+    -- DOOR 2 -- a bow ARRIVING in the hand ALREADY nocked. This is stale state from a PREVIOUS
+    -- SESSION, and it is the half that made the bug survive the first fix.
+    --
+    -- InventoryItem.save writes currentAmmoCount whenever it is non-zero (:1774-1776) and load
+    -- restores it (:2102), so nocked-ness persists across a save, a relog and a server restart.
+    -- Door 1 can only ever prevent a bow ENTERING that state during a session; it is powerless
+    -- against a bow that was already in it when the session began, because the mutation happened
+    -- in a session that is over. That is exactly the reported symptom -- broken the first time
+    -- after a restart, flawless every time after -- and it is what the server log showed:
+    --     OnEquipPrimary new=CompoundBowGreen(ammo=1) remembered-previous=nil
+    -- the bow walked into the hand already holding an arrow, with no unequip to have caught it.
+    --
+    -- A bow can never legitimately arrive here with ammo on it. The nock action only loads a bow
+    -- that is ALREADY in the hand, and putting it there does not call setPrimaryHandItem, so no
+    -- equip event fires across a nock. Ammo present on arrival therefore always means stale.
+    --
+    -- Un-nocking rather than trying to honour it is the same judgement the header makes for the
+    -- pickup case: there is no correct animation for a nocked bow that was just equipped, because
+    -- the nock clip never played for it. The arrow is not lost -- it goes back through stowArrow,
+    -- the same door as the other three.
+    if isBow(item) and item ~= previous and nocked(item) then
+        unnock(character, item)
+    end
 end
 
 Events.OnEquipPrimary.Add(onEquipPrimary)

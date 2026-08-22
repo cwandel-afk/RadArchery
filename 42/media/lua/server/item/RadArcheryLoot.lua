@@ -178,10 +178,24 @@ local ARROW_LISTS = {
     ShelfGeneric = 0.5, OtherGeneric = 0.5, Locker = 0.5, CrateRandomJunk = 0.5,
 }
 
--- Quivers were cut before v1 and take their loot entries with them. If they come back,
--- the Hunting Quiver belongs in GunStoreCases and CampingStoreBackpacks (bag racks, which
--- is the one thing the bows must stay out of) alongside the hunting and ranger lists, and
--- the craftable Makeshift Quiver in survivalist caches, camps and junk but never retail.
+-- ---------------------------------------------------------------------------
+-- Quivers
+--
+-- Deliberately NARROWER than the bows. The quiver is hobbyist gear, so it is absent from
+-- the garage and generic-household lists a bow reaches: a bow leaning on a garage shelf
+-- tells a story, a lone quiver in a junk crate does not.
+--
+-- Crafted at Tailoring 2 as well, so these weights are a convenience rather than the only
+-- route to one.
+-- ---------------------------------------------------------------------------
+
+local QUIVER_LISTS = {
+    Hunter = 5, HuntingLockers = 5,
+    RangerStorageGuns = 3, RangerLockers = 3,
+    ClosetSportsEquipment = 3, CrateSports = 2,
+    PawnShopGuns = 2, GunStoreAccessories = 2,
+    CampingLockers = 1.5, CrateCamping = 1.5, SurvivalGear = 1.5,
+}
 
 -- ---------------------------------------------------------------------------
 -- Zombie-carried gear
@@ -243,6 +257,7 @@ end
 local function injectLoot()
     addBows(BOW_LISTS)
     addFlat("CarbonHuntingArrow", ARROW_LISTS)
+    addFlat("LeatherQuiver", QUIVER_LISTS)
 
     addOutfitBows(OUTFIT_BOWS)
     addOutfitFlat("CarbonHuntingArrow", OUTFIT_ARROWS)

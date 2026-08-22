@@ -17,6 +17,9 @@ require "TimedActions/ISUnloadBulletsFromFirearm"
 -- naming it here means a reordering cannot turn it into a nil-index at world load.
 require "TimedActions/ISReloadWeaponAction"
 require "RadArcheryRegistry"
+-- Owns WHERE the returned arrow goes -- the worn quiver ahead of the main inventory. Shared
+-- with the rack door (RadArcheryRack.lua) so the two ways an arrow leaves a bow agree.
+require "RadArcheryQuiverStow"
 
 RadArcheryUnnockAction = ISUnloadBulletsFromFirearm:derive("RadArcheryUnnockAction")
 
@@ -84,13 +87,17 @@ function RadArcheryUnnockAction:animEvent(event, parameter)
         local arrow = RadArchery.loadedArrow(self.gun)
         local itemKey = arrow and arrow.item or "Base.CarvedArrow"
         while self.gun:getCurrentAmmoCount() > 0 do
-            -- instanceItem() then hand AddItem the OBJECT. ItemContainer.AddItem is overloaded
-            -- on InventoryItem and String at the same arity, and from Kahlua the string form has
-            -- already once added nothing here while returning non-nil -- see CLAUDE.md.
-            local newArrow = instanceItem(itemKey)
-            self.character:getInventory():AddItem(newArrow)
+            -- stowArrow owns the create, the destination and the MP sync together -- a worn
+            -- quiver first, the main inventory otherwise. Read its header before splitting any
+            -- of those three apart again; in particular it hands AddItem the OBJECT and
+            -- confirms the add by counting, both of which used to be spelled out here.
+            --
+            -- The ammo count drops whether or not an arrow came back, exactly as before. A
+            -- destination that refuses the arrow is not a reason to leave the bow nocked with
+            -- the clip already played -- that would re-arm the animEvent guard at :89 and hang
+            -- the action.
+            RadArchery.stowArrow(self.character, itemKey)
             self.gun:setCurrentAmmoCount(self.gun:getCurrentAmmoCount() - 1)
-            sendAddItemToContainer(self.character:getInventory(), newArrow)
             syncHandWeaponFields(self.character, self.gun)
             count = count - 1
             if count == 0 then break end

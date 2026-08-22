@@ -22,4 +22,31 @@ AmmoType.register("radarchery:bone_tipped_arrow", "Base.BoneTippedArrow")
 -- arrow in the mod could be turned into gunpowder by anyone holding pliers. Nothing else reads
 -- base:ammo: ItemTag.AMMO has no engine consumer at all. tools/item-tag-audit.py guards both
 -- halves of this.
-ItemTag.register("radarchery:arrow")
+--
+-- The returned object is kept, not just the id: InventoryItem.hasTag takes an ItemTag object,
+-- not a String -- both overloads are hasTag(ItemTag...) and hasTag(ItemTag)
+-- (InventoryItem.java:3180,3184) -- and every vanilla Lua call site passes an ItemTag constant.
+-- A mod tag has no such constant, so the object register() returns is the only handle to it.
+-- Same reason the body location below keeps its returned object.
+RadArchery = RadArchery or {}
+RadArchery.ArrowTag = ItemTag.register("radarchery:arrow")
+
+-- Custom body location for the quiver's display arrows. Same slot and the same lifecycle
+-- as the AmmoType and ItemTag registrations above: ModRegistries.init() runs this file
+-- through LuaManager.RunLua before ScriptManager.Load() parses item scripts, so the
+-- location exists by the time a `BodyLocation =` field names it.
+--
+-- THIS IS THE ONLY PLACE THIS MAY BE CALLED. Registry.register throws
+-- IllegalArgumentException on a duplicate id (Registry.java:36-40), so a second
+-- registration anywhere would be a hard crash at boot rather than a warning.
+--
+-- The returned OBJECT is kept, not just the string: BodyLocationGroup.getOrCreateLocation,
+-- IsoGameCharacter.getWornItem and setWornItem all take an ItemBodyLocation, and there is
+-- no string lookup reachable from Lua. RadArcheryRegistry.lua opens with the same
+-- `RadArchery = RadArchery or {}`, so load order between the two files does not matter.
+--
+-- Namespaced for the same reason the tag above is: RegistryReset refuses the base
+-- namespace for mods, and a bare name silently becomes base:<name>, which is nothing.
+-- Never guarded -- a missing engine method must fail loudly.
+RadArchery.QuiverBodyLocationId = "radarchery:quiverarrows"
+RadArchery.QuiverBodyLocation = ItemBodyLocation.register("radarchery:quiverarrows")

@@ -474,3 +474,59 @@ function RadArchery.strainPerShot(bowType, archeryLevel, strengthLevel)
     return base * skillScale * strengthScale * muscleStrainFactor
         * (RadArchery.getBowStrainFactor() / 100)
 end
+
+-- Quivers ------------------------------------------------------------------------------
+--
+-- WHICH WORN ITEMS ARE QUIVERS. That is all this table is. Every quiver lookup in the mod
+-- is a membership test against it -- RadArchery.wornQuiver, the display handler, the accept
+-- function's callers -- so a second quiver type is picked up everywhere by adding a key
+-- here and nothing else.
+--
+-- IT NO LONGER CARRIES A COUNT. Each row used to read `{ capacity = 15 }`, enforced by
+-- AcceptItemFunction.RadArchery_Quiver. Removed 2026-08-21: a client-side cap cannot hold in
+-- multiplayer, because ISInventoryTransferAction:isValid returns true at :75 for any MP
+-- client and never reaches the isItemAllowed call at :117 -- so dragging ignored the cap
+-- while un-nocking obeyed it, and an overfilled quiver stopped accepting returned arrows.
+-- How many arrows fit is now the item script's `Capacity =` weight budget, which the engine
+-- applies uniformly. See lua/server/RadArcheryQuiver.lua for the full account.
+--
+-- The rows stay tables rather than `true` so a future per-quiver property has somewhere to
+-- go without touching every membership test.
+RadArchery.Quivers = {
+    LeatherQuiver = {},
+}
+
+-- How many arrows the character is SEEN to carry. Descending by `min`; first match wins.
+--
+-- Buckets: 1 / 2 / 3 / 4 / 5-6 / 7-9 / 10+. The top tier is deliberately open-ended, so a
+-- later quiver with a larger capacity needs no new mesh and no change here.
+--
+-- THE PROP SUFFIX IS THE ARROW COUNT ITS MESH DRAWS, so every closed bucket reads
+-- `min = N, prop = ..._0N`. That identity is what makes the ladder checkable by eye, and it
+-- did NOT hold before 2026-08-22: five meshes covered the whole range and _05 was the 10+
+-- bundle. Only the two open-topped tiers, 7-9 and 10+, name a count they can exceed.
+--
+-- These are display buckets, NOT balance numbers -- but they are still checked offline by
+-- luajit tools/quiver-prop-test.lua, because a wrong boundary renders a perfectly
+-- plausible bundle and cannot be told from a right one by playing.
+RadArchery.QuiverArrowTiers = {
+    { min = 10, prop = "RadArcheryQuiverArrows_10" },
+    { min = 7,  prop = "RadArcheryQuiverArrows_07" },
+    { min = 5,  prop = "RadArcheryQuiverArrows_05" },
+    { min = 4,  prop = "RadArcheryQuiverArrows_04" },
+    { min = 3,  prop = "RadArcheryQuiverArrows_03" },
+    { min = 2,  prop = "RadArcheryQuiverArrows_02" },
+    { min = 1,  prop = "RadArcheryQuiverArrows_01" },
+}
+
+-- The display prop for a given arrow count, or nil when nothing should be worn.
+--
+-- Pure: a number in, a string or nil out, no engine objects. That is what lets
+-- tools/quiver-prop-test.lua assert every boundary with no game running.
+function RadArchery.quiverProp(count)
+    if type(count) ~= "number" or count <= 0 then return nil end
+    for _, tier in ipairs(RadArchery.QuiverArrowTiers) do
+        if count >= tier.min then return tier.prop end
+    end
+    return nil
+end

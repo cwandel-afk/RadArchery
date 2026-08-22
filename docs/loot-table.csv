@@ -1,0 +1,48 @@
+﻿Source type,Category,Location,Containers,Any compound bow %,Standard compound %,Heavy compound %,"One exact colour, standard %","One exact colour, heavy %",Carbon Hunting Arrow %,Bow rarity,Internal list name
+Container,Hunting & Ranger,Hunter's stash (homes),"Attics, closets, living rooms, halls, garage storage, storage units — crates, boxes, lockers",9.0,6.0,3.0,0.75,0.375,8.0,Common,Hunter
+Container,Hunting & Ranger,Hunting store back rooms,"Lockers in hunting stores, hunting storage and change rooms",9.0,6.0,3.0,0.75,0.375,8.0,Common,HuntingLockers
+Container,Hunting & Ranger,Ranger station garage,Lockers,6.0,4.0,2.0,0.5,0.25,4.0,Common,RangerStorageGuns
+Container,Hunting & Ranger,Ranger station,Lockers,4.5,3.0,1.5,0.375,0.1875,4.0,Uncommon,RangerLockers
+Container,Hunting & Ranger,Ranger office,Desks,2.25,1.5,0.75,0.1875,0.09375,2.0,Uncommon,RangerDesk
+Container,Shops,Pawn shop floor,Display cases,6.0,4.0,2.0,0.5,0.25,4.0,Common,PawnShopGuns
+Container,Shops,Pawn shop back office,Lockers,4.5,3.0,1.5,0.375,0.1875,3.0,Uncommon,PawnShopGunsSpecial
+Container,Shops,Pawn shop office storage,"Metal shelving, misc storage",4.5,3.0,1.5,0.375,0.1875,2.0,Uncommon,GunStoreGuns
+Container,Shops,Gun store / army surplus / hunting store / outdoor supply,Display cases; hunting store lockers,3.75,2.5,1.25,0.3125,0.15625,2.0,Uncommon,GunStoreRifles
+Container,Shops,Gun store ammo counter,Display cases,,,,,,6.0,,GunStoreMagsAmmo
+Container,Shops,Gun & hunting store stockrooms,"Counters, lockers, shelves, military lockers and crates",,,,,,4.0,,GunStoreAmmunition
+Container,Shops,Gun store / army surplus accessories,Display cases,,,,,,4.0,,GunStoreAccessories
+Container,Sports & Camping,Household sports closet,Metal shelving,4.5,3.0,1.5,0.375,0.1875,3.0,Uncommon,ClosetSportsEquipment
+Container,Sports & Camping,Camp worker dorms,Lockers,3.0,2.0,1.0,0.25,0.125,3.0,Uncommon,CampingLockers
+Container,Sports & Camping,Camping crates,"Sheds, garage storage, closets, storage units, survivor safehouses",3.0,2.0,1.0,0.25,0.125,3.0,Uncommon,CrateCamping
+Container,Sports & Camping,Sports crates,"Pawn shop shelving, house closets, storage units",3.0,2.0,1.0,0.25,0.125,2.0,Uncommon,CrateSports
+Container,Survivor & Criminal,Survivor safehouse (late-game),"Boxes, crates, counters, metal shelving, wardrobes",3.0,2.0,1.0,0.25,0.125,2.0,Uncommon,FirearmWeapons_Late
+Container,Survivor & Criminal,Survivalist stash (homes),"Attics, closets, living rooms, halls, garage storage, storage units",2.25,1.5,0.75,0.1875,0.09375,3.0,Uncommon,SurvivalGear
+Container,Survivor & Criminal,Boarded-up plank stash,"Hidden wall and floor stashes, bedrooms",2.25,1.5,0.75,0.1875,0.09375,2.0,Uncommon,PlankStashGun
+Container,Survivor & Criminal,Survivor safehouse (mid-game),"Boxes, crates, counters, metal shelving, wardrobes",2.25,1.5,0.75,0.1875,0.09375,1.5,Uncommon,FirearmWeapons_Mid
+Container,Survivor & Criminal,Survivor safehouse & cache (early),"Boxes, crates, counters, metal shelving, wardrobes",1.875,1.25,0.625,0.15625,0.07812,1.5,Rare,FirearmWeapons
+Container,Survivor & Criminal,Drug lab / drug shack,"Counters, overhead cabinets",1.125,0.75,0.375,0.09375,0.04688,1.0,Rare,DrugShackWeapons
+Container,Garages & Sheds,Garage gun locker,"Garage storage lockers, military lockers",2.25,1.5,0.75,0.1875,0.09375,1.5,Uncommon,GarageFirearms
+Container,Garages & Sheds,Garage / shed carpentry,"Counters, shelves, metal shelving",0.45,0.3,0.15,0.0375,0.01875,0.5,Very rare,GarageCarpentry
+Container,Garages & Sheds,Garage mechanics bench,"Counters, metal shelving",0.45,0.3,0.15,0.0375,0.01875,0.5,Very rare,GarageMechanics
+Container,Garages & Sheds,Garage / shed metalwork,"Counters, shelves, metal shelving",0.45,0.3,0.15,0.0375,0.01875,0.5,Very rare,GarageMetalwork
+Container,Garages & Sheds,Garage / shed tool storage,"Counters, lockers, shelves, metal shelving",0.45,0.3,0.15,0.0375,0.01875,0.5,Very rare,GarageTools
+Container,Anywhere,Ordinary shelves,"Shelving anywhere, office shelves",0.45,0.3,0.15,0.0375,0.01875,0.5,Very rare,ShelfGeneric
+Container,Anywhere,Ordinary misc storage,Generic containers anywhere,0.45,0.3,0.15,0.0375,0.01875,0.5,Very rare,OtherGeneric
+Container,Anywhere,Ordinary lockers,"Change rooms, comic store storage, video rental",0.45,0.3,0.15,0.0375,0.01875,0.5,Very rare,Locker
+Container,Anywhere,Junk boxes & crates,"Boxes and crates anywhere, bedrooms, closets, garage storage, storage units",0.45,0.3,0.15,0.0375,0.01875,0.5,Very rare,CrateRandomJunk
+Zombie drop,Zombie outfit,Hunter zombie,Carried in the corpse's inventory,2.25,1.5,0.75,0.1875,0.09375,8.0,Uncommon,
+Zombie drop,Zombie outfit,Ghillie-suit zombie,Carried in the corpse's inventory,1.5,1.0,0.5,0.125,0.0625,5.0,Rare,
+Zombie drop,Zombie outfit,Park ranger zombie,Carried in the corpse's inventory,1.125,0.75,0.375,0.09375,0.04688,4.0,Rare,
+Zombie drop,Zombie outfit,Camper zombie,Carried in the corpse's inventory,0.75,0.5,0.25,0.0625,0.03125,2.0,Rare,
+Zombie drop,Zombie outfit,Survivalist zombie (all 15 variants),Carried in the corpse's inventory,0.75,0.5,0.25,0.0625,0.03125,2.0,Rare,
+Zombie drop,Zombie outfit,Backpacker zombie,Carried in the corpse's inventory,0.6,0.4,0.2,0.05,0.025,1.5,Rare,
+Zombie drop,Zombie outfit,Redneck zombie,Carried in the corpse's inventory,0.45,0.3,0.15,0.0375,0.01875,1.0,Very rare,
+Zombie drop,Zombie outfit,Farmer zombie,Carried in the corpse's inventory,0.45,0.3,0.15,0.0375,0.01875,1.0,Very rare,
+Craft only,Bow,Crude Carved Bow,Sharp knife (kept) + Tree Branch + Twine,,,,,,,Not lootable,Skill: Carving 1
+Craft only,Bow,Carved Bow,Sharp knife (kept) + Large Branch + 2 Twine,,,,,,,Not lootable,Skill: Carving 4
+Craft only,Bow,Fine Carved Bow,Sharp knife (kept) + Large Branch + 2 Twine + Leather Strip,,,,,,,Not lootable,Skill: Carving 9
+Craft only,Arrow,Carved Arrow,"Sharp knife (kept) + Plank (x4), Large Branch (x4), Tree Branch (x3) or Unusable Wood (x1)",,,,,,,Not lootable,Skill: None
+Craft only,Arrow,Fine Carved Arrow,Sharp knife (kept) + Carved Arrow + feather or plastic card,,,,,,,Not lootable,Skill: Carving 1
+Craft only,Arrow,Stone-Tipped Arrow,Fine Carved Arrow + Sharpened Stone + twine/floss/sinew/thread,,,,,,,Not lootable,Skill: Carving 1
+Craft only,Arrow,Bone-Tipped Arrow,Fine Carved Arrow + Sharp Bone Fragment + twine/floss/sinew/thread,,,,,,,Not lootable,Skill: Carving 1
+Craft only,Arrow,Tipped Carved Arrow,Fine Carved Arrow + scrap metal or empty can + twine/floss/sinew/thread,,,,,,,Not lootable,Skill: Carving 1

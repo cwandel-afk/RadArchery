@@ -123,6 +123,120 @@ whatever was nocked, in every deployment including single player. Same defect, s
   `HandWeapon.isSelectFire` is `fireModePossibilities.size() > 1` (verified against
   `projectzomboid.jar`) and all 19 bows declare `FireModePossibilities = Single`, so it is
   structurally unreachable for a bow — not silently dropped.
+- **A jammed bow is handed BACK to vanilla, and without that branch a jam is unclearable.**
+  `checkJam` runs *after* the shot's ammo decrement (`ISReloadWeaponAction.lua:509-520`), so a bow
+  always jams **empty** — and then both keys dead-end: `R` returns at `BeginAutomaticReload`'s
+  `if gun:isJammed() then return end` (`:358-360`), and `x` reaches `RadArchery.unnock`, which
+  refuses an empty bow and queues nothing. Only the radial's Unjam slice and the context menu are
+  left, which reads to the player as *"can't reload, hold R and it comes back"*. Vanilla's
+  `ISRackFirearm` is the correct destination, not a fallback: bows are `HaveChamber = FALSE`, so
+  `rackBullet` takes its else branch (`:69-77`), skips `removeBullet` while jammed and ends in an
+  unconditional `setJammed(false)` — one press, one clear, no roll, no arrow conjured
+  (`checkUnJam`'s dice only apply to chambered weapons). The accepted cost is vanilla's
+  UnloadHandgun clip, since `ISRackFirearm:start` seeds `WeaponReloadType` from the item script.
+  **The branch is dormant, not dead.** All 19 bows ship `JamGunChance = 0`, so it never runs
+  today; it was raised to 1 on 2026-08-21 as an experiment and returned to 0 the same day. It
+  stays because raising that field arms the trap instantly and silently, and
+  `arrow-selection-audit.py` fails if the branch is removed — it reads as deletable, which is
+  exactly the problem.
+
+## The unequip door — a bow out of the hand holds no arrow
+
+**Taking a nocked bow out of the primary hand returns the arrow and empties the bow**
+(`lua/shared/RadArcheryUnequip.lua`, added 2026-08-21). It is the third and last way an arrow
+comes back out of a bow, and like the other two it routes through `RadArchery.stowArrow`.
+
+It exists to delete a state, not to add a behaviour. A bow that kept `getCurrentAmmoCount() == 1`
+across an unequip came back into the hand as a two-hand firearm with ammo and **no display
+arrow** — `RadArcheryNockedArrow.lua` only claims the off-hand from `OnPlayerUpdate` and
+`OnEquipPrimary`, so for the frames before it does, vanilla's rifle nodes win on `Weapon ==
+firearm` alone. Reported 2026-08-21 as *"vanilla animations get used when you equip a bow that is
+already nocked"*. **Widening the display handler would not have fixed it**: there is no correct
+animation for a bow that arrives in the hand already drawn, because the nock clip never played.
+
+- **`lua/shared`, mutation gated on `not isClient()`** — the ammo count belongs to the
+  authoritative host, and in MP that is the server. `OnEquipPrimary` does reach it:
+  `EquipPacket.processServer` calls `setPrimaryHandItem` on the server's own copy
+  (`EquipPacket.java:171-176`), and `setPrimaryHandItem` triggers the event unconditionally once
+  the item changes (`IsoGameCharacter.java:3689-3720`). The same guard keeps it inert on an MP
+  client, where the event **also fires for remote players** via `processClient`.
+- **The event carries the NEW item.** `triggerEvent("OnEquipPrimary", this, leftHandItem)` runs
+  *after* `this.leftHandItem = leftHandItem` (`:3718-3720`), so the bow being put away is
+  unrecoverable by the time Lua runs — hence the one-entry-per-character table. **Do not replace
+  it with an inventory scan**: unequipping by dragging the bow straight into a backpack moves the
+  item and clears the hand in an order this file does not control.
+- **`syncHandWeaponFields` is required**, or the server empties the bow and the owning client
+  keeps its copy at 1 — still drawing the off-hand arrow, still refusing to reload.
+- **`RadArchery_loadedArrow` is not cleared.** The ammo count is what says an arrow is on the
+  string; the modData key is the bow's memory of which arrow, and `RadArchery.loadedArrow`
+  documents both readings.
+- **The ammo count is zeroed only if the arrow actually landed somewhere.** `stowArrow` returns
+  the container or nil; zeroing regardless would delete the arrow to tidy up a state the player
+  cannot see.
+
+`tools/arrow-selection-audit.py` owns all six failure modes, and each was confirmed to fire.
+
+## A returned arrow goes to the quiver, through one shared decision
+
+**`RadArchery.stowArrow` (`lua/shared/RadArcheryQuiverStow.lua`) owns where an arrow leaving a
+bow lands: the worn quiver first, the main inventory only as a fallback.** Added 2026-08-21;
+before it both doors added to `getInventory()` unconditionally, so an archer wearing a quiver
+drained it and never refilled it. The callers are the three doors above —
+`RadArcheryUnnockAction:animEvent` and `ISRackFirearm:removeBullet` — and they had already
+hand-copied the same `instanceItem` / `AddItem` / `sendAddItemToContainer` block once.
+**Callers must not place the arrow themselves**: `stowArrow` owns the create, the destination
+and the MP sync as one decision, and a second `AddItem` at a call site duplicates the arrow.
+
+- **`lua/shared`, for the mirror of the reason the accept function is `lua/server`.** Both
+  callers place the arrow inside `if not isClient()` — the SP host and the MP **server** — and a
+  dedicated server loads `lua/client` checksum-only (`GameServer.java:1453`).
+- **Two gates, asking two different questions, and both are required.** `isItemAllowed` runs the
+  container's `AcceptItemFunction` (`ItemContainer.java:300-309`) — for a quiver, the
+  `radarchery:arrow` tag and nothing else; it has no capacity branch anywhere in it.
+  `hasRoomFor` answers whether the arrow *fits*, and since the count cap was removed
+  (2026-08-21) it is the quiver's only limit on this path.
+- **`hasRoomFor` must be the three-argument `(chr, weight, weight)` form, and the arity is the
+  reason.** `hasRoomFor(IsoGameCharacter, InventoryItem)` (`:210`) and
+  `hasRoomFor(IsoGameCharacter, float)` (`:233`) have the **same arity** — the Kahlua hazard this
+  mod has lost a release to twice. Only `(chr, float, float)` (`:237`) is unambiguous, and it is
+  what the float overload itself delegates to (`:233-235`). Passing the weight also dodges the
+  item overload's branch at `:216-224`, which decides a worn container's room from the **wearer's**
+  total carry weight whenever the item is not already in their inventory — and a freshly
+  `instanceItem`'d arrow never is. Being over capacity is routine, and rerouting an encumbered
+  archer to the main inventory is exactly the behaviour this replaced.
+- **A nock followed by an un-nock always fits, by construction.** Nocking takes the arrow out of
+  the quiver first, so the weight test on the way back is fitting one arrow into the space that
+  same arrow just vacated. The fallback is for a quiver overfilled by some other route, or for no
+  quiver at all.
+- **The add is confirmed by counting `getItems():size()`, never by `AddItem`'s return**, and a
+  failed quiver add falls through to the inventory. That is safe because `AddItem` opens with
+  `if (item.container != null) { item.container.Remove(item); }` (`:487-489`) — one arrow, never
+  two.
+- **The MP sync of a nested container works and is not special-cased.**
+  `sendAddItemToContainer` is inert off the server (`LuaManager.java:10265-10268`); on it,
+  `GameServer.sendAddItemToContainer` takes its `container.getCharacter() instanceof IsoPlayer`
+  branch (`:2526-2528`), because a worn quiver's inner container walks
+  `containingItem -> getContainer() -> getCharacter()` (`ItemContainer.java:3298-3303`) and a
+  worn item **is** in the wearer's inventory (`setWornItem`'s own drop branch calls
+  `getInventory().Remove` on it, `IsoGameCharacter.java:3791-3801`). The packet addresses it as
+  `ContainerID.InventoryContainer`, keyed on the quiver item's id and resolved client-side with
+  `getItemWithIDRecursiv` (`ContainerID.java:150-157`, `:373-377`).
+- **The way *in* needs nothing.** `RadArcherySelect.nock` uses `transferBullets`, which already
+  searches bag contents. This is the return trip only.
+- **`RadArchery.wornQuiver` is the only quiver lookup, and the display handler uses it too.**
+  `RadArcheryQuiverDisplay.lua` kept a byte-identical private copy until 2026-08-22. The slot
+  (`ItemBodyLocation.SATCHEL`) is a fact about the **item**, so a second copy is a second place
+  to miss when a quiver ships on another slot -- and missing the display one is silent in the
+  worst way: the quiver is worn, visible and stows arrows correctly, and simply never shows
+  them. `quiver-audit.py` fails on a re-introduced `local function wornQuiver`.
+
+`python tools/quiver-audit.py` owns the wiring (`check_stow`): the file's location, both
+functions, the `isItemAllowed` gate, the **absence** of `hasRoomFor`, the count confirmation,
+`sendAddItemToContainer` on both branches, the inventory fallback, the `ItemBodyLocation.SATCHEL`
+lookup agreeing with the item script, and — at both call sites — that they route through
+`stowArrow`, `require` the file, and no longer add to the inventory themselves. Eleven negative
+tests were run against it; each check was confirmed to fire. `check_display_handler` adds the
+three that keep the display handler on the shared lookup, also confirmed to fire.
 
 ## Arrow hit bonus belongs to the aiming handler
 
@@ -147,7 +261,9 @@ AmmoTypes, and on a `getText` key missing from EN. It also owns the rack door: t
 must exist, the `removeBullet` correction must sit in `lua/shared` and must ask
 `RadArchery.loadedArrow` rather than `getAmmoType`, the listener must be *swapped* rather than
 reassigned, and the checks read comment-stripped source so a file that only *describes* the fix
-cannot pass.
+cannot pass. It owns the **unequip door** on the same terms: the handler must exist, sit in
+`lua/shared`, keep its `isClient()` guard, route through `RadArchery.stowArrow`, call
+`syncHandWeaponFields`, and zero the ammo count to exactly 0.
 
 `python tools/reload-timing-audit.py` re-derives `RadArchery.BowActionEndMs` from the clip file
 and the two node files rather than trusting the constant, so re-exporting a longer animation or

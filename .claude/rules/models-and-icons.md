@@ -1,6 +1,8 @@
 ---
 paths:
   - "42/media/scripts/models/**/*.txt"
+  - "42/media/clothing/**"
+  - "42/media/fileGuidTable.xml"
   - "42/media/textures/**"
   - "tools/icon-audit.py"
   - "tools/resize-icons.ps1"
@@ -20,6 +22,128 @@ The three carved bows are the exception: they carry their own meshes (`CarvedBow
 **`Icon = X` resolves to `textures/Item_X.png`**, so `Icon = CarvedBow_Crude` reads
 `Item_CarvedBow_Crude.png` — the `Item_` prefix belongs to the filename only and must never
 appear in the field. A missing icon file is silent: the item shows a blank slot, no error.
+
+# Worn models are a different world from `model` blocks
+
+A `model` block and a `ClothingItem` share nothing but the mesh file. The ground item resolves
+through `WorldStaticModel` -> the item script's own `model` block; the **worn** item resolves
+through `ClothingItem` -> `clothing/clothingItems/<name>.xml`. **A correct ground model is not
+evidence about the worn one** — the Leather Quiver rendered perfectly on the floor while being
+invisible on the character, through three separate defects at once. Fixing one never fixes the
+other.
+
+## `fileGuidTable.xml` is mandatory, and its absence is silent
+
+**A mod that ships clothing MUST ship `42/media/fileGuidTable.xml`.** `ClothingItem = Foo` is not
+resolved by looking for `Foo.xml`. `OutfitManager.java:423-428` builds the path
+`media/clothing/clothingItems/Foo.xml`, asks `ZomboidFileSystem.getGuidFromFilePath` for its
+GUID, and:
+
+```java
+if (guid != null) { ... scriptItem.setClothingItemAsset(clothingItem); }
+```
+
+**skips the assignment entirely when the lookup misses.** That map is built only from
+`fileGuidTable.xml` files — the game's own plus each mod's, read from `<mod>/media/` and
+`<mod>/<version>/media/` (`ZomboidFileSystem.java:1063-1084`). The `FileNotFoundException` for a
+mod that has none is **caught and discarded at `:1071` with no log line.**
+
+Downstream the failure stays quiet: `Item.clothingItemAsset` is null, so
+`InventoryItem.getVisual()` returns null (`InventoryItem.java:2314-2317`), and
+`WornItems.getItemVisuals:162` skips any worn item with a null visual. The item equips, the
+inventory shows it worn, the tooltip is right, and nothing renders. `console.txt` is empty.
+
+Each mod's GUIDs are prefixed with the mod id at load (`FileGuidTable.setModID`), so they cannot
+collide with vanilla — but two rows sharing a GUID *within* the table collapse in `guidToPath`
+(`FileGuidTable.java:32`), and one item then silently loads the other's mesh. Keep each row's
+GUID identical to the `<m_GUID>` in the XML it points at.
+
+## The model path is rooted at `media/models_x` already
+
+`<m_MaleModel>models_x\LeatherQuiver.fbx</m_MaleModel>` loads nothing.
+`FileTask_AbstractLoadModel.checkExtensionType:67-73` prepends `media/models_x/` to any value
+that does not already contain `media/`, so naming the directory again yields
+`media/models_x/models_x/...`; every extension fallback at `:90-105` doubles it too, and the
+loader returns `None` without a word. Write `LeatherQuiver.fbx` or bare `LeatherQuiver`. Vanilla's
+full `media\models_X\...` form also works, via the `contains("media/")` branch, but no mod needs
+it. Textures are `media/textures/<textureChoices>.png` (`Model.java:92`).
+
+## An unrigged mesh needs `m_AttachBone`
+
+`PopTemplateManager.addClothingItem:88-93` branches on it: **empty** -> `newAdditionalModelInstance`,
+the *skinned* path, which binds the mesh to the character's `animPlayer` and expects vertices
+weighted to the skeleton; **non-empty** -> `newStaticInstance`, the rigid-prop path. Vanilla's
+bags can leave it blank because their meshes live under `models_X/Skinned/` and are rigged. **Every
+mesh this mod ships is a static prop**, so every clothing XML here must name a bone.
+
+Valid names are the `SkeletonBone` enum; an unknown one does not raise, because
+`SkeletonBone.getBoneOrdinal` falls back to `None` via `tryParseEnum`, so a typo attaches the
+model to nothing. `Bip01_BackPack` is the back; the quiver moved to `Bip01_Pelvis` on 2026-08-20
+to carry at the hip. **All eight quiver clothing items must name the same bone** — body and arrow
+bundles are drawn independently and only look like one object because they share a bone and their
+mesh origins agree, so moving seven of eight detaches the arrows at exactly the arrow counts nobody
+re-tested. `quiver-audit.py` fails on any disagreement.
+
+## Placement is baked into the mesh here, and that is the system's real limit
+
+The clothing XML has **no offset, rotate or scale**. A clothing model lands at its bone's origin,
+full stop, so repositioning or resizing one means re-exporting it. That is the whole reason
+`m_AttachBone` choice matters so much: it is the only placement knob there is.
+
+The **attachment** system is the one that owns transforms —
+`AttachmentType` (item script) → `ISHotbarAttachDefinition.lua` → `AttachedLocations.lua` →
+an `attachment <name>` block with `offset` / `rotate` / `bone` on the character model, plus an
+optional block of the same name on the item. It is also the only one of the two that applies
+`ModelScript.scale`: `ModelManager.addStaticForcedTex:1306` calls `applyModelScriptScale`, while
+neither clothing renderer does (`PopTemplateManager.addClothingItem` → `newStaticInstance:1190`,
+`AnimatedModel.addClothingItem` → `addStatic:671`). So `scale = 0.01` in a `model` block is
+honoured for an attached item and **ignored for a worn one**.
+
+That makes the attachment system tempting for anything needing fine placement — it is what the
+bows use (`bow-back-attachment.md`), and it is tunable in-game with the gizmo. **But it is a
+hotbar slot, not a worn slot**: an attached item does not occupy a `BodyLocation`, and only one
+item can hold a given AttachedLocation at a time, which is why the quiver's five arrow bundles
+cannot simply follow it there. Do not treat the two systems as interchangeable.
+
+`m_Static` is **not** part of this decision — it is read only by `ItemModelRenderer:373` and
+`WorldItemAtlas:729`, and the latter's clothing branch requires `attachBone == "Bip01_Head"`, so
+neither touches a back-worn item.
+
+## In multiplayer a visual-less clothing item is a crash, not a blank spot
+
+Everything above fails *silently* -- in single player. On a server the same null visual is fatal
+on **both** ends of the wire, so know which end before reading a stack trace.
+
+**Worn items sync themselves.** `IsoGameCharacter.setWornItem:3819-3826` sends `SyncClothing` the
+moment the item goes on -- `sendToAll` from a server, `send` from a client -- with nothing asked of
+mod Lua. So if the quiver's arrow bundles fail to appear on another player's screen, **"we forgot
+to send it" is not the explanation.** That was the anim-variable bug
+(`animation-variable-sync.md`); reaching for it here sends you the wrong way.
+
+**The sender throws first.** The packet enumerates every worn item and builds one
+`ItemDescription` each (`SyncClothingPacket.java:55-57`). That constructor null-guards two of its
+three reads and not the third:
+
+```java
+this.baseTexture   = ...getVisual() == null ? -1 : ...getVisual().getBaseTexture();  // :255
+this.textureChoice = ...getVisual() == null ? -1 : ...getVisual().getTextureChoice();  // :256
+this.tint          = item.getItem().getVisual().getTint();                           // :257
+```
+
+`getVisual()` returns null whenever `clothingItemAsset` is null or not ready
+(`InventoryItem.java:2326-2328`) -- precisely the state a missing `fileGuidTable.xml` row
+produces. On an MP client the throw lands while *building* the packet, and it repeats on **every**
+clothing change while the item is worn, not just the equip that started it.
+
+**The server throws on receipt.** `process():200-204` writes through `getVisual()` four times
+unguarded, plus once more at `:208`, all under `if (player.remote)`. `processClient` guards its
+call with `if (GameClient.client)`; **`processServer:225-226` does not guard at all**, and a
+dedicated server has no local player, so `remote` is true for every player on it. The line that
+merely renders nothing in single player takes the server down.
+
+So the GUID-table row is not a polish item: **untested mod clothing is a server-stability risk.**
+`quiver-audit.py` checking the table is the guard, and it is cheap exactly because the in-game
+symptom is not.
 
 # Inventory icons must be exactly 32×32, and the hotbar is why
 

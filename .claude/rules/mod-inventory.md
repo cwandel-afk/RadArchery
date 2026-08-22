@@ -26,8 +26,34 @@ Data-driven by `RadArchery.Bows` / `RadArchery.BowArrows` / `RadArchery.BowArrow
 `RadArchery.BowReloadAnim` in `lua/shared/RadArcheryRegistry.lua`. AmmoTypes registered in
 `42/media/registries.lua` under the `radarchery:` namespace.
 
-**There is no crossbow and there are no quivers.** Both were removed before/around v1 — see
-`memory-project-history.md` before assuming either can be restored by reverting a commit.
+**One quiver**, the Leather Quiver -- an arrows-only container worn on `base:satchel`, crafted at
+Tailoring 2 and lootable. It ships with **seven display-only arrow-bundle props** (`RadArcheryQuiverArrows_01`, `_02`,
+`_03`, `_04`, `_05`, `_07`, `_10`) that are not real items: they never enter an inventory, never
+craft and never spawn, and the client handler swaps whichever one matches the arrow count into a
+mod-registered body location.
+
+The bundle shown per count is `RadArchery.QuiverArrowTiers`, and **the suffix is the arrow count
+that prop's mesh draws** -- `_07` is the seven-arrow bundle and wears `QuiverArrows_7.fbx`.
+Buckets are 1 / 2 / 3 / 4 / 5-6 / 7-9 / 10+, so only `_07` and `_10` ever show at a count above
+their own name. **A new bundle is five files, not one**: the prop item, a
+`clothing/clothingItems/` XML, a `fileGuidTable.xml` row, an `ItemName.json` key and a tier row --
+miss any of them and the bundle silently renders nothing at exactly the counts it owns.
+`RadArchery.Quivers` is the registry of **which worn items are quivers** and nothing more. More
+quiver types are planned, so keep both tables the single source.
+
+**How much the quiver holds is the item script's `Capacity =` weight budget, and nothing in Lua.**
+`Capacity = 1` against an arrow's 0.05 is twenty arrows, or forty for an Organized character
+(`ItemContainer.java:195-208`); 1 is the floor, since `Item.capacity` is an int. It carried a
+fifteen-arrow cap in `AcceptItemFunction.RadArchery_Quiver` until 2026-08-21, and **that cap was
+a bug, not a feature**: `ISInventoryTransferAction:isValid` returns `true` at `:75` for any MP
+client, ahead of its `hasRoomFor` (`:110`) and `isItemAllowed` (`:117`) calls, so **a drag in
+multiplayer never consults an accept function at all.** The quiver overfilled by dragging while
+un-nocking still honoured the cap, so returned arrows went to the main inventory instead.
+**Before adding any count rule to any container, remember that half the paths cannot see it.**
+
+**There is no crossbow.** It was removed before/around v1, as were the original two quivers — see
+`memory-project-history.md` before assuming either can be restored by reverting a commit. The
+current quiver is a fresh build, not that code revived.
 
 ## Invariants
 

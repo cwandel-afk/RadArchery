@@ -14,7 +14,9 @@
 -- with a hunting arrow nocked handed back a CARVED arrow -- silently, in every deployment,
 -- single-player included. Reported and fixed 2026-08-20.
 --
--- This file shuts the door twice, on purpose, because the door has more than one handle:
+-- This file does THREE things, on purpose, because the door has more than one handle.
+-- If you are here to delete something, read item 3 first -- it is the one that looks
+-- optional and is not.
 --
 --   1. THE ROUTING. For a bow the rack button queues RadArcheryUnnockAction instead of
 --      ISRackFirearm, so 'x' becomes byte-identical to the radial's un-nock slice -- the arrow
@@ -29,6 +31,16 @@
 --      radial's CRack slice (ISFirearmRadialMenu.lua:216-220). Those doors are NOT re-routed --
 --      the context-menu one can fire on a bow that is not even in hand -- so the correction is
 --      the backstop under all of them at once.
+--
+--   3. THE JAM ESCAPE, AND IT IS DORMANT BY DESIGN. The routing in (1) has to step aside for a
+--      jammed bow and hand it to vanilla, or a jam cannot be cleared at all. Today that branch
+--      NEVER RUNS -- all 19 bows ship JamGunChance = 0 and cannot jam -- so it reads like dead
+--      code and it is not. It is a guard against a one-character change in a DIFFERENT file
+--      (any bow script) silently making this mod unplayable. THE COMMENT DEFENDING IT LIVES
+--      INSIDE THE BRANCH, so deleting the branch deletes its own defence: that is why it is
+--      also written here, and why tools/arrow-selection-audit.py fails when the branch is gone.
+--      If this list ever has only two items again, something was removed that should not have
+--      been -- go and read git log for this file before assuming otherwise.
 --
 -- WHY lua/shared AND NOT lua/client. rackBullet -> removeBullet runs under `if not isClient()`
 -- (ISRackFirearm.lua:154-166), i.e. on the SERVER in multiplayer, and a dedicated server loads
@@ -46,6 +58,9 @@ require "TimedActions/ISReloadWeaponAction"
 require "TimedActions/ISRackFirearm"
 require "TimedActions/RadArcheryUnnockAction"
 require "RadArcheryRegistry"
+-- Owns WHERE the returned arrow goes. Shared with RadArcheryUnnockAction so this door and that
+-- one cannot disagree -- see the note on removeBullet below.
+require "RadArcheryQuiverStow"
 
 local function isBow(item)
     return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
@@ -77,24 +92,19 @@ RadArchery._vanillaRemoveBullet = RadArchery._vanillaRemoveBullet or ISRackFirea
 -- Firearms are handed straight back to vanilla. Nothing in this file may change how a firearm
 -- racks.
 --
--- The bow branch is vanilla's body (:82-87) with ONE substitution: the item key comes from the
--- bow's modData instead of its AmmoType. Same substitution, same reason and same fallback as
--- RadArcheryUnnockAction:animEvent -- the two must agree, because they are the two ways one
--- arrow comes back out of one bow.
---
--- instanceItem() first, then hand AddItem the OBJECT: ItemContainer.AddItem is overloaded on
--- InventoryItem and String at the same arity, and Kahlua has already once picked the string form
--- here, adding nothing while returning non-nil (CLAUDE.md).
+-- The bow branch is vanilla's body (:82-87) with TWO substitutions: the item key comes from the
+-- bow's modData instead of its AmmoType, and the destination comes from RadArchery.stowArrow
+-- instead of being the main inventory unconditionally. Same substitutions, same reasons and same
+-- fallback as RadArcheryUnnockAction:animEvent -- the two must agree, because they are the two
+-- ways one arrow comes back out of one bow. Sharing stowArrow is what makes the second of them
+-- agree by construction rather than by inspection.
 function ISRackFirearm:removeBullet()
     if not isBow(self.gun) then
         return RadArchery._vanillaRemoveBullet(self)
     end
 
     local arrow = RadArchery.loadedArrow(self.gun)
-    local newArrow = instanceItem(arrow and arrow.item or "Base.CarvedArrow")
-    local inventory = self.character:getInventory()
-    inventory:AddItem(newArrow)
-    sendAddItemToContainer(inventory, newArrow)
+    RadArchery.stowArrow(self.character, arrow and arrow.item or "Base.CarvedArrow")
 end
 
 -- ---------------------------------------------------------------------------
@@ -141,12 +151,50 @@ local function installRackHook()
         if not isBow(gun) then
             return vanilla(player, gun, shift)
         end
+
+        -- A JAMMED BOW GOES BACK TO VANILLA, AND WITHOUT THIS IT IS UNRECOVERABLE.
+        -- This is item 3 of the three in the file header. DO NOT DELETE IT.
+        --
+        -- DORMANT ON PURPOSE, AND NOT DEAD CODE. All 19 bows ship JamGunChance = 0, so
+        -- isJammed() is false today and this branch never runs. Every reason to delete it is
+        -- therefore true and irrelevant: it is unreachable, it is untested in play, and it
+        -- guards a state the mod does not currently produce. It stays because the day somebody
+        -- raises that field in a bow script -- as happened on 2026-08-21 -- the trap below arms
+        -- itself instantly and silently, and the symptom it produces is indistinguishable from
+        -- the bug that was being hunted at the time. tools/arrow-selection-audit.py fails if
+        -- this branch is removed, precisely because it reads as deletable; if that audit is
+        -- telling you about a jammed-bow branch, THIS is the code it wants back.
+        --
+        -- checkJam runs AFTER the shot's ammo decrement (ISReloadWeaponAction.lua:509-520), so a
+        -- bow always jams EMPTY. Both of the player's keys then dead-end:
+        --   * 'R' -> BeginAutomaticReload takes its no-magazine branch and returns at
+        --     `if gun:isJammed() then return end` (:358-360). Nothing happens.
+        --   * 'x' -> here. canRack answers TRUE on the jam (:21-23), but RadArchery.unnock
+        --     refuses an empty bow, so the hook queues NOTHING. Nothing happens.
+        -- The only doors left are the radial's Unjam slice and the inventory context menu --
+        -- which is EXACTLY the "cannot reload, hold R and it comes back" report this was
+        -- investigated under. Enabling JamGunChance without this line manufactures that symptom.
+        --
+        -- Vanilla's ISRackFirearm is the right destination and not merely a fallback: bows are
+        -- HaveChamber = FALSE, so rackBullet takes its else branch (:69-77), which skips
+        -- removeBullet while jammed and ends in an unconditional setJammed(false). One press,
+        -- one clear, no roll, and no arrow conjured. checkUnJam's dice only ever apply to
+        -- chambered weapons (:48-53).
+        --
+        -- ACCEPTED WART: this plays vanilla's UnloadHandgun clip, because ISRackFirearm:start
+        -- seeds WeaponReloadType from the item script (:20) and every bow declares handgun. That
+        -- is the animation defect the routing below exists to avoid, tolerated here because a
+        -- jam is rare and being able to clear it beats it looking right.
+        if gun:isJammed() then
+            return vanilla(player, gun, shift)
+        end
+
         if ISReloadWeaponAction.disableReloading then return end
 
-        -- canRack rather than a bare ammo test, to stay on vanilla's footing. For a bow it
-        -- reduces to "an arrow is nocked": JamGunChance = 0 so it never jams, HaveChamber =
-        -- FALSE removes all three chamber branches, and ManuallyRemoveSpentRounds = FALSE means
-        -- spent rounds never accumulate.
+        -- canRack rather than a bare ammo test, to stay on vanilla's footing. Past the jam
+        -- branch above it reduces to "an arrow is nocked": HaveChamber = FALSE removes all three
+        -- chamber branches, and ManuallyRemoveSpentRounds = FALSE means spent rounds never
+        -- accumulate.
         if not ISReloadWeaponAction.canRack(gun) then return end
 
         -- Vanilla cancels an in-progress load when you press rack (:402-404). Its

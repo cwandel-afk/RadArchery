@@ -37,6 +37,7 @@ module Base
         ReloadTime       = 32,
         AimingTime       = 42,
         RecoilDelay      = 25,
+
         /* MUSCLE STRAIN IS OURS, NOT THE ENGINE'S. Zero is the only correct value here --
            do not "restore" it to 1. Every bow ships IsAimedFirearm = TRUE, so without this
            each shot ran the firearm branch of IsoGameCharacter.addCombatMuscleStrain
@@ -62,6 +63,7 @@ module Base
         AimingPerkHitChanceModifier = 4,
         AimingPerkMinAngleModifier = 0.05,
         AimingPerkRangeModifier = 1,
+
 
         JamGunChance     = 0,
         ConditionLowerChanceOneIn = 15,
@@ -120,8 +122,8 @@ module Base
 
         attachment Bip01_Prop1
         {
-            offset = 0.0000 0.0099 0.0230,
-            rotate = -90.3748 0.0000 0.0000,
+            offset = 0.0003 0.0103 0.0069,
+            rotate = -88.4256 -0.0586 1.1631,
         }
 
         /* Carry-on-back fit. AttachmentType = Rifle puts the bow in the Back hotbar slot,

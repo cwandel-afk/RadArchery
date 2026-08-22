@@ -653,6 +653,30 @@ def check_display_handler(defects):
             "{} does not call RadArchery.quiverProp. The bucket ladder is asserted offline "
             "only while it stays in the registry.".format(DISPLAY_FILE.name))
 
+    # ONE wornQuiver, in lua/shared. This file carried a byte-identical private copy until
+    # 2026-08-22, and a copy is not a harmless duplicate here: the slot it reads
+    # (ItemBodyLocation.SATCHEL) is a fact about the ITEM, so shipping a quiver on another
+    # slot means finding every lookup. Missing this one is silent in the worst way -- the
+    # quiver is worn, visible and stows arrows correctly, and simply never shows them.
+    #
+    # Checked as a DEFINITION, not as an absence of the word: the call below is spelled
+    # `RadArchery.wornQuiver`, so a check for "wornQuiver" not appearing would be vacuous.
+    if re.search(r"local\s+function\s+wornQuiver\s*\(", text):
+        defects.append(
+            "{} defines its own local wornQuiver. There is one, RadArchery.wornQuiver in "
+            "{} -- a second copy drifts from it the first time a quiver ships on a slot "
+            "other than base:satchel, and the symptom is a worn quiver that never displays "
+            "its arrows.".format(DISPLAY_FILE.name, STOW_FILE.name))
+
+    if "RadArchery.wornQuiver" not in text:
+        defects.append(
+            "{} does not use RadArchery.wornQuiver to find the quiver.".format(
+                DISPLAY_FILE.name))
+    elif 'require "RadArcheryQuiverStow"' not in text:
+        defects.append(
+            '{} calls RadArchery.wornQuiver without requiring "RadArcheryQuiverStow". Load '
+            "order would decide whether the function exists.".format(DISPLAY_FILE.name))
+
     # The arity-0 instance method. The static IsoPlayer.isLocalPlayer(x) is overloaded at
     # the same arity and Kahlua has picked the wrong one twice in this mod's history.
     if not re.search(r"player[\w]*[:.]isLocalPlayer\s*\(\s*\)", text):

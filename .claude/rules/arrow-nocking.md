@@ -223,13 +223,20 @@ and the MP sync as one decision, and a second `AddItem` at a call site duplicate
   `getItemWithIDRecursiv` (`ContainerID.java:150-157`, `:373-377`).
 - **The way *in* needs nothing.** `RadArcherySelect.nock` uses `transferBullets`, which already
   searches bag contents. This is the return trip only.
+- **`RadArchery.wornQuiver` is the only quiver lookup, and the display handler uses it too.**
+  `RadArcheryQuiverDisplay.lua` kept a byte-identical private copy until 2026-08-22. The slot
+  (`ItemBodyLocation.SATCHEL`) is a fact about the **item**, so a second copy is a second place
+  to miss when a quiver ships on another slot -- and missing the display one is silent in the
+  worst way: the quiver is worn, visible and stows arrows correctly, and simply never shows
+  them. `quiver-audit.py` fails on a re-introduced `local function wornQuiver`.
 
 `python tools/quiver-audit.py` owns the wiring (`check_stow`): the file's location, both
 functions, the `isItemAllowed` gate, the **absence** of `hasRoomFor`, the count confirmation,
 `sendAddItemToContainer` on both branches, the inventory fallback, the `ItemBodyLocation.SATCHEL`
 lookup agreeing with the item script, and — at both call sites — that they route through
 `stowArrow`, `require` the file, and no longer add to the inventory themselves. Eleven negative
-tests were run against it; each check was confirmed to fire.
+tests were run against it; each check was confirmed to fire. `check_display_handler` adds the
+three that keep the display handler on the shared lookup, also confirmed to fire.
 
 ## Arrow hit bonus belongs to the aiming handler
 

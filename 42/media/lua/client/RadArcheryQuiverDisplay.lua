@@ -19,6 +19,7 @@
 -- and hit the network every frame.
 
 require "RadArcheryRegistry"
+require "RadArcheryQuiverStow"
 
 local DEBUG = RadArchery.Debug
 
@@ -46,15 +47,6 @@ local function arrowCount(container)
     return n
 end
 
--- The quiver the character is wearing, or nil. Identified by its registry entry rather than
--- by a hardcoded id, so later quiver types are picked up for free.
-local function wornQuiver(player)
-    local item = player:getWornItem(ItemBodyLocation.SATCHEL)
-    if item == nil then return nil end
-    if RadArchery.Quivers[item:getType()] == nil then return nil end
-    return item
-end
-
 local function sync(player)
     -- The ARITY-0 INSTANCE method, never the static IsoPlayer.isLocalPlayer(x) -- that one
     -- is overloaded at the same arity on (IsoGameCharacter) and (Object), and Kahlua's
@@ -65,7 +57,12 @@ local function sync(player)
     local location = RadArchery.QuiverBodyLocation
 
     local want = nil
-    local quiver = wornQuiver(player)
+    -- RadArchery.wornQuiver, never a local copy of it. This file carried its own identical
+    -- one until 2026-08-22; the slot it looks in (base:satchel) is a fact about the ITEM, so
+    -- a second copy is a second place to forget when a quiver ships on another slot. The
+    -- symptom of a stale copy is a quiver that is worn and visible and simply never shows
+    -- its arrows. quiver-audit.py fails if this file defines its own again.
+    local quiver = RadArchery.wornQuiver(player)
     if quiver then
         local container = quiver:getItemContainer()
         if container then

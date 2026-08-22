@@ -35,9 +35,10 @@ and their in-hand fit re-tuned.
   the drawn pose did not, so the first bow you equipped after loading in animated as a vanilla
   rifle. Bows now arrive in your hand empty, with the arrow returned.
 
-- **Un-nocking could stop using the quiver.** The old 15-arrow limit bound un-nocking but not
-  dragging, so a quiver filled past it by hand sent every un-nocked arrow to your main
-  inventory instead. Weight is the only limit now, and it binds both.
+- **The bow would seize up and refuse to reload.** After a stretch of shooting, `R` did
+  nothing until you spammed it. It looked like a jam, but bows never jam — a bow put away
+  with an arrow still on the string kept that arrow, so it read as already loaded and would
+  not nock another. Un-equipping now hands the arrow back and empties the bow.
 
 **Arrows weigh double.** That is what sets the quiver at 20.
 
@@ -67,4 +68,6 @@ player report.
 > ten or more. Un-nocking a bow puts the arrow back in the quiver instead of your pack. Arrows
 > weigh double, which is what sets the quiver at 20. New Carbon Hunting Arrow model and
 > texture, with the bows re-scaled to match. Fixed a bow saved mid-nock coming back on vanilla
-> rifle animations, and the quiver's old 15-arrow limit that bound un-nocking but not dragging.
+> rifle animations, and the bow seizing up and refusing to reload after a stretch of shooting
+> - it looked like a jam, but a bow put away while nocked kept its arrow and read as already
+> loaded.

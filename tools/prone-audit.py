@@ -195,11 +195,55 @@ def check_block(defects):
             "player 0 and silently excludes split-screen player 2.")
 
 
+def check_command(defects):
+    text = read(COMMAND_FILE, defects,
+                "It applies the un-nock to the server's authoritative copy of the bow.")
+    if text is None:
+        return
+
+    # The exact shape matters: lua/server IS executed on an MP client too
+    # (GameLoadingState.java:150), where this must do nothing.
+    if not re.search(r"if\s+not\s+isServer\(\)\s+then\s+return\s+end", text):
+        defects.append(
+            "RadArcheryProneCommand.lua is missing `if not isServer() then return end`. "
+            "lua/server runs in ALL THREE deployments, and sendClientCommand LOOPS BACK in "
+            "single player (SinglePlayerServer.java:198) -- without the guard the arrow is "
+            "returned twice there.")
+
+    if "RadArchery.ProneCommandModule" not in text or "RadArchery.ProneCommandName" not in text:
+        defects.append(
+            "RadArcheryProneCommand.lua does not reference the shared command constants. A "
+            "literal here can diverge from the client half, and the failure is silent.")
+    for literal in ('"proneUnnock"', "'proneUnnock'"):
+        if literal in text:
+            defects.append(
+                "RadArcheryProneCommand.lua spells the command name as a literal ({}). Use "
+                "RadArchery.ProneCommandName.".format(literal))
+
+    if "RadArchery.Bows[" not in text:
+        defects.append(
+            "RadArcheryProneCommand.lua does not validate the bow type from the wire against "
+            "RadArchery.Bows. Nothing from a client is trusted.")
+
+    if "RadArchery.unnockNow" not in text:
+        defects.append(
+            "RadArcheryProneCommand.lua does not call RadArchery.unnockNow, so the server's "
+            "copy of the bow keeps the arrow and the client's un-nock never sticks.")
+
+    if "Events.OnClientCommand.Remove" not in text:
+        defects.append(
+            "RadArcheryProneCommand.lua does not remove its previous listener before "
+            "registering. /reloadlua would then leave the old closure registered alongside the "
+            "new one and return the arrow twice -- server-side only, so single-player testing "
+            "would never show it.")
+
+
 def main():
     defects = []
     check_shared(defects)
     check_no_stray_lts(defects)
     check_block(defects)
+    check_command(defects)
 
     for defect in defects:
         print(defect)

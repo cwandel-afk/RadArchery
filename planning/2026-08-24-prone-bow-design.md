@@ -185,18 +185,25 @@ This makes prone the **fourth un-nock door**, after the radial/`R`, the rack key
 | | applies locally | sends command |
 |---|---|---|
 | Single player | ✔ | ✘ — `sendClientCommand` loops back through `SinglePlayerServer.java:198` |
-| MP client | ✔ | ✔ |
+| MP client | ✘ | ✔ |
 | MP server | — | — `lua/client` never executes here (`GameServer.java:1453`) |
 
 `lua/server/RadArcheryProneCommand.lua` applies the server's copy behind
 `if not isServer() then return end`.
 
+- **Unlike muscle strain, this is NOT applied on both sides, and the difference is that an arrow
+  is an item rather than a stat.** `unnockNow` calls `RadArchery.stowArrow`, which
+  `instanceItem`s a real arrow; doing that on an MP client would conjure a second arrow the server
+  has no record of. `RadArcheryUnequip.lua` already gates its whole mutation on `not isClient()`
+  for exactly this reason, and this handler follows the same discipline — **send only** on a
+  client, apply only where we are the authority.
+- **The visual correction costs nothing extra.** Once the server's `syncHandWeaponFields` lands,
+  the client's copy of the bow reads `getCurrentAmmoCount() == 0`, and
+  `RadArcheryNockedArrow.sync()` drops the off-hand display arrow on its next tick without being
+  told to.
 - **Four arguments to `sendClientCommand`** selects the player-aware overload
   (`LuaManager.java:7592` vs `:7613`); the three-argument form associates the command with no
   player and the server would have nobody to un-nock.
-- **Unlike muscle strain, this IS double-application-sensitive** — it is an item, not a stat. The
-  server is authoritative; the client's local un-nock is presentation only and is settled by the
-  next `syncHandWeaponFields`.
 
 ---
 

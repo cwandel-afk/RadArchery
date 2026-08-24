@@ -35,6 +35,7 @@
 
 require "RadArcheryRegistry"
 require "RadArcheryAnimVars"
+require "RadArcheryProne"
 
 -- Debug: set true to trace off-hand swaps in console.txt; false for release.
 local DEBUG = false
@@ -61,6 +62,49 @@ local WEAPON_BOW = "firearm"
 -- the string form is the one proven in this codebase; this mod has been bitten twice by
 -- Kahlua picking the wrong overload silently (ItemContainer.AddItem, IsoPlayer.isLocalPlayer).
 local NOCKED_VAR = RadArchery.AnimVars.Nocked
+
+-- When we last WROTE the prone sentinel for each player, in getTimestampMs() milliseconds.
+-- Per-player for the same split-screen reason as every other table in this mod's handlers.
+local proneWrittenAt = {}
+
+-- Write the prone Weapon sentinel, at most once per RadArchery.ProneResyncMs.
+--
+-- ============================ WHY THIS IS NOT COMPARE-THEN-SET ============================
+-- Every other setVariable in this file is guarded on the value having changed, and this one
+-- deliberately is not. Do not "tidy" it into line with the others.
+--
+-- setVariable emits a VariableSync packet when it is CALLED -- the branch is
+-- `GameClient.client && this instanceof IsoPlayer && isLocalPlayer() && syncedVariables
+-- .contains(key)` (IsoGameCharacter.java:13070-13072) -- and Weapon is in that set, registered
+-- by lua/shared/RadArcheryAnimVars.lua. There is no "resend the current value" call.
+--
+-- Meanwhile every OTHER client recomputes Weapon on its own copy of this player at
+-- IsoGameCharacter.java:4155 on any hand-item change, and the header above lists BaseAction
+-- start/stop, save load and teleport as further triggers. Hand-item changes are mirrored here
+-- and so heal within a tick. The others cannot be shown to be. With a change-guard, an
+-- observer clobbered by one of them would never be corrected: our copy already reads the
+-- sentinel, so we never call setVariable, so nothing is ever re-sent, and that player watches
+-- a prone rifleman until they stand up.
+--
+-- An unconditional re-assert bounds that to RadArchery.ProneResyncMs from ANY cause, for one
+-- small packet per second per prone archer. tools/prone-audit.py fails if a change-guard is
+-- reintroduced.
+--
+-- Elapsed milliseconds rather than a tick count: OnPlayerUpdate fires per frame
+-- (getTimestampMs is System.currentTimeMillis, LuaManager.java:7870-7873), so a frame counter
+-- would make the packet rate track the player's framerate instead of the guarantee. A player
+-- who has never been written gets the sentinel immediately, on the tick they go down.
+local function proneResync(player)
+    local now = getTimestampMs()
+    local last = proneWrittenAt[player]
+    if last ~= nil and now - last < RadArchery.ProneResyncMs then return end
+
+    player:setVariable(WEAPON_VAR, RadArchery.ProneWeaponValue)
+    proneWrittenAt[player] = now
+    if DEBUG then
+        print("[RadArchery] prone " .. WEAPON_VAR .. " -> " .. RadArchery.ProneWeaponValue)
+    end
+end
 
 -- Set of display item full types, for "is this ours?" tests.
 local isDisplayType = {}
@@ -119,6 +163,20 @@ local function sync(player)
     -- which would be both meaningless and rude there.
     local claimable = ours or secondary == nil or secondary == primary
 
+    -- Lying down with a bow. The bow must stop reading as a firearm, so that every
+    -- weapon-specific Lethal Stealth prone node fails its `Weapon == firearm` gate and LS's
+    -- own UN-gated base wins instead -- LTS_Idle_prone on Bob_PronePosition rather than
+    -- LTS_Idle_prone_rifle on Bob_AimProneRifle. That is the whole prone pose fix: no node of
+    -- ours, no clip of ours, and no reference to an LS asset name.
+    -- See planning/2026-08-24-prone-bow-design.md section 5.
+    --
+    -- Gated on `claimable` for the same reason the firearm override below is: if another mod
+    -- owns the off-hand slot, the slot and the variable are not ours to touch. That case does
+    -- not produce the reported bug anyway -- a foreign off-hand item makes
+    -- WeaponType.getWeaponType report "handgun" (WeaponType.java:105-109, an identity check),
+    -- so LS poses the player with its handgun prone node, not its rifle one.
+    local prone = isBow(primary) and claimable and RadArchery.isProne(player)
+
     if wantType and claimable then
         if not ours or secondary:getFullType() ~= wantType then
             local display = instanceItem(wantType)
@@ -131,7 +189,7 @@ local function sync(player)
         -- (IsoGameCharacter.java:4155), which reports "handgun" while our arrow holds the slot.
         -- Compare-then-set, never an unconditional per-tick write -- same discipline as
         -- RadArcheryBowAnim.lua's lastSet cache.
-        if player:getVariableString(WEAPON_VAR) ~= WEAPON_BOW then
+        if not prone and player:getVariableString(WEAPON_VAR) ~= WEAPON_BOW then
             player:setVariable(WEAPON_VAR, WEAPON_BOW)
             if DEBUG then print("[RadArchery] forced " .. WEAPON_VAR .. " -> " .. WEAPON_BOW) end
         end
@@ -143,6 +201,25 @@ local function sync(player)
         -- which is why this handler never calls that itself.
         player:setSecondaryHandItem(primary)
         if DEBUG then print("[RadArchery] off-hand arrow cleared") end
+    end
+
+    -- The prone sentinel and its falling edge. Both live AFTER the branches above so they see
+    -- the settled off-hand state, and both are the last word on WEAPON_VAR.
+    if prone then
+        proneResync(player)
+    elseif proneWrittenAt[player] ~= nil then
+        -- Standing up. The sentinel must be taken back explicitly: the engine recomputes
+        -- Weapon only on hand-item changes, action start/stop, save load and teleport (see the
+        -- header), so getting to your feet on its own would leave the sentinel written -- and
+        -- then ALL 19 bow nodes fail their `Weapon == firearm` gate and the archer silently
+        -- reverts to vanilla rifle animations. This is the exact defect class the mod's
+        -- carve-outs exist to avoid, arrived at from the other direction.
+        proneWrittenAt[player] = nil
+        if isBow(primary) and claimable then
+            player:setVariable(WEAPON_VAR, WEAPON_BOW)
+            if DEBUG then print("[RadArchery] prone ended, " .. WEAPON_VAR .. " -> "
+                .. WEAPON_BOW) end
+        end
     end
 
     -- Published AFTER the branches and read back off the character rather than inferred from

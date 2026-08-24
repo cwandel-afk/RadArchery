@@ -238,12 +238,83 @@ def check_command(defects):
             "would never show it.")
 
 
+def check_weapon_sentinel(defects):
+    """The Weapon sentinel, its heartbeat, and its falling edge.
+
+    This is the check that protects the OBSERVER, and the observer is the only party who can
+    see the bug it protects against. setVariable emits a VariableSync packet on EVERY call
+    when the key is registered (IsoGameCharacter.java:13070-13072), not only when the value
+    changes -- so an unconditional re-send is what bounds an observer's staleness. Converting
+    it back into a compare-then-set is the obvious "optimisation" for a later reader, and it
+    silently reopens the hole.
+    """
+    text = read(NOCKED_FILE, defects,
+                "It is the sole owner of the Weapon anim variable.")
+    if text is None:
+        return
+
+    if "RadArchery.ProneWeaponValue" not in text:
+        defects.append(
+            "RadArcheryNockedArrow.lua never writes RadArchery.ProneWeaponValue. Without the "
+            "sentinel a prone archer keeps Weapon == firearm and Lethal Stealth's "
+            "LTS_Idle_prone_rifle wins, which IS the reported bug.")
+    if '"radarcheryprone"' in text or "'radarcheryprone'" in text:
+        defects.append(
+            "RadArcheryNockedArrow.lua spells the sentinel as a literal. Use "
+            "RadArchery.ProneWeaponValue -- the value lives once, in RadArcheryProne.lua.")
+
+    if "RadArchery.ProneResyncMs" not in text:
+        defects.append(
+            "RadArcheryNockedArrow.lua does not use RadArchery.ProneResyncMs. The prone Weapon "
+            "write must be a timed heartbeat, not a one-shot.")
+    if "getTimestampMs" not in text:
+        defects.append(
+            "RadArcheryNockedArrow.lua does not read getTimestampMs "
+            "(LuaManager.java:7870-7873). The heartbeat interval must be elapsed wall-clock "
+            "milliseconds, not a frame count -- OnPlayerUpdate fires per frame, so a tick "
+            "counter would make the packet rate track framerate instead of the guarantee.")
+
+    # The heartbeat must not be change-guarded. Find the statement that writes the sentinel and
+    # confirm it is not the consequent of a `getVariableString(...) ~= ...` test.
+    for match in re.finditer(
+            r"[^\n]*getVariableString[^\n]*~=[^\n]*\n(?:[^\n]*\n){0,2}?"
+            r"[^\n]*setVariable\([^)]*ProneWeaponValue", text):
+        defects.append(
+            "RadArcheryNockedArrow.lua guards the prone Weapon write on the value having "
+            "changed. setVariable only emits a VariableSync packet when it is CALLED, so a "
+            "change-guard stops re-sending and leaves an observer whose engine recomputed "
+            "Weapon locally (IsoGameCharacter.java:4155) watching a rifle forever. Invisible "
+            "in single player, invisible to the person testing, visible only to a second "
+            "player. Found near: {!r}".format(match.group(0).strip()[:120]))
+
+    # The falling edge. Leaving the sentinel written after standing up fails every bow node's
+    # `Weapon == firearm` gate and reverts the archer to vanilla animations.
+    if "WEAPON_BOW" not in text:
+        defects.append(
+            "RadArcheryNockedArrow.lua no longer defines WEAPON_BOW. Standing up must restore "
+            "Weapon to \"firearm\", or all 19 bow nodes fail their gate.")
+
+
+def check_anim_vars_documented(defects):
+    """The sync-list file must name the second legal Weapon value."""
+    path = LUA / "shared" / "RadArcheryAnimVars.lua"
+    raw = path.read_text(encoding="utf-8") if path.is_file() else ""
+    if "ProneWeaponValue" not in raw and "radarcheryprone" not in raw:
+        defects.append(
+            "RadArcheryAnimVars.lua does not document the prone Weapon value. That file is "
+            "where the next reader looks to learn what may legally be written to Weapon, and "
+            "its current text asserts the value sent is always one a remote would have "
+            "computed anyway -- which this feature makes false on purpose.")
+
+
 def main():
     defects = []
     check_shared(defects)
     check_no_stray_lts(defects)
     check_block(defects)
     check_command(defects)
+    check_weapon_sentinel(defects)
+    check_anim_vars_documented(defects)
 
     for defect in defects:
         print(defect)

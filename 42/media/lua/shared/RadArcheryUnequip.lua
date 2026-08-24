@@ -47,6 +47,10 @@ require "RadArcheryRegistry"
 -- Shared with RadArcheryUnnockAction and ISRackFirearm:removeBullet so that all three ways an
 -- arrow leaves a bow put it in the same place. See that file's header.
 require "RadArcheryQuiverStow"
+-- Owns the direct un-nock itself, shared with the prone door added 2026-08-24. Extracted so
+-- the two cannot drift on where the arrow goes or on whether the bow is synced. See that
+-- file's header for why the QUEUED un-nock (RadArchery.unnock) is a different door.
+require "RadArcheryUnnock"
 
 -- The bow each character currently holds, or nothing.
 --
@@ -58,47 +62,8 @@ require "RadArcheryQuiverStow"
 -- which would persist the state into the save file and defeat the whole point of this file.
 local lastBow = {}
 
--- "Is there an arrow on this bow's string, as far as THIS host is concerned?" Guards the method
--- as well as the value: a non-weapon reaching here would otherwise be a hard error, and this
--- runs on the server for every hand change every player makes.
-local function nocked(bow)
-    return bow ~= nil and bow.getCurrentAmmoCount ~= nil and bow:getCurrentAmmoCount() > 0
-end
-
 local function isBow(item)
     return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
-end
-
--- Empty `bow` and give the arrow back. Returns true if the bow ended up empty.
---
--- THE AMMO COUNT IS ZEROED ONLY IF THE ARROW ACTUALLY LANDED SOMEWHERE. stowArrow returns the
--- container it used, or nil when instanceItem could not build the arrow at all -- a broken
--- registry entry, which the audits are supposed to make impossible. Zeroing regardless would
--- delete the arrow to tidy up a state the player cannot see, and this mod's rule is that a
--- failure must leave the loud symptom rather than a quiet loss.
---
--- RadArchery_loadedArrow is deliberately NOT cleared. The key is the bow's memory of what was
--- last nocked in it and RadArchery.loadedArrow documents both of its readings; the ammo count is
--- what says "an arrow is on the string", and that is the field being corrected here.
-local function unnock(character, bow)
-    local arrow = RadArchery.loadedArrow(bow)
-    local landed = RadArchery.stowArrow(character, arrow and arrow.item or "Base.CarvedArrow")
-    if landed == nil then
-        print("[RadArchery] unequip: could not rebuild the nocked arrow for "
-            .. tostring(bow:getType()) .. ", so the bow was left nocked rather than eating it")
-        return false
-    end
-
-    bow:setCurrentAmmoCount(0)
-    -- Push the emptied bow to the owning client. syncHandWeaponFields is a no-op unless
-    -- GameServer.server (LuaManager.java:10252-10256), so single player pays nothing; without it
-    -- an MP client keeps its own copy at 1 and goes on drawing the off-hand arrow for a bow the
-    -- server has already emptied.
-    syncHandWeaponFields(character, bow)
-    if RadArchery.Debug then
-        print("[RadArchery] unequip: un-nocked " .. tostring(bow:getType()))
-    end
-    return true
 end
 
 local function onEquipPrimary(character, item)
@@ -112,8 +77,8 @@ local function onEquipPrimary(character, item)
 
     -- DOOR 1 -- a bow LEAVING the hand. The original case: taking a nocked bow out of the
     -- primary hand returns the arrow. Proven working on a real server, six unequips for six.
-    if previous ~= nil and previous ~= item and nocked(previous) then
-        unnock(character, previous)
+    if previous ~= nil and previous ~= item and RadArchery.isNocked(previous) then
+        RadArchery.unnockNow(character, previous)
     end
 
     -- DOOR 2 -- a bow ARRIVING in the hand ALREADY nocked. This is stale state from a PREVIOUS
@@ -136,8 +101,8 @@ local function onEquipPrimary(character, item)
     -- pickup case: there is no correct animation for a nocked bow that was just equipped, because
     -- the nock clip never played for it. The arrow is not lost -- it goes back through stowArrow,
     -- the same door as the other three.
-    if isBow(item) and item ~= previous and nocked(item) then
-        unnock(character, item)
+    if isBow(item) and item ~= previous and RadArchery.isNocked(item) then
+        RadArchery.unnockNow(character, item)
     end
 end
 

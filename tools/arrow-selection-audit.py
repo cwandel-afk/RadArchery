@@ -265,13 +265,63 @@ def audit(mod):
                 "which is exactly why this check exists -- see item 3 of that file's header "
                 "comment, and `git log` it before concluding it was removed on purpose" % rel)
 
+    # --- the un-nock extraction: prone and unequip must share one implementation ---------------
+    # There are now FOUR ways an arrow leaves a bow -- the radial/R, the rack key x, unequip,
+    # and going prone -- and the last two both need the DIRECT un-nock rather than the queued
+    # timed action. A second copy of this function is a second place to miss when the
+    # destination rules change, and the failure is silent: the copy that was not updated
+    # quietly puts arrows somewhere else.
+    unnock_path = mod / "42/media/lua/shared/RadArcheryUnnock.lua"
+    unnock_src = _read(unnock_path)
+    if unnock_src is None:
+        problems.append(
+            "lua/shared/RadArcheryUnnock.lua is missing. The direct un-nock must live in "
+            "lua/shared: RadArcheryProneCommand.lua calls it server-side, and lua/client is "
+            "loaded checksum-only on a dedicated server (GameServer.java:1453).")
+        unnock_code = ""
+    else:
+        unnock_code = _code(unnock_src)
+        for needed, why in (
+            ("function RadArchery.unnockNow",
+             "the direct un-nock is not exported, so no other door can reach it"),
+            ("function RadArchery.isNocked",
+             "the nocked test is not exported, so each caller would re-implement it"),
+            ("RadArchery.stowArrow",
+             "the returned arrow does not route through the shared destination decision, so "
+             "it would bypass the worn quiver"),
+            ("syncHandWeaponFields",
+             "the emptied bow is not pushed to the owning client, so an MP client keeps its "
+             "copy at 1 and goes on drawing the off-hand arrow"),
+            ("setCurrentAmmoCount(0)",
+             "the ammo count is not zeroed, so the bow still reads nocked"),
+        ):
+            if needed not in unnock_code:
+                problems.append(
+                    "RadArcheryUnnock.lua does not contain %r: %s." % (needed, why))
+
+    unequip_code = _code(_read(mod / "42/media/lua/shared/RadArcheryUnequip.lua") or "")
+    if "RadArchery.unnockNow" not in unequip_code:
+        problems.append(
+            "RadArcheryUnequip.lua does not delegate to RadArchery.unnockNow. Two copies of "
+            "the un-nock is two places to miss.")
+    if "local function unnock" in unequip_code:
+        problems.append(
+            "RadArcheryUnequip.lua still defines its own local unnock(). It was extracted to "
+            "RadArcheryUnnock.lua so the prone door shares one implementation; a re-introduced "
+            "private copy will drift.")
+    if 'require "RadArcheryUnnock"' not in unequip_code:
+        problems.append(
+            "RadArcheryUnequip.lua does not require RadArcheryUnnock. Lua file load order is "
+            "not guaranteed, so an unrequired dependency is nil at call time.")
+
     # --- the unequip door ------------------------------------------------------
     # A bow taken out of the hand must not keep an arrow on the string. Every failure below is
     # silent, and three of them are silent only on a dedicated server.
     unequip = []
     for path in lua_root.rglob("*.lua"):
         code = _code(_read(path))
-        if "Events.OnEquipPrimary.Add(" in code and "setCurrentAmmoCount" in code:
+        if "Events.OnEquipPrimary.Add(" in code and (
+                "setCurrentAmmoCount" in code or "RadArchery.unnockNow" in code):
             unequip.append((path.relative_to(mod).as_posix(), code))
     if not unequip:
         problems.append(
@@ -292,19 +342,28 @@ def audit(mod):
                 "fires on an MP client for REMOTE players (EquipPacket.processClient), so an "
                 "unguarded handler hands somebody else's character an arrow out of our copy "
                 "of the world, and desyncs our own bow from the server's" % rel)
-        if "RadArchery.stowArrow" not in code:
+        # The handler may now DELEGATE to RadArchery.unnockNow rather than doing the work
+        # itself -- the extraction above moved stowArrow, syncHandWeaponFields and the
+        # setCurrentAmmoCount(0) call into RadArcheryUnnock.lua. When it delegates, these three
+        # checks must also look at the delegate's own code, or a correct extraction would fail
+        # them on every run. The invariant survives one level of delegation; the extraction
+        # section above independently pins the delegate's own contents.
+        delegates = "RadArchery.unnockNow" in code
+        combined = code + "\n" + unnock_code if delegates else code
+
+        if "RadArchery.stowArrow" not in combined:
             problems.append(
                 "%s un-nocks on unequip but does not route the arrow through "
                 "RadArchery.stowArrow -- that function owns WHERE a returned arrow goes (the "
                 "worn quiver, then the inventory) for all the other doors, and a fourth door "
                 "with its own answer is exactly the drift this mod keeps losing releases to"
                 % rel)
-        if "syncHandWeaponFields" not in code:
+        if "syncHandWeaponFields" not in combined:
             problems.append(
                 "%s empties the bow without calling syncHandWeaponFields -- the server's copy "
                 "goes to 0 and the owning client's stays at 1, so the client keeps drawing the "
                 "off-hand arrow and still thinks the bow is loaded" % rel)
-        if not re.search(r"setCurrentAmmoCount\s*\(\s*0\s*\)", code):
+        if not re.search(r"setCurrentAmmoCount\s*\(\s*0\s*\)", combined):
             problems.append(
                 "%s never sets the bow's ammo count to exactly 0 -- returning the arrow while "
                 "leaving the count non-zero is the reported bug with an extra arrow spent on it"
@@ -343,14 +402,29 @@ end
 """
 
 
-UNEQUIP_FIXTURE = """local lastBow = {}
+UNNOCK_FIXTURE = """function RadArchery.isNocked(bow)
+    return bow ~= nil and bow.getCurrentAmmoCount ~= nil and bow:getCurrentAmmoCount() > 0
+end
+
+function RadArchery.unnockNow(character, bow)
+    RadArchery.stowArrow(character, "Base.CarvedArrow")
+    bow:setCurrentAmmoCount(0)
+    syncHandWeaponFields(character, bow)
+    return true
+end
+"""
+
+
+UNEQUIP_FIXTURE = """require "RadArcheryUnnock"
+
+local lastBow = {}
 Events.OnEquipPrimary.Add(function(character, item)
     local previous = lastBow[character]
     lastBow[character] = item
     if isClient() then return end
-    RadArchery.stowArrow(character, "Base.CarvedArrow")
-    previous:setCurrentAmmoCount(0)
-    syncHandWeaponFields(character, previous)
+    if previous ~= nil and RadArchery.isNocked(previous) then
+        RadArchery.unnockNow(character, previous)
+    end
 end)
 """
 
@@ -395,6 +469,7 @@ def _fixture():
         encoding="utf-8")
     (en / "IG_UI.json").write_text('{"IGUI_RadArchery_Nock": "Nock %1"}', encoding="utf-8")
     (shared / "RadArcheryRack.lua").write_text(RACK_FIXTURE, encoding="utf-8")
+    (shared / "RadArcheryUnnock.lua").write_text(UNNOCK_FIXTURE, encoding="utf-8")
     (shared / "RadArcheryUnequip.lua").write_text(UNEQUIP_FIXTURE, encoding="utf-8")
     return root
 
@@ -432,10 +507,16 @@ def _move_rack_to_client(root):
 
 
 UNEQUIP = "42/media/lua/shared/RadArcheryUnequip.lua"
+UNNOCK = "42/media/lua/shared/RadArcheryUnnock.lua"
 
 
 def _patch_unequip(root, old, new):
     f = root / UNEQUIP
+    f.write_text(f.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+
+
+def _patch_unnock(root, old, new):
+    f = root / UNNOCK
     f.write_text(f.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
 
 
@@ -494,12 +575,26 @@ CASES = [
     ("the unequip handler drops its isClient() guard",
      lambda root: _patch_unequip(root, "if isClient() then return end", "")),
     ("the unequip handler bypasses RadArchery.stowArrow",
-     lambda root: _patch_unequip(root, "RadArchery.stowArrow(character,",
-                                 "character:getInventory():AddItem(")),
+     lambda root: _patch_unnock(root, "RadArchery.stowArrow(character,",
+                                "character:getInventory():AddItem(")),
     ("the unequip handler never syncs the emptied bow",
-     lambda root: _patch_unequip(root, "syncHandWeaponFields(character, previous)", "")),
+     lambda root: _patch_unnock(root, "syncHandWeaponFields(character, bow)", "")),
     ("the unequip handler returns the arrow but leaves the count non-zero",
-     lambda root: _patch_unequip(root, "setCurrentAmmoCount(0)", "setCurrentAmmoCount(1)")),
+     lambda root: _patch_unnock(root, "setCurrentAmmoCount(0)", "setCurrentAmmoCount(1)")),
+    ("RadArcheryUnnock.lua is missing",
+     lambda root: (root / UNNOCK).unlink()),
+    ("RadArcheryUnnock.lua no longer exports RadArchery.unnockNow",
+     lambda root: _patch_unnock(root, "function RadArchery.unnockNow",
+                                "function RadArchery.doUnnockNow")),
+    ("RadArcheryUnequip.lua no longer delegates to RadArchery.unnockNow",
+     lambda root: _patch_unequip(root, "RadArchery.unnockNow(character, previous)",
+                                 "-- removed")),
+    ("RadArcheryUnequip.lua drops its require of RadArcheryUnnock",
+     lambda root: _patch_unequip(root, 'require "RadArcheryUnnock"\n', "")),
+    ("RadArcheryUnequip.lua keeps a private local function unnock",
+     lambda root: _patch_unequip(root, 'require "RadArcheryUnnock"',
+                                 'require "RadArcheryUnnock"\n\n'
+                                 'local function unnock(character, bow) end')),
     ("the nock action inherits complete() instead of defining it",
      lambda root: _patch_nock(root, "function RadArcheryNockAction:complete()", "local unused = 1 --")),
     ("the complete() override is only described in a comment",

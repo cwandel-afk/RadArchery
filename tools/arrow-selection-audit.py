@@ -91,6 +91,33 @@ def audit(mod):
                 "class name off the metatable's Type field, so a mismatch breaks MP silently"
                 % (name, name))
 
+        # Each action DEFINES complete() itself rather than inheriting it.
+        #
+        # Both actions are derive()s, so an undefined method resolves through the metatable AT
+        # CALL TIME and lands on whatever the last-loading mod left on the base class. Gunworks
+        # Framework (SWMG) wraps ISReloadWeaponAction:complete and
+        # ISUnloadBulletsFromFirearm:complete with an unguarded Animations.CallAnimate, whose
+        # CallSyncHandWeaponFields half does setPrimaryHandItem(nil) -> setPrimaryHandItem(weapon)
+        # on EVERY ranged weapon to force a model refresh. Those synthetic hand changes fire
+        # OnEquipPrimary, which RadArcheryUnequip.lua reads as the bow leaving the hand -- so the
+        # arrow was un-nocked one line after being nocked. Shipped in 1.5; reproduced in single
+        # player 2026-08-22 with Gunworks + Guns of Marz.
+        #
+        # Vanilla's own complete() is exactly `return true` on both base classes, so defining it
+        # here loses nothing and ends the metatable lookup at our table for EVERY load order.
+        # Deliberately a DEFINITION test, not a "captured original" test: capturing the base
+        # method into a file-scope local would only work while RadArchery loads first, and would
+        # re-break silently the day it did not.
+        #
+        # Reads comment-stripped source -- a file that merely explains the override must fail.
+        if not re.search(r"^\s*function\s+%s:complete\s*\(" % name, _code(src), re.M):
+            problems.append(
+                "%s does not define complete() -- it would inherit it through the metatable at "
+                "call time, and Gunworks (SWMG) wraps the base complete() with an unguarded "
+                "hand-item swap that fires OnEquipPrimary and makes RadArcheryUnequip un-nock "
+                "the arrow that was just nocked. Invisible without that mod installed."
+                % name)
+
         m = re.search(r"function\s+%s:new\(([^)]*)\)(.*?)\nend" % name, src, re.S)
         if not m:
             problems.append("%s declares no new() -- NetTimedAction cannot serialise it" % name)
@@ -346,11 +373,17 @@ def _fixture():
         "    local o = ISReloadWeaponAction.new(self, character, gun)\n"
         "    o.arrowType = arrowType\n"
         "    return o\n"
+        "end\n"
+        "function RadArcheryNockAction:complete()\n"
+        "    return true\n"
         "end\n", encoding="utf-8")
     (actions / "RadArcheryUnnockAction.lua").write_text(
         'RadArcheryUnnockAction = ISUnloadBulletsFromFirearm:derive("RadArcheryUnnockAction")\n'
         "function RadArcheryUnnockAction:new(character, gun)\n"
         "    return ISUnloadBulletsFromFirearm.new(self, character, gun)\n"
+        "end\n"
+        "function RadArcheryUnnockAction:complete()\n"
+        "    return true\n"
         "end\n", encoding="utf-8")
     (shared / "RadArcheryRegistry.lua").write_text(
         'RadArchery.BowArrows = { carved = { item = "Base.CarvedArrow" } }\n', encoding="utf-8")
@@ -467,6 +500,11 @@ CASES = [
      lambda root: _patch_unequip(root, "syncHandWeaponFields(character, previous)", "")),
     ("the unequip handler returns the arrow but leaves the count non-zero",
      lambda root: _patch_unequip(root, "setCurrentAmmoCount(0)", "setCurrentAmmoCount(1)")),
+    ("the nock action inherits complete() instead of defining it",
+     lambda root: _patch_nock(root, "function RadArcheryNockAction:complete()", "local unused = 1 --")),
+    ("the complete() override is only described in a comment",
+     lambda root: _patch_nock(root, "function RadArcheryNockAction:complete()",
+                              "-- function RadArcheryNockAction:complete()")),
     ("the rack correction is only described in a comment",
      lambda root: _patch_rack(root, "    local arrow = RadArchery.loadedArrow(self.gun)",
                               "    -- local arrow = RadArchery.loadedArrow(self.gun)")),

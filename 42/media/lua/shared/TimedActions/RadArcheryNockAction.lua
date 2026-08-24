@@ -144,3 +144,51 @@ function RadArcheryNockAction:serverStart()
         ISReloadWeaponAction.getReloadTime(self.character, RadArchery.BowActionEndMs),
         "loadFinished", nil)
 end
+
+-- KEEP OTHER MODS' FIREARM-RELOAD COSMETICS OFF THE BOW. Added 2026-08-22.
+--
+-- THE BUG THIS FIXES. With Gunworks Framework (SWMG) + Guns of Marz installed, pressing R nocked
+-- an arrow and then instantly un-nocked it: the animation played, no arrow reached the off-hand,
+-- and the bow read empty and could not be fired. Reported after 1.5, reproduced in SINGLE PLAYER.
+-- Traced with a probe that logged ammo either side of every method:
+--
+--     loadAmmo AFTER   ammo=1/1        <- our nock succeeded
+--     complete ENTER   ammo=1/1
+--     EQUIP new=nil       secondary=NockedArrowHunting
+--     EQUIP new=CarvedBow secondary=nil
+--     complete EXIT    ammo=0/1        <- something emptied the bow inside complete()
+--
+-- The chain. Gunworks wraps ISReloadWeaponAction:complete (AnimationsHooks.lua:24-31) and calls
+-- Animations.CallAnimate unconditionally. CallAnimate has two halves (Animations.lua:106-109) and
+-- only the FIRST is guarded: CallAnimationFunction returns early for a weapon it has not
+-- registered, but CallSyncHandWeaponFields has no guard at all and runs for every ranged weapon
+-- in the game. It does setPrimaryHandItem(nil) -> setSecondaryHandItem(nil) ->
+-- setPrimaryHandItem(weapon) -> setSecondaryHandItem(weapon) to force a model refresh.
+--
+-- setPrimaryHandItem fires OnEquipPrimary (IsoGameCharacter.java:3689-3720), and RadArchery
+-- rightly treats a bow leaving the hand as reason to return its arrow -- see the DOOR 1 / DOOR 2
+-- comments in lua/shared/RadArcheryUnequip.lua. Those doors cannot tell a synthetic hand swap
+-- from a real one, so the mod un-nocked the arrow it had just nocked, one line after nocking it.
+--
+-- WHY OVERRIDE RATHER THAN GUARD THE UNEQUIP DOORS. The doors are correct; the reload finishing
+-- is simply not a hand change and our action has no business on a firearm-cosmetics hook. Vanilla
+-- ISReloadWeaponAction:complete is exactly `return true` (:188-190), so this override is
+-- byte-faithful and loses nothing -- there is no vanilla behaviour to preserve here.
+--
+-- WHY IT MUST BE A DEFINITION ON THIS CLASS, NOT A CAPTURED ORIGINAL. RadArcheryNockAction is a
+-- derive() of ISReloadWeaponAction, so an undefined method resolves through the metatable AT CALL
+-- TIME and reaches whatever the last-loading mod left on the base table. That is why the bug is
+-- load-order INDEPENDENT and why reordering the mods does not fix it: whether RadArchery loads
+-- before or after Gunworks, the lookup still lands on Gunworks' wrapper. Capturing the original
+-- into a local at file scope would "work" only while RadArchery loads first, and would silently
+-- re-break the moment it did not. Defining the method here ends the lookup at this table for
+-- every load order and every wrapping mod, present or future.
+--
+-- Gunworks is not doing anything unreasonable; it simply cannot know a bow is on its hook. Its
+-- own equip listener is protected from the same swap by a GW_SkipEquipRestoreCount marker it sets
+-- in MarkSkipEquipRestore -- proof that the synthetic events are known to be disruptive.
+--
+-- tools/arrow-selection-audit.py fails if this override is removed.
+function RadArcheryNockAction:complete()
+    return true
+end

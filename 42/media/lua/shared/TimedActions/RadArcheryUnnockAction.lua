@@ -123,3 +123,18 @@ function RadArcheryUnnockAction:serverStart()
         ISReloadWeaponAction.getReloadTime(self.character, RadArchery.BowActionEndMs),
         "unloadFinished", nil)
 end
+
+-- The twin of RadArcheryNockAction:complete -- read that comment for the whole mechanism.
+--
+-- Gunworks wraps ISUnloadBulletsFromFirearm:complete with the same unguarded
+-- Animations.CallAnimate (AnimationsHooks.lua:101-105), so an un-nock finishing also triggers the
+-- synthetic setPrimaryHandItem(nil) hand swap and the spurious OnEquipPrimary pair.
+--
+-- No arrow is lost here the way it is on the nock -- by the time this runs the bow is already
+-- empty, so RadArcheryUnequip's doors find nothing to return -- but the swap still rips the
+-- off-hand out from under lua/client/RadArcheryNockedArrow.lua and fires two bogus equip events
+-- for every un-nock. Vanilla ISUnloadBulletsFromFirearm:complete is likewise exactly
+-- `return true` (:47-49), so closing the same door here costs nothing.
+function RadArcheryUnnockAction:complete()
+    return true
+end

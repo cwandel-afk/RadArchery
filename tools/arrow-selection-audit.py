@@ -605,83 +605,158 @@ def _move_unequip_to_client(root):
     f.unlink()
 
 
+# Each row is (label, break_it, expected). `expected` is a distinctive fragment of the defect
+# the row is supposed to provoke, and negative_tests() requires THAT message rather than merely
+# a non-empty defect list.
+#
+# The bare `bool(audit(root))` this replaced was the repo's own stated failure mode -- a passing
+# run for the wrong reason -- sitting inside the harness meant to prevent it: all three door
+# content checks could be disabled at once and every row still reported `detected`, because the
+# extraction checks caught the same mutations first and nothing compared WHICH defect appeared.
+def _patch_prone_block(root, old, new):
+    f = root / "42/media/lua/client/RadArcheryProneBlock.lua"
+    f.write_text(f.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+
+
+def _patch_prone_cmd(root, old, new):
+    f = root / "42/media/lua/server/RadArcheryProneCommand.lua"
+    f.write_text(f.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+
+
 CASES = [
-    ("action class under client/ instead of shared/", _move_action_to_client),
+    ("action class under client/ instead of shared/", _move_action_to_client,
+     "MUST be under lua/shared/TimedActions/"),
     ("new() parameter renamed but field not",
-     lambda root: _patch_nock(root, "(character, gun, arrowType)", "(character, gun, arrowKey)")),
+     lambda root: _patch_nock(root, "(character, gun, arrowType)", "(character, gun, arrowKey)"),
+     "pairs parameters to fields BY NAME"),
     ("derive() name does not match the global",
-     lambda root: _patch_nock(root, 'derive("RadArcheryNockAction")', 'derive("NockAction")')),
+     lambda root: _patch_nock(root, 'derive("RadArcheryNockAction")', 'derive("NockAction")'),
+     "reads the class name off the metatable"),
     ("a handler calls setAmmoType again",
      lambda root: _write(root, "42/media/lua/client/RadArcheryBow.lua",
-                         "weapon:setAmmoType(obj)\n")),
+                         "weapon:setAmmoType(obj)\n"),
+     "calls setAmmoType"),
     ("a handler guards on ~= getPlayer()",
      lambda root: _write(root, "42/media/lua/client/RadArcheryBow.lua",
-                         "if player ~= getPlayer() then return end\n")),
+                         "if player ~= getPlayer() then return end\n"),
+     "guards on ~= getPlayer()"),
     ("a handler calls the static IsoPlayer.isLocalPlayer(x)",
      lambda root: _write(root, "42/media/lua/client/RadArcheryBow.lua",
-                         "if not IsoPlayer.isLocalPlayer(w) then return end\n")),
+                         "if not IsoPlayer.isLocalPlayer(w) then return end\n"),
+     "calls the STATIC IsoPlayer.isLocalPlayer"),
     ("an arrow has no item script",
-     lambda root: (root / "42/media/scripts/ammo/CarvedArrow.txt").unlink()),
+     lambda root: (root / "42/media/scripts/ammo/CarvedArrow.txt").unlink(),
+     "but no item script declares it"),
     ("two bows declare different AmmoTypes",
      lambda root: _write(root, "42/media/scripts/bows/CarvedBow.txt",
-                         "module Base { item CarvedBow { AmmoType = radarchery:hunting_arrow, } }\n")),
+                         "module Base { item CarvedBow { AmmoType = radarchery:hunting_arrow, } }\n"),
+     "bows declare more than one AmmoType"),
     ("a bow declares a MagazineType",
      lambda root: _write(root, "42/media/scripts/bows/CompoundBowRed.txt",
                          "module Base { item CompoundBowRed { AmmoType = radarchery:carved_arrow,\n"
-                         "MagazineType = Base.Mag, } }\n")),
+                         "MagazineType = Base.Mag, } }\n"),
+     "declares a MagazineType"),
     ("a getText key is missing from EN",
-     lambda root: _write(root, "42/media/lua/shared/Translate/EN/IG_UI.json", "{}")),
+     lambda root: _write(root, "42/media/lua/shared/Translate/EN/IG_UI.json", "{}"),
+     "but EN/IG_UI.json has no such key"),
     ("nothing intercepts the rack button at all",
-     lambda root: (root / RACK).unlink()),
-    ("the rack correction sits under lua/client", _move_rack_to_client),
+     lambda root: (root / RACK).unlink(),
+     "nothing registers a listener on Events.OnPressRackButton"),
+    ("the rack correction sits under lua/client", _move_rack_to_client,
+     "the ISRackFirearm:removeBullet override is at"),
     ("removeBullet still reads the bow's AmmoType",
      lambda root: _patch_rack(root, "RadArchery.loadedArrow(self.gun)",
-                              "self.gun:getAmmoType():getItemKey()")),
+                              "self.gun:getAmmoType():getItemKey()"),
+     "still reads getAmmoType"),
     ("the rack listener is added without removing vanilla's",
-     lambda root: _patch_rack(root, "Events.OnPressRackButton.Remove(vanilla)", "")),
+     lambda root: _patch_rack(root, "Events.OnPressRackButton.Remove(vanilla)", ""),
+     "without removing vanilla's"),
     ("the rack listener is registered but routes nowhere",
      lambda root: _patch_rack(root, "RadArcheryUnnockAction:new(player, gun)",
-                              "ISRackFirearm:new(player, gun)")),
+                              "ISRackFirearm:new(player, gun)"),
+     "never names RadArcheryUnnockAction"),
     ("the interception reassigns OnPressRackButton instead of swapping the listener",
      lambda root: _patch_rack(root, "RadArchery._rackHook = function",
-                              "ISReloadWeaponAction.OnPressRackButton = function")),
+                              "ISReloadWeaponAction.OnPressRackButton = function"),
+     "reassigns ISReloadWeaponAction.OnPressRackButton"),
     ("the rack hook drops its jammed-bow branch",
      lambda root: _patch_rack(root, "if gun:isJammed() then return vanilla(player, gun, shift) end",
-                              "")),
+                              ""),
+     "without a jammed-bow branch"),
     ("nothing un-nocks a bow when it leaves the hand",
-     lambda root: (root / UNEQUIP).unlink()),
-    ("the unequip handler sits under lua/client", _move_unequip_to_client),
+     lambda root: (root / UNEQUIP).unlink(),
+     "nothing un-nocks a bow when it leaves the primary hand"),
+    ("the unequip handler sits under lua/client", _move_unequip_to_client,
+     "the un-nock-on-unequip handler is at"),
     ("the unequip handler drops its isClient() guard",
-     lambda root: _patch_unequip(root, "if isClient() then return end", "")),
-    ("the unequip handler bypasses RadArchery.stowArrow",
+     lambda root: _patch_unequip(root, "if isClient() then return end", ""),
+     "without an isClient() guard"),
+    # These three break the shared DELEGATE, not the unequip handler -- they were mislabelled as
+    # the handler until the expectations below made it obvious which check was answering.
+    ("the shared un-nock bypasses RadArchery.stowArrow",
      lambda root: _patch_unnock(root, "RadArchery.stowArrow(character,",
-                                "character:getInventory():AddItem(")),
-    ("the unequip handler never syncs the emptied bow",
-     lambda root: _patch_unnock(root, "syncHandWeaponFields(character, bow)", "")),
-    ("the unequip handler returns the arrow but leaves the count non-zero",
-     lambda root: _patch_unnock(root, "setCurrentAmmoCount(0)", "setCurrentAmmoCount(1)")),
+                                "character:getInventory():AddItem("),
+     "RadArcheryUnnock.lua does not contain 'RadArchery.stowArrow'"),
+    ("the shared un-nock never syncs the emptied bow",
+     lambda root: _patch_unnock(root, "syncHandWeaponFields(character, bow)", ""),
+     "RadArcheryUnnock.lua does not contain 'syncHandWeaponFields'"),
+    ("the shared un-nock leaves the count non-zero",
+     lambda root: _patch_unnock(root, "setCurrentAmmoCount(0)", "setCurrentAmmoCount(1)"),
+     "RadArcheryUnnock.lua does not contain 'setCurrentAmmoCount(0)'"),
+    # The delegates == False path: a handler that does the work INLINE rather than delegating is
+    # still a legal shape, and the door's content checks must still hold it to the invariant.
+    # Without this row that branch was unreachable from any fixture, so it could have been
+    # deleted or broken with every negative test still green.
+    ("the unequip handler inlines the un-nock and skips stowArrow",
+     lambda root: _patch_unequip(root, "RadArchery.unnockNow(character, previous)",
+                                 "previous:setCurrentAmmoCount(0)\n"
+                                 "        syncHandWeaponFields(character, previous)"),
+     "un-nocks on unequip but does not route the arrow through RadArchery.stowArrow"),
     ("RadArcheryUnnock.lua is missing",
-     lambda root: (root / UNNOCK).unlink()),
+     lambda root: (root / UNNOCK).unlink(),
+     "lua/shared/RadArcheryUnnock.lua is missing"),
     ("RadArcheryUnnock.lua no longer exports RadArchery.unnockNow",
      lambda root: _patch_unnock(root, "function RadArchery.unnockNow",
-                                "function RadArchery.doUnnockNow")),
+                                "function RadArchery.doUnnockNow"),
+     "does not contain 'function RadArchery.unnockNow'"),
     ("RadArcheryUnequip.lua no longer delegates to RadArchery.unnockNow",
      lambda root: _patch_unequip(root, "RadArchery.unnockNow(character, previous)",
-                                 "-- removed")),
+                                 "-- removed"),
+     "does not delegate to RadArchery.unnockNow"),
     ("RadArcheryUnequip.lua drops its require of RadArcheryUnnock",
-     lambda root: _patch_unequip(root, 'require "RadArcheryUnnock"\n', "")),
+     lambda root: _patch_unequip(root, 'require "RadArcheryUnnock"\n', ""),
+     "does not require RadArcheryUnnock"),
     ("RadArcheryUnequip.lua keeps a private local function unnock",
      lambda root: _patch_unequip(root, 'require "RadArcheryUnnock"',
                                  'require "RadArcheryUnnock"\n\n'
-                                 'local function unnock(character, bow) end')),
+                                 'local function unnock(character, bow) end'),
+     "still defines its own local unnock()"),
     ("the nock action inherits complete() instead of defining it",
-     lambda root: _patch_nock(root, "function RadArcheryNockAction:complete()", "local unused = 1 --")),
+     lambda root: _patch_nock(root, "function RadArcheryNockAction:complete()", "local unused = 1 --"),
+     "does not define complete()"),
     ("the complete() override is only described in a comment",
      lambda root: _patch_nock(root, "function RadArcheryNockAction:complete()",
-                              "-- function RadArcheryNockAction:complete()")),
+                              "-- function RadArcheryNockAction:complete()"),
+     "does not define complete()"),
     ("the rack correction is only described in a comment",
      lambda root: _patch_rack(root, "    local arrow = RadArchery.loadedArrow(self.gun)",
-                              "    -- local arrow = RadArchery.loadedArrow(self.gun)")),
+                              "    -- local arrow = RadArchery.loadedArrow(self.gun)"),
+     "never asks RadArchery.loadedArrow"),
+    # The prone door. Its own wiring is prone-audit.py's; these pin only that it IS a door.
+    ("the prone command half is missing",
+     lambda root: (root / "42/media/lua/server/RadArcheryProneCommand.lua").unlink(),
+     "the prone un-nock door is missing a half"),
+    ("the prone server half stops routing through unnockNow",
+     lambda root: _patch_prone_cmd(root, "RadArchery.unnockNow(player, bow)",
+                                   "bow:setCurrentAmmoCount(0)"),
+     "does not route through RadArchery.unnockNow"),
+    ("the prone client half never sends the command",
+     lambda root: _patch_prone_block(root, "sendClientCommand", "noSuchCall"),
+     "never sends the command"),
+    ("the prone client half applies locally with no isClient() split",
+     lambda root: _patch_prone_block(root, "    if isClient() then",
+                                     "    RadArchery.unnockNow(player, bow)\n    if false then"),
+     "no isClient() split"),
 ]
 
 
@@ -699,15 +774,25 @@ def negative_tests():
     print("  {:<52} {}".format("known-good tree passes", "ok"))
 
     all_ok = True
-    for label, break_it in CASES:
+    for label, break_it, expected in CASES:
         root = _fixture()
         try:
             break_it(root)
-            detected = bool(audit(root))
+            problems = audit(root)
         finally:
             shutil.rmtree(root, ignore_errors=True)
-        print("  {:<52} {}".format(label, "detected" if detected else "*** MISSED ***"))
-        all_ok = all_ok and detected
+        # Require the defect this row exists to provoke, not merely SOME defect. A row reporting
+        # `detected` because an unrelated check fired is a green light over a broken one.
+        hit = [x for x in problems if expected in x]
+        if hit:
+            verdict = "detected"
+        elif problems:
+            verdict = "*** WRONG DEFECT *** (wanted {!r}, got {!r})".format(
+                expected, problems[0][:90])
+        else:
+            verdict = "*** MISSED ***"
+        print("  {:<52} {}".format(label, verdict))
+        all_ok = all_ok and bool(hit)
     return all_ok
 
 

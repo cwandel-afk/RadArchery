@@ -369,6 +369,42 @@ def audit(mod):
                 "leaving the count non-zero is the reported bug with an extra arrow spent on it"
                 % rel)
 
+    # --- the prone door --------------------------------------------------------
+    # The FOURTH way an arrow leaves a bow: the archer lies down. Listed here beside the other
+    # three because the invariant is the same for all of them -- the arrow goes back through
+    # RadArchery.stowArrow, the ammo count reaches exactly 0, and the owning client is told.
+    # The prone door's own wiring (the predicate, the aim block, the sentinel) is
+    # tools/prone-audit.py's job; what belongs here is only that it is a door at all.
+    prone_block_path = lua_root / "client" / "RadArcheryProneBlock.lua"
+    prone_cmd_path = lua_root / "server" / "RadArcheryProneCommand.lua"
+    prone_block = _code(_read(prone_block_path))
+    prone_cmd = _code(_read(prone_cmd_path))
+
+    if not prone_block or not prone_cmd:
+        problems.append(
+            "the prone un-nock door is missing a half -- both lua/client/RadArcheryProneBlock.lua "
+            "and lua/server/RadArcheryProneCommand.lua must exist, because the client cannot "
+            "mutate the bow in multiplayer and without the client half the server never learns "
+            "the archer went prone")
+    else:
+        if "RadArchery.unnockNow" not in prone_cmd:
+            problems.append(
+                "RadArcheryProneCommand.lua does not route through RadArchery.unnockNow, so the "
+                "prone door does not share the destination decision with the other three and an "
+                "archer wearing a quiver would not get the arrow back into it")
+        if "sendClientCommand" not in prone_block:
+            problems.append(
+                "RadArcheryProneBlock.lua never sends the command, so on a server the arrow stays "
+                "on a bow the player can neither fire nor un-nock -- Lethal Stealth denies the "
+                "un-nock timed action while prone, so the queued path cannot reach it either")
+        # The client must not create the item: unnockNow reaches stowArrow, which instanceItem()s
+        # a REAL arrow. An MP client doing that conjures an arrow the server never issued.
+        if re.search(r"^\s*RadArchery\.unnockNow", prone_block, re.M) and "isClient" not in prone_block:
+            problems.append(
+                "RadArcheryProneBlock.lua calls RadArchery.unnockNow with no isClient() split -- "
+                "on an MP client that conjures an arrow the server never issued, because "
+                "unnockNow reaches stowArrow and stowArrow instanceItem()s a real one")
+
     # --- translation keys ------------------------------------------------------
     select = _read(mod / "42/media/lua/client/RadArcheryArrowSelect.lua") or ""
     en_path = mod / "42/media/lua/shared/Translate/EN/IG_UI.json"
@@ -429,16 +465,57 @@ end)
 """
 
 
+# The two halves of the prone door, at the smallest shape the audit accepts. The client half
+# SENDS on a client and applies directly otherwise -- unnockNow reaches stowArrow, which
+# instanceItem()s a real arrow, so a client applying locally would conjure one the server never
+# issued. The server half is what actually mutates the bow in multiplayer.
+PRONE_BLOCK_FIXTURE = """require "RadArcheryProne"
+require "RadArcheryUnnock"
+
+local function returnArrow(player, bow)
+    if isClient() then
+        sendClientCommand(player, RadArchery.ProneCommandModule, RadArchery.ProneCommandName,
+                          { bow = bow:getFullType() })
+        return
+    end
+    RadArchery.unnockNow(player, bow)
+end
+
+Events.OnPlayerUpdate.Add(function(player)
+    if RadArchery.isProne(player) then returnArrow(player, player:getPrimaryHandItem()) end
+end)
+"""
+
+
+PRONE_COMMAND_FIXTURE = """require "RadArcheryProne"
+require "RadArcheryUnnock"
+
+if not isServer() then return end
+
+RadArchery._proneCommandHook = function(module, command, player, args)
+    if module ~= RadArchery.ProneCommandModule then return end
+    if command ~= RadArchery.ProneCommandName then return end
+    local bow = player:getPrimaryHandItem()
+    if not RadArchery.isNocked(bow) then return end
+    if not RadArchery.isProne(player) then return end
+    RadArchery.unnockNow(player, bow)
+end
+Events.OnClientCommand.Remove(RadArchery._proneCommandHook)
+Events.OnClientCommand.Add(RadArchery._proneCommandHook)
+"""
+
+
 def _fixture():
     """A minimal tree that passes cleanly, for the negative tests to break."""
     root = Path(tempfile.mkdtemp())
     actions = root / "42/media/lua/shared/TimedActions"
     client = root / "42/media/lua/client"
     shared = root / "42/media/lua/shared"
+    server = root / "42/media/lua/server"
     bows = root / "42/media/scripts/bows"
     ammo = root / "42/media/scripts/ammo"
     en = root / "42/media/lua/shared/Translate/EN"
-    for d in (actions, client, shared, bows, ammo, en):
+    for d in (actions, client, server, shared, bows, ammo, en):
         d.mkdir(parents=True, exist_ok=True)
 
     (actions / "RadArcheryNockAction.lua").write_text(
@@ -471,6 +548,8 @@ def _fixture():
     (shared / "RadArcheryRack.lua").write_text(RACK_FIXTURE, encoding="utf-8")
     (shared / "RadArcheryUnnock.lua").write_text(UNNOCK_FIXTURE, encoding="utf-8")
     (shared / "RadArcheryUnequip.lua").write_text(UNEQUIP_FIXTURE, encoding="utf-8")
+    (client / "RadArcheryProneBlock.lua").write_text(PRONE_BLOCK_FIXTURE, encoding="utf-8")
+    (server / "RadArcheryProneCommand.lua").write_text(PRONE_COMMAND_FIXTURE, encoding="utf-8")
     return root
 
 

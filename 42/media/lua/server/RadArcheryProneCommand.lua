@@ -90,11 +90,16 @@ local function onClientCommand(module, command, player, args)
         return
     end
 
-    RadArchery.unnockNow(player, primary)
+    -- unnockNow returns false when the arrow could not be placed anywhere, and in that case it
+    -- deliberately leaves the bow loaded rather than deleting the arrow to tidy up. Report what
+    -- happened, not that it was called: a trace that says "un-nocked" when nothing moved is the
+    -- failure mode this codebase is built to design against, DEBUG-gated or not.
+    local returned = RadArchery.unnockNow(player, primary)
 
     if DEBUG then
         print("[RadArchery] prone un-nock (server) " .. bowType .. " for "
-            .. tostring(player:getUsername()))
+            .. tostring(player:getUsername())
+            .. (returned and " -- arrow returned" or " -- FAILED, bow left loaded"))
     end
 end
 

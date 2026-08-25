@@ -299,7 +299,10 @@ def check_weapon_sentinel(defects):
     # periodic re-send -- the exact same hole, reopened from the other direction. Assert the
     # actual invariant (proneResync(player) is reached whenever `prone` is true, with nothing
     # else in the condition) rather than chasing one shape of violation with a second regex.
-    if not re.search(r"if\s+prone\s+then\s*\n\s*proneResync\(\s*player\s*\)", text):
+    # A comment line between the two is allowed. The invariant is that proneResync is the
+    # sole UNCONDITIONAL consequent of `if prone then`, not that it is physically the next
+    # line -- failing the audit for someone who explains the heartbeat is not a defect.
+    if not re.search(r"if\s+prone\s+then\s*\n(?:\s*--[^\n]*\n)*\s*proneResync\(\s*player\s*\)", text):
         defects.append(
             "RadArcheryNockedArrow.lua does not call proneResync(player) as the sole, "
             "unconditional consequent of `if prone then`. A guard added at the CALL SITE "

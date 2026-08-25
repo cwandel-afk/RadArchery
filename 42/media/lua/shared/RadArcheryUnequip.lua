@@ -44,8 +44,10 @@
 
 require "RadArcheryRegistry"
 -- Owns WHERE the returned arrow goes -- the worn quiver first, the main inventory as a fallback.
--- Shared with RadArcheryUnnockAction and ISRackFirearm:removeBullet so that all three ways an
--- arrow leaves a bow put it in the same place. See that file's header.
+-- This file no longer calls stowArrow itself (RadArcheryUnnock.lua does, on its behalf), but the
+-- require stays: Lua load order is not guaranteed, and the door below is only as good as its
+-- destination being loaded. Shared with RadArcheryUnnockAction, ISRackFirearm:removeBullet and
+-- the prone door so that all FOUR ways an arrow leaves a bow put it in the same place.
 require "RadArcheryQuiverStow"
 -- Owns the direct un-nock itself, shared with the prone door added 2026-08-24. Extracted so
 -- the two cannot drift on where the arrow goes or on whether the bow is synced. See that

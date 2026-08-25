@@ -69,42 +69,12 @@
      "holdinggunright" into RightHandMask, so the maskingright state is never entered for a bow at
      all - and with nobody claiming Bip01_Prop1 there is no pistol grip to correct either.
 
-
-     ================================ CHOOSING THE SOURCE CLIP ================================
-     m_AnimName is the ONLY knob for the bow's prone angle, and it is a menu, not a dial: the
-     mask takes Bip01_Prop1's whole local transform from whichever clip is named, so both the
-     ROTATION and the TRANSLATION come along. Measured frame-0 values for the bone, read straight
-     out of the shipped .glb files (each packs 23 animations - 22 are Blender "[Action Stash]"
-     leftovers - and the engine resolves by name, so only the one named like the file counts):
-
-       clip                        rotation (euler)      translation
-       Bob_RadIdle_Bow             ( 77.7,  9.7, 161.8)  ( 17.2,  -9.4,  -4.0)
-       Bob_RadIdleLowSneak_Bow     ( 59.9, 16.2, 163.8)  ( 26.0, -13.1,  -1.4)   ACTIVE
-       Bob_RadIdleSneak_Bow        ( 82.7,-12.9, 151.1)  ( 13.8,  -9.6, -11.8)
-       Bob_RadReload_Bow           ( 79.8, 18.9, 159.1)  ( 22.8, -15.4,  -2.5)
-       Bob_RadWalkHeavyLimpR_Bow   ( 71.2,  9.0,-163.7)  ( 13.3,   4.1,  -4.1)
-       Bob_RadStrafe_Left_Bow      ( 12.4, 64.6, 105.7)  ( 38.0,  -4.5,  22.5)
-       Bob_RadBow_Aim              (  0.8, 30.8,  22.7)  ( 15.2, -39.3,  27.4)
-
-     The last two are listed as a WARNING, not as options: their translation is 30-40 units away
-     from the idle family, which lifts the bow off the hand rather than turning it. Stay inside
-     the idle/walk/reload group unless you want the bow to move as well as rotate.
-
-     There is no free rotation available here. A per-pose angle that is not in this table needs a
-     new clip; the item's own `attachment Bip01_Prop1` block would rotate the bow in EVERY pose,
-     standing included, which is why it is not the lever (see models-and-icons.md).
-
-     ITERATING: AnimSet nodes reload live. `refreshAnimSets(true)` is a LuaManager.GlobalObject
-     method (LuaManager.java:5208) and therefore a Lua global, so editing the m_AnimName below and
-     running it from the debug console re-selects without restarting the game. Scripts, perks and
-     translations still need a full restart - this reload covers AnimSet XML only.
-
      To revert: delete this file. -->
 <animNode>
 	<m_Name>FHholdinggunright</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_ConditionPriority>500</m_ConditionPriority>
-	<m_AnimName>Bob_RadIdleLowSneak_Bow</m_AnimName>
+	<m_AnimName>Bob_RadIdle_Bow</m_AnimName>
 	<m_BlendTime>0.20</m_BlendTime>
 	<m_SpeedScale>0.00</m_SpeedScale>
 	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>

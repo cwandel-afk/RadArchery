@@ -415,7 +415,9 @@ PRONE_BASE = {
 # (setBannedAttacking), and no set of variables reaches a node in that state
 # without guessing -- shipping it would add a row that is NONE on both sides of
 # the differential and so could never fail.
-PRONE_STATES = (("idle", False), ("strafe", False), ("aim", True), ("aim-strafe", True))
+PRONE_STATES = (("idle", False), ("movement", False), ("run", False), ("sprint", False),
+                ("strafe", False), ("turning", False), ("turningIdle180", False),
+                ("turningMovement180", False), ("aim", True), ("aim-strafe", True))
 
 
 # States where this mod now ships its OWN full-body prone pose, and therefore
@@ -428,7 +430,33 @@ PRONE_STATES = (("idle", False), ("strafe", False), ("aim", True), ("aim-strafe"
 # ours wins. Naming the clip rather than just the origin is deliberate: a node of
 # ours winning the idle state while playing a STANDING bow clip would be the
 # original bug wearing this feature's clothes, and origin alone would pass it.
-PRONE_OWN_POSE = {'idle': 'Bob_RadIdleProne_Bow'}
+PRONE_OWN_POSE = {
+    'idle':               'Bob_RadIdleProne_Bow',
+    # Crawling. LS points movement, run AND sprint at one clip and varies only
+    # m_SpeedScale, and this mod does the same, so one clip must win three states.
+    'movement':           'Bob_RadCrawl_Move_Bow',
+    'run':                'Bob_RadCrawl_Move_Bow',
+    'sprint':             'Bob_RadCrawl_Move_Bow',
+    # Strafing deliberately reuses the crawl. LS has a second clip here
+    # (Bob_LTSCrawl); this mod does not, and that is a decision, not a gap.
+    'strafe':             'Bob_RadCrawl_Move_Bow',
+    # Every LS prone turn node plays a STATIC pose while the engine rotates the
+    # character, so ours do too. Turning was the visible bug: selection left our
+    # idle node and landed on a turn node holding LS's empty-handed pose.
+    'turning':            'Bob_RadProne_Bow',
+    'turningIdle180':     'Bob_RadProne_Bow',
+    'turningMovement180': 'Bob_RadProne_Bow',
+}
+
+# A clip re-exported on its own for tuning, under a name that cannot collide with
+# the shipped one. Nodes may point at one while an animation is being iterated, so
+# the comparison below strips the marker rather than failing -- graph-audit.py owns
+# the "do not SHIP a scratch clip" rule, and it is the one that knows about --ship.
+TEST_CLIP_PREFIX = 'aBob_'
+
+
+def _shipping_name(clip):
+    return clip[1:] if clip and clip.startswith(TEST_CLIP_PREFIX) else clip
 
 
 def _rifle_pose(n):
@@ -502,7 +530,7 @@ def prone_matrix(sources):
                     ok, note = False, '  NOTHING matches -- our prone pose is unreachable'
                 elif post[0].origin != 'RadArchery':
                     ok, note = False, '  a THIRD-PARTY node won where our prone pose should'
-                elif post[0].anim != own:
+                elif _shipping_name(post[0].anim) != own:
                     ok, note = False, ('  wrong clip: expected %s (a standing bow clip here '
                                        'is the original bug in disguise)' % own)
                 elif len(post) > 1:

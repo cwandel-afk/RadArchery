@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RadArchery: turning 180 while crawling while prone with a bow.
+
+     Part of the prone pose set added 2026-08-25. Read idle/prone_bow.xml first - it carries the
+     full account of why this mod ships prone nodes at all, why the `Weapon` sentinel both drops
+     the archer out of every third-party rifle node AND selects ours, and why naming one of our
+     OWN clips is what makes a node here permissible when the same idea was rejected in
+     2026-08-24. This header covers only what is specific to turningMovement180.
+
+     SHADOWS Lethal Stealth's `LTS_turn_walk_prone_180`. Selection does not care about m_Name at all - the cp
+     500 band is what wins - but AnimNode.findTransitionTo matches a transition's m_Target
+     against the DESTINATION node's m_Name (AnimNode.java:224), so carrying LS's name is what
+     keeps transitions into this state from degrading to a raw crossfade.
+
+     Every LS prone turn node plays Bob_PronePosition - their static idle pose -
+     while the ENGINE rotates the character. There is no turn animation to match, so
+     this plays our static aBob_RadProne_Bow for the same reason. That is also why turning
+     looked wrong before this file existed: selection left our idle node and landed on
+     a turn node holding LS's EMPTY-HANDED pose, so the bow snapped away mid-turn and
+     back again afterwards.
+
+     Structure is LS's, deliberately: LS's blend and speed values for this state, with no
+     blend space - a single static pose needs none. The L/R variants LS ships are
+     not reproduced: they differ only by a targetTwist gate and BOTH play the same
+     static clip, so one node at cp 500 covers every twist direction.
+     Copying it means an archer crawls with the same feel as anyone else lying down, and that a
+     future LS retune of these scalars is the only thing that can drift.
+
+     To revert: delete this file. LS's own node takes the state back, and the archer crawls in
+     the weaponless pose that shipped before this set existed. -->
+<animNode>
+	<m_Name>LTS_turn_walk_prone_180</m_Name>
+	<m_Priority>10</m_Priority>
+	<m_ConditionPriority>500</m_ConditionPriority>
+	<m_AnimName>aBob_RadProne_Bow</m_AnimName>
+	<m_BlendTime>0.10</m_BlendTime>
+	<m_SpeedScale>1.04</m_SpeedScale>
+	<m_Conditions x_name="cf713585-3c0c-5e79-8c72-64bd2796954f">
+		<m_Name>ltsproneposition</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="7b1c2d33-9e40-4a61-8f52-3c6d90ab41e7">
+		<m_Name>Weapon</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>radarcheryprone</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="d5f0e1a2-b0c3-4d44-9e55-6f77aa88bb02">
+		<m_Name>RadArcheryRangedType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>bow</m_Value>
+	</m_Conditions>
+</animNode>

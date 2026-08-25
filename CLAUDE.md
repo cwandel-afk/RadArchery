@@ -43,7 +43,7 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 | `python tools/nocked-arrow-audit.py` | off-hand display arrow items, models, attachment block |
 | `python tools/quiver-audit.py` | the quiver end to end — incl. that every clothing item is *reachable*, not merely present |
 | `python tools/anim-audit.py` | clip names, presence, non-zero duration; node references |
-| `python tools/graph-audit.py` | anim graph, incl. the masking shadow nodes |
+| `python tools/graph-audit.py` | anim graph, incl. the masking shadows and the prone pose set. Add `--ship` before uploading: it fails on a node still wired to an `aBob_*` scratch clip |
 | `python tools/node-selection-audit.py` | node selection *with other anim mods installed* |
 | `python tools/anim-var-sync-audit.py` | the mod's anim variables reach OTHER players (else only the archer sees bow anims) |
 | `python tools/translation-audit.py` | non-EN languages against EN |

@@ -135,10 +135,11 @@ Lethal Stealth**.
 
 `python tools/graph-audit.py` owns the shape of both prone nodes. For the masking shadow: its
 `Bip01 @ 0.00` binding, that it releases **both** prop bones like its siblings, and that it gates
-on a sentinel string read back out of the Lua. For the full-body `idle/prone_bow.xml`: that it
+on a sentinel string read back out of the Lua. For the eight full-body prone nodes: that each
 carries no bone mask at all, keeps its `ltsproneposition == true` gate, and names a `Bob_Rad*`
 clip of ours rather than an LS asset — the check that keeps the once-rejected design rejected.
-Thirteen negative tests across the two; each fired. `node-selection-audit.py` adds the rows that
+It also lists any `aBob_*` scratch clip still wired up, and fails on one under `--ship`.
+Twenty negative tests across the two; each fired. `node-selection-audit.py` adds the rows that
 matter: prone-with-a-bow must select **our** node *playing our prone clip*, and prone with a
 **foreign** off-hand item must leave Fancy Handwork's alone.
 

@@ -34,6 +34,7 @@ wrong-looking movement. It checks, per node:
 Usage:  python RadArchery/tools/graph-audit.py
 """
 import re
+import sys
 import json
 import struct
 import xml.etree.ElementTree as ET
@@ -88,7 +89,28 @@ THIRD_PARTY_SHADOW = {
     'maskingleft': {'FHholdingitemleft': 'FancyHandwork'},
     'maskingright': {'FHholdinggunright': 'FancyHandwork'},
     'idle': {'LTS_Idle_prone': 'LethalStealth'},
+    # The prone locomotion set, added 2026-08-25 alongside the idle pose. LS points
+    # movement, run AND sprint at one clip and varies only m_SpeedScale, hence the
+    # repeated name; every prone TURN node of theirs plays a static pose, so ours do
+    # too. See each file's header.
+    'movement': {'LTS_proneRun': 'LethalStealth'},
+    'run': {'LTS_proneRun': 'LethalStealth'},
+    'sprint': {'LTS_proneSprint': 'LethalStealth'},
+    'strafe': {'LTS_strafeDefault_Prone': 'LethalStealth'},
+    'turning': {'LTS_turn_idle_prone': 'LethalStealth'},
+    'turningIdle180': {'LTS_turn_idle_180_prone': 'LethalStealth'},
+    'turningMovement180': {'LTS_turn_walk_prone_180': 'LethalStealth'},
 }
+
+# A scratch export: one clip re-exported on its own, under a name that cannot collide
+# with the shipped one, so an animator can iterate without re-exporting the whole set.
+# Legitimate while tuning and NEVER shippable -- the file is a working copy, and a node
+# pointing at it would ship the working copy as the asset. Not a hard failure by default
+# (a permanently red suite hides the next real one), but --ship makes it fatal, and
+# tools/sync-workshop.ps1 passes --ship.
+TEST_CLIP_PREFIX = 'aBob_'
+SHIP = '--ship' in sys.argv
+test_clips = []
 
 problems, notes = [], []
 
@@ -292,6 +314,9 @@ for path in sorted(SETS.rglob('*.xml')):
             # anim-audit.py structurally cannot check another mod's clips: a rename or an
             # unsubscribe on their side would break it with nothing in console.txt.
             clip = root.findtext('m_AnimName') or ''
+            if clip.startswith(TEST_CLIP_PREFIX):
+                test_clips.append((rel, clip))
+                clip = clip[1:]  # 'aBob_X' -> 'Bob_X': strip the scratch marker only
             if not clip.startswith('Bob_Rad'):
                 problems.append("%s: m_AnimName '%s' is not one of this mod's own clips. A node "
                                 "shadowing a third party must name a Bob_Rad* clip from "
@@ -390,6 +415,16 @@ for (state, lname), entries in sorted(seen.items()):
                         "identical condition set, so one can never be selected: %s" %
                         (state, len(entries), lname, ", ".join(names)))
 
+if test_clips:
+    print("\n=== SCRATCH CLIPS STILL WIRED UP (%d) %s" %
+          (len(test_clips), "-- FATAL, --ship was passed" if SHIP else "-- fine while tuning"))
+    for rel, clip in test_clips:
+        print("   %s -> %s   (re-export as %s before shipping)"
+              % (rel, clip, clip[1:]))
+    if SHIP:
+        problems.append("%d node(s) still point at a scratch %s* clip; re-export under the "
+                        "shipping name and repoint them" % (len(test_clips), TEST_CLIP_PREFIX))
+
 print("\n=== PROBLEMS (%d)" % len(problems))
 for p in problems:
     print(" ! " + p)
@@ -397,5 +432,4 @@ print("\n=== NOTES (%d)" % len(notes))
 for n in notes:
     print(" - " + n)
 
-import sys
 sys.exit(1 if problems else 0)

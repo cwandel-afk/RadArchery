@@ -78,7 +78,7 @@
 	<m_Name>LTS_Idle_prone</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_ConditionPriority>500</m_ConditionPriority>
-	<m_AnimName>Bob_RadIdleProne_Bow</m_AnimName>
+	<m_AnimName>aBob_RadIdleProne_Bow</m_AnimName>
 	<m_BlendTime>0.20</m_BlendTime>
 	<m_Conditions x_name="20bee4f4-ff49-44f9-9d94-680b8fa7e4be">
 		<m_Name>isTurning90</m_Name>

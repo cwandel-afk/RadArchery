@@ -219,11 +219,34 @@ CLIP, not about the node.** Naming one of our own `Bob_Rad*` clips dissolves it 
 `Bob_Rad*` clip fails. What still comes from LS is the `ltsproneposition` variable -- a name, not an
 asset, and one the node needs anyway to stay out of every standing state.
 
-**Only `idle` has a pose of ours.** Movement, aim and strafe while prone are still LS's, and the
-sentinel still works by absence there. `LTS_proneRun` (in `movement/LTS_proneWalk.xml` -- the file
-and node names differ) carries **no `Weapon` gate**, and the prone turning nodes ship no rifle
-variant, so neither is disturbed by the sentinel and both keep working for an archer unchanged.
-Expect a pose seam when the archer starts crawling; that is the known cost of an idle-only pose.
+**Eight states are ours now, and `aim` is deliberately not.** The set grew on 2026-08-25 from the
+idle pose to the whole prone posture:
+
+| state(s) | clip | shadows |
+|---|---|---|
+| `idle` | `Bob_RadIdleProne_Bow` | `LTS_Idle_prone` |
+| `movement`, `run`, `sprint` | `Bob_RadCrawl_Move_Bow` | `LTS_proneRun`, `LTS_proneSprint` |
+| `strafe` | `Bob_RadCrawl_Move_Bow` | `LTS_strafeDefault_Prone` |
+| `turning`, `turningIdle180`, `turningMovement180` | `Bob_RadProne_Bow` | `LTS_turn_*_prone` |
+
+Three things in that table are LS's structure copied on purpose, not shortcuts:
+
+- **One crawl clip drives movement, run AND sprint**, because LS does exactly that and varies only
+  `m_SpeedScale` -- and that scale is LS's own `crawlNormalScale` / `crawlFastScale` **anim
+  variable**, copied verbatim rather than resolved to a number, so an archer stays in step with
+  every other prone character if LS retunes it.
+- **Strafing reuses the crawl.** LS has a second clip there (`Bob_LTSCrawl`); this mod does not, and
+  that is a decision. The archer's limbs cycle as though crawling forward while sidestepping.
+- **Every prone turn is a STATIC pose.** All of LS's turn nodes play `Bob_PronePosition` while the
+  *engine* rotates the character; there is no turn animation to match. That is also what made
+  turning look wrong before these nodes existed: selection left our idle node and landed on a turn
+  node holding LS's **empty-handed** pose, so the bow snapped away mid-turn and back afterwards.
+  The L/R variants LS ships are not reproduced -- they differ only by a `targetTwist` gate and both
+  play the same clip, so one node at cp 500 covers every twist direction.
+
+**`aim` and `aim-strafe` stay LS's**, and should: prone with a bow blocks the shot
+([[lethal-stealth]]), so an aim pose of ours would be dead weight. The sentinel still works by
+absence there, which is why `prone_matrix()` keeps its differential assertion for those two rows.
 
 ### How it is verified
 
@@ -237,6 +260,16 @@ rest of the reasoning, including why a differential is right everywhere else.
 
 A side effect worth knowing: the node also fixes female archers, who previously lost prone idle to
 FemaleIdle's `IdleRifleKate` -- a **standing** pose -- entirely independently of this mod.
+
+### Scratch clips
+
+An animator iterating on one clip re-exports it alone under an `aBob_*` name, so it cannot collide
+with the shipped clip in the engine's global name map (the engine merges every clip in every `.glb`
+into one map keyed by INTERNAL name, so two files claiming `Bob_RadIdleProne_Bow` is a real
+collision). A node may point at one of those while tuning. **It must never ship** -- the node would
+reference a working copy. `graph-audit.py` prints every scratch reference on each run and turns it
+into a hard failure under `python tools/graph-audit.py --ship`; `node-selection-audit.py` strips the
+marker before comparing so its clip assertions keep working mid-tune.
 
 ## Audit
 

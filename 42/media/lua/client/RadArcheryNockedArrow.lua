@@ -35,6 +35,7 @@
 
 require "RadArcheryRegistry"
 require "RadArcheryAnimVars"
+require "RadArcheryOffHand"
 require "RadArcheryProne"
 
 -- Debug: set true to trace off-hand swaps in console.txt; false for release.
@@ -157,11 +158,24 @@ local function sync(player)
         wantType = wantedDisplayType(primary)
     end
 
-    -- The off-hand is ours to claim only when it holds the bow itself (the vanilla two-hand grip),
-    -- is empty, or already holds one of our display arrows. If anything else owns that slot -- another
-    -- mod, some path we did not foresee -- leave it completely alone, including the Weapon override,
+    -- What is in the off-hand, resolved to one of four kinds so that the decision below is pure
+    -- string logic and can be tested offline (luajit tools/offhand-test.lua). Anything that is
+    -- not ours, not the bow and not empty belongs to somebody else -- another mod, some path we
+    -- did not foresee -- and that slot is left completely alone, including the Weapon override,
     -- which would be both meaningless and rude there.
-    local claimable = ours or secondary == nil or secondary == primary
+    --
+    -- RadArchery.offHandPlan owns the decision and its header owns the reasoning; in particular
+    -- why an EMPTY slot under a bow is a state this handler must be able to recover from.
+    local kind = "foreign"
+    if ours then
+        kind = "ours"
+    elseif secondary == nil then
+        kind = "empty"
+    elseif secondary == primary then
+        kind = "bow"
+    end
+
+    local claimable = RadArchery.offHandClaimable(kind)
 
     -- Lying down with a bow. The bow must stop reading as a firearm, so that every
     -- weapon-specific Lethal Stealth prone node fails its `Weapon == firearm` gate and LS's
@@ -177,7 +191,9 @@ local function sync(player)
     -- so LS poses the player with its handgun prone node, not its rifle one.
     local prone = isBow(primary) and claimable and RadArchery.isProne(player)
 
-    if wantType and claimable then
+    local plan = RadArchery.offHandPlan(isBow(primary), wantType, kind, prone)
+
+    if plan == "claim" then
         if not ours or secondary:getFullType() ~= wantType then
             local display = instanceItem(wantType)
             if display then
@@ -193,14 +209,20 @@ local function sync(player)
             player:setVariable(WEAPON_VAR, WEAPON_BOW)
             if DEBUG then print("[RadArchery] forced " .. WEAPON_VAR .. " -> " .. WEAPON_BOW) end
         end
-    elseif ours then
+    elseif plan == "restore" then
         -- Restore the true grip. With the bow still in hand this re-establishes the vanilla
         -- two-hand hold; once it has been unequipped primary is nil and this clears the slot.
         -- Either way setSecondaryHandItem recomputes Weapon correctly on its own, so we do NOT
         -- force it here. It also calls resetEquippedHandsModels() (IsoGameCharacter.java:4154),
         -- which is why this handler never calls that itself.
+        --
+        -- This also fires for an off-hand emptied by SOMEBODY ELSE, which is the 2026-08-25 bug:
+        -- Lethal Stealth's prone transition removes both hand items and puts back only what its
+        -- isHandEquippableValid accepts, which our display arrow is not. Without this the bow sat
+        -- in a one-handed grip forever and read as a handgun to WeaponType.getWeaponType.
         player:setSecondaryHandItem(primary)
-        if DEBUG then print("[RadArchery] off-hand arrow cleared") end
+        if DEBUG then print("[RadArchery] off-hand -> " .. tostring(primary and primary:getType())
+            .. " (was " .. kind .. ")") end
     end
 
     -- The prone sentinel and its falling edge. Both live AFTER the branches above so they see

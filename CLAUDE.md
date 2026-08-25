@@ -56,6 +56,7 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 | `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` |
 | `luajit tools/quiver-prop-test.lua` | which arrow bundle shows at which arrow count |
 | `luajit tools/xp-award-test.lua` | the Archery award in all three deployments (SP / MP client / MP server) |
+| `luajit tools/offhand-test.lua` | who owns the off-hand slot — incl. recovering the two-hand grip from a slot another mod emptied |
 | `python tools/prone-audit.py` | prone-with-a-bow end to end (a direct `RET_LTS` call crashes every install WITHOUT Lethal Stealth) |
 | `luajit tools/prone-test.lua` | `RadArchery.isProne` — above all, that it is inert without Lethal Stealth |
 | `python tools/bow-strain-audit.py` | bow muscle strain is wired end to end (a missed bow strains nothing, silently) |

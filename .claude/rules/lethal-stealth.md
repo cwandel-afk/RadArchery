@@ -3,6 +3,8 @@ paths:
   - "42/media/lua/**/*.lua"
   - "tools/prone-audit.py"
   - "tools/prone-test.lua"
+  - "tools/offhand-test.lua"
+  - "tools/nocked-arrow-audit.py"
 ---
 
 # Lethal Stealth — the integration surface
@@ -62,6 +64,36 @@ of which is in the table, and both fall to default-deny.
 un-nock cannot serve prone: the action would be silently swallowed by LS's override, with a
 `Say`-bubble to the player and nothing in `console.txt`. See [[arrow-nocking]] for the four doors.
 
+## LS empties both hands across its prone transition, and will not put our arrow back
+
+`LTSProneTimedAction:start()` calls `removeFromHands()` on **both** hand items (`:44-45`), and
+its `perform()` puts each back only when `RET_LTS.isHandEquippableValid` accepts it (`:107-119`)
+— an aimed firearm, bare hands, or a `WeaponPart`. This runs for **both** directions of the
+transition, lying down and standing up.
+
+A bow passes. **Our off-hand display arrow does not**: `NockedArrowCarved` is `Type = Weapon`
+with `Ranged = FALSE` and no `IsAimedFirearm`, so it is a `HandWeapon` that is neither an aimed
+firearm nor bare hands, and it is not in LS's `extraValidEquippableHandItems`. The slot is left
+**empty**.
+
+That produced the 2026-08-25 bug: nock, go prone, stand up, and the bow animates as a **handgun**
+until re-equipped or nocked again. `WeaponType.getWeaponType` requires `inv1 == inv2` — an
+identity check (`WeaponType.java:105-109`) — so a bow held in one hand only is not a firearm to
+the engine. The mod's own handler could not recover, because it re-established the two-hand grip
+only when the off-hand still held one of *our* arrows.
+
+**The rule that came out of it: a bow's resting state is the two-hand grip, and this mod must be
+able to recover it from an off-hand emptied by anyone.** `RadArchery.offHandPlan`
+(`lua/shared/RadArcheryOffHand.lua`) owns that decision as a truth table, tested by
+`luajit tools/offhand-test.lua`. Lethal Stealth is only the first third party observed to empty
+the slot; the fix is not LS-specific and names nothing of LS's.
+
+The recovery row is deliberately **not** applied while prone. Grabbing the slot back mid-prone
+would make `setSecondaryHandItem` rewrite `Weapon` from `getWeaponType`
+(`IsoGameCharacter.java:4155`), clobbering the prone sentinel, and the heartbeat would not
+re-assert it for up to `RadArchery.ProneResyncMs` — a rifle prone pose for up to a second. Prone
+is the one state where the grip does not matter, because the sentinel decides the pose.
+
 ## Node selection against LS
 
 **LS's condition-priority band tops out at 100** — 6 nodes at 100, 66 at 10, the rest lower, over
@@ -86,6 +118,13 @@ unconditional at **both** its body and its call site, and the falling edge's bra
 
 `luajit tools/prone-test.lua` owns `RadArchery.isProne` — above all that it is **inert without
 Lethal Stealth**.
+
+`luajit tools/offhand-test.lua` owns `RadArchery.offHandPlan` as a truth table, and
+`python tools/nocked-arrow-audit.py` keeps the handler routed through it — including that the
+grip restore is not re-gated on the slot still holding one of our arrows, which is the exact
+shape of the 2026-08-25 bug. Twelve negative tests were run against the pair; each check was
+confirmed to fire, two of them only after the audit was taught to strip Lua comments (a
+handler that merely *mentioned* the call in a comment was satisfying the check).
 
 `python tools/node-selection-audit.py` owns the pose. It asserts a **differential**, not a winner:
 each prone state is selected twice from identical variables with only `Weapon` changed, and the

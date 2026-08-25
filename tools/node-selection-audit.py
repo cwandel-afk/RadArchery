@@ -418,6 +418,19 @@ PRONE_BASE = {
 PRONE_STATES = (("idle", False), ("strafe", False), ("aim", True), ("aim-strafe", True))
 
 
+# States where this mod now ships its OWN full-body prone pose, and therefore
+# where the "no RadArchery node may win while prone" rule is inverted: the node
+# MUST win, and it must be playing this clip. Added 2026-08-25 with
+# AnimSets/player/idle/prone_bow.xml and anims_X/Bob/Bob_RadIdleProne_Bow.glb.
+#
+# Every other prone state stays a differential assertion, because the mod still
+# ships no pose for it and the correct outcome there is still that nothing of
+# ours wins. Naming the clip rather than just the origin is deliberate: a node of
+# ours winning the idle state while playing a STANDING bow clip would be the
+# original bug wearing this feature's clothes, and origin alone would pass it.
+PRONE_OWN_POSE = {'idle': 'Bob_RadIdleProne_Bow'}
+
+
 def _rifle_pose(n):
     return RIFLE_POSE.search(n.name) or RIFLE_POSE.search(n.anim or '')
 
@@ -454,14 +467,21 @@ def prone_matrix(sources):
     feature's to fix -- but both outcomes are weaponless, which is all the
     feature promises.
 
+    AMENDED 2026-08-25. That is still true of every state EXCEPT the ones in
+    PRONE_OWN_POSE. This mod now ships a full-body prone idle pose of its own
+    (idle/prone_bow.xml), so for `idle` the assertion inverts: our node must win,
+    and must be playing Bob_RadIdleProne_Bow. The sentinel did not go away -- it
+    is what SELECTS that node now, as well as what drops the archer out of every
+    third-party rifle pose, so the differential still holds for the rest.
+
     The pre-fix column is not decoration: it is the vacuity proof. If no row
     reaches a rifle pose pre-fix, this whole block is testing nothing on the
     installed mod set and it FAILS rather than reporting a screen of passes.
     """
     fails = []
     print("\n=== prone bow pose: the sentinel vs. the pre-fix `Weapon == firearm` ===")
-    print("    (asserts the DIFFERENTIAL, not a winner -- which node wins depends")
-    print("     on which other anim mods are installed. See prone_matrix.__doc__.)")
+    print("    (a DIFFERENTIAL, except for the states in PRONE_OWN_POSE, where")
+    print("     this mod ships a pose and must win. See prone_matrix.__doc__.)")
     saw_bug = []
     for state, aim in PRONE_STATES:
         ordered = load_state(state, sources)
@@ -474,7 +494,23 @@ def prone_matrix(sources):
             if pre and _rifle_pose(pre[0]):
                 saw_bug.append("%s/%s" % (state, gender))
 
-            if post and _rifle_pose(post[0]):
+            own = PRONE_OWN_POSE.get(state)
+            if own:
+                # This mod ships a pose for this state: it must WIN, outright and
+                # with its own clip. See PRONE_OWN_POSE.
+                if not post:
+                    ok, note = False, '  NOTHING matches -- our prone pose is unreachable'
+                elif post[0].origin != 'RadArchery':
+                    ok, note = False, '  a THIRD-PARTY node won where our prone pose should'
+                elif post[0].anim != own:
+                    ok, note = False, ('  wrong clip: expected %s (a standing bow clip here '
+                                       'is the original bug in disguise)' % own)
+                elif len(post) > 1:
+                    ok, note = False, ('  TIE with %s -- decided by mod load order'
+                                       % ','.join(sorted(n.name for n in post[1:])))
+                else:
+                    note = '  OUR prone pose (required to win)'
+            elif post and _rifle_pose(post[0]):
                 ok = False
                 if post[0].origin == 'RadArchery':
                     note = '  RadArchery node won while prone -- sentinel not applied'

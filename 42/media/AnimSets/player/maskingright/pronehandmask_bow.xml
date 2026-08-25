@@ -31,25 +31,31 @@
      winning outright - even while prone - never overrides posture, only the grip". The sentinel
      silently took them out of the running anyway, from the other direction.
 
-     ================================ WHY IT CLAIMS Bip01_Prop1 ================================
-     The sibling node hands the prop bones BACK to the base layer, which is right while standing
-     because the base layer is one of the Bob_Rad*_Bow clips and those carry the correct grip.
-     While prone the base layer is Lethal Stealth's Bob_PronePosition - a WEAPONLESS clip, which
-     has no bow-holding pose to hand back to. So releasing the bone here would only trade Fancy
-     Handwork's pistol grip for LS's empty-hand one.
+     ================================ WHY IT RELEASES Bip01_Prop1 ================================
+     It used to CLAIM the bone. From 2026-08-25 it does not, and the change is not a loosening.
 
-     Bip01_Prop1 at weight 1.00 from Bob_RadIdle_Bow instead. Animation tracks store bone
-     transforms local to the parent, and Bip01_Prop1 is a child of the right hand, so this gives
-     the bow the same hand-relative angle it has standing while the ARM stays exactly as LS posed
-     it. m_SpeedScale 0.00 freezes the source clip at frame 0 - the same idiom vanilla's
-     maskingright/aimbagright.xml and LS's own LTS_proneHoldingBinocularsRight.xml use.
+     When this node was written the base layer while prone was Lethal Stealth's Bob_PronePosition,
+     a WEAPONLESS clip with no bow-holding pose to hand back, so releasing Bip01_Prop1 would only
+     have traded Fancy Handwork's pistol grip for LS's empty-hand one. There was nothing better to
+     defer to, so it claimed the bone and posed it from Bob_RadIdle_Bow at m_SpeedScale 0.00.
 
-     THE Bip01 @ 0.00 BINDING IS STILL MANDATORY, and for the same two reasons as the sibling:
-     an EMPTY m_SubStateBoneWeights makes AnimNode.Parse (:167-173) substitute a default set that
-     claims Bip01_Prop1 AND Bip01_Prop2 at 1.0, and a bare Bip01_Prop1 binding would leave the
-     arrow's bone to chance. Order does not matter: initBoneWeights zeroes the array, then merges
-     each binding with Math.max and includeDescendants defaulting true (AnimationTrack.java:
-     :569-606, :614), so Bip01 @ 0.00 over the whole skeleton cannot pull Prop1 back down.
+     idle/prone_bow.xml now puts this mod's OWN full-body clip on the base layer, and
+     Bob_RadIdleProne_Bow poses Bip01_Prop1 as part of the pose the archer was actually authored
+     in. So the base layer is once again the right place for the bow's angle to live, exactly as
+     it is while standing, and this node reverts to what its two siblings do: contribute nothing,
+     and keep Fancy Handwork from contributing anything either.
+
+     THAT IS STILL A JOB. Deleting this file would not be equivalent: with our shadow gone,
+     FHholdinggunright wins the maskingright contest uncontested and claims Bip01_Prop1 at weight
+     1.0 from Bob_FH_Hgun, a PISTOL clip, which composites OVER the base layer and would undo the
+     new prone pose's grip. The node exists to lose on purpose, in this mod's name rather than
+     Fancy Handwork's.
+
+     THE Bip01 @ 0.00 BINDING IS WHAT DOES THAT, and it is mandatory: an EMPTY
+     m_SubStateBoneWeights makes AnimNode.Parse (:167-173) substitute a default set that CLAIMS
+     Bip01_Prop1 AND Bip01_Prop2 at 1.0, which is the exact opposite. initBoneWeights zeroes the
+     array then merges each binding with Math.max and includeDescendants defaulting true
+     (AnimationTrack.java:569-606, :614), so one binding on the root zeroes the whole skeleton.
 
      ================================ WHY THE SENTINEL IS THE ONLY GUARD ================
      There is deliberately no RadArcheryNocked gate here - it is false while prone, which is the
@@ -69,14 +75,14 @@
      "holdinggunright" into RightHandMask, so the maskingright state is never entered for a bow at
      all - and with nobody claiming Bip01_Prop1 there is no pistol grip to correct either.
 
-     To revert: delete this file. -->
+     To revert: restore the Bip01_Prop1 claim above and delete idle/prone_bow.xml.
+     Deleting this file ALONE re-opens the Fancy Handwork pistol grip. -->
 <animNode>
 	<m_Name>FHholdinggunright</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_ConditionPriority>500</m_ConditionPriority>
 	<m_AnimName>Bob_RadIdle_Bow</m_AnimName>
 	<m_BlendTime>0.20</m_BlendTime>
-	<m_SpeedScale>0.00</m_SpeedScale>
 	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
 	<m_Conditions>
 		<m_Name>RightHandMask</m_Name>
@@ -96,9 +102,5 @@
 	<m_SubStateBoneWeights>
 		<boneName>Bip01</boneName>
 		<weight>0.00</weight>
-	</m_SubStateBoneWeights>
-	<m_SubStateBoneWeights>
-		<boneName>Bip01_Prop1</boneName>
-		<weight>1.00</weight>
 	</m_SubStateBoneWeights>
 </animNode>

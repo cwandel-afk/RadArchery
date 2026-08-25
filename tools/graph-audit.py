@@ -78,9 +78,16 @@ PRONE_WEAPON = _m.group(1)
 # not knowable from this file at all -- it depends on which mods are installed --
 # so node-selection-audit.py is what checks it. Each file's header comment carries
 # the full mechanism.
+#
+# 'idle' is the odd one out and the newest: idle/prone_bow.xml is a FULL-BODY node,
+# not a mask. It shadows Lethal Stealth's LTS_Idle_prone so that transitions into the
+# prone idle reach it (AnimNode.java:224), and it wins on the mod's cp 500 band. The
+# design was rejected once, for naming an LS ASSET; it is allowed now only because it
+# names one of this mod's own clips, which is what full_body_shadow_checks() pins.
 THIRD_PARTY_SHADOW = {
     'maskingleft': {'FHholdingitemleft': 'FancyHandwork'},
     'maskingright': {'FHholdinggunright': 'FancyHandwork'},
+    'idle': {'LTS_Idle_prone': 'LethalStealth'},
 }
 
 problems, notes = [], []
@@ -269,43 +276,51 @@ for path in sorted(SETS.rglob('*.xml')):
         if 'weapon' not in gates and not prone_gate:
             problems.append("%s: missing Weapon==firearm gate (or the prone sentinel "
                             "Weapon==%s)" % (rel, PRONE_WEAPON))
-        # EVERY shadow here needs the Bip01 @ 0.00 binding, whatever else it does.
+        bw = root.findall('m_SubStateBoneWeights')
+        if not state.startswith('masking'):
+            # A FULL-BODY third-party shadow. idle/prone_bow.xml is the only one.
+            if bw:
+                problems.append("%s: a full-body shadow must not carry m_SubStateBoneWeights -- "
+                                "masking it would let the pose it replaces show through" % rel)
+            # The gate that keeps it out of every standing state. Without it a cp 500
+            # full-body node would outrank the standing bow nodes as well.
+            if ('ltsproneposition', 'true') not in conds:
+                problems.append("%s: missing ltsproneposition==true gate -- a full-body node at "
+                                "cp 500 without it would win while STANDING too" % rel)
+            # The whole reason a node of our own is permissible here. A node naming an LS
+            # asset was considered and rejected for the original prone fix, because
+            # anim-audit.py structurally cannot check another mod's clips: a rename or an
+            # unsubscribe on their side would break it with nothing in console.txt.
+            clip = root.findtext('m_AnimName') or ''
+            if not clip.startswith('Bob_Rad'):
+                problems.append("%s: m_AnimName '%s' is not one of this mod's own clips. A node "
+                                "shadowing a third party must name a Bob_Rad* clip from "
+                                "anims_X/Bob -- naming THEIR asset is the design that was "
+                                "rejected, since nothing offline can verify it still exists"
+                                % (rel, clip))
+            continue_masking = False
+        else:
+            continue_masking = True
+
+        # EVERY masking shadow needs the Bip01 @ 0.00 binding, whatever else it does.
         # AnimNode.Parse (:167-173) swaps an EMPTY m_SubStateBoneWeights for a default
         # set that claims Bip01_Prop1 AND Bip01_Prop2 at weight 1.0, so an empty list
         # is never how you say "leave the arrow alone".
-        bw = root.findall('m_SubStateBoneWeights')
         bound = {b.findtext('boneName'): float(b.findtext('weight') or 1.0) for b in bw}
-        if not bw:
+        if not continue_masking:
+            pass
+        elif not bw:
             problems.append("%s: no m_SubStateBoneWeights -- the engine substitutes a default "
                             "set that claims Bip01_Prop1/Bip01_Prop2 at weight 1.0, which is "
                             "the opposite of what this node is for" % rel)
         elif bound.get('Bip01') != 0.0:
             problems.append("%s: expected a Bip01 binding at weight 0.00 to zero the "
                             "whole skeleton (includeDescendants defaults true)" % rel)
-        elif prone_gate:
-            # The PRONE variant is the one exception to "contribute nothing". While
-            # lying down the base layer is Lethal Stealth's WEAPONLESS Bob_PronePosition,
-            # so releasing Bip01_Prop1 would only trade Fancy Handwork's pistol grip for
-            # LS's empty-hand one. It must claim the bow's bone outright and pose it from
-            # one of this mod's own clips. See the node's own header, and
-            # animation-masking.md.
-            if bound.get('Bip01_Prop1') != 1.0:
-                problems.append("%s: the prone masking variant must CLAIM Bip01_Prop1 at "
-                                "weight 1.00 -- while prone the base layer is a weaponless "
-                                "clip, so releasing the bow's bone poses it as an empty "
-                                "hand" % rel)
-            if 'Bip01_Prop2' in bound:
-                problems.append("%s: the prone masking variant must not bind Bip01_Prop2 -- "
-                                "the off-hand arrow is un-nocked before the archer goes "
-                                "down, and posing a bone nothing hangs from is meaningless"
-                                % rel)
-            if (root.findtext('m_SpeedScale') or '1') != '0.00':
-                problems.append("%s: the prone masking variant needs m_SpeedScale 0.00 to "
-                                "freeze its source clip at frame 0; anything else plays a "
-                                "standing idle loop through the bow's bone" % rel)
         else:
-            # The standing shadows exist to hand BOTH prop bones back to the base
-            # layer. Claiming either would be the very defect they were written for.
+            # ALL THREE masking shadows hand BOTH prop bones back to the base layer.
+            # The prone one claimed Bip01_Prop1 until 2026-08-25, when idle/prone_bow.xml
+            # put this mod's own full-body clip on the base layer and gave it something
+            # correct to defer to. Claiming either bone is now the defect in every case.
             for bone in ('Bip01_Prop1', 'Bip01_Prop2'):
                 if bound.get(bone, 0.0) != 0.0:
                     problems.append("%s: claims %s at weight %s -- this shadow exists to "

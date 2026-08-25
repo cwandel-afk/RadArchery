@@ -133,12 +133,14 @@ unconditional at **both** its body and its call site, and the falling edge's bra
 `luajit tools/prone-test.lua` owns `RadArchery.isProne` — above all that it is **inert without
 Lethal Stealth**.
 
-`python tools/graph-audit.py` owns the prone masking node's shape — that it claims
-`Bip01_Prop1` rather than releasing it, keeps its `Bip01 @ 0.00` binding, leaves `Bip01_Prop2`
-alone, stays frozen at `m_SpeedScale 0.00`, and gates on a sentinel string it reads back out of
-the Lua. Seven negative tests; each fired. `node-selection-audit.py` adds the two rows that
-matter: prone-with-a-bow must select *our* node, and prone with a **foreign** off-hand item must
-leave Fancy Handwork's alone.
+`python tools/graph-audit.py` owns the shape of both prone nodes. For the masking shadow: its
+`Bip01 @ 0.00` binding, that it releases **both** prop bones like its siblings, and that it gates
+on a sentinel string read back out of the Lua. For the full-body `idle/prone_bow.xml`: that it
+carries no bone mask at all, keeps its `ltsproneposition == true` gate, and names a `Bob_Rad*`
+clip of ours rather than an LS asset — the check that keeps the once-rejected design rejected.
+Thirteen negative tests across the two; each fired. `node-selection-audit.py` adds the rows that
+matter: prone-with-a-bow must select **our** node *playing our prone clip*, and prone with a
+**foreign** off-hand item must leave Fancy Handwork's alone.
 
 `luajit tools/offhand-test.lua` owns `RadArchery.offHandPlan` as a truth table, and
 `python tools/nocked-arrow-audit.py` keeps the handler routed through it — including that the

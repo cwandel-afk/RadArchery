@@ -73,15 +73,23 @@ two-hand early return at `aFancyHandwork.lua:227`, and `:271` writes
 running its own `FHholdinggunright` wins and claims `Bip01_Prop1` at weight 1.0 from
 `Bob_FH_Hgun` — **a pistol clip** — for as long as the archer is down.
 
-`maskingright/pronehandmask_bow.xml` is the fix, and it is the one node in this mod that
-**claims** a bone rather than releasing one. Releasing would not do: while prone the base layer is
-LS's `Bob_PronePosition`, a *weaponless* clip, so handing `Bip01_Prop1` back only trades a pistol
-grip for an empty-hand one. It binds `Bip01_Prop1` at 1.00 from `Bob_RadIdle_Bow` with
-`m_SpeedScale 0.00`, which gives the bow its standing hand-relative angle while leaving the arm
-exactly as LS posed it — the same technique LS itself uses in
-`maskingright/LTS_proneHoldingBinocularsRight.xml`. The `Bip01 @ 0.00` binding is still mandatory
-alongside it, for both of the usual reasons; `initBoneWeights` merges by `Math.max`
-(`AnimationTrack.java:614`), so it cannot pull `Bip01_Prop1` back down.
+`maskingright/pronehandmask_bow.xml` is the fix. **It claimed `Bip01_Prop1` at first and no longer
+does**, and the history matters because the reasoning inverted rather than relaxed.
+
+Claiming was right while the base layer was LS's `Bob_PronePosition`, a *weaponless* clip: handing
+`Bip01_Prop1` back would only have traded a pistol grip for an empty-hand one, so the node bound
+the bone at 1.00 from `Bob_RadIdle_Bow` at `m_SpeedScale 0.00` — the same technique LS itself uses
+in `maskingright/LTS_proneHoldingBinocularsRight.xml`.
+
+Since 2026-08-25 the base layer is `idle/prone_bow.xml` playing this mod's own
+`Bob_RadIdleProne_Bow`, which poses `Bip01_Prop1` as part of a pose the archer was authored in. So
+there is once again something correct to defer to, and the node reverts to what its two siblings
+do: a single `Bip01 @ 0.00` binding, contributing nothing. **All three masking shadows now release
+both prop bones**, and `graph-audit.py` enforces that uniformly.
+
+**Deleting the file is still not equivalent to that.** Its job is to *lose in our name*: with the
+shadow gone, `FHholdinggunright` wins the `maskingright` contest uncontested and composites its
+pistol grip over the new prone pose. A node that contributes nothing is still doing work.
 
 **Its only gate is the sentinel, and that is sufficient rather than lax.** There is no
 `RadArcheryNocked` gate — that is false while prone, which is the state the node exists for — and

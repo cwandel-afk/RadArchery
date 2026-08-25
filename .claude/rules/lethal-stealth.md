@@ -88,6 +88,20 @@ able to recover it from an off-hand emptied by anyone.** `RadArchery.offHandPlan
 `luajit tools/offhand-test.lua`. Lethal Stealth is only the first third party observed to empty
 the slot; the fix is not LS-specific and names nothing of LS's.
 
+### The empty off-hand has a second victim: the grip mask
+
+Leaving the slot empty does not only confuse `WeaponType`. It also makes **Fancy Handwork**
+engage, because its two-hand early return at `aFancyHandwork.lua:227` tests `primary == secondary`
+and a bow against `nil` is not that. `:271` then writes `RightHandMask = "holdinggunright"`, and
+its own node claims `Bip01_Prop1` — the bow's bone — at weight 1.0 from `Bob_FH_Hgun`, a pistol
+clip. The archer lies there gripping the bow like a handgun.
+
+This mod's standing shadow could not stop it, because the prone sentinel fails its
+`Weapon == firearm` gate and the auto-un-nock fails its `RadArcheryNocked == true` gate.
+`maskingright/pronehandmask_bow.xml` covers the prone case; see [[animation-masking]] for the full
+account. **Two independent defects, both downstream of the same empty slot** — worth remembering
+before "simplifying" the off-hand handling.
+
 The recovery row is deliberately **not** applied while prone. Grabbing the slot back mid-prone
 would make `setSecondaryHandItem` rewrite `Weapon` from `getWeaponType`
 (`IsoGameCharacter.java:4155`), clobbering the prone sentinel, and the heartbeat would not
@@ -118,6 +132,13 @@ unconditional at **both** its body and its call site, and the falling edge's bra
 
 `luajit tools/prone-test.lua` owns `RadArchery.isProne` — above all that it is **inert without
 Lethal Stealth**.
+
+`python tools/graph-audit.py` owns the prone masking node's shape — that it claims
+`Bip01_Prop1` rather than releasing it, keeps its `Bip01 @ 0.00` binding, leaves `Bip01_Prop2`
+alone, stays frozen at `m_SpeedScale 0.00`, and gates on a sentinel string it reads back out of
+the Lua. Seven negative tests; each fired. `node-selection-audit.py` adds the two rows that
+matter: prone-with-a-bow must select *our* node, and prone with a **foreign** off-hand item must
+leave Fancy Handwork's alone.
 
 `luajit tools/offhand-test.lua` owns `RadArchery.offHandPlan` as a truth table, and
 `python tools/nocked-arrow-audit.py` keeps the handler routed through it — including that the

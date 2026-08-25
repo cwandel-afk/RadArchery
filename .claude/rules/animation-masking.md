@@ -48,12 +48,56 @@ bug when it is not.
   is survivable but only ever fixes the off-hand.
 - Fancy Handwork's `FancyHands.nomask` table looks like an opt-out and is **dead** — defined at
   `aFancyHandwork.lua:15` and read nowhere. Injecting into it does nothing.
-- **Both masking shadows sit in the mod's `m_ConditionPriority 500` band and deliberately take no
-  `ltsproneposition` carve-out**, unlike the fourteen full-body bow nodes. The same compositing
-  argument that lets the two masked fire nodes win unconditionally applies here: a masking node
-  owns only a few bones via `m_SubStateBoneWeights` and composites over whatever the base layer is
-  playing, so winning outright — even while prone — never overrides posture, only the grip. See
-  `animation-nodes.md` for how the 500 band and its carve-outs work generally.
+- **All three masking shadows sit in the mod's `m_ConditionPriority 500` band and deliberately
+  take no `ltsproneposition` carve-out**, unlike the fourteen full-body bow nodes. The same
+  compositing argument that lets the two masked fire nodes win unconditionally applies here: a
+  masking node owns only a few bones via `m_SubStateBoneWeights` and composites over whatever the
+  base layer is playing, so winning outright — even while prone — never overrides posture, only
+  the grip. See `animation-nodes.md` for how the 500 band and its carve-outs work generally.
+
+## The prone variant, and why "no carve-out" was not enough
+
+**Taking no `ltsproneposition` gate did not keep the shadows in the contest while prone.** The
+prone feature knocked `maskingright/primaryhandmask_bow.xml` out through *both* of its other
+gates at once, and the result shipped: reported 2026-08-25 as the bow "sitting a little off" while
+lying down.
+
+| gate | why it fails while prone |
+|---|---|
+| `Weapon == firearm` | `RadArcheryNockedArrow.lua` has overwritten `Weapon` with `RadArchery.ProneWeaponValue` |
+| `RadArcheryNocked == true` | LS empties the off-hand and `RadArchery.offHandPlan` deliberately does not take it back while prone, so no display arrow holds the slot |
+
+Fancy Handwork, meanwhile, still engages: `primary ~= secondary` (bow vs **nil**) misses its
+two-hand early return at `aFancyHandwork.lua:227`, and `:271` writes
+`RightHandMask = "holdinggunright"` for any ranged `HandWeapon`. With our shadow out of the
+running its own `FHholdinggunright` wins and claims `Bip01_Prop1` at weight 1.0 from
+`Bob_FH_Hgun` — **a pistol clip** — for as long as the archer is down.
+
+`maskingright/pronehandmask_bow.xml` is the fix, and it is the one node in this mod that
+**claims** a bone rather than releasing one. Releasing would not do: while prone the base layer is
+LS's `Bob_PronePosition`, a *weaponless* clip, so handing `Bip01_Prop1` back only trades a pistol
+grip for an empty-hand one. It binds `Bip01_Prop1` at 1.00 from `Bob_RadIdle_Bow` with
+`m_SpeedScale 0.00`, which gives the bow its standing hand-relative angle while leaving the arm
+exactly as LS posed it — the same technique LS itself uses in
+`maskingright/LTS_proneHoldingBinocularsRight.xml`. The `Bip01 @ 0.00` binding is still mandatory
+alongside it, for both of the usual reasons; `initBoneWeights` merges by `Math.max`
+(`AnimationTrack.java:614`), so it cannot pull `Bip01_Prop1` back down.
+
+**Its only gate is the sentinel, and that is sufficient rather than lax.** There is no
+`RadArcheryNocked` gate — that is false while prone, which is the state the node exists for — and
+no `ltsproneposition` gate either. `RadArcheryNockedArrow.lua` writes the sentinel only when
+`isBow(primary) and claimable and RadArchery.isProne(player)`, so the `claimable` term supplies
+exactly the guard `RadArcheryNocked` supplies to the standing shadow: with a foreign off-hand item
+the sentinel is never written, our node cannot match, and the other mod keeps its own grip. No
+third party could compute that value by accident either.
+
+That makes the sentinel string load-bearing in a **third** place — the pose here, the LS node
+carve-out, and the grip. `graph-audit.py` reads `RadArchery.ProneWeaponValue` out of
+`lua/shared/RadArcheryProne.lua` and fails if the XML literal has drifted from it.
+
+**Without Fancy Handwork the node is unreachable and costs nothing**: nothing in vanilla writes
+`"holdinggunright"`, so `maskingright` is never entered for a bow — and with nobody claiming
+`Bip01_Prop1` there is no pistol grip to correct either.
 
 See `animation-nodes.md` for how selection ranking works, and `nocked-arrow-display.md` for why
 the off-hand is occupied at all.

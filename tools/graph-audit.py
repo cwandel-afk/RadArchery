@@ -33,6 +33,7 @@ wrong-looking movement. It checks, per node:
 
 Usage:  python RadArchery/tools/graph-audit.py
 """
+import re
 import json
 import struct
 import xml.etree.ElementTree as ET
@@ -47,6 +48,22 @@ VAN = Path(r'D:/SteamLibrary/steamapps/common/ProjectZomboid/media/AnimSets/play
 # Nodes that are mod-only by design (selected by a WeaponReloadType condition,
 # never reached by a transition target), so they must NOT shadow a vanilla name.
 MOD_ONLY = {'LoadBow', 'UnloadBow'}
+
+# The prone Weapon sentinel, read from the Lua rather than spelled here. It is the
+# ONLY gate on maskingright/pronehandmask_bow.xml, so a rename on one side and not
+# the other would silently un-reach that node and hand the bow's Bip01_Prop1 bone
+# back to Fancy Handwork's pistol clip -- with nothing in console.txt, and visible
+# only while lying down. Same discipline as node-selection-audit.py's
+# check_sentinel_matches_lua().
+_prone_lua = (MOD / '42/media/lua/shared/RadArcheryProne.lua').read_text(encoding='utf-8')
+_m = re.search(r'RadArchery\.ProneWeaponValue\s*=\s*"([^"]+)"', _prone_lua)
+if _m is None:
+    raise SystemExit("graph-audit: cannot find RadArchery.ProneWeaponValue in "
+                     "lua/shared/RadArcheryProne.lua -- the prone masking node's only "
+                     "gate cannot be verified")
+PRONE_WEAPON = _m.group(1)
+
+
 
 # Nodes that shadow a THIRD-PARTY node instead of a vanilla one, as
 # state -> {m_Name: what it shadows}.
@@ -199,6 +216,13 @@ for path in sorted(SETS.rglob('*.xml')):
     gates = []
     if ('Weapon', 'firearm') in conds:
         gates.append('weapon')
+    # A masking node that must keep working WHILE PRONE cannot gate on
+    # Weapon == firearm: RadArcheryNockedArrow.lua has overwritten Weapon with the
+    # sentinel by then. The sentinel is an equally strong gate -- stronger, in fact,
+    # since no other mod can compute that value -- so it counts as the weapon gate.
+    prone_gate = ('Weapon', PRONE_WEAPON) in conds
+    if prone_gate:
+        gates.append('weapon:prone')
     if ('RadArcheryRangedType', 'bow') in conds:
         gates.append('bow')
     print("%-42s %-22s %-4s %-5s %-5s %s" %
@@ -242,21 +266,52 @@ for path in sorted(SETS.rglob('*.xml')):
             problems.append("%s: m_Priority is %s, expected 10 (house style)" % (rel, pri))
         if 'bow' not in gates:
             problems.append("%s: missing RadArcheryRangedType==bow gate" % rel)
-        if 'weapon' not in gates:
-            problems.append("%s: missing Weapon==firearm gate" % rel)
-        # The whole point of a shadow like this is to contribute NOTHING, and an
-        # empty list is not how you say that: AnimNode.Parse (:167-173) swaps an
-        # empty m_SubStateBoneWeights for a default set that CLAIMS Bip01_Prop1
-        # and Bip01_Prop2 at weight 1.0 -- the exact bones these nodes release.
+        if 'weapon' not in gates and not prone_gate:
+            problems.append("%s: missing Weapon==firearm gate (or the prone sentinel "
+                            "Weapon==%s)" % (rel, PRONE_WEAPON))
+        # EVERY shadow here needs the Bip01 @ 0.00 binding, whatever else it does.
+        # AnimNode.Parse (:167-173) swaps an EMPTY m_SubStateBoneWeights for a default
+        # set that claims Bip01_Prop1 AND Bip01_Prop2 at weight 1.0, so an empty list
+        # is never how you say "leave the arrow alone".
         bw = root.findall('m_SubStateBoneWeights')
+        bound = {b.findtext('boneName'): float(b.findtext('weight') or 1.0) for b in bw}
         if not bw:
             problems.append("%s: no m_SubStateBoneWeights -- the engine substitutes a default "
                             "set that claims Bip01_Prop1/Bip01_Prop2 at weight 1.0, which is "
                             "the opposite of what this node is for" % rel)
-        elif not any(b.findtext('boneName') == 'Bip01'
-                     and float(b.findtext('weight') or 1.0) == 0.0 for b in bw):
-            problems.append("%s: expected a single Bip01 binding at weight 0.00 to zero the "
+        elif bound.get('Bip01') != 0.0:
+            problems.append("%s: expected a Bip01 binding at weight 0.00 to zero the "
                             "whole skeleton (includeDescendants defaults true)" % rel)
+        elif prone_gate:
+            # The PRONE variant is the one exception to "contribute nothing". While
+            # lying down the base layer is Lethal Stealth's WEAPONLESS Bob_PronePosition,
+            # so releasing Bip01_Prop1 would only trade Fancy Handwork's pistol grip for
+            # LS's empty-hand one. It must claim the bow's bone outright and pose it from
+            # one of this mod's own clips. See the node's own header, and
+            # animation-masking.md.
+            if bound.get('Bip01_Prop1') != 1.0:
+                problems.append("%s: the prone masking variant must CLAIM Bip01_Prop1 at "
+                                "weight 1.00 -- while prone the base layer is a weaponless "
+                                "clip, so releasing the bow's bone poses it as an empty "
+                                "hand" % rel)
+            if 'Bip01_Prop2' in bound:
+                problems.append("%s: the prone masking variant must not bind Bip01_Prop2 -- "
+                                "the off-hand arrow is un-nocked before the archer goes "
+                                "down, and posing a bone nothing hangs from is meaningless"
+                                % rel)
+            if (root.findtext('m_SpeedScale') or '1') != '0.00':
+                problems.append("%s: the prone masking variant needs m_SpeedScale 0.00 to "
+                                "freeze its source clip at frame 0; anything else plays a "
+                                "standing idle loop through the bow's bone" % rel)
+        else:
+            # The standing shadows exist to hand BOTH prop bones back to the base
+            # layer. Claiming either would be the very defect they were written for.
+            for bone in ('Bip01_Prop1', 'Bip01_Prop2'):
+                if bound.get(bone, 0.0) != 0.0:
+                    problems.append("%s: claims %s at weight %s -- this shadow exists to "
+                                    "RELEASE the prop bones to the base layer, which is "
+                                    "where the Bob_Rad*_Bow alignment lives"
+                                    % (rel, bone, bound[bone]))
     else:
         if name not in van_names.get(state, set()):
             problems.append("%s: m_Name '%s' matches no vanilla node in state '%s' -- "

@@ -590,6 +590,28 @@ def main():
         ("maskingright", "bow in primary hand",
          dict(BOW, aim=False, sneaking=False, RadArcheryNocked="true",
               RightHandMask="holdinggunright")),
+        # PRONE + bow, and this row is why the state is audited twice.
+        #
+        # Going prone with Lethal Stealth installed breaks BOTH gates of the shadow
+        # above at once, from two independent directions:
+        #   1. the prone sentinel writes Weapon = radarcheryprone, so its
+        #      Weapon == firearm condition fails; and
+        #   2. LS empties the off-hand and RadArchery.offHandPlan deliberately does
+        #      not take it back while prone, so no display arrow holds the slot and
+        #      RadArcheryNocked reads false.
+        # Meanwhile Fancy Handwork sees primary ~= secondary (bow vs nil) and still
+        # writes RightHandMask = holdinggunright (aFancyHandwork.lua:271), so ITS
+        # node is selected and claims Bip01_Prop1 at weight 1.0 from Bob_FH_Hgun -- a
+        # PISTOL clip. The bow is then gripped like a handgun for the whole time the
+        # archer is lying down. Reported 2026-08-25 as "the bow sits a little off".
+        #
+        # animation-masking.md states the intent plainly: the masking shadows take no
+        # ltsproneposition carve-out because winning even while prone "never overrides
+        # posture, only the grip". The sentinel silently voided that intent.
+        ("maskingright", "PRONE + bow",
+         dict(BOW, Weapon=PRONE_WEAPON, aim=False, sneaking=False,
+              RadArcheryNocked="false", ltsproneposition=True,
+              RightHandMask="holdinggunright")),
         # ---- crawling ----------------------------------------------------
         # These are must-WIN scenarios, not guards, and the distinction is the
         # whole finding. No node in vanilla or in any installed mod is gated
@@ -705,6 +727,20 @@ def main():
               LeftHandMask="holdingitemleft")),
         ("maskingright", "bow + FOREIGN off-hand item",
          dict(BOW, aim=False, sneaking=False, RadArcheryNocked="false",
+              RightHandMask="holdinggunright")),
+        # PRONE with somebody else's item in the off-hand. maskingright/
+        # pronehandmask_bow.xml gates on the prone sentinel ALONE -- no
+        # RadArcheryNocked, because that is false while prone by design -- so this
+        # row is what proves the sentinel is a sufficient guard on its own.
+        # RadArcheryNockedArrow.lua writes it only when `isBow(primary) and claimable
+        # and RadArchery.isProne(player)`, and `claimable` is false for a foreign
+        # off-hand item, so Weapon is never overwritten and stays whatever
+        # WeaponType.getWeaponType computed -- "handgun", since inv1 ~= inv2
+        # (WeaponType.java:105-109). Our node cannot match that, and the other mod
+        # keeps the grip for the item it put there.
+        ("maskingright", "PRONE + bow + FOREIGN off-hand item",
+         dict(BOW, Weapon="handgun", aim=False, sneaking=False,
+              RadArcheryNocked="false", ltsproneposition=True,
               RightHandMask="holdinggunright")),
         # The femaleIdle_* twins sit at m_ConditionPriority 150, which outranks
         # Lethal Stealth's prone nodes (100) and vanilla's in-trees nodes (0), so

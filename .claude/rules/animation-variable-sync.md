@@ -38,7 +38,7 @@ still animates — as the vanilla weapon whose node name the mod is shadowing.
 | Variable | Nodes | Set by |
 |---|---|---|
 | `RadArcheryRangedType` | 19 | `RadArcheryBowAnim.lua` |
-| `Weapon` | 19 | forced by `RadArcheryNockedArrow.lua` |
+| `Weapon` | 19 | `RadArcheryNockedArrow.lua`, for TWO reasons — the grip, and the prone sentinel |
 | `RadArcheryNocked` | 2 (masking shadow nodes) | `RadArcheryNockedArrow.lua` |
 
 `Weapon` is a **vanilla** key and is here deliberately. `WeaponType.getWeaponType` returns `FIREARM`
@@ -48,8 +48,26 @@ check — so the instant the display arrow takes the off-hand the bow evaluates 
 (`IsoGameCharacter.java:4152` sets `handItemShouldSendToClients`), so remote clients ran
 `setSecondaryHandItem` themselves and recomputed `"handgun"` at `:4155` with nothing to force it
 back. Registering the key means **the engine's own `setVariable` at `:4155` carries the corrected
-value** — the sync is engine-driven, not driven by our per-tick Lua. The value sent is what a remote
-would have computed anyway in every case except the nocked bow, which is the case being corrected.
+value** — the sync is engine-driven, not driven by our per-tick Lua.
+
+`Weapon` now carries **two** mod-written values, and the second changes what the registration is
+for:
+
+| Value | When | Why |
+|---|---|---|
+| `"firearm"` | the display arrow holds the off-hand | restores the grip the engine just recomputed away |
+| `RadArchery.ProneWeaponValue` | prone with a bow (2026-08-24) | a value **no remote would ever compute**, on purpose |
+
+The first is a correction: the value sent is what a remote would have computed anyway, except for
+the nocked bow. The second is not a correction at all. It is a sentinel chosen so that it matches
+**nothing** — every one of this mod's 19 bow nodes gates on `Weapon == firearm`, and so does every
+third-party prone *rifle* node, so writing it drops the character out of all of them at once and
+onto whatever un-gated weaponless pose the prone mod ships. See [[lethal-stealth]].
+
+That makes the registration load-bearing for the **pose** as well as the grip. An unregistered
+sentinel would put the archer in a neutral prone pose on their own screen while every observer
+watched them lie there holding a rifle — the same failure as the original bug, arrived at from the
+other side.
 
 ## Traps
 
@@ -71,6 +89,18 @@ would have computed anyway in every case except the nocked bow, which is the cas
 - **No feedback loop.** `VariableSyncPacket.processClient/processServer` apply the value to a player
   that is not the local player, and the send branch requires `isLocalPlayer()`, so an applied value
   never re-sends.
+- **The prone `Weapon` write is an unconditional heartbeat, never compare-then-set.**
+  `setVariable` emits a `VariableSync` packet when it is *called*; there is no "resend the current
+  value". A change-guard therefore stops re-sending, and an observer whose engine recomputed
+  `Weapon` locally (`IsoGameCharacter.java:4155`) watches a prone rifleman until the archer stands
+  up. Invisible in single player, invisible to the person testing, visible only to a second
+  player. `tools/prone-audit.py` fails on a guard reintroduced in proneResync's body **or at its
+  call site** — the call site is the easier edit, since it touches none of the function's comments.
+- **The sentinel must be taken back when the archer stands up.** The engine recomputes `Weapon`
+  only on hand-item changes, action start/stop, save load and teleport, so getting to your feet on
+  its own leaves it written — and then all 19 bow nodes fail their own gate and the archer reverts
+  to vanilla rifle animations upright. `prone-audit.py` pins the falling-edge branch's shape, not
+  merely the presence of the identifier it assigns.
 - **Names live once**, in `RadArcheryAnimVars.lua` — same discipline as the command constants in
   `RadArcheryStrain.lua`. A setter writing `RadArcheryRangedType` while the list holds
   `RadArcheryRangedtype` desyncs animations on every server forever with nothing in `console.txt`.

@@ -143,8 +143,8 @@ whatever was nocked, in every deployment including single player. Same defect, s
 ## The unequip door — a bow out of the hand holds no arrow
 
 **Taking a nocked bow out of the primary hand returns the arrow and empties the bow**
-(`lua/shared/RadArcheryUnequip.lua`, added 2026-08-21). It is the third and last way an arrow
-comes back out of a bow, and like the other two it routes through `RadArchery.stowArrow`.
+(`lua/shared/RadArcheryUnequip.lua`, added 2026-08-21). It is the third of **four** ways an arrow
+comes back out of a bow, and like the other three it routes through `RadArchery.stowArrow`.
 
 It exists to delete a state, not to add a behaviour. A bow that kept `getCurrentAmmoCount() == 1`
 across an unequip came back into the hand as a two-hand firearm with ammo and **no display
@@ -175,6 +175,36 @@ animation for a bow that arrives in the hand already drawn, because the nock cli
   cannot see.
 
 `tools/arrow-selection-audit.py` owns all six failure modes, and each was confirmed to fire.
+
+## The prone door — lying down returns the arrow
+
+**Going prone with a nocked bow returns the arrow** (added 2026-08-24, for Lethal Stealth's prone
+position). Shooting lying down is blocked outright, so an arrow left on the string would sit on a
+bow the player can neither fire nor un-nock. Like the other three doors it routes through
+`RadArchery.stowArrow`, so a worn quiver still gets it back.
+
+**The queued un-nock cannot serve this door.** Lethal Stealth replaces `ISTimedActionQueue.add`
+and denies any action absent from its allowlist — which includes both of this mod's action
+classes, because the allowlist is keyed on `action.Type` and ours are `derive()`d under their own
+names. `RadArchery.unnock` would be swallowed silently. This is why the direct
+`RadArchery.unnockNow` was extracted to `lua/shared/RadArcheryUnnock.lua`: so the prone door and
+the unequip door share one implementation rather than growing a second answer. See
+[[lethal-stealth]].
+
+**The client detects, the server mutates.** `lua/client/RadArcheryProneBlock.lua` polls the rising
+edge (LS's own prone event never leaves the pressing player's machine) and then splits:
+
+| | applies locally | sends command |
+|---|---|---|
+| Single player | ✔ | ✘ |
+| MP client | ✘ | ✔ |
+
+**The MP client must not apply locally**, unlike the muscle-strain handler it otherwise resembles.
+`unnockNow` reaches `stowArrow`, which `instanceItem()`s a **real arrow** — a client doing that
+conjures an item the server never issued. It sends only, and its display arrow clears itself when
+the server's `syncHandWeaponFields` lands. `lua/server/RadArcheryProneCommand.lua` re-validates
+everything it was told: that the named type is a known bow, that the player is holding it, that it
+is nocked, and that **the server's own** `RadArchery.isProne` agrees.
 
 ## A returned arrow goes to the quiver, through one shared decision
 

@@ -181,6 +181,30 @@ load at all, which `node-selection-audit.py` models as present.
   `sneaking == false`**, now that both sit at the identical `m_ConditionPriority 500` — the two are
   kept apart by that gate, not by a cp difference. See that file's header for the full reasoning.
 
+## Prone with a bow is solved by a variable, not a node
+
+**No bow node was added or changed for the prone fix** (2026-08-24). A reader looking for a prone
+node should not conclude one was lost — there never was one.
+
+While prone with a bow, `RadArcheryNockedArrow.lua` writes `RadArchery.ProneWeaponValue` into the
+vanilla `Weapon` variable instead of `"firearm"`. That fails the `Weapon == firearm` gate on all
+19 of this mod's bow nodes **and** on every third-party prone *rifle* node at once, so the
+character falls through to whatever un-gated weaponless prone pose the prone mod ships. The
+correct outcome here is that **none of our nodes wins** — which is why the ordinary "a RadArchery
+node must win" scenarios cannot express this bug. See [[lethal-stealth]] and
+[[animation-variable-sync]].
+
+The alternative was a node of our own shadowing `LTS_Idle_prone_rifle`. It was rejected because
+that node would have had to name Lethal Stealth's `Bob_PronePosition` clip — an asset in another
+mod, which `anim-audit.py` structurally cannot check, so a rename or unsubscribe on LS's side
+would have broken it silently. The variable approach ships no node, no clip, and no reference to
+an LS asset name.
+
+It is verified instead by `node-selection-audit.py`, which selects each prone state twice from
+identical variables with only `Weapon` changed and requires that the sentinel's winner is not a
+rifle pose. That file's `prone_matrix()` docstring carries the reasoning, including why it
+asserts a differential rather than an expected winner.
+
 ## Audit
 
 **Run `python tools/node-selection-audit.py` after touching any bow node.** It replays the real

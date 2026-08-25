@@ -310,10 +310,26 @@ def check_weapon_sentinel(defects):
 
     # The falling edge. Leaving the sentinel written after standing up fails every bow node's
     # `Weapon == firearm` gate and reverts the archer to vanilla animations.
-    if "WEAPON_BOW" not in text:
+    #
+    # This was a bare `"WEAPON_BOW" not in text` presence test until negative testing caught it:
+    # WEAPON_BOW is ALSO used by the non-prone firearm force higher up the same function, so
+    # deleting the entire falling-edge branch left the identifier defined and the check passing.
+    # Disabling the branch (`elseif false then`) passed too. Assert the branch's actual shape
+    # instead -- the same discipline as the call-site check above, and for the same reason.
+    #
+    # The gap bound keeps the match inside the branch. The only setVariable(WEAPON_VAR,
+    # WEAPON_BOW) after the elseif is the one this branch owns; the other lives above it.
+    if not re.search(
+            r"elseif\s+proneWrittenAt\[player\]\s*~=\s*nil\s+then"
+            r"[\s\S]{0,800}?proneWrittenAt\[player\]\s*=\s*nil"
+            r"[\s\S]{0,800}?setVariable\(\s*WEAPON_VAR\s*,\s*WEAPON_BOW\s*\)", text):
         defects.append(
-            "RadArcheryNockedArrow.lua no longer defines WEAPON_BOW. Standing up must restore "
-            "Weapon to \"firearm\", or all 19 bow nodes fail their gate.")
+            "RadArcheryNockedArrow.lua has no working falling edge. Standing up must restore "
+            "Weapon to \"firearm\", or all 19 bow nodes fail their gate and the archer silently "
+            "reverts to vanilla rifle animations on their feet. The branch must test "
+            "proneWrittenAt[player] ~= nil, clear it, and set WEAPON_VAR back to WEAPON_BOW -- "
+            "a disabled or deleted branch leaves WEAPON_BOW defined for the non-prone force "
+            "above and so cannot be caught by looking for the identifier alone.")
 
 
 def check_anim_vars_documented(defects):

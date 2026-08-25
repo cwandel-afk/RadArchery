@@ -81,10 +81,10 @@ local proneWrittenAt = {}
 -- Meanwhile every OTHER client recomputes Weapon on its own copy of this player at
 -- IsoGameCharacter.java:4155 on any hand-item change, and the header above lists BaseAction
 -- start/stop, save load and teleport as further triggers. Hand-item changes are mirrored here
--- and so heal within a tick. The others cannot be shown to be. With a change-guard, an
--- observer clobbered by one of them would never be corrected: our copy already reads the
--- sentinel, so we never call setVariable, so nothing is ever re-sent, and that player watches
--- a prone rifleman until they stand up.
+-- and so heal within a tick. The others cannot be shown to be bounded the same way. With a
+-- change-guard, an observer clobbered by one of them would never be corrected: our copy
+-- already reads the sentinel, so we never call setVariable, so nothing is ever re-sent, and
+-- that player watches a prone rifleman until they stand up.
 --
 -- An unconditional re-assert bounds that to RadArchery.ProneResyncMs from ANY cause, for one
 -- small packet per second per prone archer. tools/prone-audit.py fails if a change-guard is

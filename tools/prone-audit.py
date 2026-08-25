@@ -287,6 +287,27 @@ def check_weapon_sentinel(defects):
             "in single player, invisible to the person testing, visible only to a second "
             "player. Found near: {!r}".format(match.group(0).strip()[:120]))
 
+    # The heartbeat's CALL SITE must also be unconditional -- not just proneResync's body. A
+    # later reader can defeat the guarantee here just as easily, arguably more easily, since
+    # this line carries none of proneResync's comments, by rewriting
+    #   if prone then
+    #       proneResync(player)
+    # into
+    #   if prone and player:getVariableString(WEAPON_VAR) ~= RadArchery.ProneWeaponValue then
+    #       proneResync(player)
+    # which stops calling proneResync once the value already matches, silently ending the
+    # periodic re-send -- the exact same hole, reopened from the other direction. Assert the
+    # actual invariant (proneResync(player) is reached whenever `prone` is true, with nothing
+    # else in the condition) rather than chasing one shape of violation with a second regex.
+    if not re.search(r"if\s+prone\s+then\s*\n\s*proneResync\(\s*player\s*\)", text):
+        defects.append(
+            "RadArcheryNockedArrow.lua does not call proneResync(player) as the sole, "
+            "unconditional consequent of `if prone then`. A guard added at the CALL SITE "
+            "(e.g. `if prone and player:getVariableString(...) ~= ... then`) defeats the "
+            "heartbeat exactly as a guard inside proneResync's body would -- and is the more "
+            "natural edit for a later reader to make, since it requires touching none of "
+            "proneResync's comments.")
+
     # The falling edge. Leaving the sentinel written after standing up fails every bow node's
     # `Weapon == firearm` gate and reverts the archer to vanilla animations.
     if "WEAPON_BOW" not in text:

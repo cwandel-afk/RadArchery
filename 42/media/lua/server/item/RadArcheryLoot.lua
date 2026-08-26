@@ -115,38 +115,45 @@ end
 local BOW_LISTS = {
     -- Hunting cabins and lodges. A compound bow's natural home, and the reason
     -- RadArchery reaches further than a pure gun-store spread would.
-    Hunter = 6, HuntingLockers = 6,
+    Hunter = 12, HuntingLockers = 12,
 
     -- Park ranger stations: vanilla stocks them with sporting long guns and field kit.
-    RangerStorageGuns = 4, RangerLockers = 3, RangerDesk = 1.5,
+    RangerStorageGuns = 8, RangerLockers = 6, RangerDesk = 3,
 
     -- Retail. A real gun store does sell compound bows; a pawn shop takes anything.
-    PawnShopGuns = 4, PawnShopGunsSpecial = 3, GunStoreGuns = 3, GunStoreRifles = 2.5,
+    -- PawnShopGuns is the ONE list that does not get the full themed x2, and it is not a
+    -- taste call: RadGunMod already holds 36.2 weight there against vanilla's 165.0, and
+    -- tools/loot-audit-offline.lua:179-181 HARD FAILS a shared list over 25% combined mod
+    -- content. That caps RadArchery's total in this list at 18.8. At x1.5 the list lands
+    -- at 23.8% combined; at x2 it computes to 24.6% -- passing today and breaking the
+    -- first time RadGunMod touches this list. Do not raise it without lowering a
+    -- RadGunMod weight in the sibling repo first.
+    PawnShopGuns = 6, PawnShopGunsSpecial = 6, GunStoreGuns = 6, GunStoreRifles = 5,
 
     -- Sporting goods and the household sports closet — archery is a sport before it is
     -- a survival tool, and this is where a pre-outbreak hobbyist's bow was kept.
-    ClosetSportsEquipment = 3, CrateSports = 2,
+    ClosetSportsEquipment = 6, CrateSports = 4,
 
     -- Camping.
-    CampingLockers = 2, CrateCamping = 2,
+    CampingLockers = 4, CrateCamping = 4,
 
     -- People who armed themselves: survivalist caches and criminal stashes.
-    SurvivalGear = 1.5, PlankStashGun = 1.5, DrugShackWeapons = 0.75,
+    SurvivalGear = 2.25, PlankStashGun = 2.25, DrugShackWeapons = 1.1,
 
     -- The generic firearm spread vanilla uses for guns found in ordinary buildings.
-    FirearmWeapons = 1.25, FirearmWeapons_Mid = 1.5, FirearmWeapons_Late = 2,
+    FirearmWeapons = 1.9, FirearmWeapons_Mid = 2.25, FirearmWeapons_Late = 3,
 
     -- GARAGES. Deliberately the rarest placement in the mod: a bow forgotten on a garage
     -- shelf next to the paint tins. GarageFirearms is the one garage list vanilla already
     -- stocks with guns, so it gets a normal weight; the other four are tool and workbench
     -- lists and sit at 0.3, which after the tier and colour split is 0.043 per colour —
     -- about a 0.17% chance of any compound bow per garage container.
-    GarageFirearms = 1.5,
-    GarageCarpentry = 0.3, GarageMechanics = 0.3, GarageMetalwork = 0.3, GarageTools = 0.3,
+    GarageFirearms = 2.25,
+    GarageCarpentry = 0.45, GarageMechanics = 0.45, GarageMetalwork = 0.45, GarageTools = 0.45,
 
     -- Ordinary household shelving, lockers and junk crates, so a bow can turn up leaning
     -- in a random room rather than only in themed buildings.
-    ShelfGeneric = 0.3, OtherGeneric = 0.3, Locker = 0.3, CrateRandomJunk = 0.3,
+    ShelfGeneric = 0.45, OtherGeneric = 0.45, Locker = 0.45, CrateRandomJunk = 0.45,
 }
 
 -- ---------------------------------------------------------------------------
@@ -158,24 +165,79 @@ local BOW_LISTS = {
 -- ---------------------------------------------------------------------------
 
 local ARROW_LISTS = {
-    Hunter = 8, HuntingLockers = 8,
-    RangerStorageGuns = 4, RangerLockers = 4, RangerDesk = 2,
+    Hunter = 6.4, HuntingLockers = 6.4,
+    RangerStorageGuns = 3.2, RangerLockers = 3.2, RangerDesk = 1.6,
 
     -- The ammunition counters, where vanilla already stocks boxed rounds.
-    GunStoreMagsAmmo = 6, GunStoreAmmunition = 4, GunStoreAccessories = 4,
-    GunStoreGuns = 2, GunStoreRifles = 2,
-    PawnShopGuns = 4, PawnShopGunsSpecial = 3,
+    GunStoreMagsAmmo = 4.8, GunStoreAmmunition = 3.2, GunStoreAccessories = 3.2,
+    GunStoreGuns = 1.6, GunStoreRifles = 1.6,
+    PawnShopGuns = 3.2, PawnShopGunsSpecial = 2.4,
 
-    ClosetSportsEquipment = 3, CrateSports = 2,
-    CampingLockers = 3, CrateCamping = 3, SurvivalGear = 3,
+    ClosetSportsEquipment = 2.4, CrateSports = 1.6,
+    CampingLockers = 2.4, CrateCamping = 2.4, SurvivalGear = 2.4,
 
-    PlankStashGun = 2, DrugShackWeapons = 1,
-    FirearmWeapons = 1.5, FirearmWeapons_Mid = 1.5, FirearmWeapons_Late = 2,
+    PlankStashGun = 1.6, DrugShackWeapons = 0.8,
+    FirearmWeapons = 1.2, FirearmWeapons_Mid = 1.2, FirearmWeapons_Late = 1.6,
 
-    GarageFirearms = 1.5,
-    GarageCarpentry = 0.5, GarageMechanics = 0.5, GarageMetalwork = 0.5, GarageTools = 0.5,
+    GarageFirearms = 1.2,
+    GarageCarpentry = 0.4, GarageMechanics = 0.4, GarageMetalwork = 0.4, GarageTools = 0.4,
 
-    ShelfGeneric = 0.5, OtherGeneric = 0.5, Locker = 0.5, CrateRandomJunk = 0.5,
+    ShelfGeneric = 0.4, OtherGeneric = 0.4, Locker = 0.4, CrateRandomJunk = 0.4,
+}
+
+-- ---------------------------------------------------------------------------
+-- Packaged arrows
+--
+-- WEIGHT IS NOT SUPPLY HERE. A pack is twelve arrows and a crate is sixty, so a pack's
+-- weight buys twelve times the ammo the same weight of loose arrows buys. Every number
+-- below is derived from a SUPPLY target, never from how often it feels right to find one:
+-- 0.14 x the list's loose arrow weight is what lands total supply at ~2.7x the pre-2026-08-26
+-- figure, with the crate at pack/12. Setting a pack to "half the arrow rate" would have
+-- multiplied a list's ammo supply by about nine.
+--
+-- This mirrors vanilla, which ships NO loose rounds in any container at all --
+-- "Bullets9mm", appears zero times in ProceduralDistributions.lua -- and weights a box of
+-- 50 at 30 against a carton of 600 at 1 (:25918-25947), so the bulk container is 30x rarer
+-- and delivers LESS total ammo than the boxes do.
+--
+-- RadArcheryLootAudit.lua enforces the ceiling: supply may not exceed 5x a list's loose
+-- arrow weight, and packaging may never appear in a list with no loose arrows.
+-- ---------------------------------------------------------------------------
+
+local PACK_LISTS = {
+    Hunter = 0.9, HuntingLockers = 0.9,
+    RangerStorageGuns = 0.45, RangerLockers = 0.45, RangerDesk = 0.22,
+
+    GunStoreMagsAmmo = 0.65, GunStoreAmmunition = 0.45, GunStoreAccessories = 0.45,
+    GunStoreGuns = 0.22, GunStoreRifles = 0.22,
+    PawnShopGuns = 0.45, PawnShopGunsSpecial = 0.35,
+
+    ClosetSportsEquipment = 0.35, CrateSports = 0.22,
+    CampingLockers = 0.35, CrateCamping = 0.35, SurvivalGear = 0.35,
+
+    PlankStashGun = 0.22, DrugShackWeapons = 0.11,
+    FirearmWeapons = 0.17, FirearmWeapons_Mid = 0.17, FirearmWeapons_Late = 0.22,
+
+    GarageFirearms = 0.17,
+    GarageCarpentry = 0.06, GarageMechanics = 0.06, GarageMetalwork = 0.06, GarageTools = 0.06,
+
+    ShelfGeneric = 0.06, OtherGeneric = 0.06, Locker = 0.06, CrateRandomJunk = 0.06,
+}
+
+-- A crate is shipping stock, not personal kit, so it is DELIBERATELY absent from the
+-- garage and generic-household lists a pack reaches, from PawnShopGuns (no headroom left
+-- under the combined ceiling -- see the BOW_LISTS note), and from every zombie outfit: a
+-- corpse yields a trickle, never a carton.
+local CRATE_LISTS = {
+    Hunter = 0.08, HuntingLockers = 0.08,
+    RangerStorageGuns = 0.04, RangerLockers = 0.04,
+
+    GunStoreMagsAmmo = 0.05, GunStoreAmmunition = 0.04, GunStoreAccessories = 0.04,
+    GunStoreGuns = 0.02, GunStoreRifles = 0.02,
+    PawnShopGunsSpecial = 0.03,
+
+    ClosetSportsEquipment = 0.03, CrateSports = 0.02,
+    CampingLockers = 0.03, CrateCamping = 0.03, SurvivalGear = 0.03,
 }
 
 -- ---------------------------------------------------------------------------
@@ -190,11 +252,11 @@ local ARROW_LISTS = {
 -- ---------------------------------------------------------------------------
 
 local QUIVER_LISTS = {
-    Hunter = 5, HuntingLockers = 5,
-    RangerStorageGuns = 3, RangerLockers = 3,
-    ClosetSportsEquipment = 3, CrateSports = 2,
-    PawnShopGuns = 2, GunStoreAccessories = 2,
-    CampingLockers = 1.5, CrateCamping = 1.5, SurvivalGear = 1.5,
+    Hunter = 6.5, HuntingLockers = 6.5,
+    RangerStorageGuns = 3.9, RangerLockers = 3.9,
+    ClosetSportsEquipment = 3.9, CrateSports = 2.6,
+    PawnShopGuns = 2.6, GunStoreAccessories = 2.6,
+    CampingLockers = 1.95, CrateCamping = 1.95, SurvivalGear = 1.95,
 }
 
 -- ---------------------------------------------------------------------------
@@ -214,25 +276,25 @@ local QUIVER_LISTS = {
 -- ---------------------------------------------------------------------------
 
 local OUTFIT_BOWS = {
-    Outfit_Hunter = 1.5, Outfit_Ghillie = 1,
-    Outfit_Ranger = 0.75, Outfit_Camper = 0.5, Outfit_Backpacker = 0.4,
-    Outfit_Survivalist = 0.5, Outfit_Survivalist_Mid = 0.5, Outfit_Survivalist_Late = 0.5,
-    Outfit_Survivalist02 = 0.5, Outfit_Survivalist02_Mid = 0.5, Outfit_Survivalist02_Late = 0.5,
-    Outfit_Survivalist03 = 0.5, Outfit_Survivalist03_Mid = 0.5, Outfit_Survivalist03_Late = 0.5,
-    Outfit_Survivalist04 = 0.5, Outfit_Survivalist04_Mid = 0.5, Outfit_Survivalist04_Late = 0.5,
-    Outfit_Survivalist05 = 0.5, Outfit_Survivalist05_Mid = 0.5, Outfit_Survivalist05_Late = 0.5,
-    Outfit_Redneck = 0.3, Outfit_Farmer = 0.3,
+    Outfit_Hunter = 2.25, Outfit_Ghillie = 1.5,
+    Outfit_Ranger = 1.1, Outfit_Camper = 0.75, Outfit_Backpacker = 0.6,
+    Outfit_Survivalist = 0.75, Outfit_Survivalist_Mid = 0.75, Outfit_Survivalist_Late = 0.75,
+    Outfit_Survivalist02 = 0.75, Outfit_Survivalist02_Mid = 0.75, Outfit_Survivalist02_Late = 0.75,
+    Outfit_Survivalist03 = 0.75, Outfit_Survivalist03_Mid = 0.75, Outfit_Survivalist03_Late = 0.75,
+    Outfit_Survivalist04 = 0.75, Outfit_Survivalist04_Mid = 0.75, Outfit_Survivalist04_Late = 0.75,
+    Outfit_Survivalist05 = 0.75, Outfit_Survivalist05_Mid = 0.75, Outfit_Survivalist05_Late = 0.75,
+    Outfit_Redneck = 0.45, Outfit_Farmer = 0.45,
 }
 
 local OUTFIT_ARROWS = {
-    Outfit_Hunter = 8, Outfit_Ghillie = 5,
-    Outfit_Ranger = 4, Outfit_Camper = 2, Outfit_Backpacker = 1.5,
-    Outfit_Survivalist = 2, Outfit_Survivalist_Mid = 2, Outfit_Survivalist_Late = 2,
-    Outfit_Survivalist02 = 2, Outfit_Survivalist02_Mid = 2, Outfit_Survivalist02_Late = 2,
-    Outfit_Survivalist03 = 2, Outfit_Survivalist03_Mid = 2, Outfit_Survivalist03_Late = 2,
-    Outfit_Survivalist04 = 2, Outfit_Survivalist04_Mid = 2, Outfit_Survivalist04_Late = 2,
-    Outfit_Survivalist05 = 2, Outfit_Survivalist05_Mid = 2, Outfit_Survivalist05_Late = 2,
-    Outfit_Redneck = 1, Outfit_Farmer = 1,
+    Outfit_Hunter = 10.4, Outfit_Ghillie = 6.5,
+    Outfit_Ranger = 5.2, Outfit_Camper = 2.6, Outfit_Backpacker = 1.95,
+    Outfit_Survivalist = 2.6, Outfit_Survivalist_Mid = 2.6, Outfit_Survivalist_Late = 2.6,
+    Outfit_Survivalist02 = 2.6, Outfit_Survivalist02_Mid = 2.6, Outfit_Survivalist02_Late = 2.6,
+    Outfit_Survivalist03 = 2.6, Outfit_Survivalist03_Mid = 2.6, Outfit_Survivalist03_Late = 2.6,
+    Outfit_Survivalist04 = 2.6, Outfit_Survivalist04_Mid = 2.6, Outfit_Survivalist04_Late = 2.6,
+    Outfit_Survivalist05 = 2.6, Outfit_Survivalist05_Mid = 2.6, Outfit_Survivalist05_Late = 2.6,
+    Outfit_Redneck = 1.3, Outfit_Farmer = 1.3,
 }
 
 local function addOutfitBows(outfits)
@@ -257,6 +319,8 @@ end
 local function injectLoot()
     addBows(BOW_LISTS)
     addFlat("CarbonHuntingArrow", ARROW_LISTS)
+    addFlat("CarbonArrowPack", PACK_LISTS)
+    addFlat("CarbonArrowCrate", CRATE_LISTS)
     addFlat("LeatherQuiver", QUIVER_LISTS)
 
     addOutfitBows(OUTFIT_BOWS)

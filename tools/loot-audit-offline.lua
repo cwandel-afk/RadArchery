@@ -185,6 +185,30 @@ else
     print("RadGunMod not found at " .. GUNMOD_ROOT .. " — skipping combined crowding check.")
 end
 
+-- Player-facing loot table dump. docs/loot-table.csv and docs/loot-table-discord.md quote
+-- per-container percentages, and hand-computing them is how those two files drift from
+-- what the mod actually ships. Uses the audit's own containerChance so there is exactly
+-- one copy of the formula.
+--
+--   RADARCHERY_LOOT_DUMP=1 luajit tools/loot-audit-offline.lua
+if os.getenv("RADARCHERY_LOOT_DUMP") then
+    print("")
+    print("scope,list,item,weight,chance_percent")
+    for _, entry in ipairs(_G.__RADARCHERY_LOOT_LOG) do
+        if entry.listExists then
+            local list
+            if entry.scope == "outfit" then
+                list = Distributions[1].all[entry.list]
+            else
+                list = ProceduralDistributions.list[entry.list]
+            end
+            print(string.format("%s,%s,%s,%s,%.4f", entry.scope, entry.list, entry.item,
+                tostring(entry.weight),
+                RadArchery.containerChance(entry.weight, list.rolls) * 100))
+        end
+    end
+end
+
 -- ---------------------------------------------------------------------------
 -- Negative tests: an audit that can only ever pass proves nothing. Break the tables on
 -- purpose and confirm each defect class is reported.

@@ -12,6 +12,34 @@ module Base
        No bowstring item by design: twine stands in for the string, as vanilla does
        in its own cordage-using carving recipes. */
 
+    /* THE WOOD IS THE TIER GATE, AND THE TWO UPPER TIERS TAKE SAPLING STOCK ON PURPOSE.
+       Only CarveCrudeBow takes a branch (Base.TreeBranch2). A branch is knotty and its
+       grain twists, so it is exactly what a crude bow is -- and exactly what a bow you
+       trust your life to is not. CarveBow and CarveFineBow take Base.Sapling: a single
+       young stem, straight-grained end to end. Balance follows the realism for free,
+       since Sapling forages at roughly half a branch's weight in every forest zone
+       (Foraging/Categories/Firewood.lua:119) and Base.LargeBranch, which both tiers took
+       until 2026-08-26, is everywhere.
+
+       THIS DELIBERATELY DIVERGES FROM VANILLA, WHICH NEVER LISTS SAPLING ALONE. Every
+       vanilla row is [Base.LongStick;Base.Sapling] (recipes_spears.txt:13/59/109/163/216,
+       recipes_carving.txt:225, recipes_carpentry.txt:30). Long Stick is a trimmed sapling
+       and fits the grain argument, but it is common enough that pairing it here would
+       leave the gate unfelt. The omission is the change; do not "restore" the pairing.
+
+       THREE FLAGS VANILLA PUTS ON THIS ITEM AND WE DO NOT:
+
+         - no mode:destroy. Sapling is base:weapon, not drainable, so ItemUser.UseItem
+           removes it unprompted -- same as the LargeBranch row did. Adding the mode would
+           be the twine over-consumption bug in a new coat (see the cordage note below).
+         - no flags[InheritCondition] (InputScript.java:288), though the vanilla spears
+           use it on this exact item. A worn sapling would hand over a pre-damaged bow,
+           which is the same defect the minorCondition note below rejects, arrived at from
+           the ingredient side. Durability is this line's identity.
+         - no flags[AllowDestroyedItem] (:252), though recipes_carving.txt:225 uses it. A
+           SNAPPED sapling must not become a Fine Carved Bow. A merely worn one still
+           qualifies: InputScript.java:998 excludes only isBroken() items. */
+
     craftRecipe CarveCrudeBow
     {
         time = 250,
@@ -45,7 +73,7 @@ module Base
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
-            item 1 [Base.LargeBranch] flags[Prop2],
+            item 1 [Base.Sapling] flags[Prop2],
             item 2 [Base.Twine],
         }
         outputs
@@ -75,7 +103,7 @@ module Base
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
-            item 1 [Base.LargeBranch] flags[Prop2],
+            item 1 [Base.Sapling] flags[Prop2],
             item 2 [Base.Twine],
             item 1 [Base.LeatherStrips] mode:destroy,
         }

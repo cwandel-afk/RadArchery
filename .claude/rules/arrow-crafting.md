@@ -87,6 +87,36 @@ returns the raw key on a miss (`Translator.java:560-571`). The mod shipped witho
 until 2026-08-06, so every recipe read as its raw key in-game (`CarveCrudeBow` rather than
 "Carve Crude Bow"). **Add a key for every new recipe.**
 
+## Bow wood — the tier gate
+
+**Only the crude bow takes a branch.** `CarveCrudeBow` takes `Base.TreeBranch2`; `CarveBow` and
+`CarveFineBow` take **`Base.Sapling`** (changed 2026-08-26 — both took `Base.LargeBranch`
+before). A branch is knotty with twisting grain, which is what a crude bow *is* and what a bow
+you trust your life to is not; a sapling is one straight-grained young stem. The balance falls
+out of the realism: `Sapling` forages at roughly half a branch's weight in every forest zone
+(`Foraging/Categories/Firewood.lua:119`), where `LargeBranch` is everywhere.
+
+**This deliberately diverges from vanilla, which never lists `Sapling` alone** — every vanilla
+row is `[Base.LongStick;Base.Sapling]` (`recipes_spears.txt:13/59/109/163/216`,
+`recipes_carving.txt:225`, `recipes_carpentry.txt:30`). `Base.LongStick` is a trimmed sapling and
+fits the grain argument fine, but it is common enough that pairing it would leave the gate
+unfelt. **The omission is the change — do not "restore" the pairing.**
+
+**Three flags vanilla puts on this exact item and these recipes must not:**
+
+- **No `mode:destroy`.** `Sapling` is `base:weapon`, not drainable, so `ItemUser.UseItem` removes
+  it unprompted — same as the `LargeBranch` row it replaced. Adding the mode would be the cordage
+  over-consumption bug above in a new coat.
+- **No `flags[InheritCondition]`** (`InputScript.java:288`), though vanilla's spears use it on
+  `Sapling`. A worn sapling would hand over a pre-damaged bow — the same defect the *Bow
+  condition* section below rejects, reached from the ingredient side instead.
+- **No `flags[AllowDestroyedItem]`** (`:252`), though `recipes_carving.txt:225` uses it. A
+  **snapped** sapling must not become a Fine Carved Bow. A merely worn one still qualifies:
+  `InputScript.java:998` excludes only `isBroken()` items.
+
+`Sapling` also has `ConditionMax = 5` and a `WeaponSprite`, so `flags[Prop2]` renders it in the
+craft animation as the branch did.
+
 ## Bow condition
 
 **No carve recipe uses `RecipeCodeOnCreate.minorCondition`.** Its `max(ConditionMax *

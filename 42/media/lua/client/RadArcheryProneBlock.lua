@@ -44,7 +44,7 @@ require "RadArcheryProne"
 require "RadArcheryUnnock"
 
 -- Debug: set true to trace prone transitions in console.txt; false for release.
-local DEBUG = false
+local DEBUG = true   -- TEMPORARY: prone diagnosis 2026-08-25, revert to false
 
 -- Per-player, not bare booleans: two local split-screen players can be in different postures
 -- on the same tick, and a shared flag would have one player's state drive the other's.

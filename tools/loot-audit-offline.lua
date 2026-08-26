@@ -256,6 +256,10 @@ allOk = check("injected item that has no script", withExtraLogEntry({
     weight = 5, listExists = true })) and allOk
 allOk = check("a list swamped past 25% mod content",
     appendThenRemove(pdl.Hunter.items, "Base.CarbonHuntingArrow", 500)) and allOk
+allOk = check("packaged arrows flooding a list's ammo supply",
+    appendThenRemove(pdl.ShelfGeneric.items, "Base.CarbonArrowPack", 3)) and allOk
+allOk = check("packaged arrows in a list holding no loose arrows",
+    appendThenRemove(pdl.GunStoreCases.items, "Base.CarbonArrowPack", 1)) and allOk
 
 print("")
 if allOk then

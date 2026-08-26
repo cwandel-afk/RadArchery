@@ -54,6 +54,21 @@ local BOW_TIERS = { normal = "CompoundBow", heavy = "CompoundBowHeavy" }
 -- weapon rack, and bows did spawn there before v1.
 local NO_WEAPONS_LIST = "GunStoreCases"
 
+-- Arrow payload per item, for the supply invariant below. Written out here rather than
+-- imported from RadArcheryLoot.lua for the same reason as every other expectation in this
+-- file: a check that reads its numbers from the code under test passes no matter what that
+-- code does.
+local ARROW_PAYLOAD = {
+    CarbonHuntingArrow = 1,
+    CarbonArrowPack    = 12,
+    CarbonArrowCrate   = 60,
+}
+
+-- A list may not deliver more than this multiple of its LOOSE arrow weight once packaging
+-- payload is counted. At the shipped weights the worst ratio is 3.5, so this leaves real
+-- margin without being vacuous.
+local SUPPLY_CEILING = 5
+
 local function say(msg)
     print("[RadArchery] " .. msg)
 end
@@ -100,6 +115,10 @@ end
 local function containerChance(weight, rolls)
     return 1 - (1 - perRollChance(weight)) ^ (rolls or 1)
 end
+
+-- Exported so tools/loot-audit-offline.lua can print the player-facing loot table without
+-- restating this formula. A second copy of it would drift from this one silently.
+RadArchery.containerChance = containerChance
 
 -- Chance at least one item from a set lands, for "any bow" / "any mod item" questions.
 local function anyChance(weights, rolls)
@@ -301,6 +320,42 @@ function RadArchery.auditLoot()
         say(string.format("  %-28s vanilla %6.1f + mod %5.1f = %6.1f  mod share %5.1f%%"
             .. "  any mod item %5.1f%%%s",
             listName, total - mine, mine, total, share * 100, anyMod * 100, flag))
+    end
+
+    -- ARROW-EQUIVALENT SUPPLY. A weight buys its item -- but a PACK's weight buys twelve
+    -- arrows and a CRATE's buys sixty, so a packaging weight that reads as rare on the
+    -- table can quietly multiply a list's ammo supply. Nothing else in this file can see
+    -- that: crowding counts weight, not payload, so a flooded list and a correct one look
+    -- identical from every angle except playing for a week. Setting a pack to "half the
+    -- loose arrow rate" would multiply a list's supply by about nine.
+    say("--------------------------------------------")
+    say("Arrow-equivalent supply per list (loose + 12x pack + 60x crate):")
+    for _, listName in ipairs(sortedKeys(ProceduralDistributions.list)) do
+        local list = ProceduralDistributions.list[listName]
+        if type(list) == "table" and list.items then
+            local loose, supply = 0, 0
+            for bareType, payload in pairs(ARROW_PAYLOAD) do
+                for _, w in ipairs(weightsOf(list.items, "Base." .. bareType)) do
+                    supply = supply + w * payload
+                    if payload == 1 then loose = loose + w end
+                end
+            end
+            if supply > 0 then
+                if loose == 0 then
+                    fail(listName .. " carries packaged arrows but no loose ones --"
+                        .. " packaging rides alongside the arrow it packages, never alone")
+                else
+                    if supply > SUPPLY_CEILING * loose then
+                        fail(string.format("%s delivers %.1f arrow-equivalents against a"
+                            .. " loose weight of %.2f (%.1fx, ceiling %dx) -- lower the pack"
+                            .. " or crate weight", listName, supply, loose,
+                            supply / loose, SUPPLY_CEILING))
+                    end
+                    say(string.format("  %-28s loose %5.2f  supply %6.2f  ratio %4.2fx",
+                        listName, loose, supply, supply / loose))
+                end
+            end
+        end
     end
 
     -- Negative check: craft-only and render-only items must be reachable from nothing.

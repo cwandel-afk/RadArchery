@@ -37,6 +37,7 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 | `python tools/archery-skill-audit.py` | perks, sandbox options, Archery translations, bow stat drift |
 | `python tools/arrow-selection-audit.py` | the nock path, and the rack door `x` opens into it (catches MP-only silent failures) |
 | `python tools/reload-timing-audit.py` | server nock/un-nock timers still match the bow clip |
+| `python tools/shot-ammo-sync-audit.py` | the client spends its own arrow on the shot -- else a bow that loses condition is unreloadable for the session (MP only) |
 | `python tools/tracer-config-audit.py` | every AmmoType is script-declared (else firing crashes) |
 | `python tools/muzzle-attachment-audit.py` | every bow's `muzzle` aims down the bore (else hits are culled) |
 | `luajit tools/muzzle-flash-test.lua` | bows put their muzzle-flash light out in the one frame it can be done |
@@ -54,6 +55,7 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 | `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance` |
 | `luajit tools/arrow-recovery-test.lua` | where the recovered arrow is created, in all three deployments |
 | `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` |
+| `luajit tools/shot-ammo-sync-test.lua` | replays the two-host packet order behind that bug, with and without the fix |
 | `luajit tools/quiver-prop-test.lua` | which arrow bundle shows at which arrow count |
 | `luajit tools/xp-award-test.lua` | the Archery award in all three deployments (SP / MP client / MP server) |
 | `luajit tools/offhand-test.lua` | who owns the off-hand slot — incl. recovering the two-hand grip from a slot another mod emptied |

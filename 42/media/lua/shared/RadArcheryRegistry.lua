@@ -235,6 +235,55 @@ RadArchery.BowActionEndMs = 467
 -- it every server tick.
 RadArchery.UnnockReturnMs = 100
 
+-- WHAT THE AMMO COUNT SHOULD BE ONE SHOT LATER, or nil for "do not touch it".
+--
+-- A MIRROR OF VANILLA'S GUARD BLOCK, and it exists because on a multiplayer CLIENT vanilla
+-- deliberately does not run it. ISReloadWeaponAction.onShoot (:499-513) reads:
+--
+--     if not weapon:isRackAfterShoot() then
+--         ...
+--         if weapon:getCurrentAmmoCount() >= weapon:getAmmoPerShoot() then
+--             ...
+--             if not isClient() then
+--                 weapon:setCurrentAmmoCount(weapon:getCurrentAmmoCount() - weapon:getAmmoPerShoot())
+--             end
+--
+-- so an MP client's copy of the bow reads "still nocked" for a full round trip, until the
+-- server's syncHandWeaponFields lands. That window is normally invisible. It stopped being
+-- invisible when the bow loses a point of condition in the same frame: the condition loss runs
+-- client-side only (CombatManager.attackCollisionCheck is reached solely from
+-- SwipeStatePlayer.java:289, gated on IsoPlayer.isLocalPlayer), and reduceCondition ends in
+-- syncItemFields() (InventoryItem.java:4791-4794) -- a SyncItemFieldsPacket that carries
+-- currentAmmoCount (:57, :127) and that the server applies without question
+-- (processServer, :520, verified against projectzomboid.jar). The client's stale 1 overwrites
+-- the server's correct 0, nothing rebroadcasts it back (processServer only relays for a
+-- container with a null parent, i.e. the floor), and the bow is unnockable for the rest of the
+-- session: RadArcheryNockAction:initVars computes `MaxAmmo - currentAmmoCount` = 0 on the
+-- server and serverStart forceCompletes. Reported 2026-08-26 as "when the bow loses durability
+-- you become unable to reload until you unequip and re-equip" -- the unequip being
+-- RadArcheryUnequip's DOOR 1, which zeroes the count server-side and hands the phantom arrow
+-- back. tools/shot-ammo-sync-test.lua replays the whole sequence.
+--
+-- WHY A MIRROR AND NOT SOMETHING CLEVERER. The packet is Java and there is no Lua hook on it,
+-- so the only reachable layer is the staleness itself. Vanilla's design treats a client's item
+-- fields as authoritative on this path, which means the client's copy has to be RIGHT at all
+-- times -- and the value it should hold is exactly the one the server is about to compute.
+-- Mirroring the guards rather than just subtracting is what keeps that true: a rack-after-shoot
+-- weapon is spent by ISRackFirearm instead (:499-500), and decrementing it here would spend the
+-- round twice.
+--
+-- PURE ON PURPOSE, like RadArchery.strainPerShot -- numbers in, number out, no engine objects --
+-- because the failure this guards against is a silent off-by-one on a host the developer is not
+-- sitting at. Garbage is inert rather than an error: the handler runs on every
+-- OnWeaponSwingHitPoint the local player produces.
+function RadArchery.ammoAfterShot(current, perShot, rackAfterShoot)
+    if rackAfterShoot then return nil end
+    if type(current) ~= "number" or type(perShot) ~= "number" then return nil end
+    if perShot <= 0 then return nil end
+    if current < perShot then return nil end
+    return current - perShot
+end
+
 -- Archery-skill accuracy scaling, one row per bow.
 --
 -- These numbers are DUPLICATED from each bow's own script fields, because

@@ -268,6 +268,78 @@ lookup agreeing with the item script, and — at both call sites — that they r
 tests were run against it; each check was confirmed to fire. `check_display_handler` adds the
 three that keep the display handler on the shared lookup, also confirmed to fire.
 
+## The durability trap — the client's stale ammo count re-nocks the server's bow
+
+**On an MP client, vanilla never spends the arrow; and when the same shot costs the bow a point
+of condition, the client hands that stale count back to the server as truth.** The bow is then
+unreloadable for the rest of the session. Reported 2026-08-26 and confirmed with a tester as
+*"when the bow loses durability you become unable to reload until you unequip it and re-equip
+it"*. Fixed by `lua/client/RadArcheryShotAmmo.lua`.
+
+`ISReloadWeaponAction.onShoot` wraps its subtraction in `if not isClient()` (`:509-513`) — the
+ammo count is the server's, and the server pushes the result down with `syncHandWeaponFields`
+(`:527`). So the client's copy reads "still nocked" for a full round trip. Normally invisible.
+
+The condition loss makes it visible, because it travels on a **different packet that carries the
+ammo count too**:
+
+| step | where | what |
+|---|---|---|
+| 1 | client, `CombatManager.java:634` | `OnWeaponSwingHitPoint` → `onShoot` → **client stays at 1** |
+| 2 | client, `:1139` | the zombie hit packet leaves, from **inside** the hit loop |
+| 3 | client, `:1186-1189` | `damageCheck` → `reduceCondition` (`InventoryItem.java:4791-4794`) → `syncItemFields()` |
+| 4 | server | the hit packet (`network/fields/hit/Player.java:143`) triggers its own `onShoot` → **server 1 → 0** |
+| 5 | server | `SyncItemFieldsPacket.processServer:520` applies the client's `currentAmmoCount` → **server 0 → 1** |
+
+**Step 2 preceding step 3 is what makes this deterministic rather than a race.** The hit packet is
+sent inside the loop; the condition-loss packet only after it.
+
+- **`SyncItemFieldsPacket` carries `currentAmmoCount`** (`:57`, `:127`) and `processServer`
+  applies it with no reconciliation (`:520`, read from `projectzomboid.jar`). It also
+  `wipe()`s and replaces the server's modData (`processModData`) — a second clobber vector on
+  the same packet, currently harmless because `RadArchery_loadedArrow` is synced both ways.
+- **Nothing corrects it.** `processServer` rebroadcasts only when the container's `getParent()`
+  is null — the floor. A player inventory has a parent, so the client stays at 0 and the server
+  stays at 1 forever.
+- **The condition loss is computed client-side only.** `CombatManager.attackCollisionCheck` has
+  one call site, `SwipeStatePlayer.java:289`, gated on `IsoPlayer.isLocalPlayer`. The server
+  never rolls it, which is why the server has no idea its count is wrong.
+- **The symptom is a silent no-op in `initVars`.** `RadArcheryNockAction:initVars` runs inside
+  `serverStart` and computes `getMaxAmmo() - getCurrentAmmoCount()` = `1 - 1` = 0, so
+  `self.bullets` is never set and `serverStart` `forceComplete`s. Every nock after that does
+  nothing at all, with nothing in `console.txt`.
+- **The unequip "fix" the tester found is the fifth door firing.** `RadArcheryUnequip`'s DOOR 1
+  sees the server's phantom nock, `unnockNow`s it and syncs — which is also why a stuck player
+  gains **a real arrow they never nocked**. That side effect is what confirmed the diagnosis.
+
+### The fix is a mirror, and the direction of its guard is the point
+
+`RadArcheryShotAmmo.lua` puts the client's copy where the server is about to put its own, one
+frame earlier, so the snapshot taken in step 3 is already right. The packet is Java with no Lua
+hook, so the staleness is the only reachable layer.
+
+- **`if not isClient() then return end` — the OPPOSITE of every other ammo mutation in this mod.**
+  `RadArcheryUnequip.lua` and `RadArcheryQuiverStow.lua` gate on `not isClient()` because they
+  **decide** something and only the authority may. This one decides nothing: it recomputes the
+  value the server is computing independently, by the same rule. Running it on the authoritative
+  host would spend the arrow twice.
+- **The rule lives in `RadArchery.ammoAfterShot`** (registry, pure) so
+  `luajit tools/shot-ammo-sync-test.lua` can replay the whole two-host sequence against the real
+  decision. It mirrors vanilla's guards — `isRackAfterShoot` (a weapon spent by `ISRackFirearm`
+  instead) and `getAmmoPerShoot` — because a mirror that drifts is worse than none.
+- **`OnWeaponSwingHitPoint`, not an anim variable.** It has to land before `CombatManager.java:1188`
+  in the same call, and that event is triggered at `:634` of that very method. The rising edges
+  `RadArcheryStrainShot.lua` and `RadArcheryBowFireSound.lua` key on are a player-update tick too
+  late.
+- **Bows only.** Every firearm has the same divergence and survives it; only `MaxAmmo = 1` makes
+  it fatal. `shot-ammo-sync-audit.py` fails if a bow ever ships a larger magazine, because the
+  symptom would soften into a slow leak of capacity that reads as something else entirely.
+- **`tools/shot-ammo-sync-audit.py` re-derives vanilla's `if not isClient()` guard from the
+  installed game.** If a patch ever makes vanilla decrement on the client too, the mirror would
+  spend the arrow twice and must be *deleted*, not adjusted — so that check fails loudly rather
+  than the mod quietly un-nocking itself. Fifteen negative tests were run against the audit; each
+  check was confirmed to fire.
+
 ## Arrow hit bonus belongs to the aiming handler
 
 **`RadArchery.BowArrows[*].hitBonus` is applied in `RadArcheryAiming.lua`, never in

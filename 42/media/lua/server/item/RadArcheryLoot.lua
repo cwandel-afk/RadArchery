@@ -1,5 +1,6 @@
 require 'Items/ProceduralDistributions'
 require 'Items/Distributions'
+require 'Vehicles/VehicleDistributions'
 
 if _G.__RADARCHERY_LOOT_DONE then return end
 _G.__RADARCHERY_LOOT_DONE = true
@@ -40,6 +41,19 @@ local function addOutfit(outfitName, itemName, weight)
     table.insert(outfit.items, weight)
 end
 
+-- Vehicle loot: VehicleDistributions.<name>.items. A third root with the same flat
+-- {name, weight, ...} shape, read by the same ItemPickerJava code path, but reached by
+-- opening a truck bed or glove box rather than a container in a room -- so it is invisible
+-- to the room-reachability check below and needs its own scope in the log.
+local function addVehicle(partName, itemName, weight)
+    local vd = VehicleDistributions
+    local part = vd and vd[partName]
+    record("vehicle", partName, itemName, weight, (part and part.items) and true or false)
+    if not (part and part.items) then return end
+    table.insert(part.items, itemName)
+    table.insert(part.items, weight)
+end
+
 -- ---------------------------------------------------------------------------
 -- HOW A WEIGHT BEHAVES
 --
@@ -64,7 +78,18 @@ end
 -- point of shipping colours at all. Adding a colour changes no number in this file; it
 -- just divides each share by one more. Pink, the eighth, took every share from 1/7 to 1/8.
 --
--- CROWDING is the constraint that actually bites. Mod weight accumulates across every item
+-- REACHABILITY is the constraint that bites BEFORE crowding, and it is the one that got
+-- past every check this mod had. A list existing is not the same as a room drawing from
+-- it: Distributions.lua maps each room type to the lists its containers roll, and a list
+-- no room references -- or one referenced only by rooms the player never associates with
+-- the item -- spawns nothing where they look for it. Two examples this file shipped with:
+-- `CampingLockers` sounds like a camping store and resolves to `campworkerdorm` lockers,
+-- and `GunStoreGuns` sounds like a gun store's racks and is referenced exactly twice, both
+-- in `pawnshopoffice`. A player could search camping stores forever and find nothing.
+-- RadArcheryLootAudit.lua now resolves every list here back to the rooms that reference
+-- it, and fails on a room this mod claims to serve that no injected list reaches.
+--
+-- CROWDING is the constraint that bites next. Mod weight accumulates across every item
 -- targeting a list, so what a player experiences is the SUM of mod weight in a list against
 -- that list's vanilla total, not any single weight. Keep every list at or under a quarter
 -- mod content. RadGunMod targets many of these same lists, so the audit reports the
@@ -128,13 +153,40 @@ local BOW_LISTS = {
     -- at 23.8% combined; at x2 it computes to 24.6% -- passing today and breaking the
     -- first time RadGunMod touches this list. Do not raise it without lowering a
     -- RadGunMod weight in the sibling repo first.
-    PawnShopGuns = 6, PawnShopGunsSpecial = 6, GunStoreGuns = 6, GunStoreRifles = 5,
+    -- GunStoreGuns is named for a gun store and is not one: its only two procList
+    -- references are both in `pawnshopoffice`. It stays because a pawn shop's back office
+    -- is a fine place for a traded-in bow, not because it reaches a storefront.
+    PawnShopGuns = 6, PawnShopGunsSpecial = 6, GunStoreGuns = 6,
 
-    -- Sporting goods and the household sports closet — archery is a sport before it is
-    -- a survival tool, and this is where a pre-outbreak hobbyist's bow was kept.
+    -- THE STOREFRONT LISTS. These are what a player means by "I searched a gun store".
+    -- GunStoreRifles is drawn by the gunstore, hunting, armysurplus and outdoorsupply
+    -- display cases; Shotguns and Pistols by the gunstore and outdoorsupply cases. Before
+    -- 2026-08-26 GunStoreRifles was the ONLY list in this table any storefront reached,
+    -- which is why bows read as nonexistent to players who went looking in the obvious
+    -- places.
+    -- GunStorePistols is deliberately absent: it is the one gun-store case a long weapon
+    -- has no business in, and RadGunMod already holds 37.6 weight there against vanilla's
+    -- 126.5, so anything above ~4.5 total from this mod trips the 25% combined hard
+    -- failure in tools/loot-audit-offline.lua. Arrows and packs still go there; the bows
+    -- are covered by the Rifles and Shotguns cases in the same display case.
+    GunStoreRifles = 6, GunStoreShotguns = 5,
+
+    -- CampingStoreGear is the single highest-leverage list in the mod: seven room types
+    -- reference it (camping, campingstorage, hunting, outdoorsupply, outdoorsupply_storage,
+    -- fishingstorage, armysurplus, pawnshop), and in camping and hunting stores it is on
+    -- the counter, the shelves and the generic containers at weightChance 100. It is a
+    -- soft-goods list -- canteens, compasses, twine -- so the weight is moderate rather
+    -- than what a weapons list would carry, but it is reached constantly.
+    CampingStoreGear = 5, CampingStoreCases = 4,
+
+    -- Sport stores. SportStoreAccessories is the sportstore counter; archery is a sport
+    -- before it is a survival tool. ClosetSportsEquipment and CrateSports are HOUSE lists
+    -- (closet, attic, storage unit, pawnshop) despite the names, and are kept for that.
+    SportStoreAccessories = 3,
     ClosetSportsEquipment = 6, CrateSports = 4,
 
-    -- Camping.
+    -- Camping, non-retail: CampingLockers is campworkerdorm lockers and CrateCamping is
+    -- sheds, closets, storage units and safehouse stashes. Neither is a camping store.
     CampingLockers = 4, CrateCamping = 4,
 
     -- People who armed themselves: survivalist caches and criminal stashes.
@@ -171,7 +223,13 @@ local ARROW_LISTS = {
     -- The ammunition counters, where vanilla already stocks boxed rounds.
     GunStoreMagsAmmo = 4.8, GunStoreAmmunition = 3.2, GunStoreAccessories = 3.2,
     GunStoreGuns = 1.6, GunStoreRifles = 1.6,
+    GunStoreShotguns = 1.6, GunStorePistols = 1.6,
     PawnShopGuns = 3.2, PawnShopGunsSpecial = 2.4,
+
+    -- Retail floors -- see the BOW_LISTS note. RangerStorageTraps is the ranger storage
+    -- room's trap shelf, which is snares and hunting kit and nothing else.
+    CampingStoreGear = 4.0, CampingStoreCases = 2.4,
+    SportStoreAccessories = 2.4, RangerStorageTraps = 3.2,
 
     ClosetSportsEquipment = 2.4, CrateSports = 1.6,
     CampingLockers = 2.4, CrateCamping = 2.4, SurvivalGear = 2.4,
@@ -210,7 +268,11 @@ local PACK_LISTS = {
 
     GunStoreMagsAmmo = 0.65, GunStoreAmmunition = 0.45, GunStoreAccessories = 0.45,
     GunStoreGuns = 0.22, GunStoreRifles = 0.22,
+    GunStoreShotguns = 0.22, GunStorePistols = 0.22,
     PawnShopGuns = 0.45, PawnShopGunsSpecial = 0.35,
+
+    CampingStoreGear = 0.56, CampingStoreCases = 0.34,
+    SportStoreAccessories = 0.34, RangerStorageTraps = 0.45,
 
     ClosetSportsEquipment = 0.35, CrateSports = 0.22,
     CampingLockers = 0.35, CrateCamping = 0.35, SurvivalGear = 0.35,
@@ -236,6 +298,10 @@ local CRATE_LISTS = {
     GunStoreGuns = 0.02, GunStoreRifles = 0.02,
     PawnShopGunsSpecial = 0.03,
 
+    -- Retail stockroom shelving only. A crate in a glass display case is absurd, so
+    -- GunStoreShotguns/Pistols and the sportstore counter are deliberately absent.
+    CampingStoreGear = 0.05, CampingStoreCases = 0.03, RangerStorageTraps = 0.04,
+
     ClosetSportsEquipment = 0.03, CrateSports = 0.02,
     CampingLockers = 0.03, CrateCamping = 0.03, SurvivalGear = 0.03,
 }
@@ -256,8 +322,68 @@ local QUIVER_LISTS = {
     RangerStorageGuns = 3.9, RangerLockers = 3.9,
     ClosetSportsEquipment = 3.9, CrateSports = 2.6,
     PawnShopGuns = 2.6, GunStoreAccessories = 2.6,
+    CampingStoreGear = 4.0, CampingStoreCases = 3.25, SportStoreAccessories = 2.6,
     CampingLockers = 1.95, CrateCamping = 1.95, SurvivalGear = 1.95,
 }
+
+-- ---------------------------------------------------------------------------
+-- Vehicle loot
+--
+-- The third root, and the one this mod had nothing in until 2026-08-26. A hunter's pickup
+-- parked at a trailhead is the most thematic place in the game to find a bow, and vanilla
+-- already stocks HunterTruckBed with 30-30 boxes, ammo straps and rifle cases, so a bow
+-- there is not a departure. Both Guns of Marz and Firearms reach these tables; RadArchery
+-- did not.
+--
+-- These are keyed by PART table, not by vehicle: VehicleDistributions.Hunter is a set of
+-- REFERENCES (TruckBed, TruckBedOpen and TrailerTrunk all point at HunterTruckBed), so
+-- injecting into the part table once covers every vehicle that uses it. Injecting by
+-- vehicle name instead would enter the same item three times into one table and trip the
+-- audit's double-injection check.
+--
+-- A glove box is rolls = 1 and small, so it carries a lighter spread and no crate; a crate
+-- of sixty arrows only makes sense in a truck bed.
+-- ---------------------------------------------------------------------------
+
+local VEHICLE_BOWS = {
+    HunterTruckBed = 6, HunterGloveBox = 2,
+    RangerTruckBed = 4, CamperTruckBed = 3, SurvivalistTruckBed = 3,
+}
+
+local VEHICLE_ARROWS = {
+    HunterTruckBed = 5.0, HunterGloveBox = 3.0,
+    RangerTruckBed = 3.2, CamperTruckBed = 2.4, SurvivalistTruckBed = 2.4,
+}
+
+local VEHICLE_PACKS = {
+    HunterTruckBed = 0.7, HunterGloveBox = 0.42,
+    RangerTruckBed = 0.45, CamperTruckBed = 0.34, SurvivalistTruckBed = 0.34,
+}
+
+local VEHICLE_CRATES = {
+    HunterTruckBed = 0.06, RangerTruckBed = 0.04,
+}
+
+local VEHICLE_QUIVERS = {
+    HunterTruckBed = 3.9, RangerTruckBed = 2.6, CamperTruckBed = 1.95,
+}
+
+local function addVehicleBows(parts)
+    for partName, baseWeight in pairs(parts) do
+        for tier, scale in pairs(TIER_SCALE) do
+            local perColor = baseWeight * scale / #COLORS
+            for _, color in ipairs(COLORS) do
+                addVehicle(partName, "Base." .. TIER_PREFIX[tier] .. color, perColor)
+            end
+        end
+    end
+end
+
+local function addVehicleFlat(itemType, parts)
+    for partName, weight in pairs(parts) do
+        addVehicle(partName, "Base." .. itemType, weight)
+    end
+end
 
 -- ---------------------------------------------------------------------------
 -- Zombie-carried gear
@@ -322,6 +448,12 @@ local function injectLoot()
     addFlat("CarbonArrowPack", PACK_LISTS)
     addFlat("CarbonArrowCrate", CRATE_LISTS)
     addFlat("LeatherQuiver", QUIVER_LISTS)
+
+    addVehicleBows(VEHICLE_BOWS)
+    addVehicleFlat("CarbonHuntingArrow", VEHICLE_ARROWS)
+    addVehicleFlat("CarbonArrowPack", VEHICLE_PACKS)
+    addVehicleFlat("CarbonArrowCrate", VEHICLE_CRATES)
+    addVehicleFlat("LeatherQuiver", VEHICLE_QUIVERS)
 
     addOutfitBows(OUTFIT_BOWS)
     addOutfitFlat("CarbonHuntingArrow", OUTFIT_ARROWS)

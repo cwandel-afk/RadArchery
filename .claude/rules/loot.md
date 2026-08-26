@@ -6,7 +6,7 @@ paths:
 
 # Loot distribution
 
-`lua/server/item/RadArcheryLoot.lua` injects into two roots on `OnInitWorld`:
+`lua/server/item/RadArcheryLoot.lua` injects into three roots on `OnInitWorld`:
 
 - **`ProceduralDistributions.list[<name>].items`** — container loot. Bows and arrows
   reach hunting cabins (`Hunter`, `HuntingLockers`), ranger stations, gun/pawn retail, sporting
@@ -17,15 +17,38 @@ paths:
   the world rather than inside a container: **there is no distribution hook for spawning an item
   loose on a floor tile or a table top.** Hunter, Ranger, Ghillie, Camper, Backpacker, the
   Survivalist family, Redneck and Farmer carry it.
+- **`VehicleDistributions.<part>.items`** — vehicle loot, added 2026-08-26. Keyed by PART table
+  (`HunterTruckBed`, `HunterGloveBox`, `RangerTruckBed`, `CamperTruckBed`,
+  `SurvivalistTruckBed`), never by vehicle: `VehicleDistributions.Hunter` holds *references*
+  — `TruckBed`, `TruckBedOpen` and `TrailerTrunk` all point at the same `HunterTruckBed`
+  table — so injecting by vehicle name enters the item three times into one table and trips
+  the audit's double-injection check.
 
 Rules, all enforced by the audit:
+
+- **A list existing is not a player being able to reach it, and this is the rule that got
+  past everything else.** `Distributions.lua` maps each room type to the lists its containers
+  roll. Until 2026-08-26 nothing checked that mapping, and two list names that read as
+  perfectly chosen were not: **`CampingLockers` is `campworkerdorm` lockers, not a camping
+  store**, and **`GunStoreGuns` has exactly two procList references, both in
+  `pawnshopoffice`**. The result was that a camping store, a sports store or an
+  `outdoorsupply` had a **mathematically zero** chance of yielding anything from this mod,
+  and the only bow-bearing list a real gun store drew was `GunStoreRifles`. It was reported
+  as "I searched four stores and found two bows"; it was not bad luck. The audit now
+  resolves every injected list back to the rooms that reference it and fails on any room in
+  `SERVED_ROOMS` that no injected list reaches. **When adding a list, grep
+  `Distributions.lua` for `name="<list>"` and read which rooms come back** — the storefront
+  lists are `GunStoreRifles/Shotguns/Pistols/Ammunition/MagsAmmo/Accessories`,
+  `CampingStoreGear` (the widest in the mod: eight room types, and the counter *and* shelves
+  *and* loose containers of every camping and hunting store), `CampingStoreCases`,
+  `SportStoreAccessories` and `RangerStorageTraps`.
 
 - **Never verify loot by looting.** Container contents are random and the worst failure mode is
   silent — a misspelled list name makes `addItem` return without an error, so the item spawns
   nowhere with nothing to notice. Run `luajit tools/loot-audit-offline.lua` (no game launch), or
   call `RadArchery.auditLoot()` from the in-game Lua console. Set `RadArchery.Debug = true` in
   `lua/shared/RadArcheryRegistry.lua` to have it run automatically on world load.
-- **Pick lists by contents, not by name.** `GunStoreCases` sounds like a weapon rack; its seven
+- **Pick lists by contents as well as by room.** `GunStoreCases` sounds like a weapon rack; its seven
   entries are all `Bag_RifleCase*` / `PistolCase1` / `Bag_ProtectiveCaseSmall_Pistol1` and it
   holds no weapon of any kind. Bows used to spawn there, which is why the audit fails on any bow
   in it. Nothing in the mod targets it now. Dump a list's items before adding to it.
@@ -53,6 +76,10 @@ Rules, all enforced by the audit:
   there against vanilla's 165.0, so RadArchery's total cannot exceed 18.8 without tripping
   the 25% combined hard failure. It is the only list where the bow bump is ×1.5 rather than
   ×2, and it carries no crate.
+- **`GunStorePistols` carries no bow, for the same reason.** RadGunMod holds 37.6 against
+  vanilla's 126.5, which caps this mod at ~4.5 there — one tier of bows alone is 4.5. It
+  takes arrows and packs only; the bows reach the same gun-store display case through
+  `GunStoreRifles` and `GunStoreShotguns`, which the room draws alongside it.
 
 Bow color weights are fractional and split per tier — see `bow-color-variants.md` before adding
 a color.
@@ -60,5 +87,12 @@ a color.
 ## Audit
 
 `luajit tools/loot-audit-offline.lua` replays the loot injection against the real vanilla
-distribution tables without launching the game, then breaks those tables ten ways to confirm each
-defect class is still detected.
+`ProceduralDistributions`, `Distributions` and `VehicleDistributions` tables without launching the
+game, then breaks those tables **fifteen** ways to confirm each defect class is still detected.
+Three of those are the reachability net: an injection into a real, correctly named list that no
+room draws from; a served room type left unreachable; and a vehicle part flooded with packaged
+arrows. Every earlier check passes on all three.
+
+`RADARCHERY_LOOT_DUMP=1 luajit tools/loot-audit-offline.lua` prints the per-container
+probabilities `docs/loot-table.csv` and `docs/loot-table-discord.md` are built from, so those two
+files are regenerated rather than hand-computed.

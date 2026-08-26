@@ -38,6 +38,7 @@ local MOD_ROOT = (arg[0] or ""):match("^(.*)[/\\]tools[/\\]") or "."
 local LUA_DIR = MOD_ROOT .. "/42/media/lua/"
 local SCRIPTS = MOD_ROOT .. "/42/media/scripts/"
 local ITEMS = PZ_HOME .. "/media/lua/server/Items/"
+local VEHICLES = PZ_HOME .. "/media/lua/server/Vehicles/"
 
 -- RadGunMod targets many of the same lists. If it sits next to RadArchery, replay its
 -- injection too so the crowding numbers reflect what a player running both actually gets.
@@ -102,7 +103,8 @@ end
 
 local _require = require
 function require(mod)
-    if mod == "Items/ProceduralDistributions" or mod == "Items/Distributions" then return end
+    if mod == "Items/ProceduralDistributions" or mod == "Items/Distributions"
+        or mod == "Vehicles/VehicleDistributions" then return end
     return _require(mod)
 end
 
@@ -112,6 +114,11 @@ for _, f in ipairs(listFiles(ITEMS .. "Distribution_*.lua")) do dofile(ITEMS .. 
 dofile(ITEMS .. "ProceduralDistributions.lua")
 Distributions = Distributions or {}
 dofile(ITEMS .. "Distributions.lua")
+
+-- The third injection root. VehicleDistributions.lua has no requires of its own but reads
+-- ClutterTables, which the VehicleDistribution_*Junk.lua files populate, so those load first.
+for _, f in ipairs(listFiles(VEHICLES .. "VehicleDistribution_*.lua")) do dofile(VEHICLES .. f) end
+dofile(VEHICLES .. "VehicleDistributions.lua")
 
 -- Snapshot the vanilla totals before anything is injected, so the combined-crowding report
 -- can attribute weight to each mod.
@@ -199,6 +206,8 @@ if os.getenv("RADARCHERY_LOOT_DUMP") then
             local list
             if entry.scope == "outfit" then
                 list = Distributions[1].all[entry.list]
+            elseif entry.scope == "vehicle" then
+                list = VehicleDistributions[entry.list]
             else
                 list = ProceduralDistributions.list[entry.list]
             end
@@ -284,6 +293,40 @@ allOk = check("packaged arrows flooding a list's ammo supply",
     appendThenRemove(pdl.ShelfGeneric.items, "Base.CarbonArrowPack", 3)) and allOk
 allOk = check("packaged arrows in a list holding no loose arrows",
     appendThenRemove(pdl.GunStoreCases.items, "Base.CarbonArrowPack", 1)) and allOk
+
+-- REACHABILITY. These two are the checks that would have caught the 2026-08-26 defect, where
+-- every list name was spelled correctly and camping stores still had a zero chance.
+-- A REAL list holding a real injection, that no room's procList references. Every other
+-- check in this file passes on it: the name is spelled correctly, the list exists, the item
+-- exists, the weight is sane. Only the room map can tell that nothing can ever open it.
+allOk = check("injection into a list no room draws from", function()
+    pdl.RadArcheryOrphanList = { rolls = 4, items = { "Base.CarbonHuntingArrow", 5 } }
+    local saved = _G.__RADARCHERY_LOOT_LOG
+    local copy = {}
+    for i, e in ipairs(saved) do copy[i] = e end
+    table.insert(copy, { scope = "container", list = "RadArcheryOrphanList",
+        item = "Base.CarbonHuntingArrow", weight = 5, listExists = true })
+    _G.__RADARCHERY_LOOT_LOG = copy
+    return function()
+        pdl.RadArcheryOrphanList = nil
+        _G.__RADARCHERY_LOOT_LOG = saved
+    end
+end) and allOk
+
+-- Deleting the camping store's own room definition must be reported: the lists all still
+-- exist and still hold our items, so nothing upstream of the room map can see this.
+allOk = check("a served room type left unreachable", function()
+    local dist = Distributions[1]
+    local saved = dist.camping
+    dist.camping = nil
+    return function() dist.camping = saved end
+end) and allOk
+
+-- Vehicle loot must be audited on the same terms as container loot. Flooding a truck bed
+-- with packaged arrows is invisible to every check that only walks ProceduralDistributions.
+allOk = check("a vehicle part flooded with packaged arrows",
+    appendThenRemove(VehicleDistributions.HunterTruckBed.items, "Base.CarbonArrowCrate", 3))
+    and allOk
 
 print("")
 if allOk then

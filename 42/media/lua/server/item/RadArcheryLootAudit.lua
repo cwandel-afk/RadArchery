@@ -16,6 +16,7 @@
 
 require 'Items/ProceduralDistributions'
 require 'Items/Distributions'
+require 'Vehicles/VehicleDistributions'
 
 RadArchery = RadArchery or {}
 
@@ -68,6 +69,31 @@ local ARROW_PAYLOAD = {
 -- payload is counted. At the shipped weights the worst ratio is 3.5, so this leaves real
 -- margin without being vacuous.
 local SUPPLY_CEILING = 5
+
+-- ROOMS THIS MOD CLAIMS TO SERVE.
+--
+-- A distribution list existing is not the same as a player being able to reach it.
+-- Distributions.lua maps each room type to the lists its containers roll, and until
+-- 2026-08-26 nothing here checked that mapping -- so `CampingLockers` (which resolves to
+-- `campworkerdorm`, not a camping store) and `GunStoreGuns` (referenced twice, both in
+-- `pawnshopoffice`) both read as correct while a player could search camping stores
+-- forever and find nothing. Two camping stores and two gun stores were searched in a real
+-- session; the camping stores had a mathematically zero chance.
+--
+-- Every room below must be reachable by at least one list RadArchery injects into. These
+-- are written out as an expectation, not derived from the loot tables, for the same reason
+-- as everything else in this file: a check that reads its expectations from the code under
+-- test passes no matter what that code does.
+local SERVED_ROOMS = {
+    -- Retail floors, the places a player goes looking on purpose.
+    "gunstore", "hunting", "camping", "sportstore", "armysurplus", "pawnshop",
+    "outdoorsupply",
+    -- Their stockrooms and back offices.
+    "gunstorestorage", "hunterstorage", "campingstorage", "outdoorsupply_storage",
+    "pawnshopoffice",
+    -- Ranger stations and the camp worker dorms.
+    "rangerlocker", "rangeroffice", "rangerstorage", "garage_ranger", "campworkerdorm",
+}
 
 local function say(msg)
     print("[RadArchery] " .. msg)
@@ -129,10 +155,13 @@ local function anyChance(weights, rolls)
     return 1 - none
 end
 
+-- Sorts by tostring rather than by the raw key. VehicleDistributions mixes string part
+-- names with numeric indices, and table.sort throws outright on a mixed-type comparison --
+-- so a plain table.sort here crashes the whole audit the moment vehicles are walked.
 local function sortedKeys(t)
     local keys = {}
     for k in pairs(t) do table.insert(keys, k) end
-    table.sort(keys)
+    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
     return keys
 end
 
@@ -145,6 +174,9 @@ local function scopes()
     end
     if Distributions and Distributions[1] and Distributions[1].all then
         table.insert(out, { label = "outfit", lists = Distributions[1].all })
+    end
+    if VehicleDistributions then
+        table.insert(out, { label = "vehicle", lists = VehicleDistributions })
     end
     return out
 end
@@ -200,8 +232,37 @@ local function listFor(entry)
         local all = Distributions and Distributions[1] and Distributions[1].all
         return all and all[entry.list]
     end
+    if entry.scope == "vehicle" then
+        return VehicleDistributions and VehicleDistributions[entry.list]
+    end
     local pd = ProceduralDistributions and ProceduralDistributions.list
     return pd and pd[entry.list]
+end
+
+-- Every room type that references each distribution list, read out of the live
+-- Distributions[1] room table. `all` is included deliberately -- it is the pseudo-room
+-- whose entries apply in every building.
+local function roomsByList()
+    local byList = {}
+    local dist = Distributions and Distributions[1]
+    if type(dist) ~= "table" then return byList end
+    for roomName, room in pairs(dist) do
+        if type(room) == "table" then
+            for _, container in pairs(room) do
+                -- Outfit_* entries live in `all` alongside container types and carry
+                -- `items` rather than `procList`, so this skips them without a name test.
+                if type(container) == "table" and type(container.procList) == "table" then
+                    for _, entry in ipairs(container.procList) do
+                        if type(entry) == "table" and entry.name then
+                            byList[entry.name] = byList[entry.name] or {}
+                            byList[entry.name][roomName] = true
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return byList
 end
 
 function RadArchery.auditLoot()
@@ -307,6 +368,14 @@ function RadArchery.auditLoot()
     for _, key in ipairs(sortedKeys(modWeight)) do
         local scopeName, listName = key:match("^(%a+):(.+)$")
         local list = listFor({ scope = scopeName, list = listName })
+        if not (list and list.items) then
+            -- The log said this list existed at injection time and it does not now, so
+            -- something removed it afterwards. Report it rather than indexing nil: an
+            -- audit that dies partway through has told you less than one that fails.
+            fail(listName .. " was injected into but no longer exists in the "
+                .. scopeName .. " tables")
+            goto continue
+        end
         local total = totalWeight(list.items)
         local mine = modWeight[key]
         local share = total > 0 and (mine / total) or 0
@@ -320,7 +389,53 @@ function RadArchery.auditLoot()
         say(string.format("  %-28s vanilla %6.1f + mod %5.1f = %6.1f  mod share %5.1f%%"
             .. "  any mod item %5.1f%%%s",
             listName, total - mine, mine, total, share * 100, anyMod * 100, flag))
+        ::continue::
     end
+
+    -- REACHABILITY. Everything above this point can pass on a mod nobody can find loot
+    -- from: it all asks whether an item landed in a list, never whether a player can open
+    -- a container that draws from that list. Distributions.lua answers that, and it was
+    -- sitting unread in memory the whole time.
+    say("--------------------------------------------")
+    say("Room reachability (which room types can draw each list):")
+    local byList = roomsByList()
+    local reachedRooms = {}
+    local injectedLists = {}
+    for _, entry in ipairs(log) do
+        if entry.listExists and entry.scope == "container" then
+            injectedLists[entry.list] = true
+        end
+    end
+    for _, listName in ipairs(sortedKeys(injectedLists)) do
+        local rooms = byList[listName]
+        if not rooms then
+            fail(listName .. " is referenced by no room's procList -- nothing injected"
+                .. " into it can ever spawn. Check the name against Distributions.lua")
+        else
+            for roomName in pairs(rooms) do reachedRooms[roomName] = true end
+            local names = sortedKeys(rooms)
+            local shown = #names <= 4 and table.concat(names, ", ")
+                or (table.concat({ names[1], names[2], names[3], names[4] }, ", ")
+                    .. ", +" .. (#names - 4) .. " more")
+            say(string.format("  %-28s %d room(s): %s", listName, #names, shown))
+        end
+    end
+
+    -- The positive half, and the one that catches the real mistake. Above, a plausible
+    -- but wrong list name still passes as long as SOME room references it -- CampingLockers
+    -- is referenced by campworkerdorm and looked fine for months. This asks the question
+    -- the player actually asks: I walked into a camping store, could I have found anything?
+    local missing = {}
+    for _, roomName in ipairs(SERVED_ROOMS) do
+        if not reachedRooms[roomName] then table.insert(missing, roomName) end
+    end
+    if #missing > 0 then
+        fail("no injected list is reachable from these room types: "
+            .. table.concat(missing, ", ")
+            .. " -- a player searching one of those finds nothing, ever")
+    end
+    say(string.format("served room types reached: %d/%d",
+        #SERVED_ROOMS - #missing, #SERVED_ROOMS))
 
     -- ARROW-EQUIVALENT SUPPLY. A weight buys its item -- but a PACK's weight buys twelve
     -- arrows and a CRATE's buys sixty, so a packaging weight that reads as rare on the
@@ -330,8 +445,14 @@ function RadArchery.auditLoot()
     -- loose arrow rate" would multiply a list's supply by about nine.
     say("--------------------------------------------")
     say("Arrow-equivalent supply per list (loose + 12x pack + 60x crate):")
-    for _, listName in ipairs(sortedKeys(ProceduralDistributions.list)) do
-        local list = ProceduralDistributions.list[listName]
+    local supplyRoots = { { "", ProceduralDistributions.list } }
+    if VehicleDistributions then
+        table.insert(supplyRoots, { "vehicle:", VehicleDistributions })
+    end
+    for _, root in ipairs(supplyRoots) do
+    local prefix, lists = root[1], root[2]
+    for _, listName in ipairs(sortedKeys(lists)) do
+        local list = lists[listName]
         if type(list) == "table" and list.items then
             local loose, supply = 0, 0
             for bareType, payload in pairs(ARROW_PAYLOAD) do
@@ -342,20 +463,21 @@ function RadArchery.auditLoot()
             end
             if supply > 0 then
                 if loose == 0 then
-                    fail(listName .. " carries packaged arrows but no loose ones --"
-                        .. " packaging rides alongside the arrow it packages, never alone")
+                    fail(prefix .. listName .. " carries packaged arrows but no loose ones"
+                        .. " -- packaging rides alongside the arrow it packages, never alone")
                 else
                     if supply > SUPPLY_CEILING * loose then
-                        fail(string.format("%s delivers %.1f arrow-equivalents against a"
+                        fail(string.format("%s%s delivers %.1f arrow-equivalents against a"
                             .. " loose weight of %.2f (%.1fx, ceiling %dx) -- lower the pack"
-                            .. " or crate weight", listName, supply, loose,
+                            .. " or crate weight", prefix, listName, supply, loose,
                             supply / loose, SUPPLY_CEILING))
                     end
                     say(string.format("  %-28s loose %5.2f  supply %6.2f  ratio %4.2fx",
-                        listName, loose, supply, supply / loose))
+                        prefix .. listName, loose, supply, supply / loose))
                 end
             end
         end
+    end
     end
 
     -- Negative check: craft-only and render-only items must be reachable from nothing.

@@ -231,6 +231,12 @@ idle pose to the whole prone posture:
 
 Three things in that table are LS's structure copied on purpose, not shortcuts:
 
+- **The blend triangles are copied whole.** LS tessellates its prone spaces with four triangles
+  (movement/run/sprint) and eight (strafe); the first version of these nodes shipped one each.
+  `Anim2DBlendPicker.Pick` clamps a point outside every triangle to the convex hull rather than
+  extrapolating, and all six slots name the same clip, so the under-tessellation was invisible --
+  and would have stayed invisible right up until a second clip was added to a slot. Copy the full
+  set.
 - **One crawl clip drives movement, run AND sprint**, because LS does exactly that and varies only
   `m_SpeedScale` -- and that scale is LS's own `crawlNormalScale` / `crawlFastScale` **anim
   variable**, copied verbatim rather than resolved to a number, so an archer stays in step with

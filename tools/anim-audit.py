@@ -37,7 +37,30 @@ from pathlib import Path
 #      single-keyframe Bob_RadBow_Aim did to strafe-while-aiming: a held pose still
 #      needs two keyframes.
 #
+#   3. RIG OBJECT NAMES. The exporter's scene must still contain objects named
+#      exactly 'Dummy01' and 'Translation_Data'. Both are EXACT-match lookups in
+#      ImportedSkeleton.readSkeleton (ImportedSkeleton.java:57 and :77), and the
+#      classic way to break them is to import the rig into a Blender scene that
+#      already holds one: Blender uniquifies OBJECT names with a '.001' suffix
+#      (bone names live inside the armature datablock, so they survive untouched
+#      and 114 of 115 channels keep resolving -- which is what makes this so hard
+#      to see). Losing 'Dummy01' sends FindNode down the null branch, which sets
+#      bVehicle=true and falls back to rootBoneNode=<scene root>, so the whole
+#      scene is collected as bones and the anim file supplies bind/skin-offset
+#      matrices it is never meant to supply. The character renders ENORMOUS.
+#      Losing 'Translation_Data' orphans the clip's displacement channel: that
+#      bone is every node's default DEFERRED BONE (AnimNode.java:58), which
+#      AnimLayer.java:984 hands to AnimationPlayer.java:453 and which
+#      calculateDeferredMovement -> IsoGameCharacter.java:1592 turns into actual
+#      character displacement. Without it the character animates in place and
+#      never travels. Do NOT try to disprove that by grepping the jar for the
+#      string -- the consumer reaches the bone through params.deferredBoneName and
+#      never spells it. Both names broke together in the 2026-08-25 prone crawl.
+#
 # Vanilla .x clips are not parsed; only their presence is checked.
+
+# Exact-match rig objects. See note 3 above.
+RIG_OBJECTS = ("Dummy01", "Translation_Data")
 
 # Clips deliberately referenced before they are authored. Every such name is a
 # tolerated 'Anim Clip not found' warning at runtime.
@@ -81,12 +104,8 @@ def clip_index(directory, fold_case):
     return index
 
 
-def glb_animations(path):
-    """Map internal animation name -> duration in seconds, for one .glb.
-
-    Reads only the glTF JSON chunk; durations come from each sampler's input
-    accessor 'max', so the binary chunk never has to be decoded.
-    """
+def glb_json(path):
+    """The glTF JSON chunk of one .glb, or None if it is not parseable."""
     data = path.read_bytes()
     if data[:4] != b"glTF":
         return None
@@ -97,6 +116,17 @@ def glb_animations(path):
             gltf = json.loads(data[offset + 8:offset + 8 + chunk_len].decode("utf-8"))
             break
         offset += 8 + chunk_len
+    return gltf
+
+
+def glb_animations(path, gltf=None):
+    """Map internal animation name -> duration in seconds, for one .glb.
+
+    Durations come from each sampler's input accessor 'max', so the binary chunk
+    never has to be decoded.
+    """
+    if gltf is None:
+        gltf = glb_json(path)
     if gltf is None:
         return None
 
@@ -161,10 +191,30 @@ def main():
     for name in sorted(references):
         if name not in mod_index:
             continue
-        animations = glb_animations(MOD_ANIMS / mod_index[name])
+        clip_path = MOD_ANIMS / mod_index[name]
+        gltf = glb_json(clip_path)
+        animations = glb_animations(clip_path, gltf) if gltf is not None else None
         if animations is None:
             defects.append("UNREADABLE {} -- not a parseable .glb".format(name))
             continue
+
+        node_names = [n.get("name", "") for n in gltf.get("nodes", [])]
+        for required in RIG_OBJECTS:
+            if required in node_names:
+                continue
+            suffixed = sorted(n for n in node_names
+                              if n.split(".")[0] == required and n != required)
+            defects.append(
+                "RIG-OBJECT-RENAMED {} -- no object named exactly '{}'{}. The "
+                "engine resolves this name exactly (ImportedSkeleton.java:57/:77); "
+                "re-export from a Blender scene holding a single copy of the rig, "
+                "or rename the object back. Losing Dummy01 renders the character "
+                "enormous; losing Translation_Data leaves it animating in place, "
+                "never travelling.".format(
+                    name, required,
+                    " (found {} instead)".format(", ".join(suffixed))
+                    if suffixed else ""))
+
         if name not in animations:
             defects.append(
                 "NO-INTERNAL-CLIP {} -- file exists but contains no animation of "

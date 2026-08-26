@@ -11,5 +11,9 @@
     "TipArrowStone": "Fit Stone Arrowhead",
     "TipArrowBone": "Fit Bone Arrowhead",
     "TipArrowMetal": "Fit Scrap Metal Arrowhead",
-    "SewLeatherQuiver": "Sew Leather Quiver"
+    "SewLeatherQuiver": "Sew Leather Quiver",
+    "RadArcheryOpenArrowPack": "Open Pack of Carbon Arrows",
+    "RadArcheryOpenArrowCrate": "Open Crate of Carbon Arrows",
+    "RadArcheryPackArrows": "Pack Carbon Arrows",
+    "RadArcheryPackArrowCrate": "Pack Crate of Carbon Arrows"
 }

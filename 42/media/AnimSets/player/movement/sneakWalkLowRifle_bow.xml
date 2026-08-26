@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- RadArchery: bow LOW-crouch-walk node. Self-contained merge of vanilla movement/sneakWalkLow.xml
-     + movement/sneakWalkLowRifle.xml with all six blend slots repointed to Bob_RadWalkLowSneak_Bow.
+     + movement/sneakWalkLowRifle.xml. Slot 2 (0.00, 1.00) is the only full-speed corner and holds
+     Bob_RadWalkLowSneak_Bow; slots 1, 3, 4, 5, 6 hold Bob_RadWalkLowSneakSlow_Bow, matching vanilla
+     sneakWalkLowRifle.xml slot for slot. THE CLIP IS THE SPEED - the engine moves the character by
+     the per-frame delta of the clip's Translation_Data bone, so while every corner held the
+     full-speed clip (until 2026-08-26) a slowed or injured crouch-walker still covered ground at
+     +25% of vanilla.
      Sibling of sneakWalkRifle_bow.xml one crouch level down: the extra nearWallCrouching==true
      condition and the longer 0.70 blend come from sneakWalkLow. Full-body clip with its own crouch
      and root motion, so no m_SubStateBoneWeights mask. m_XPos/m_YPos and blend triangles verbatim
@@ -23,7 +28,7 @@
 	<m_Scalar>WalkInjury</m_Scalar>
 	<m_Scalar2>WalkSpeed</m_Scalar2>
 	<m_2DBlends referenceID="1">
-		<m_AnimName>Bob_RadWalkLowSneak_Bow</m_AnimName>
+		<m_AnimName>Bob_RadWalkLowSneakSlow_Bow</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
@@ -35,25 +40,25 @@
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="3">
-		<m_AnimName>Bob_RadWalkLowSneak_Bow</m_AnimName>
+		<m_AnimName>Bob_RadWalkLowSneakSlow_Bow</m_AnimName>
 		<m_XPos>-1.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="4">
-		<m_AnimName>Bob_RadWalkLowSneak_Bow</m_AnimName>
+		<m_AnimName>Bob_RadWalkLowSneakSlow_Bow</m_AnimName>
 		<m_XPos>1.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="5">
-		<m_AnimName>Bob_RadWalkLowSneak_Bow</m_AnimName>
+		<m_AnimName>Bob_RadWalkLowSneakSlow_Bow</m_AnimName>
 		<m_XPos>-1.00</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="6">
-		<m_AnimName>Bob_RadWalkLowSneak_Bow</m_AnimName>
+		<m_AnimName>Bob_RadWalkLowSneakSlow_Bow</m_AnimName>
 		<m_XPos>1.00</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>

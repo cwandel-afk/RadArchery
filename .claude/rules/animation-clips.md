@@ -53,16 +53,50 @@ rather than assuming walk's order.
   slow-walk→walk. Vanilla ships **no run-heavy-limp clip at all** (a heavy limp caps WalkSpeed
   below the run node's Y=1 corner), which is why the bow set has run limps in LIGHT only — do
   not author a `Bob_RadRunHeavyLimp*_Bow`, there is no slot for it.
-- **Sneak and strafe need nothing.** Vanilla's sneak nodes fill their WalkInjury slots with
-  `*_Slow` clips, not limps, and no strafe node references a limp clip — so the six
-  `*Sneak*_bow` / `strafe*_bow` nodes are already correct and must not be "completed".
-- Slot 6 of walk (`0.00, 0.00`) is vanilla's `Bob_WalkSlow_Rifle` slot and stays on
-  `Bob_RadWalk_Bow`: the mod ships no slow-walk bow clip. Same reasoning put the bow *walk* clip
-  in run slot 1 (vanilla's `Bob_WalkRifle` slot), which is reached whenever a limp drags
-  WalkSpeed toward 0 inside the run node.
-- A limp clip needs its `Bip01` root translation channel like any other locomotion clip; an
-  in-place export limps on the spot. `anim-audit.py` does not check for root motion — it checks
-  name, presence and non-zero duration only.
+- **Sneak and strafe take no LIMP clips** — vanilla's sneak nodes fill their WalkInjury slots with
+  `*_Slow` clips, and no strafe node references a limp clip at all. Strafe therefore needs nothing;
+  **sneak is not exempt from the slow clips**, and this rule used to say it was. See *Every corner
+  of a blend space is a speed* below.
+- Slot 6 of walk (`0.00, 0.00`) is vanilla's `Bob_WalkSlow_Rifle` slot and carries
+  `Bob_RadWalkSlow_Bow` (2026-08-26). Run slot 1 (vanilla's `Bob_WalkRifle` slot) holds the bow
+  *walk* clip, and is reached whenever a limp drags WalkSpeed toward 0 inside the run node.
+- A limp clip needs its `Translation_Data` root translation channel like any other locomotion clip;
+  an in-place export limps on the spot. `anim-audit.py` measures it — see *Audit* below.
+
+## Every corner of a blend space is a speed
+
+**PZ does not choose a movement speed and then pick a matching clip. It reads how far the clip's
+`Translation_Data` bone slid this frame and moves the character that far** —
+`AnimationTrack.appendDeferredValues` (`:290-317`) diffs the bone,
+`AnimationPlayer.calculateDeferredMovementAccumInternal` (`:1084-1116`) sums it across the active
+blend tracks weighted, `IsoGameCharacter.doDeferredMovement` (`:1592-1686`) hands it to
+`moveUnmodded`. So a locomotion node is a grid of clips and **the mix is the speed**.
+
+Vanilla parks a *slower* clip on the low-`WalkSpeed` and injured corners. Until 2026-08-26 this mod
+pointed every corner of sprint, both sneak-runs, both sneak-walks and walk slot 6 at one full-speed
+clip, so there was nothing to blend down into: a slowed, hurt or encumbered archer moved up to
+**+60%** faster than the same character holding a rifle. `WalkSpeed` is not a constant — it sits
+near 0.85 while sprinting and falls from there with injury, encumbrance and thermoregulation
+(`IsoGameCharacter.calculateWalkSpeed`, `:10509-10596`) — so those corners are reached in ordinary
+play, not just at extremes.
+
+The five `*Slow*_Bow` clips exist for exactly those corners. Each node's header comment lists which
+slot holds which clip; `planning/2026-08-24-movement-animation-fixes.md` has the measurements and
+the per-clip root-travel targets.
+
+**Two levers that look like they would fix a speed and do not:**
+
+- **The per-slot `<m_SpeedScale>` inside `<m_2DBlends>` is ignored.**
+  `AnimLayer.startLiveNodeTracks` (`:911-950`) reads the *node's* `m_SpeedScale` once (`:913`) and
+  passes that one value to every blend track it starts.
+- **Retiming a fast clip is not a slow clip.** Vanilla's `_Slow` clips are separate animations;
+  only 7–23 of 35–45 bones' rotation curves match their fast counterpart, because the leg cycle has
+  to plant at the distance the root actually travels. A root-rescaled copy moves at the right speed
+  with the feet skating.
+
+**Root travel convention: the vanilla clip's metres × 100.** Every bow clip in the mod sits within
+0.3% of that factor. A clip authored in metres would travel 1/100 of its distance — the character
+animates perfectly and barely moves.
 
 ## Never export a held pose as a single keyframe
 
@@ -171,3 +205,29 @@ carried with an exception list.
 also verifies each mod clip's internal name, its duration, and that it still contains objects named
 exactly `Dummy01` and `Translation_Data` -- naming the `.001` variant it found instead, since that
 points straight at the second rig in the scene.
+
+It then owns **root motion**, added 2026-08-26 (four checks, ten negative tests, each confirmed to
+fire):
+
+| check | catches |
+|---|---|
+| clip length | a clip that is not 0.6667s **and** shares a blend space with a clip that is — the odd one out plays at the wrong phase. A clip that is the sole occupant of every blend space it sits in is exempt, and the exemption is *derived*, not an allow-list: it starts failing the moment someone mixes it. |
+| duplicate content | two clips holding identical animation data — how `Bob_RadWalkLightLimpL_Bow` shipped as a copy of the run limp. Content, not bytes, so a re-export under the wrong name is still caught. |
+| flat corner | a blend corner carrying **more** root travel than the corner vanilla puts there. This is the +60% bug. |
+| clip travel | a clip disagreeing with its vanilla reference × 100, where the wiring names that reference unambiguously. Catches a clip authored in metres, which travels 1/100 of its distance. |
+
+It reads vanilla's own node files to get the reference for each corner rather than carrying a table
+of numbers, matching **state folder + `m_Name`** — which works only because this mod deliberately
+reuses vanilla node names, and because vanilla's weapon variants override their base node's slots
+positionally (`movement/walkrifle.xml` respells six `m_AnimName`s and nothing else). Point
+`RADARCHERY_VANILLA_ANIMSETS` at the install if it is not on `D:`.
+
+**It does not check direction.** The mod's clips run `Z` positive where vanilla's run `Z` negative,
+consistently across all ten measured pairs, and the shipped set walks forwards in game — so a rule
+derived from the sign would be a guess dressed as a check. The same discipline that removed the
+"a strafe clip must translate" rule above.
+
+Two things it reports as **notes**, not failures: a slow clip that is a root-rescaled copy of its
+fast counterpart (right speed, skating feet — cosmetic), and the three strafe slots in
+`BORROWED_SLOTS`. Those three are **real speed defects** left from before the movement pass, which
+did not cover the strafe nodes; the table entry for each says what it would take to fix.

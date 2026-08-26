@@ -15,10 +15,16 @@ module Base
        100 x Nails = 5.0 against NailsBox 2.0. Twelve arrows loose weigh 0.60 against this
        pack's 0.5; sixty weigh 3.00 against the crate's 2.0.
 
-       WorldStaticModel points at VANILLA parcels, which are declared model blocks in the
-       shipped install. This is the interim: the authored meshes land in a later pass and
-       these two lines flip to CarbonArrowPack / CarbonArrowCrate then. See
-       planning/2026-08-26-loot-rebalance-design.md, "Art handoff". */
+       WorldStaticModel points at the authored CarbonArrowPack / CarbonArrowCrate meshes,
+       declared as model blocks below. See planning/2026-08-26-loot-rebalance-design.md,
+       "Art handoff".
+
+       The two `attachment world` offset/rotate pairs below are zeroed as a neutral
+       starting pass, not tuned values -- ground placement can only be judged in game
+       (Debug menu -> Dev -> Attachment) and no offline audit can verify it. Tune there,
+       not by guessing numbers. Keep any future explanatory comment OUT of the model
+       blocks themselves: AttachmentEditorState.writeScript rewrites a whole model block
+       and deletes every comment inside it the moment someone saves from that editor. */
 
     item CarbonArrowPack
     {
@@ -29,7 +35,7 @@ module Base
         Icon              = CarbonArrowPack,
         Weight            = 0.5,
         MetalValue        = 3.6,
-        WorldStaticModel  = Parcel_Small,
+        WorldStaticModel  = CarbonArrowPack,
         DoubleClickRecipe = RadArcheryOpenArrowPack,
     }
 
@@ -42,7 +48,31 @@ module Base
         Icon              = CarbonArrowCrate,
         Weight            = 2.0,
         MetalValue        = 18.0,
-        WorldStaticModel  = Parcel_Ammo_Medium,
+        WorldStaticModel  = CarbonArrowCrate,
         DoubleClickRecipe = RadArcheryOpenArrowCrate,
+    }
+	model CarbonArrowPack
+    {
+        mesh    = CarbonArrowPack,
+        texture = CarbonArrowPack,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+	model CarbonArrowCrate
+    {
+        mesh    = CarbonArrowCrate,
+        texture = CarbonArrowCrate,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
     }
 }

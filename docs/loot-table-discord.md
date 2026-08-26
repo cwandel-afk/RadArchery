@@ -4,7 +4,7 @@ Each block below is one Discord message, already under the 2000-character limit.
 Copy everything between the separators (not the "MESSAGE n" line itself).
 
 
-MESSAGE 1  (1781 chars)
+MESSAGE 1  (1910 chars)
 
 # :bow_and_arrow: RadArchery - Loot Table
 
@@ -12,7 +12,7 @@ MESSAGE 1  (1781 chars)
 
 Every number is the chance that **one container of that type** (or one zombie of that outfit) yields the item at least once, at your server's default loot settings. Arrows are found loose one at a time, in packs of 12, or in crates of 5 packs.
 
-These figures are pulled straight from the mod's own loot audit, and they're on a different basis than older copies of this table, which printed a raw per-roll weight as if it were the odds - these are real per-container chances instead, folding in that list's roll count and your server's loot multiplier. That basis change pushes most numbers up, and it's layered on top of a deliberate cut to loose-arrow spawn *rates*, since packs and crates now carry the bulk of the supply: total arrows found per container is up roughly 2.7x even though the rate behind it dropped. Net effect on the table below: most loose ARROW percentages read *higher* than the old table, not lower - the one place the rate cut shows through directly is zombie drops (MESSAGE 8), where every ARROW number is down about 22% from before.
+These figures are pulled straight from the mod's own loot audit, and they're on a different basis than older copies of this table, which printed a raw per-roll weight as if it were the odds - these are real per-container chances instead, folding in that list's roll count and your server's loot multiplier. That basis change pushes most numbers up, and it's layered on top of a deliberate cut to loose-arrow spawn *rates* in containers, since packs and crates now carry the bulk of the supply there: total arrows found per container is up roughly 2.7x even though the rate behind it dropped. Net effect on the table below: most loose ARROW percentages read *higher* than the old table, not lower. Zombie drops (MESSAGE 8) are the exception, and it isn't a rate cut - their arrow drop rate actually rose about 30%, but folding the loot multiplier into the printed figure for the first time still pulls every ARROW number there down about 22%.
 
 There are **8 colours** of each compound tier (Red, Blue, Green, Tan, White, Black, Yellow, Pink) and they are mechanically identical. A colour is equally likely everywhere: the STD or HVY number is roughly 8x one specific colour's chance (a touch more, since each colour rolls independently) - see the CSV for exact one-colour odds.
 

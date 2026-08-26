@@ -39,7 +39,7 @@ require "RadArcheryOffHand"
 require "RadArcheryProne"
 
 -- Debug: set true to trace off-hand swaps in console.txt; false for release.
-local DEBUG = true   -- TEMPORARY: prone diagnosis 2026-08-25, revert to false
+local DEBUG = false
 
 local FIRING_VAR = "RadArcheryFiring"
 local SHOT_VAR   = "RadArcheryBowShot"

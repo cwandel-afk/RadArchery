@@ -59,18 +59,21 @@ the `m_ConditionPriority 500` band described below.
   postures it has no business overriding** — a prone Lethal Stealth player, a crawling character.
   Reading the old text against the current tree sends the next person to raise conditions instead
   of checking gates.
-- **The carve-outs are `ltsproneposition == false`** on the fourteen full-body nodes (every node
-  except the two masked fire nodes and the two masking shadows, which by design take **no**
-  carve-out — see below) **and the `inTrees` gates** the six `movement`/`run` nodes already
-  carried. Without `ltsproneposition == false` a full-body node at 500 would also outrank Lethal
+- **The carve-outs are `ltsproneposition == false`** on the fourteen *standing* full-body nodes
+  (every node except the two masked fire nodes, the three masking shadows, and
+  `idle/prone_bow.xml` — see below) **and the `inTrees` gates** the six `movement`/`run` nodes
+  already carried. `idle/prone_bow.xml` is the mirror image: it gates `ltsproneposition == **true**`
+  and is the one full-body node meant to win while lying down. Without `ltsproneposition == false` a full-body node at 500 would also outrank Lethal
   Stealth's own prone nodes and pose a prone archer standing up; `LTSProneKeyHandler.lua` sets
   `ltsproneposition` (and clears `sneaking`) on going prone, so the gate provably cannot disturb LS's
   prone posing.
 - **Masked nodes take no carve-out, on purpose.** `FirearmSingle_Bow.xml`, `FirearmEmptySingle_Bow.xml`
-  and the two `maskingleft`/`maskingright` shadows are masked by `m_SubStateBoneWeights` to a few
+  and the three `maskingleft`/`maskingright` shadows are masked by `m_SubStateBoneWeights` to a few
   bones: they **compose** over whatever posture is playing rather than driving the body, so winning
   unconditionally — even while prone — is correct. **Masked node → no carve-out needed; full-body
-  node → needs one**, because a full-body node replaces the whole pose if it wins.
+  node → needs one**, because a full-body node replaces the whole pose if it wins. A full-body
+  node's carve-out is normally `ltsproneposition == false`; `idle/prone_bow.xml` inverts it to
+  `true` rather than omitting it, which is the same discipline pointed the other way.
 - **`isCrawling` is forbidden on bow nodes.** No node in vanilla or any installed mod is gated
   `isCrawling == true` — FemaleIdle gates `isCrawling == false` to exclude *itself* while crawling,
   and vanilla ships no crawl node in these states at all. Gating a bow node on `isCrawling == true`
@@ -180,6 +183,99 @@ load at all, which `node-selection-audit.py` models as present.
 - **`aim/sneakAim_bow.xml` still needs its own `sneaking == true` gate against `aim/aim_bow.xml`'s
   `sneaking == false`**, now that both sit at the identical `m_ConditionPriority 500` — the two are
   kept apart by that gate, not by a cp difference. See that file's header for the full reasoning.
+
+## Prone with a bow: a variable first, and now a pose of our own
+
+**Read this whole section before adding anything prone-related** -- the design changed on
+2026-08-25 and half the original reasoning still stands.
+
+### What the sentinel does, and still does
+
+While prone with a bow, `RadArcheryNockedArrow.lua` writes `RadArchery.ProneWeaponValue` into the
+vanilla `Weapon` variable instead of `"firearm"`. That fails the `Weapon == firearm` gate on all
+19 of this mod's bow nodes **and** on every third-party prone *rifle* node at once. Originally
+that was the entire fix: nothing of ours won, and the archer fell through to whatever un-gated
+weaponless prone pose the prone mod ships. **No bow node was added or changed for it** (2026-08-24)
+-- a reader looking for a prone node in that commit should not conclude one was lost.
+
+### Why there is one now
+
+The weaponless fallback is *correct* but not good-looking: LS's `Bob_PronePosition` is a body lying
+flat with empty hands and a bow attached to one of them. Chasing the bow's angle through
+`maskingright/pronehandmask_bow.xml`'s `m_AnimName` was tried and abandoned -- that knob is a menu
+of seven fixed poses, not a dial, and it can only turn the bow, never the arm.
+
+`AnimSets/player/idle/prone_bow.xml` (2026-08-25) is a **full-body** node playing this mod's own
+`Bob_RadIdleProne_Bow`. It shadows LS's `LTS_Idle_prone` name for the usual transition-reachability
+reason and wins on the cp 500 band. **The sentinel did not go away -- it is now what *selects* that
+node**, as well as what drops the archer out of third-party rifle poses.
+
+**The old objection was specific, and it is worth understanding rather than repeating.** A node was
+considered and rejected in 2026-08-24 because it would have had to name Lethal Stealth's
+`Bob_PronePosition` -- an asset in another mod, which `anim-audit.py` structurally cannot check, so
+a rename or unsubscribe on their side would have broken it silently. **That objection is about the
+CLIP, not about the node.** Naming one of our own `Bob_Rad*` clips dissolves it entirely, and
+`graph-audit.py` now pins exactly that: a full-body third-party shadow whose `m_AnimName` is not a
+`Bob_Rad*` clip fails. What still comes from LS is the `ltsproneposition` variable -- a name, not an
+asset, and one the node needs anyway to stay out of every standing state.
+
+**Eight states are ours now, and `aim` is deliberately not.** The set grew on 2026-08-25 from the
+idle pose to the whole prone posture:
+
+| state(s) | clip | shadows |
+|---|---|---|
+| `idle` | `Bob_RadIdleProne_Bow` | `LTS_Idle_prone` |
+| `movement`, `run`, `sprint` | `Bob_RadCrawl_Move_Bow` | `LTS_proneRun`, `LTS_proneSprint` |
+| `strafe` | `Bob_RadCrawl_Move_Bow` | `LTS_strafeDefault_Prone` |
+| `turning`, `turningIdle180`, `turningMovement180` | `Bob_RadProne_Bow` | `LTS_turn_*_prone` |
+
+Three things in that table are LS's structure copied on purpose, not shortcuts:
+
+- **The blend triangles are copied whole.** LS tessellates its prone spaces with four triangles
+  (movement/run/sprint) and eight (strafe); the first version of these nodes shipped one each.
+  `Anim2DBlendPicker.Pick` clamps a point outside every triangle to the convex hull rather than
+  extrapolating, and all six slots name the same clip, so the under-tessellation was invisible --
+  and would have stayed invisible right up until a second clip was added to a slot. Copy the full
+  set.
+- **One crawl clip drives movement, run AND sprint**, because LS does exactly that and varies only
+  `m_SpeedScale` -- and that scale is LS's own `crawlNormalScale` / `crawlFastScale` **anim
+  variable**, copied verbatim rather than resolved to a number, so an archer stays in step with
+  every other prone character if LS retunes it.
+- **Strafing reuses the crawl.** LS has a second clip there (`Bob_LTSCrawl`); this mod does not, and
+  that is a decision. The archer's limbs cycle as though crawling forward while sidestepping.
+- **Every prone turn is a STATIC pose.** All of LS's turn nodes play `Bob_PronePosition` while the
+  *engine* rotates the character; there is no turn animation to match. That is also what made
+  turning look wrong before these nodes existed: selection left our idle node and landed on a turn
+  node holding LS's **empty-handed** pose, so the bow snapped away mid-turn and back afterwards.
+  The L/R variants LS ships are not reproduced -- they differ only by a `targetTwist` gate and both
+  play the same clip, so one node at cp 500 covers every twist direction.
+
+**`aim` and `aim-strafe` stay LS's**, and should: prone with a bow blocks the shot
+([[lethal-stealth]]), so an aim pose of ours would be dead weight. The sentinel still works by
+absence there, which is why `prone_matrix()` keeps its differential assertion for those two rows.
+
+### How it is verified
+
+`node-selection-audit.py`'s `prone_matrix()` asserts a **differential** for every prone state
+except those in its `PRONE_OWN_POSE` table: it selects twice from identical variables with only
+`Weapon` changed and requires the sentinel's winner not be a rifle pose. For `idle` the assertion
+inverts -- our node must win outright **and be playing `Bob_RadIdleProne_Bow`**. Naming the clip
+matters: our node winning while playing a *standing* bow clip would be the original bug wearing
+this feature's clothes, and checking the origin alone would pass it. That docstring carries the
+rest of the reasoning, including why a differential is right everywhere else.
+
+A side effect worth knowing: the node also fixes female archers, who previously lost prone idle to
+FemaleIdle's `IdleRifleKate` -- a **standing** pose -- entirely independently of this mod.
+
+### Scratch clips
+
+An animator iterating on one clip re-exports it alone under an `aBob_*` name, so it cannot collide
+with the shipped clip in the engine's global name map (the engine merges every clip in every `.glb`
+into one map keyed by INTERNAL name, so two files claiming `Bob_RadIdleProne_Bow` is a real
+collision). A node may point at one of those while tuning. **It must never ship** -- the node would
+reference a working copy. `graph-audit.py` prints every scratch reference on each run and turns it
+into a hard failure under `python tools/graph-audit.py --ship`; `node-selection-audit.py` strips the
+marker before comparing so its clip assertions keep working mid-tune.
 
 ## Audit
 

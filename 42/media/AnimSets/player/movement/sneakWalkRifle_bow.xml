@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- RadArchery: bow crouch-walk node. Self-contained merge of vanilla movement/sneakWalk.xml +
-     movement/sneakWalkRifle.xml with all six blend slots repointed to Bob_RadWalkSneak. That clip
-     name intentionally has no _Bow suffix; its internal action name matches its filename, which is
-     what the engine resolves on, so it loads correctly. Full-body clip carrying its own crouch and
+     movement/sneakWalkRifle.xml. Slot 2 (0.00, 1.00) is the only full-speed corner and holds
+     Bob_RadWalkSneak_Bow; slots 1, 3, 4, 5, 6 hold Bob_RadWalkSneakSlow_Bow, matching vanilla
+     sneakWalkRifle.xml slot for slot. THE CLIP IS THE SPEED - the engine moves the character by
+     the per-frame delta of the clip's Translation_Data bone, so while every corner held the
+     full-speed clip (until 2026-08-26) a slowed or injured sneak-walker still covered ground at
+     +33% of vanilla. The full-speed clip was named Bob_RadWalkSneak until that same change - the
+     one locomotion clip missing the _Bow suffix the other 29 carry - and was re-exported as
+     Bob_RadWalkSneak_Bow alongside the new slow clip; run/sneakRunRifle_bow.xml referenced the old
+     name too. Full-body clip carrying its own crouch and
      root motion, so no m_SubStateBoneWeights mask. m_XPos/m_YPos and the blend triangles are
      verbatim from sneakWalk.xml so the blend space stays valid. Selected when sneaking==true AND
      inTrees==false AND isTurningAround==false AND Weapon==firearm AND RadArcheryRangedType==bow;
@@ -18,43 +24,43 @@
 	<m_Name>sneakWalkRifle</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_ConditionPriority>500</m_ConditionPriority>
-	<m_AnimName>Bob_RadWalkSneak</m_AnimName>
+	<m_AnimName>Bob_RadWalkSneak_Bow</m_AnimName>
 	<m_BlendTime>0.50</m_BlendTime>
 	<m_SpeedScale>sneakLimpSpeedScale</m_SpeedScale>
 	<m_Scalar>WalkInjury</m_Scalar>
 	<m_Scalar2>WalkSpeed</m_Scalar2>
 	<m_2DBlends referenceID="1">
-		<m_AnimName>Bob_RadWalkSneak</m_AnimName>
+		<m_AnimName>Bob_RadWalkSneakSlow_Bow</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="2">
-		<m_AnimName>Bob_RadWalkSneak</m_AnimName>
+		<m_AnimName>Bob_RadWalkSneak_Bow</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="3">
-		<m_AnimName>Bob_RadWalkSneak</m_AnimName>
+		<m_AnimName>Bob_RadWalkSneakSlow_Bow</m_AnimName>
 		<m_XPos>-1.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="4">
-		<m_AnimName>Bob_RadWalkSneak</m_AnimName>
+		<m_AnimName>Bob_RadWalkSneakSlow_Bow</m_AnimName>
 		<m_XPos>1.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="5">
-		<m_AnimName>Bob_RadWalkSneak</m_AnimName>
+		<m_AnimName>Bob_RadWalkSneakSlow_Bow</m_AnimName>
 		<m_XPos>-1.00</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="6">
-		<m_AnimName>Bob_RadWalkSneak</m_AnimName>
+		<m_AnimName>Bob_RadWalkSneakSlow_Bow</m_AnimName>
 		<m_XPos>1.00</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>

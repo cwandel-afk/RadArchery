@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- RadArchery: bow sprint node. SELF-CONTAINED merge of vanilla sprint/defaultSprint.xml +
-     sprint/sprintFirearm.xml, clip + all blend slots pointed at Bob_RadSprint_Bow. That clip carries
+     sprint/sprintFirearm.xml. BLEND SPACE: m_Scalar is WalkInjury (X), m_Scalar2 is WalkSpeed (Y),
+     and slot 1 (0.00, 1.00) is the ONLY full-speed corner. Slots 2-5 carry Bob_RadRun_Bow, exactly
+     as vanilla defaultSprint.xml carries Bob_Run there - vanilla has no slow-sprint clip either.
+     THE CLIP IS THE SPEED: the engine moves the character by the per-frame delta of the clip's
+     Translation_Data bone (AnimationTrack.appendDeferredValues :290-317 ->
+     AnimationPlayer.calculateDeferredMovementAccumInternal :1084-1116 ->
+     IsoGameCharacter.doDeferredMovement :1592-1686), so a blend space whose every corner holds the
+     same full-speed clip has nothing to slow down INTO. WalkSpeed sits near 0.85 while sprinting
+     and falls further with injury and encumbrance (IsoGameCharacter.calculateWalkSpeed
+     :10509-10596), so those four corners are reached in ordinary play; until 2026-08-26 they all
+     held Bob_RadSprint_Bow and a slowed archer sprinted at +32% of vanilla. Do NOT try to fix a
+     speed like this with the per-slot <m_SpeedScale>: AnimLayer.startLiveNodeTracks (:911-950)
+     reads the NODE's m_SpeedScale once at :913 and hands that one value to every blend track it
+     starts, so the per-slot value is ignored. Side benefit of the split: with all five slots equal
+     to m_AnimName, startLiveNodeTracks took its equalsIgnoreCase(animName, node.animName) branch
+     (:943) five times and started five duplicate PRIMARY tracks instead of one primary plus four
+     blend tracks - wasted work (movement was still clamped to weight 1.0 by
+     AnimationPlayer.java:1087-1099), now gone. Both clips carry
      forward root motion, as this node requires; an in-place clip would sprint on the spot. The two
      Footstep events below only fire because a real clip is wired here: with no clip there is no
      AnimationTrack (AnimationPlayer.java:427) and LiveAnimNode receives no anim callbacks
@@ -31,25 +48,25 @@
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="2">
-		<m_AnimName>Bob_RadSprint_Bow</m_AnimName>
+		<m_AnimName>Bob_RadRun_Bow</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>0.50</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="3">
-		<m_AnimName>Bob_RadSprint_Bow</m_AnimName>
+		<m_AnimName>Bob_RadRun_Bow</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="4">
-		<m_AnimName>Bob_RadSprint_Bow</m_AnimName>
+		<m_AnimName>Bob_RadRun_Bow</m_AnimName>
 		<m_XPos>-0.50</m_XPos>
 		<m_YPos>0.50</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="5">
-		<m_AnimName>Bob_RadSprint_Bow</m_AnimName>
+		<m_AnimName>Bob_RadRun_Bow</m_AnimName>
 		<m_XPos>0.50</m_XPos>
 		<m_YPos>0.50</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>

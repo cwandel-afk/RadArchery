@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RadArchery: the archer's OWN prone idle pose. Full body, not a mask.
+
+     Added 2026-08-25. This is the second node in the mod to shadow a THIRD-PARTY name rather
+     than a vanilla one (the other two are the masking shadows), and the FIRST full-body one.
+
+     ================================ WHY THIS EXISTS ================================
+     Until now, prone with a bow was solved by ABSENCE. RadArcheryNockedArrow.lua writes
+     RadArchery.ProneWeaponValue into the vanilla `Weapon` variable, which fails the
+     `Weapon == firearm` gate on all 19 bow nodes AND on every third-party prone RIFLE node at
+     once, so the archer fell through to whatever un-gated weaponless prone pose the prone mod
+     ships. That is Lethal Stealth's Bob_PronePosition: a body lying flat with empty hands, with
+     the bow hanging off it. Correct in the sense that nothing of ours won; wrong to look at.
+
+     The bow's ANGLE inside that pose was then chased through
+     maskingright/pronehandmask_bow.xml, whose m_AnimName sources Bip01_Prop1 from one of this
+     mod's own clips. That is a menu of seven fixed poses, not a dial, and it can only ever turn
+     the bow: the arm stays exactly as LS posed it. It was tried and abandoned on 2026-08-25.
+     A purpose-built clip is the actual fix, and it poses the arm too.
+
+     ================================ WHY A NODE IS OK NOW ================================
+     animation-nodes.md records that a node of our own was CONSIDERED for the original prone fix
+     and REJECTED, and the reason must not be forgotten, because it still applies to a node
+     written the other way:
+
+       "that node would have had to name Lethal Stealth's Bob_PronePosition clip, an asset in
+        another mod, which anim-audit.py structurally cannot check, so a rename or unsubscribe
+        on LS's side would have broken it silently."
+
+     That objection dissolves when the node names OUR clip. Bob_RadIdleProne_Bow lives in this
+     mod's own anims_X/Bob, so anim-audit.py verifies its presence, its internal name and its
+     non-zero duration like every other Bob_Rad* clip. Nothing here dereferences an LS asset.
+
+     What DOES still come from Lethal Stealth is the `ltsproneposition` variable, and that is
+     only a name. LS never registers it for VariableSync, but it reaches every client anyway
+     because LS relays prone state through its own command pair and each client calls
+     setPronePosition on its local copy of the remote player (see lethal-stealth.md). Without LS
+     the variable is never true, so this node is unreachable and the mod behaves exactly as it
+     did before prone existed.
+
+     ================================ THE THREE GATES ================================
+     ltsproneposition == true    keeps this node away from every standing state. The mod's other
+                                 14 full-body nodes carry the mirror-image `== false` carve-out,
+                                 so the two sets are mutually exclusive by construction.
+     Weapon == radarcheryprone   the sentinel, which is what makes this node reachable at all:
+                                 RadArcheryNockedArrow.lua writes it only when
+                                 `isBow(primary) and claimable and RadArchery.isProne(player)`.
+                                 The `claimable` term means that if another mod owns the off-hand
+                                 slot the sentinel is never written and this node cannot match,
+                                 which is deliberate. NOTE this node must NOT gate on
+                                 `Weapon == firearm`: that value is gone by the time the archer
+                                 is down. graph-audit.py reads the literal back out of
+                                 lua/shared/RadArcheryProne.lua and fails on drift.
+     RadArcheryRangedType == bow so a prone rifleman is untouched.
+
+     isTurning90 / isTurningAround are copied from LS's own LTS_Idle_prone: they hand the pose
+     to the prone turning nodes while the character pivots. Those nodes carry NO `Weapon` gate
+     and ship no rifle variant, so the sentinel does not disturb them and they keep working for
+     an archer unchanged.
+
+     m_ConditionPriority 500 is the mod-wide band and is what wins the contest: LS's
+     LTS_Idle_prone declares none at all (so cp 0), and LTS_Idle_prone_rifle fails its own
+     `Weapon == firearm` gate here regardless. See animation-nodes.md for the ranking rules,
+     and note that m_Priority plays NO part in selection.
+
+     m_Name is LS's `LTS_Idle_prone`, not a name of our own. AnimNode.findTransitionTo matches a
+     transition's m_Target against the DESTINATION node's m_Name (AnimNode.java:224), so a
+     unique name would make every state change into this node degrade to a raw crossfade. Node
+     identity is parentState + name, so sharing it is safe.
+
+     No m_SubStateBoneWeights: this is a full-body node and must drive the whole skeleton.
+     No m_SpeedScale either, so the clip plays at its authored rate.
+
+     To revert: delete this file. The archer falls back to LS's weaponless prone pose, which is
+     what shipped before this node existed, and maskingright/pronehandmask_bow.xml goes back to
+     being the only thing holding the bow's angle. -->
+<animNode>
+	<m_Name>LTS_Idle_prone</m_Name>
+	<m_Priority>10</m_Priority>
+	<m_ConditionPriority>500</m_ConditionPriority>
+	<m_AnimName>aBob_RadIdleProne_Bow</m_AnimName>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_Conditions x_name="20bee4f4-ff49-44f9-9d94-680b8fa7e4be">
+		<m_Name>isTurning90</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="82774ca9-68bb-4a0b-88b4-e3a445a41757">
+		<m_Name>isTurningAround</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="cf713585-3c0c-5e79-8c72-64bd2796954f">
+		<m_Name>ltsproneposition</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="7b1c2d33-9e40-4a61-8f52-3c6d90ab41e7">
+		<m_Name>Weapon</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>radarcheryprone</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="d5f0e1a2-b0c3-4d44-9e55-6f77aa88bb02">
+		<m_Name>RadArcheryRangedType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>bow</m_Value>
+	</m_Conditions>
+	<m_Transitions>
+		<m_Target>LTS_turn_idle_prone</m_Target>
+		<m_blendInTime>0.2</m_blendInTime>
+	</m_Transitions>
+	<m_Transitions>
+		<m_Target>defaultWalk</m_Target>
+		<m_blendInTime>0.3</m_blendInTime>
+		<m_blendOutTime>0.3</m_blendOutTime>
+		<m_Conditions x_name="a862bdb4-6aca-4c00-ad4f-f37235ae3e45">
+			<m_Name>isTurningAround</m_Name>
+			<m_Type>BOOL</m_Type>
+			<m_Value>false</m_Value>
+		</m_Conditions>
+	</m_Transitions>
+	<m_Transitions>
+		<m_Target>defaultRun</m_Target>
+		<m_blendInTime>0.1</m_blendInTime>
+		<m_blendOutTime>0.1</m_blendOutTime>
+		<m_Conditions x_name="966b9471-df21-49a6-837c-ce621db8564a">
+			<m_Name>isTurningAround</m_Name>
+			<m_Type>BOOL</m_Type>
+			<m_Value>false</m_Value>
+		</m_Conditions>
+	</m_Transitions>
+	<m_Transitions>
+		<m_Target>climbFenceStart</m_Target>
+		<m_blendInTime>0.1</m_blendInTime>
+	</m_Transitions>
+	<m_Transitions>
+		<m_Target>sneakidle</m_Target>
+		<m_blendInTime>0.35</m_blendInTime>
+		<m_blendOutTime>0.35</m_blendOutTime>
+	</m_Transitions>
+	<m_Transitions>
+		<m_Target>sneakIdleLow</m_Target>
+		<m_blendInTime>0.35</m_blendInTime>
+		<m_blendOutTime>0.35</m_blendOutTime>
+	</m_Transitions>
+</animNode>

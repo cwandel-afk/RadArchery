@@ -37,13 +37,14 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 | `python tools/archery-skill-audit.py` | perks, sandbox options, Archery translations, bow stat drift |
 | `python tools/arrow-selection-audit.py` | the nock path, and the rack door `x` opens into it (catches MP-only silent failures) |
 | `python tools/reload-timing-audit.py` | server nock/un-nock timers still match the bow clip |
+| `python tools/shot-ammo-sync-audit.py` | the client spends its own arrow on the shot -- else a bow that loses condition is unreloadable for the session (MP only) |
 | `python tools/tracer-config-audit.py` | every AmmoType is script-declared (else firing crashes) |
 | `python tools/muzzle-attachment-audit.py` | every bow's `muzzle` aims down the bore (else hits are culled) |
 | `luajit tools/muzzle-flash-test.lua` | bows put their muzzle-flash light out in the one frame it can be done |
 | `python tools/nocked-arrow-audit.py` | off-hand display arrow items, models, attachment block |
 | `python tools/quiver-audit.py` | the quiver end to end — incl. that every clothing item is *reachable*, not merely present |
-| `python tools/anim-audit.py` | clip names, presence, non-zero duration; node references |
-| `python tools/graph-audit.py` | anim graph, incl. the masking shadow nodes |
+| `python tools/anim-audit.py` | clip names, presence, non-zero duration; node references; the `Dummy01` / `Translation_Data` rig objects (a second rig in the Blender scene renames them; the archer then renders enormous and crawls in place); and **root motion** -- clip length, duplicate clips, and every blend corner's root travel against vanilla's, since the clip's travel IS the character's ground speed and a wrong one animates perfectly |
+| `python tools/graph-audit.py` | anim graph, incl. the masking shadows and the prone pose set. Add `--ship` before uploading: it fails on a node still wired to an `aBob_*` scratch clip |
 | `python tools/node-selection-audit.py` | node selection *with other anim mods installed* |
 | `python tools/anim-var-sync-audit.py` | the mod's anim variables reach OTHER players (else only the archer sees bow anims) |
 | `python tools/translation-audit.py` | non-EN languages against EN |
@@ -54,8 +55,12 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 | `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance` |
 | `luajit tools/arrow-recovery-test.lua` | where the recovered arrow is created, in all three deployments |
 | `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` |
+| `luajit tools/shot-ammo-sync-test.lua` | replays the two-host packet order behind that bug, with and without the fix |
 | `luajit tools/quiver-prop-test.lua` | which arrow bundle shows at which arrow count |
 | `luajit tools/xp-award-test.lua` | the Archery award in all three deployments (SP / MP client / MP server) |
+| `luajit tools/offhand-test.lua` | who owns the off-hand slot — incl. recovering the two-hand grip from a slot another mod emptied |
+| `python tools/prone-audit.py` | prone-with-a-bow end to end (a direct `RET_LTS` call crashes every install WITHOUT Lethal Stealth) |
+| `luajit tools/prone-test.lua` | `RadArchery.isProne` — above all, that it is inert without Lethal Stealth |
 | `python tools/bow-strain-audit.py` | bow muscle strain is wired end to end (a missed bow strains nothing, silently) |
 | `luajit tools/bow-strain-test.lua` | the strain curve and its calibration -- ~15 shots to the Pain moodle at Archery 0 |
 | `python tools/parity-audit.py` | this mod has not drifted from its MP test twin (see below) |
@@ -132,6 +137,7 @@ Topic rules live in `.claude/rules/` and load when you touch the matching files:
 | `archery-skill-xp.md` | the perk and XP interception |
 | `archery-skill-aiming.md` | the per-weapon Aiming replacement |
 | `muscle-strain.md` | bows tiring the arms -- and why `StrainModifier = 0` is the whole lever |
+| `lethal-stealth.md` | the Lethal Stealth integration surface — prone, and what its API does not reach |
 | `loot.md` | distribution injection |
 | `translations.md` | the JSON translation files |
 | `release-and-workshop.md` | Workshop staging and git facts |

@@ -1,18 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- RadArchery: bow walk node. SELF-CONTAINED merge of vanilla movement/defaultWalk.xml +
      movement/walkrifle.xml, with the walk clip + every blend slot pointed at a custom bow-carry
-     clip. Bob_RadWalk_Bow carries a Bip01 root translation channel with a loopable ~0.667s stride;
-     an in-place clip with no root channel leaves the character unable to walk.
+     clip. Bob_RadWalk_Bow carries a Translation_Data root channel with a loopable ~0.667s stride;
+     an in-place clip with no root channel leaves the character unable to walk. Translation_Data,
+     NOT Bip01, is the bone the engine samples for movement (AnimNode.java:57-60 makes it every
+     node's default deferred bone).
      BLEND SPACE: m_Scalar is WalkInjury (X) and m_Scalar2 is WalkSpeed (Y), so the six slots are a
      limp ramp, and their XPos/YPos are byte-for-byte vanilla defaultWalk.xml's. Slot order is
      vanilla's, which is what makes wiring the limps a pure clip substitution; X sign is which leg
      (+ right, - left), |X| is severity (0.5 light, 1.0 heavy), Y is walk speed:
          1 ( 0.50, 1.00) light limp R   3 ( 1.00, 1.00) heavy limp R   5 (0.00, 1.00) normal walk
          2 (-0.50, 1.00) light limp L   4 (-1.00, 1.00) heavy limp L   6 (0.00, 0.00) slow walk
-     Slot 6 is vanilla's Bob_WalkSlow_Rifle slot and stays on Bob_RadWalk_Bow: the mod ships no
-     slow-walk bow clip, and the normal walk is the closest pose. Sneak and strafe need no equivalent
-     wiring; vanilla's sneak nodes fill their injury slots with *_Slow clips, not limps, and no
-     strafe node references a limp clip at all. No x_extends (it resolves against the mod folder, and the mod does not ship defaultWalk.xml or
+     Slot 6 is vanilla's Bob_WalkSlow_Rifle slot and carries Bob_RadWalkSlow_Bow (59 cm of root
+     travel against the normal walk's 95). THE CLIP IS THE SPEED: the engine moves the character by
+     the per-frame delta of the clip's Translation_Data bone, so parking the full-speed walk on the
+     Y=0 corner - as this node did until 2026-08-26 - made a slowed archer walk 60% too fast.
+     No strafe node references a limp clip at all, but the four sneak nodes DO need the equivalent
+     wiring and now have it: vanilla fills their injury and low-WalkSpeed slots with *_Slow clips,
+     not limps. No x_extends (it resolves against the mod folder, and the mod does not ship defaultWalk.xml or
      walkrifle.xml). Selected when isTurningAround == false AND Weapon == firearm (bows walk on the
      rifle path) AND RadArcheryRangedType == bow (set by lua/client/RadArcheryBowAnim.lua); m_Priority
      10 outranks vanilla walkrifle so bows win. Non-bow firearms have RadArcheryRangedType == none,
@@ -67,7 +72,7 @@
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="6">
-		<m_AnimName>Bob_RadWalk_Bow</m_AnimName>
+		<m_AnimName>Bob_RadWalkSlow_Bow</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>

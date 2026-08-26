@@ -147,6 +147,72 @@ def field(body_text, key):
     return m.group(1).strip() if m else None
 
 
+# ---- the off-hand grip, and recovering it from a slot somebody else emptied ----------------
+# Reported 2026-08-25: nock a bow, go prone with Lethal Stealth installed, stand back up, and the
+# bow animates as a HANDGUN until re-equipped or nocked again.
+#
+# LS's prone transition (LTSProneTimedAction:start) calls removeFromHands() on BOTH hand items and
+# puts back only what RET_LTS.isHandEquippableValid accepts -- an aimed firearm, bare hands or a
+# WeaponPart. The bow passes; our display arrow (Type = Weapon, Ranged = FALSE) does not, so the
+# off-hand is left EMPTY. sync() re-established the vanilla two-hand grip only when the off-hand
+# still held our OWN display arrow, so nothing ran, and WeaponType.getWeaponType reports HANDGUN
+# whenever inv1 ~= inv2 (an IDENTITY check, WeaponType.java:105-109).
+#
+# The decision now lives in RadArchery.offHandPlan so it can be exercised as a truth table
+# offline. These checks keep it there and keep the recovery row reachable.
+OFFHAND = MOD / '42/media/lua/shared/RadArcheryOffHand.lua'
+NOCKED_HANDLER = MOD / '42/media/lua/client/RadArcheryNockedArrow.lua'
+
+def _lua_code(text):
+    """Comment-stripped Lua, so a file that only DESCRIBES the fix cannot satisfy these checks.
+
+    Same discipline as arrow-selection-audit.py's _code(). Without it every check below can be
+    passed by a comment mentioning the call -- and this handler's comments do mention it, which
+    negative test N4 caught by passing when the real call site had been renamed away.
+    """
+    text = re.sub(r'--\[\[.*?\]\]', '', text, flags=re.S)
+    return re.sub(r'--[^\n]*', '', text)
+
+
+offhand_src = _lua_code(OFFHAND.read_text(encoding='utf-8')) if OFFHAND.is_file() else ''
+handler_src = _lua_code(NOCKED_HANDLER.read_text(encoding='utf-8')) if NOCKED_HANDLER.is_file() else ''
+
+if not offhand_src:
+    problems.append('lua/shared/RadArcheryOffHand.lua is missing -- the off-hand decision is a '
+                    'truth table and must stay where luajit tools/offhand-test.lua can load it')
+else:
+    for fn in ('function RadArchery.offHandPlan', 'function RadArchery.offHandClaimable'):
+        if fn not in offhand_src:
+            problems.append('RadArcheryOffHand.lua does not define %s' % fn.split()[-1])
+    # The recovery row itself. Without it the handler cannot get the grip back from an off-hand
+    # emptied by a third party, which is the entire reason this file exists.
+    if 'kind == "empty"' not in offhand_src:
+        problems.append(
+            'RadArcheryOffHand.lua no longer decides anything about an EMPTY off-hand. A bow '
+            'whose off-hand is empty is held one-handed, and WeaponType.getWeaponType reports '
+            'HANDGUN for it -- the 2026-08-25 bug. The two-hand grip must be recoverable from a '
+            'slot this mod did not empty.')
+
+if not handler_src:
+    problems.append('lua/client/RadArcheryNockedArrow.lua is missing')
+else:
+    if 'RadArchery.offHandPlan' not in handler_src:
+        problems.append(
+            'RadArcheryNockedArrow.lua does not call RadArchery.offHandPlan, so the off-hand '
+            'decision has grown a second copy that offhand-test.lua cannot see.')
+    if 'require "RadArcheryOffHand"' not in handler_src:
+        problems.append(
+            'RadArcheryNockedArrow.lua does not require RadArcheryOffHand. Lua load order is not '
+            'guaranteed, so an unrequired dependency is nil at call time.')
+    # The specific regression: gating the grip restore on the slot still holding OUR arrow.
+    if 'elseif ours then' in handler_src:
+        problems.append(
+            'RadArcheryNockedArrow.lua restores the off-hand grip behind `elseif ours then`, '
+            'which only fires when the slot still holds one of OUR display arrows. That is the '
+            '2026-08-25 bug: Lethal Stealth empties the slot and refuses to put a non-firearm '
+            'back, so the branch never ran and the bow stayed in a one-handed grip reading as a '
+            'handgun. Route the decision through RadArchery.offHandPlan instead.')
+
 for arrow, full in sorted(entries.items()):
     if not full:
         problems.append('BowArrows.%s: no nockedDisplay -- no arrow will show for it' % arrow)

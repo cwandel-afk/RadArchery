@@ -33,6 +33,8 @@ wrong-looking movement. It checks, per node:
 
 Usage:  python RadArchery/tools/graph-audit.py
 """
+import re
+import sys
 import json
 import struct
 import xml.etree.ElementTree as ET
@@ -48,6 +50,22 @@ VAN = Path(r'D:/SteamLibrary/steamapps/common/ProjectZomboid/media/AnimSets/play
 # never reached by a transition target), so they must NOT shadow a vanilla name.
 MOD_ONLY = {'LoadBow', 'UnloadBow'}
 
+# The prone Weapon sentinel, read from the Lua rather than spelled here. It is the
+# ONLY gate on maskingright/pronehandmask_bow.xml, so a rename on one side and not
+# the other would silently un-reach that node and hand the bow's Bip01_Prop1 bone
+# back to Fancy Handwork's pistol clip -- with nothing in console.txt, and visible
+# only while lying down. Same discipline as node-selection-audit.py's
+# check_sentinel_matches_lua().
+_prone_lua = (MOD / '42/media/lua/shared/RadArcheryProne.lua').read_text(encoding='utf-8')
+_m = re.search(r'RadArchery\.ProneWeaponValue\s*=\s*"([^"]+)"', _prone_lua)
+if _m is None:
+    raise SystemExit("graph-audit: cannot find RadArchery.ProneWeaponValue in "
+                     "lua/shared/RadArcheryProne.lua -- the prone masking node's only "
+                     "gate cannot be verified")
+PRONE_WEAPON = _m.group(1)
+
+
+
 # Nodes that shadow a THIRD-PARTY node instead of a vanilla one, as
 # state -> {m_Name: what it shadows}.
 #
@@ -61,10 +79,38 @@ MOD_ONLY = {'LoadBow', 'UnloadBow'}
 # not knowable from this file at all -- it depends on which mods are installed --
 # so node-selection-audit.py is what checks it. Each file's header comment carries
 # the full mechanism.
+#
+# 'idle' is the odd one out and the newest: idle/prone_bow.xml is a FULL-BODY node,
+# not a mask. It shadows Lethal Stealth's LTS_Idle_prone so that transitions into the
+# prone idle reach it (AnimNode.java:224), and it wins on the mod's cp 500 band. The
+# design was rejected once, for naming an LS ASSET; it is allowed now only because it
+# names one of this mod's own clips, which is what full_body_shadow_checks() pins.
 THIRD_PARTY_SHADOW = {
     'maskingleft': {'FHholdingitemleft': 'FancyHandwork'},
     'maskingright': {'FHholdinggunright': 'FancyHandwork'},
+    'idle': {'LTS_Idle_prone': 'LethalStealth'},
+    # The prone locomotion set, added 2026-08-25 alongside the idle pose. LS points
+    # movement, run AND sprint at one clip and varies only m_SpeedScale, hence the
+    # repeated name; every prone TURN node of theirs plays a static pose, so ours do
+    # too. See each file's header.
+    'movement': {'LTS_proneRun': 'LethalStealth'},
+    'run': {'LTS_proneRun': 'LethalStealth'},
+    'sprint': {'LTS_proneSprint': 'LethalStealth'},
+    'strafe': {'LTS_strafeDefault_Prone': 'LethalStealth'},
+    'turning': {'LTS_turn_idle_prone': 'LethalStealth'},
+    'turningIdle180': {'LTS_turn_idle_180_prone': 'LethalStealth'},
+    'turningMovement180': {'LTS_turn_walk_prone_180': 'LethalStealth'},
 }
+
+# A scratch export: one clip re-exported on its own, under a name that cannot collide
+# with the shipped one, so an animator can iterate without re-exporting the whole set.
+# Legitimate while tuning and NEVER shippable -- the file is a working copy, and a node
+# pointing at it would ship the working copy as the asset. Not a hard failure by default
+# (a permanently red suite hides the next real one), but --ship makes it fatal, and
+# tools/sync-workshop.ps1 passes --ship.
+TEST_CLIP_PREFIX = 'aBob_'
+SHIP = '--ship' in sys.argv
+test_clips = []
 
 problems, notes = [], []
 
@@ -199,6 +245,13 @@ for path in sorted(SETS.rglob('*.xml')):
     gates = []
     if ('Weapon', 'firearm') in conds:
         gates.append('weapon')
+    # A masking node that must keep working WHILE PRONE cannot gate on
+    # Weapon == firearm: RadArcheryNockedArrow.lua has overwritten Weapon with the
+    # sentinel by then. The sentinel is an equally strong gate -- stronger, in fact,
+    # since no other mod can compute that value -- so it counts as the weapon gate.
+    prone_gate = ('Weapon', PRONE_WEAPON) in conds
+    if prone_gate:
+        gates.append('weapon:prone')
     if ('RadArcheryRangedType', 'bow') in conds:
         gates.append('bow')
     print("%-42s %-22s %-4s %-5s %-5s %s" %
@@ -242,21 +295,63 @@ for path in sorted(SETS.rglob('*.xml')):
             problems.append("%s: m_Priority is %s, expected 10 (house style)" % (rel, pri))
         if 'bow' not in gates:
             problems.append("%s: missing RadArcheryRangedType==bow gate" % rel)
-        if 'weapon' not in gates:
-            problems.append("%s: missing Weapon==firearm gate" % rel)
-        # The whole point of a shadow like this is to contribute NOTHING, and an
-        # empty list is not how you say that: AnimNode.Parse (:167-173) swaps an
-        # empty m_SubStateBoneWeights for a default set that CLAIMS Bip01_Prop1
-        # and Bip01_Prop2 at weight 1.0 -- the exact bones these nodes release.
+        if 'weapon' not in gates and not prone_gate:
+            problems.append("%s: missing Weapon==firearm gate (or the prone sentinel "
+                            "Weapon==%s)" % (rel, PRONE_WEAPON))
         bw = root.findall('m_SubStateBoneWeights')
-        if not bw:
+        if not state.startswith('masking'):
+            # A FULL-BODY third-party shadow. idle/prone_bow.xml is the only one.
+            if bw:
+                problems.append("%s: a full-body shadow must not carry m_SubStateBoneWeights -- "
+                                "masking it would let the pose it replaces show through" % rel)
+            # The gate that keeps it out of every standing state. Without it a cp 500
+            # full-body node would outrank the standing bow nodes as well.
+            if ('ltsproneposition', 'true') not in conds:
+                problems.append("%s: missing ltsproneposition==true gate -- a full-body node at "
+                                "cp 500 without it would win while STANDING too" % rel)
+            # The whole reason a node of our own is permissible here. A node naming an LS
+            # asset was considered and rejected for the original prone fix, because
+            # anim-audit.py structurally cannot check another mod's clips: a rename or an
+            # unsubscribe on their side would break it with nothing in console.txt.
+            clip = root.findtext('m_AnimName') or ''
+            if clip.startswith(TEST_CLIP_PREFIX):
+                test_clips.append((rel, clip))
+                clip = clip[1:]  # 'aBob_X' -> 'Bob_X': strip the scratch marker only
+            if not clip.startswith('Bob_Rad'):
+                problems.append("%s: m_AnimName '%s' is not one of this mod's own clips. A node "
+                                "shadowing a third party must name a Bob_Rad* clip from "
+                                "anims_X/Bob -- naming THEIR asset is the design that was "
+                                "rejected, since nothing offline can verify it still exists"
+                                % (rel, clip))
+            continue_masking = False
+        else:
+            continue_masking = True
+
+        # EVERY masking shadow needs the Bip01 @ 0.00 binding, whatever else it does.
+        # AnimNode.Parse (:167-173) swaps an EMPTY m_SubStateBoneWeights for a default
+        # set that claims Bip01_Prop1 AND Bip01_Prop2 at weight 1.0, so an empty list
+        # is never how you say "leave the arrow alone".
+        bound = {b.findtext('boneName'): float(b.findtext('weight') or 1.0) for b in bw}
+        if not continue_masking:
+            pass
+        elif not bw:
             problems.append("%s: no m_SubStateBoneWeights -- the engine substitutes a default "
                             "set that claims Bip01_Prop1/Bip01_Prop2 at weight 1.0, which is "
                             "the opposite of what this node is for" % rel)
-        elif not any(b.findtext('boneName') == 'Bip01'
-                     and float(b.findtext('weight') or 1.0) == 0.0 for b in bw):
-            problems.append("%s: expected a single Bip01 binding at weight 0.00 to zero the "
+        elif bound.get('Bip01') != 0.0:
+            problems.append("%s: expected a Bip01 binding at weight 0.00 to zero the "
                             "whole skeleton (includeDescendants defaults true)" % rel)
+        else:
+            # ALL THREE masking shadows hand BOTH prop bones back to the base layer.
+            # The prone one claimed Bip01_Prop1 until 2026-08-25, when idle/prone_bow.xml
+            # put this mod's own full-body clip on the base layer and gave it something
+            # correct to defer to. Claiming either bone is now the defect in every case.
+            for bone in ('Bip01_Prop1', 'Bip01_Prop2'):
+                if bound.get(bone, 0.0) != 0.0:
+                    problems.append("%s: claims %s at weight %s -- this shadow exists to "
+                                    "RELEASE the prop bones to the base layer, which is "
+                                    "where the Bob_Rad*_Bow alignment lives"
+                                    % (rel, bone, bound[bone]))
     else:
         if name not in van_names.get(state, set()):
             problems.append("%s: m_Name '%s' matches no vanilla node in state '%s' -- "
@@ -320,6 +415,16 @@ for (state, lname), entries in sorted(seen.items()):
                         "identical condition set, so one can never be selected: %s" %
                         (state, len(entries), lname, ", ".join(names)))
 
+if test_clips:
+    print("\n=== SCRATCH CLIPS STILL WIRED UP (%d) %s" %
+          (len(test_clips), "-- FATAL, --ship was passed" if SHIP else "-- fine while tuning"))
+    for rel, clip in test_clips:
+        print("   %s -> %s   (re-export as %s before shipping)"
+              % (rel, clip, clip[1:]))
+    if SHIP:
+        problems.append("%d node(s) still point at a scratch %s* clip; re-export under the "
+                        "shipping name and repoint them" % (len(test_clips), TEST_CLIP_PREFIX))
+
 print("\n=== PROBLEMS (%d)" % len(problems))
 for p in problems:
     print(" ! " + p)
@@ -327,5 +432,4 @@ print("\n=== NOTES (%d)" % len(notes))
 for n in notes:
     print(" - " + n)
 
-import sys
 sys.exit(1 if problems else 0)

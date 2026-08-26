@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- RadArchery: bow crouch-run node. Self-contained merge of vanilla run/sneakRun.xml +
-     run/sneakRunRifle.xml with all eight blend slots repointed to Bob_RadRunSneak_Bow. Full-body
+     run/sneakRunRifle.xml. Slot 2 (0.00, 1.00) is the only full-speed corner and holds
+     Bob_RadRunSneak_Bow; slots 1, 3, 4, 5, 6 hold Bob_RadRunSneakSlow_Bow and slots 7, 8 (the heavy
+     limp corners at Y=0) hold Bob_RadWalkSneakSlow_Bow, matching vanilla sneakRunRifle.xml slot for
+     slot. THE CLIP IS THE SPEED - the engine moves the character by the per-frame delta of the
+     clip's Translation_Data bone, so while every corner held the full-speed clip (until 2026-08-26)
+     a slowed or injured sneak-runner still covered ground at +33% of vanilla. Full-body
      clip with its own crouch and forward root motion, so no m_SubStateBoneWeights mask. The eight
      m_XPos/m_YPos pairs and six blend triangles are verbatim from sneakRun.xml so the blend space
      stays valid. Selected when sneaking==true AND inTrees==false AND isTurningAround==false AND
@@ -22,7 +27,7 @@
 	<m_Scalar>WalkInjury</m_Scalar>
 	<m_Scalar2>WalkSpeed</m_Scalar2>
 	<m_2DBlends referenceID="1">
-		<m_AnimName>Bob_RadRunSneak_Bow</m_AnimName>
+		<m_AnimName>Bob_RadRunSneakSlow_Bow</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
@@ -34,37 +39,37 @@
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="3">
-		<m_AnimName>Bob_RadRunSneak_Bow</m_AnimName>
+		<m_AnimName>Bob_RadRunSneakSlow_Bow</m_AnimName>
 		<m_XPos>-0.50</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="4">
-		<m_AnimName>Bob_RadRunSneak_Bow</m_AnimName>
+		<m_AnimName>Bob_RadRunSneakSlow_Bow</m_AnimName>
 		<m_XPos>-0.50</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="5">
-		<m_AnimName>Bob_RadRunSneak_Bow</m_AnimName>
+		<m_AnimName>Bob_RadRunSneakSlow_Bow</m_AnimName>
 		<m_XPos>0.50</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="6">
-		<m_AnimName>Bob_RadRunSneak_Bow</m_AnimName>
+		<m_AnimName>Bob_RadRunSneakSlow_Bow</m_AnimName>
 		<m_XPos>0.50</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="7">
-		<m_AnimName>Bob_RadWalkSneak</m_AnimName>
+		<m_AnimName>Bob_RadWalkSneakSlow_Bow</m_AnimName>
 		<m_XPos>-1.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="8">
-		<m_AnimName>Bob_RadWalkSneak</m_AnimName>
+		<m_AnimName>Bob_RadWalkSneakSlow_Bow</m_AnimName>
 		<m_XPos>1.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>

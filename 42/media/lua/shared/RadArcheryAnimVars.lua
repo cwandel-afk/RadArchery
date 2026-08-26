@@ -34,8 +34,14 @@
 -- IsoGameCharacter.java:4152 sets handItemShouldSendToClients) and recomputed "handgun"
 -- (:4155) with nothing to force it back. Syncing the key means the ENGINE'S OWN setVariable at
 -- :4155 carries the corrected value, so this is driven by the engine rather than by our
--- per-tick Lua. It is a vanilla key; the value sent is what a remote would have computed anyway
--- in every case except the nocked bow, which is the case we are correcting.
+-- per-tick Lua. It is a vanilla key, and it is written with a value NO remote would ever compute in one case
+-- on purpose: RadArchery.ProneWeaponValue, while prone with a bow (2026-08-24). That is not a
+-- violation of the reasoning above but an application of it -- the whole point of registering
+-- the key is that whatever this mod decides Weapon means reaches the machines doing the
+-- drawing. What it does mean is that the sync is now load-bearing for the POSE as well as for
+-- the grip: an unregistered Weapon would leave every observer of a prone archer looking at
+-- Lethal Stealth's rifle prone node. See planning/2026-08-24-prone-bow-design.md section 7 for
+-- why the prone write is an unconditional heartbeat rather than compare-then-set.
 --
 -- Late joiners and players walking into range are covered without extra code:
 -- GameServer.setCustomVariables iterates syncedVariables and re-sends each one on connect
@@ -65,8 +71,13 @@ require "RadArcheryRegistry"
 RadArchery.AnimVars = {
     -- "bow" while one of RadArchery.Bows is in the primary hand, else "none".
     RangedType = "RadArcheryRangedType",
-    -- Vanilla's weapon-class variable. Forced to "firearm" while our display arrow holds the
-    -- off-hand; see the note above.
+    -- Vanilla's weapon-class variable. TWO values are legally written to it by this mod:
+    --   "firearm"                   -- forced while our display arrow holds the off-hand
+    --   RadArchery.ProneWeaponValue -- while prone with a bow, so that Lethal Stealth's
+    --                                  weapon-specific prone nodes fail their gate and its
+    --                                  un-gated weaponless base poses the archer instead
+    -- Both are written by RadArcheryNockedArrow.lua, which is the sole owner of this key.
+    -- See the note above, and planning/2026-08-24-prone-bow-design.md section 5.
     Weapon     = "Weapon",
     -- "true" while OUR display arrow is the off-hand item. Read only by the masking shadow nodes.
     Nocked     = "RadArcheryNocked",

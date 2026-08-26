@@ -20,6 +20,54 @@ That set is populated from exactly two places: the Lua global `addVariableToSync
 
 Without the registration, `setVariable` is a **purely local write**. It returns normally.
 
+## Registration also buys a server-driven rebroadcast — and a server-side clobber
+
+Traced 2026-08-25, while deciding whether to replace this mechanism with Lethal Stealth's
+command-based one. **`setVariable`'s send is the smaller half of what registration does.**
+
+`GameServer.setCustomVariables(IsoPlayer, IConnection)` (`GameServer.java:2866-2872`) walks
+`VariableSyncPacket.syncedVariables` and re-sends **every registered key** down that connection.
+Three call sites, and the third is the one that matters:
+
+| call site | when |
+|---|---|
+| `GameServer.java:2963` | a player finishes connecting — both directions |
+| `GameServer.sendPlayerConnected` (`:2878`) | a player is announced to a connection |
+| **`PlayerPacket.java:184`** | **inside the relay loop — on every player-update packet forwarded to every in-range observer** |
+
+So a registered variable is rebroadcast *continuously* to everyone who can see the character, at
+player-update rate, server-driven, with none of this mod's Lua running. That is why a client
+heartbeat as coarse as `ProneResyncMs` holds up at all.
+
+**The rebroadcast reads the SERVER's copy, and the server's copy is clobberable.**
+`EquipPacket.processServer` calls `setSecondaryHandItem` on the server's `IsoPlayer`
+(`EquipPacket.java:129-143`), which reaches `IsoGameCharacter.java:4155` and recomputes `Weapon`
+there exactly as it does on a client. A clobbered server copy is then pushed to every observer on
+every relayed packet — this mod's own sentinel, actively broadcast wrong. Repairing that is a job
+only the unconditional heartbeat can do; see the `proneResync` bullet under Traps.
+
+**`setCustomVariables` re-sends everything as a String** — it calls `p.getVariableString(key)`
+however the value was written. All three of this mod's synced variables are strings already, on
+purpose (`RadArcheryNockedArrow.lua:61` says so in as many words), so nothing is lost here. A
+future registered variable written as a Boolean or Float would be silently re-typed on this path.
+
+### Do not replace this with a command-based sync
+
+Lethal Stealth syncs `ltsproneposition` through its own `sendClientCommand` / `sendServerCommand`
+round trip (`LTSSync.lua`) and never calls `addVariableToSyncList`. LS is a well-built mod and the
+question of copying it will come up again; the answer is no, for three reasons:
+
+- **It solves an easier problem.** `ltsproneposition` is a key nothing but LS ever writes, so it is
+  never clobbered. `Weapon` is a vanilla key every client recomputes for itself. Neither transport
+  addresses a clobber — a command would arrive at an observer and be overwritten by that observer's
+  own recompute exactly as a `VariableSync` packet is. **Our bug was never delivery.**
+- **It has no `setCustomVariables`.** LS compensates with a 30-second server resync
+  (`LTSServerUpdate.lua`, `msToSyncProneStates = 30000`) and a modData fallback inside
+  `isPronePosition`. Both are workarounds for the free rebroadcast above, not improvements on it.
+- **Deregistering `Weapon` would regress the grip fix**, which depends on the engine's own
+  `setVariable` at `:4155` carrying the corrected value with no traffic of ours — see
+  *The three variables, and why `Weapon` is one of them* below.
+
 ## What that looked like
 
 `lua/client/RadArcheryBowAnim.lua` set `RadArcheryRangedType = "bow"` on the local player. On every
@@ -38,7 +86,7 @@ still animates — as the vanilla weapon whose node name the mod is shadowing.
 | Variable | Nodes | Set by |
 |---|---|---|
 | `RadArcheryRangedType` | 19 | `RadArcheryBowAnim.lua` |
-| `Weapon` | 19 | forced by `RadArcheryNockedArrow.lua` |
+| `Weapon` | 19 | `RadArcheryNockedArrow.lua`, for TWO reasons — the grip, and the prone sentinel |
 | `RadArcheryNocked` | 2 (masking shadow nodes) | `RadArcheryNockedArrow.lua` |
 
 `Weapon` is a **vanilla** key and is here deliberately. `WeaponType.getWeaponType` returns `FIREARM`
@@ -48,15 +96,34 @@ check — so the instant the display arrow takes the off-hand the bow evaluates 
 (`IsoGameCharacter.java:4152` sets `handItemShouldSendToClients`), so remote clients ran
 `setSecondaryHandItem` themselves and recomputed `"handgun"` at `:4155` with nothing to force it
 back. Registering the key means **the engine's own `setVariable` at `:4155` carries the corrected
-value** — the sync is engine-driven, not driven by our per-tick Lua. The value sent is what a remote
-would have computed anyway in every case except the nocked bow, which is the case being corrected.
+value** — the sync is engine-driven, not driven by our per-tick Lua.
+
+`Weapon` now carries **two** mod-written values, and the second changes what the registration is
+for:
+
+| Value | When | Why |
+|---|---|---|
+| `"firearm"` | the display arrow holds the off-hand | restores the grip the engine just recomputed away |
+| `RadArchery.ProneWeaponValue` | prone with a bow (2026-08-24) | a value **no remote would ever compute**, on purpose |
+
+The first is a correction: the value sent is what a remote would have computed anyway, except for
+the nocked bow. The second is not a correction at all. It is a sentinel chosen so that it matches
+**nothing** — every one of this mod's 19 bow nodes gates on `Weapon == firearm`, and so does every
+third-party prone *rifle* node, so writing it drops the character out of all of them at once and
+onto whatever un-gated weaponless pose the prone mod ships. See [[lethal-stealth]].
+
+That makes the registration load-bearing for the **pose** as well as the grip. An unregistered
+sentinel would put the archer in a neutral prone pose on their own screen while every observer
+watched them lie there holding a rifle — the same failure as the original bug, arrived at from the
+other side.
 
 ## Traps
 
-- **The registration must be in `lua/shared`, not `lua/client`.** `GameServer.setCustomVariables`
-  re-sends every synced variable to a player coming into range (`GameServer.java:2866-2872`) by
-  iterating the **server's** copy of the set, and `lua/client` never executes on a dedicated
-  server. Client-only registration works until someone joins or walks up, then quietly does not.
+- **The registration must be in `lua/shared`, not `lua/client`.** The rebroadcast above runs on the
+  server and iterates the **server's** copy of `syncedVariables`
+  (`GameServer.setCustomVariables`, `GameServer.java:2866-2872`) — and `lua/client` never executes
+  on a dedicated server. Client-only registration works until someone joins or walks up, then
+  quietly does not.
 - **Register at load, before the first write.** The send branch tests the set at the moment
   `setVariable` is called. `lua/shared` loads ahead of `lua/client`, so file scope is correct.
 - **Never guard the call** with `if addVariableToSyncList then`. That converts a missing engine
@@ -71,6 +138,58 @@ would have computed anyway in every case except the nocked bow, which is the cas
 - **No feedback loop.** `VariableSyncPacket.processClient/processServer` apply the value to a player
   that is not the local player, and the send branch requires `isLocalPlayer()`, so an applied value
   never re-sends.
+- **`proneResync` writes the sentinel TWICE, and the two writes must not be merged.** They bound
+  different things and have opposite failure modes.
+
+  | write | reached by | bounds | deleting it |
+  |---|---|---|---|
+  | **heartbeat** | elapsed time alone | a **remote** observer's staleness | observer watches a prone rifleman until the archer stands up |
+  | **repair** | the value having drifted | the **local** player's staleness | up to `ProneResyncMs` of the wrong pose, every time |
+
+  The heartbeat must stay unconditional, for **two independent reasons**. The second is not
+  derivable from the first, and a reader who knows only the first will think a change-guard is
+  safe once the repair exists:
+
+  1. **No resend exists.** `setVariable` emits a `VariableSync` packet when it is *called*; there
+     is no "re-send the current value". A change-guard therefore stops re-sending entirely.
+  2. **The server's copy drifts independently of the archer's.** The repair is guarded on the
+     **archer's local** value, so when an `EquipPacket` reaches the server *after* the repair's
+     packet, the archer's copy is **correct** while the server's has been recomputed to `handgun`
+     (`EquipPacket.java:129-143` → `IsoGameCharacter.java:4155`) — and
+     `GameServer.setCustomVariables` then pushes that wrong value to every observer on every
+     relayed player update. The repair sees nothing to fix. **Only an unconditional write puts the
+     sentinel back on the server.**
+
+  Both failures are invisible in single player, invisible to the person testing, and visible only
+  to a second player.
+
+  The repair is value-guarded **on purpose** and only ever *adds* writes — it cannot suppress the
+  heartbeat, which has already returned by the time control reaches it. Extra `setVariable` calls
+  cost a packet and make an observer *fresher*, so they are safe in a way that guarding the
+  heartbeat is not. **The old wording of this rule said "never compare-then-set" without that
+  distinction, and would have had a later reader delete the repair as an obvious violation.**
+
+  Why the repair is needed at all: measured 2026-08-25, going prone with a **nocked** bow. Lethal
+  Stealth's prone timed action reaches its restore loop, calls `setPrimaryHandItem(bow)` and
+  rejects the mod's display arrow (`Item Base.NockedArrowHunting is not valid to equip while
+  prone`). That `setPrimaryHandItem` recomputes `Weapon` (`IsoGameCharacter.java:4155`), and a bow
+  with an **empty** off-hand fails `WeaponType.getWeaponType`'s `inv1 == inv2` identity test, so it
+  comes back `handgun`. It landed on the *same frame* as a heartbeat write — LS's restore runs a
+  fixed delay after the prone action starts and the heartbeat starts on the prone rising edge, so
+  the collision is reproducible, not a race — costing the full second: 59 frames of
+  `LTS_Idle_prone_handgun` on `Bob_AimPronePistol`, plus Fancy Handwork's `Bob_FH_Hgun` on the
+  right hand. The mod cannot dodge this clobber the way it dodges its own (`offHandPlan` leaves the
+  slot alone while prone precisely so *it* never triggers the recompute) because the call is
+  outside the mod.
+
+  `tools/prone-audit.py` pins both: it requires an unguarded write **and** a value-guarded one, and
+  separately requires the **call site** to be `if prone then proneResync(player)` with no guard —
+  the call site is the easier edit, since it touches none of the function's comments.
+- **The sentinel must be taken back when the archer stands up.** The engine recomputes `Weapon`
+  only on hand-item changes, action start/stop, save load and teleport, so getting to your feet on
+  its own leaves it written — and then all 19 bow nodes fail their own gate and the archer reverts
+  to vanilla rifle animations upright. `prone-audit.py` pins the falling-edge branch's shape, not
+  merely the presence of the identifier it assigns.
 - **Names live once**, in `RadArcheryAnimVars.lua` — same discipline as the command constants in
   `RadArcheryStrain.lua`. A setter writing `RadArcheryRangedType` while the list holds
   `RadArcheryRangedtype` desyncs animations on every server forever with nothing in `console.txt`.

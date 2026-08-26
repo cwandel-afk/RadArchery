@@ -676,6 +676,20 @@ def main():
          dict(BOW, Weapon=PRONE_WEAPON, aim=False, sneaking=False,
               RadArcheryNocked="false", ltsproneposition=True,
               RightHandMask="holdinggunright")),
+        # The same row with the arrow STILL NOCKED. This state was unmodelled until
+        # 2026-08-25 and being unmodelled is what let the bug ship: the design assumed
+        # Lethal Stealth strips the off-hand on the way down, so prone always implied
+        # RadArcheryNocked == false. It does strip it -- but the mod re-claims the slot
+        # on the very next tick whenever the bow is still nocked, so both values are
+        # reachable while prone.
+        #
+        # pronehandmask_bow.xml deliberately carries NO RadArcheryNocked gate, which is
+        # what makes it cover both. That omission is load-bearing and nothing else
+        # asserted it; this row does. See animation-masking.md.
+        ("maskingright", "PRONE + bow, arrow still NOCKED",
+         dict(BOW, Weapon=PRONE_WEAPON, aim=False, sneaking=False,
+              RadArcheryNocked="true", ltsproneposition=True,
+              RightHandMask="holdinggunright")),
         # ---- crawling ----------------------------------------------------
         # These are must-WIN scenarios, not guards, and the distinction is the
         # whole finding. No node in vanilla or in any installed mod is gated

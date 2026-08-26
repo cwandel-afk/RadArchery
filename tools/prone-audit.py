@@ -238,6 +238,48 @@ def check_command(defects):
             "would never show it.")
 
 
+def extract_prone_resync(text):
+    """proneResync's body, or None. Ends at the first `end` at the function's own indent."""
+    start = text.find("local function proneResync(player)")
+    if start < 0:
+        return None
+    lines = text[start:].splitlines()
+    out = []
+    for line in lines[1:]:
+        if line.rstrip() == "end":
+            return chr(10).join(out)
+        out.append(line)
+    return None
+
+
+def classify_sentinel_writes(body):
+    """Split proneResync's ProneWeaponValue writes into (unguarded, value-guarded).
+
+    A write is value-guarded when one of the three preceding CODE lines tests the variable
+    with getVariableString(...) ~= . Comment lines are skipped so that documenting a write
+    never changes how it is classified.
+    """
+    lines = body.splitlines()
+    unguarded, guarded = [], []
+    for i, line in enumerate(lines):
+        if "setVariable(" not in line or "ProneWeaponValue" not in line:
+            continue
+        seen = 0
+        is_guarded = False
+        for j in range(i - 1, -1, -1):
+            stripped = lines[j].strip()
+            if not stripped or stripped.startswith("--"):
+                continue
+            if "getVariableString" in stripped and "~=" in stripped:
+                is_guarded = True
+                break
+            seen += 1
+            if seen >= 3:
+                break
+        (guarded if is_guarded else unguarded).append(line.strip())
+    return unguarded, guarded
+
+
 def check_weapon_sentinel(defects):
     """The Weapon sentinel, its heartbeat, and its falling edge.
 
@@ -274,18 +316,46 @@ def check_weapon_sentinel(defects):
             "milliseconds, not a frame count -- OnPlayerUpdate fires per frame, so a tick "
             "counter would make the packet rate track framerate instead of the guarantee.")
 
-    # The heartbeat must not be change-guarded. Find the statement that writes the sentinel and
-    # confirm it is not the consequent of a `getVariableString(...) ~= ...` test.
-    for match in re.finditer(
-            r"[^\n]*getVariableString[^\n]*~=[^\n]*\n(?:[^\n]*\n){0,2}?"
-            r"[^\n]*setVariable\([^)]*ProneWeaponValue", text):
+    # The sentinel is written TWICE in proneResync and the two writes have opposite
+    # failure modes, so they are checked separately rather than with one blanket rule.
+    #
+    #   HEARTBEAT -- reached on elapsed time alone. Bounds a REMOTE observer's staleness,
+    #   because setVariable emits a VariableSync packet when it is CALLED
+    #   (IsoGameCharacter.java:13070-13072), not when the value changes. Guarding this one on
+    #   the value stops the re-send and leaves an observer watching a rifle forever: invisible
+    #   in single player, invisible to the person testing.
+    #
+    #   REPAIR -- guarded on the value, deliberately, and only ever ADDS writes. Bounds the
+    #   LOCAL player's staleness. Added 2026-08-25: Lethal Stealth's prone timed action calls
+    #   setPrimaryHandItem in its restore loop after rejecting our display arrow, which
+    #   recomputes Weapon to "handgun" (a bow with an empty off-hand fails
+    #   WeaponType.getWeaponType's identity test). Measured landing on the SAME FRAME as a
+    #   heartbeat write, costing the full ProneResyncMs -- 59 frames of LTS_Idle_prone_handgun
+    #   on Bob_AimPronePistol. Deleting the repair reopens that; the old blanket "no
+    #   compare-then-set anywhere" rule would have demanded exactly that deletion.
+    body = extract_prone_resync(text)
+    if body is None:
         defects.append(
-            "RadArcheryNockedArrow.lua guards the prone Weapon write on the value having "
-            "changed. setVariable only emits a VariableSync packet when it is CALLED, so a "
-            "change-guard stops re-sending and leaves an observer whose engine recomputed "
-            "Weapon locally (IsoGameCharacter.java:4155) watching a rifle forever. Invisible "
-            "in single player, invisible to the person testing, visible only to a second "
-            "player. Found near: {!r}".format(match.group(0).strip()[:120]))
+            "RadArcheryNockedArrow.lua has no `local function proneResync(player)` whose body "
+            "this audit can read. The heartbeat and its repair cannot be checked.")
+    else:
+        unguarded, guarded = classify_sentinel_writes(body)
+        if not unguarded:
+            defects.append(
+                "RadArcheryNockedArrow.lua has no UNGUARDED write of RadArchery.ProneWeaponValue "
+                "in proneResync. Every write is behind a getVariableString(...) ~= test, so the "
+                "periodic re-send is gone: setVariable only emits a VariableSync packet when it "
+                "is CALLED, and an observer whose engine recomputed Weapon locally "
+                "(IsoGameCharacter.java:4155) then watches a rifle forever. Visible only to a "
+                "second player.")
+        if not guarded:
+            defects.append(
+                "RadArcheryNockedArrow.lua has no value-guarded REPAIR write of "
+                "RadArchery.ProneWeaponValue in proneResync. The heartbeat alone leaves the "
+                "LOCAL player wrong for up to RadArchery.ProneResyncMs after anything recomputes "
+                "Weapon -- and Lethal Stealth's own setPrimaryHandItem does exactly that, on the "
+                "same frame as the heartbeat, every time you go prone with a nocked bow. "
+                "Measured 2026-08-25 as 59 frames of a handgun prone pose.")
 
     # The heartbeat's CALL SITE must also be unconditional -- not just proneResync's body. A
     # later reader can defeat the guarantee here just as easily, arguably more easily, since

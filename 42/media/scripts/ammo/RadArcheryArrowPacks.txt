@@ -1,0 +1,48 @@
+module Base
+{
+    /* Packaged carbon hunting arrows. Loot-only bulk, opened (and re-packed) with the
+       Packing recipes in crafting/RadArcheryPackingRecipes.txt.
+
+       NO Tags LINE, DELIBERATELY. A tag is a promise to every recipe in every installed
+       mod -- see .claude/rules/item-tags.md and the vanilla GatherGunpowder recipe that
+       once ate our arrows. In particular NOT radarchery:arrow: AcceptItemFunction.
+       RadArchery_Quiver admits that tag and nothing else, so a pack cannot be stuffed
+       into a quiver. Open it first, then fill the quiver. That is the intended flow, not
+       an oversight.
+
+       PACKED IS LIGHTER THAN LOOSE, which is vanilla's own convention and the only thing
+       that makes re-packing worth doing: 50 x Bullets9mm = 1.0 against Bullets9mmBox 0.8,
+       100 x Nails = 5.0 against NailsBox 2.0. Twelve arrows loose weigh 0.60 against this
+       pack's 0.5; sixty weigh 3.00 against the crate's 2.0.
+
+       WorldStaticModel points at VANILLA parcels, which are declared model blocks in the
+       shipped install. This is the interim: the authored meshes land in a later pass and
+       these two lines flip to CarbonArrowPack / CarbonArrowCrate then. See
+       planning/2026-08-26-loot-rebalance-design.md, "Art handoff". */
+
+    item CarbonArrowPack
+    {
+        DisplayCategory   = Ammo,
+        Type              = Normal,
+        ItemType          = base:normal,
+        DisplayName       = Pack of Carbon Hunting Arrows,
+        Icon              = CarbonArrowPack,
+        Weight            = 0.5,
+        MetalValue        = 3.6,
+        WorldStaticModel  = Parcel_Small,
+        DoubleClickRecipe = RadArcheryOpenArrowPack,
+    }
+
+    item CarbonArrowCrate
+    {
+        DisplayCategory   = Ammo,
+        Type              = Normal,
+        ItemType          = base:normal,
+        DisplayName       = Crate of Carbon Hunting Arrows,
+        Icon              = CarbonArrowCrate,
+        Weight            = 2.0,
+        MetalValue        = 18.0,
+        WorldStaticModel  = Parcel_Ammo_Medium,
+        DoubleClickRecipe = RadArcheryOpenArrowCrate,
+    }
+}

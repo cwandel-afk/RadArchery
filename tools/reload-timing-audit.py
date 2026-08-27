@@ -27,14 +27,21 @@ The chain, verified against projectzomboid.jar rather than the decompile:
   * That replay runs until the server's timer finally completes the action. The wider the
     gap between the clip and the server timer, the more of a second nock you watch.
 
-RadArcheryNockAction closes it from both ends: animEvent clears isLoading on the client so
-the node cannot be re-entered at all, and serverStart replaces the 1000 with
-RadArchery.BowActionEndMs. This audit is the guard on the second half -- it re-derives that
-constant from the clip file and the node file, so re-exporting a longer nock animation or
-editing m_BlendTime can never silently desynchronise them again.
+RadArcheryNockAction closes the replay from both ends: animEvent clears isLoading on the client
+so the node cannot be re-entered at all, and serverStart supplies the duration itself.
 
-The blend-out term is what makes the expected value 467 rather than the clip's 667:
-AnimNode.getBlendOutTime falls back to m_BlendTime when m_BlendOutTime is unset (:256-261).
+WHAT CHANGED 2026-08-27, and why this audit's central check INVERTED. serverStart used to pass
+RadArchery.BowActionEndMs through ISReloadWeaponAction.getReloadTime, which divides by
+ReloadSpeed (:69-72). That is not the engine's formula. AnimationTrack fires the end event at
+clipMs/speed - blendMs, because earlyBlendOutAtTime = endDuration - earlyBlendOutTime *
+speedDelta is computed in TRACK time (:425-431) and the blend is therefore constant in REAL
+time. (clip - blend)/speed and clip/speed - blend agree only at speed 1.0 and drift in OPPOSITE
+directions either side of it -- so single player and multiplayer disagreed at every Reloading
+level, by up to 88 ms, in both directions.
+
+RadArchery.bowNockMs now returns the real duration directly and serverStart emulates at that
+figure. So this audit no longer requires a constant to be USED; it requires getReloadTime NOT
+to be called, because calling it would divide a second time and halve every nock.
 
 Usage:  python RadArchery/tools/reload-timing-audit.py
 """
@@ -144,26 +151,14 @@ def lua_number(path, name):
     return float(match.group(1)) if match else None
 
 
-def node_end_ms(label, node_path, anims_dir):
-    """(end-event ms, defect) for one node. Exactly one of the two is None."""
-    anim_name, blend_s = node_fields(node_path)
-    if not anim_name:
-        return None, "{}: no m_AnimName -- cannot derive its duration".format(label)
-
-    animations = glb_animations(anims_dir / (anim_name + ".glb"))
-    if animations is None:
-        return None, "{}.glb: missing or unreadable".format(anim_name)
-    if anim_name not in animations:
-        return None, "{}.glb: holds no clip named {}".format(anim_name, anim_name)
-
-    clip_ms = animations[anim_name] * 1000.0
-    if clip_ms <= 0.0:
-        return None, "{}: zero-duration clip".format(anim_name)
-
-    return clip_ms - blend_s * 1000.0, None
+def lua_number_text(text, name):
+    """Read `RadArchery.<name> = <number>` out of Lua source already in memory."""
+    match = re.search(r"^\s*RadArchery\.%s\s*=\s*([-\d.]+)" % re.escape(name),
+                      text, re.MULTILINE)
+    return float(match.group(1)) if match else None
 
 
-# Each action: (label, file, class, the anim variable its animEvent must clear on the client,
+# Each action: (file, what, class, the anim variable its animEvent must clear on the client,
 # the vanilla duration it is overriding, and where that hardcode lives).
 ACTIONS = (
     ("RadArcheryNockAction.lua", "nock", "RadArcheryNockAction", "isLoading",
@@ -173,49 +168,109 @@ ACTIONS = (
 )
 
 
+def clip_and_blend(label, node_path, anims_dir):
+    """(clip ms, blend-out ms, defect) for one node. defect is None on success."""
+    anim_name, blend_s = node_fields(node_path)
+    if not anim_name:
+        return None, None, "{}: no m_AnimName -- cannot derive its duration".format(label)
+
+    animations = glb_animations(anims_dir / (anim_name + ".glb"))
+    if animations is None:
+        return None, None, "{}.glb: missing or unreadable".format(anim_name)
+    if anim_name not in animations:
+        return None, None, "{}.glb: holds no clip named {}".format(anim_name, anim_name)
+
+    clip_ms = animations[anim_name] * 1000.0
+    if clip_ms <= 0.0:
+        return None, None, "{}: zero-duration clip".format(anim_name)
+
+    return clip_ms, blend_s * 1000.0, None
+
+
+def min_nock_ms(registry_text):
+    """The shortest duration the curve can produce -- fastest bow, Archery 10, quiver, calm.
+
+    Recomputed here rather than read from a constant, so UnnockReturnMs is checked against what
+    the table ACTUALLY produces after a retune.
+    """
+    match = re.search(r"RadArchery\.BowNockMs\s*=\s*\{(.*?)\n\}", registry_text, flags=re.S)
+    if not match:
+        return None
+    values = [float(v) for _, v in re.findall(r"(\w+)\s*=\s*([\d.]+)\s*,", match.group(1))]
+    if not values:
+        return None
+
+    per = lua_number_text(registry_text, "NockArcheryPerLevel")
+    quiver = lua_number_text(registry_text, "NockQuiverBonus")
+    if per is None or quiver is None:
+        return None
+    return min(values) / ((1 + 10 * per) * quiver)
+
+
 def audit(node_paths, anims_dir, registry_path, action_paths):
     defects = []
 
-    ends = {}
+    clips, blends = {}, {}
     for label, node_path in node_paths:
-        end_ms, defect = node_end_ms(label, node_path, anims_dir)
+        clip_ms, blend_ms, defect = clip_and_blend(label, node_path, anims_dir)
         if defect:
             defects.append(defect)
         else:
-            ends[label] = end_ms
-    if not ends:
+            clips[label], blends[label] = clip_ms, blend_ms
+    if not clips:
         return defects
 
-    # One constant covers both actions, so a node that ends at a different moment invalidates
-    # it. Reported before the constant itself, because it is the reason the constant is wrong.
-    if len(set(round(v) for v in ends.values())) > 1:
+    # One pair of constants covers both actions, so nodes that disagree invalidate them.
+    if len(set(round(v) for v in clips.values())) > 1:
         defects.append(
-            "the bow action nodes no longer end together ({}) -- one shared "
-            "RadArchery.BowActionEndMs cannot match both".format(
-                ", ".join("{} at {:.0f} ms".format(k, v) for k, v in sorted(ends.items()))))
-
-    expected = list(ends.values())[0]
-    declared = lua_number(registry_path, "BowActionEndMs")
-    if declared is None:
-        defects.append("RadArcheryRegistry.lua: RadArchery.BowActionEndMs is not declared")
-    elif abs(declared - expected) > TOLERANCE_MS:
+            "the bow action nodes no longer play the same clip ({}) -- one shared "
+            "RadArchery.NockClipMs cannot match both".format(
+                ", ".join("{} at {:.0f} ms".format(k, v) for k, v in sorted(clips.items()))))
+    if len(set(round(v) for v in blends.values())) > 1:
         defects.append(
-            "RadArchery.BowActionEndMs is {:.0f} but the clip ends its action at {:.0f} ms. "
-            "That gap is what plays the animation twice on a server.".format(declared, expected))
+            "the bow action nodes no longer blend out together ({}) -- one shared "
+            "RadArchery.NockBlendOutMs cannot match both".format(
+                ", ".join("{} at {:.0f} ms".format(k, v) for k, v in sorted(blends.items()))))
 
-    # The arrow has to be back before the un-nock is allowed to finish, or the count guard at
-    # ISUnloadBulletsFromFirearm.lua:89 refuses to complete and it waits a whole extra cycle.
-    ret = lua_number(registry_path, "UnnockReturnMs")
+    try:
+        registry_text = registry_path.read_text(encoding="utf-8")
+    except OSError:
+        defects.append("{}: unreadable".format(registry_path))
+        return defects
+
+    for name, derived, why in (
+            ("NockClipMs", list(clips.values())[0],
+             "the animation would play for a different span than the action lasts"),
+            ("NockBlendOutMs", list(blends.values())[0],
+             "the end event fires one blend-out early, so this term sets when the action ends")):
+        declared = lua_number_text(registry_text, name)
+        if declared is None:
+            defects.append(
+                "RadArcheryRegistry.lua: RadArchery.{} is not declared".format(name))
+        elif abs(declared - derived) > TOLERANCE_MS:
+            defects.append(
+                "RadArchery.{} is {:.0f} but the files say {:.0f} ms -- {}".format(
+                    name, declared, derived, why))
+
+    if lua_number_text(registry_text, "BowActionEndMs") is not None:
+        defects.append(
+            "RadArchery.BowActionEndMs still exists. It pre-subtracted the blend into one "
+            "number, which is exactly what hid the SP/MP divergence; NockClipMs and "
+            "NockBlendOutMs replace it as two independently derivable facts.")
+
+    ret = lua_number_text(registry_text, "UnnockReturnMs")
+    floor = min_nock_ms(registry_text)
     if ret is None:
         defects.append("RadArcheryRegistry.lua: RadArchery.UnnockReturnMs is not declared")
     elif ret <= 0:
         defects.append(
             "RadArchery.UnnockReturnMs is {:.0f}: an emulated event repeats every duration "
             "(AnimEventEmulator.update), so 0 fires it every server tick".format(ret))
-    elif declared is not None and ret >= declared:
+    elif floor is not None and ret >= floor:
         defects.append(
-            "RadArchery.UnnockReturnMs ({:.0f}) must be less than BowActionEndMs ({:.0f}) -- "
-            "the arrow has to be returned before unloadFinished is emulated".format(ret, declared))
+            "RadArchery.UnnockReturnMs ({:.0f}) must be less than the SHORTEST nock the curve "
+            "can produce ({:.0f} ms) -- the arrow has to be returned before unloadFinished is "
+            "emulated, at every skill level".format(ret, floor))
 
     for filename, what, cls, variable, vanilla_ms, vanilla_ref in ACTIONS:
         try:
@@ -223,20 +278,33 @@ def audit(node_paths, anims_dir, registry_path, action_paths):
         except (OSError, KeyError):
             text = ""
 
-        # The constant is inert unless serverStart actually uses it: leaving vanilla's
-        # duration in place would fail nothing else here. Anchored on a word boundary rather
-        # than a plain substring, because `serverStartDISABLED` contains `serverStart` and a
-        # rename is exactly how this override would get lost.
         if not re.search(r"function\s+%s:serverStart\b\s*\(" % cls, text):
             defects.append(
                 "{}: no serverStart override -- the server would fall back to vanilla's "
                 "hardcoded {} ({})".format(filename, vanilla_ms, vanilla_ref))
-        elif "RadArchery.BowActionEndMs" not in text:
+        elif "RadArchery.bowNockMs" not in text:
             defects.append(
-                "{}: serverStart does not use RadArchery.BowActionEndMs".format(filename))
+                "{}: serverStart does not use RadArchery.bowNockMs".format(filename))
 
-        # The half that actually stops the replay. A serverStart tightened to the clip length
-        # still leaves a stub of a second play without this.
+        # THE INVERTED CHECK. bowNockMs already returns the real duration, so passing it
+        # through getReloadTime divides by ReloadSpeed a second time and halves every nock.
+        # Restoring that call is the natural edit for someone matching vanilla's shape.
+        if "getReloadTime" in re.sub(r"--[^\n]*", "", text):
+            defects.append(
+                "{}: still calls ISReloadWeaponAction.getReloadTime. bowNockMs returns the "
+                "REAL duration; getReloadTime would divide it by ReloadSpeed again."
+                .format(filename))
+
+        # The speed has to be written before the node's track starts, and initVars is the only
+        # hook that runs on BOTH sides (start() on the client, serverStart() on the server).
+        if not re.search(r"function\s+%s:initVars\b\s*\(" % cls, text):
+            defects.append(
+                "{}: no initVars override, so it inherits vanilla's setReloadSpeed and nocks "
+                "at the Reloading FIREARMS perk's speed. Nothing is logged.".format(filename))
+        elif "RadArchery.setBowNockSpeed" not in text:
+            defects.append(
+                "{}: initVars does not call RadArchery.setBowNockSpeed".format(filename))
+
         if 'clearVariable("%s")' % variable not in text:
             defects.append(
                 "{}: animEvent does not clear {} on the client, so the node can be re-entered "
@@ -252,12 +320,12 @@ CASES = [
      lambda root: _set_node_field(root, "LoadBow.xml", "m_BlendTime", "0.40")),
     ("un-nock node given its own blend, breaking the shared constant",
      lambda root: _set_node_field(root, "UnloadBow.xml", "m_BlendTime", "0.05")),
-    ("constant reverted to vanilla's 1000",
-     lambda root: _set_lua(root, "RadArchery.BowActionEndMs = 467",
-                           "RadArchery.BowActionEndMs = 1000")),
-    ("arrow return moved after the un-nock completes",
+    ("BowActionEndMs resurrected",
+     lambda root: _set_lua(root, "RadArchery.NockClipMs = 667",
+                           "RadArchery.NockClipMs = 667\nRadArchery.BowActionEndMs = 467")),
+    ("arrow return moved after the shortest possible nock",
      lambda root: _set_lua(root, "RadArchery.UnnockReturnMs = 100",
-                           "RadArchery.UnnockReturnMs = 900")),
+                           "RadArchery.UnnockReturnMs = 2000")),
     ("arrow return set to 0, firing every server tick",
      lambda root: _set_lua(root, "RadArchery.UnnockReturnMs = 100",
                            "RadArchery.UnnockReturnMs = 0")),
@@ -265,8 +333,16 @@ CASES = [
      lambda root: _set_lua(root, "function RadArcheryNockAction:serverStart",
                            "function RadArcheryNockAction:serverStartDISABLED",
                            action="RadArcheryNockAction.lua")),
-    ("nock serverStart no longer reads the constant",
-     lambda root: _set_lua(root, "RadArchery.BowActionEndMs", "1000",
+    ("nock serverStart no longer reads the curve",
+     lambda root: _set_lua(root, "RadArchery.bowNockMs", "1000",
+                           action="RadArcheryNockAction.lua")),
+    ("nock serverStart puts getReloadTime back",
+     lambda root: _set_lua(root, "emulateAnimEvent(self.netAction,",
+                           "emulateAnimEvent(self.netAction, ISReloadWeaponAction.getReloadTime",
+                           action="RadArcheryNockAction.lua")),
+    ("nock initVars override deleted",
+     lambda root: _set_lua(root, "function RadArcheryNockAction:initVars",
+                           "function RadArcheryNockAction:initVarsDISABLED",
                            action="RadArcheryNockAction.lua")),
     ("client-side isLoading clear removed",
      lambda root: _set_lua(root, 'clearVariable("isLoading")', 'clearVariable("isNotLoading")',
@@ -275,8 +351,12 @@ CASES = [
      lambda root: _set_lua(root, "function RadArcheryUnnockAction:serverStart",
                            "function RadArcheryUnnockAction:serverStartDISABLED",
                            action="RadArcheryUnnockAction.lua")),
-    ("un-nock serverStart no longer reads the constant",
-     lambda root: _set_lua(root, "RadArchery.BowActionEndMs", "2300",
+    ("un-nock initVars override deleted -- the silent one",
+     lambda root: _set_lua(root, "function RadArcheryUnnockAction:initVars",
+                           "function RadArcheryUnnockAction:initVarsDISABLED",
+                           action="RadArcheryUnnockAction.lua")),
+    ("un-nock serverStart no longer reads the curve",
+     lambda root: _set_lua(root, "RadArchery.bowNockMs", "2300",
                            action="RadArcheryUnnockAction.lua")),
     ("client-side isUnloading clear removed",
      lambda root: _set_lua(root, 'clearVariable("isUnloading")', 'clearVariable("isNotUnloading")',

@@ -12,9 +12,10 @@
 -- client-only timed-action class silently no-ops on a server.
 
 require "TimedActions/ISUnloadBulletsFromFirearm"
--- serverStart below calls ISReloadWeaponAction.getReloadTime, exactly as vanilla's own
--- ISUnloadBulletsFromFirearm does (:39-40). Vanilla leaves that dependency to load order;
--- naming it here means a reordering cannot turn it into a nil-index at world load.
+-- initVars below falls back to ISReloadWeaponAction.setReloadSpeed for anything that is not a
+-- bow. Vanilla leaves that cross-file dependency to load order; naming it here means a
+-- reordering cannot turn it into a nil-index at world load. serverStart no longer calls
+-- getReloadTime -- see its comment for why re-adding it would halve every un-nock.
 require "TimedActions/ISReloadWeaponAction"
 require "RadArcheryRegistry"
 -- Owns WHERE the returned arrow goes -- the worn quiver ahead of the main inventory. Shared
@@ -25,6 +26,20 @@ RadArcheryUnnockAction = ISUnloadBulletsFromFirearm:derive("RadArcheryUnnockActi
 
 function RadArcheryUnnockAction:new(character, gun)
     return ISUnloadBulletsFromFirearm.new(self, character, gun)
+end
+
+-- THE SILENT ONE. ISUnloadBulletsFromFirearm:initVars is exactly
+-- `ISReloadWeaponAction.setReloadSpeed(self.character, false)` (:33-35), so without this
+-- override the un-nock keeps the Reloading FIREARMS perk's speed while the nock uses the
+-- Archery curve. The two share one clip and one pair of timing constants, so they would fall
+-- out of step with each other -- and nothing is logged, in either deployment.
+--
+-- Same duration as the nock: UnloadBow.xml plays Bob_RadReload_Bow reversed off the same
+-- ReloadSpeed variable, so this costs no second constant.
+function RadArcheryUnnockAction:initVars()
+    if RadArchery.setBowNockSpeed(self.character, self.gun) == nil then
+        ISReloadWeaponAction.setReloadSpeed(self.character, false)
+    end
 end
 
 -- Redirects the unload CLIP to UnloadBow.xml, which is LoadBow.xml's twin discriminated on
@@ -108,20 +123,25 @@ function RadArcheryUnnockAction:animEvent(event, parameter)
 end
 
 -- Match the server's timers to the clip instead of vanilla's 500 / 2300 ms
--- (ISUnloadBulletsFromFirearm.lua:37-41). 2300 against a 667 ms animation is the widest gap in
--- the mod, and every millisecond of it was a window for the graph to replay the un-nock.
+-- (ISUnloadBulletsFromFirearm.lua:37-41). 2300 against a 667 ms animation was the widest gap
+-- in the mod, and every millisecond of it was a window for the graph to replay the un-nock.
+--
+-- NEITHER duration goes through getReloadTime any more. bowNockMs returns the real duration,
+-- and UnnockReturnMs is a fixed "as good as immediately" stand-in for the single-player
+-- behaviour of returning the arrow at m_Time = Start -- it is not a scaled figure, so scaling
+-- it would only push it toward the completion it has to beat.
 --
 -- Faithful to vanilla serverStart apart from the two durations. Order matters and is not
 -- arbitrary: the arrow has to be back in the inventory before unloadFinished is emulated, or
 -- the count guard at :89 refuses to complete and the action waits for the next repeat.
 function RadArcheryUnnockAction:serverStart()
     self:initVars()
-    emulateAnimEvent(self.netAction,
-        ISReloadWeaponAction.getReloadTime(self.character, RadArchery.UnnockReturnMs),
-        "playReloadSound", nil)
-    emulateAnimEvent(self.netAction,
-        ISReloadWeaponAction.getReloadTime(self.character, RadArchery.BowActionEndMs),
-        "unloadFinished", nil)
+    local ms = RadArchery.bowNockMs(self.gun:getType(),
+                                    self.character:getPerkLevel(Perks.Archery),
+                                    self.character:getMoodles():getMoodleLevel(MoodleType.PANIC),
+                                    RadArchery.wornQuiver(self.character) ~= nil)
+    emulateAnimEvent(self.netAction, RadArchery.UnnockReturnMs, "playReloadSound", nil)
+    emulateAnimEvent(self.netAction, ms, "unloadFinished", nil)
 end
 
 -- The twin of RadArcheryNockAction:complete -- read that comment for the whole mechanism.

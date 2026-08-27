@@ -27,6 +27,9 @@
 
 require "TimedActions/ISReloadWeaponAction"
 require "RadArcheryRegistry"
+-- setBowNockSpeed reads the worn quiver. RadArcheryQuiverStow requires the registry, so the
+-- registry cannot require it back -- the dependency is named here instead of left to load order.
+require "RadArcheryQuiverStow"
 
 RadArcheryNockAction = ISReloadWeaponAction:derive("RadArcheryNockAction")
 
@@ -42,7 +45,21 @@ end
 -- exactly -- same getItemCountRecurse, same getSomeType, same self.bullets / self.ammoCount
 -- contract -- so update() and loadAmmo() need no change to their arithmetic.
 function RadArcheryNockAction:initVars()
-    ISReloadWeaponAction.setReloadSpeed(self.character, false)
+    -- NOCK SPEED IS OURS, NOT THE RELOADING PERK'S. Vanilla setReloadSpeed computes
+    -- 0.8 + Perks.Reloading * 0.10 (:81), so a character who never touched a bow but maxed the
+    -- FIREARMS reloading skill nocked arrows 2.25x faster than a maxed archer. Same defect
+    -- archery-skill-aiming.md fixed for accuracy, arriving through a different door.
+    --
+    -- This runs on BOTH sides -- start() calls it on the client, serverStart() on the server --
+    -- so each host computes from its own copy and they agree, because perk levels and worn items
+    -- are synced. It must run before setActionAnim (:56-57): AnimLayer.startLiveNodeTracks samples
+    -- ReloadSpeed when the track starts (:913), not continuously.
+    --
+    -- Falls back to vanilla for anything not in RadArchery.BowNockMs. Inert beats confidently
+    -- wrong; tools/bow-reload-audit.py is what catches a missing bow.
+    if RadArchery.setBowNockSpeed(self.character, self.gun) == nil then
+        ISReloadWeaponAction.setReloadSpeed(self.character, false)
+    end
 
     if not self.arrowType then return end
 
@@ -107,8 +124,8 @@ end
 --      getOrCreateLiveNode allocates a fresh one and startLiveNodeTracks replays the clip from
 --      zero (:875-887) -- because LoadBow's conditions ALL still pass, isLoading among them.
 --   4. The replay runs until the server finally completes the action, which is why the fix is
---      not just RadArchery.BowActionEndMs: shortening the server timer alone leaves a 200 ms
---      stub of a second nock. This is the half that actually stops it.
+--      not just matching serverStart's timer to the clip: shortening the server timer alone
+--      leaves a 200 ms stub of a second nock. This is the half that actually stops it.
 --
 -- RadArcheryUnnockAction:animEvent is the same fix on the same clip, keyed on isUnloading.
 --
@@ -123,15 +140,22 @@ function RadArcheryNockAction:animEvent(event, parameter)
     end
 end
 
--- Complete the nock when the clip ends instead of at vanilla's hardcoded 1000 ms (:180), which
--- is 1.5x the length of Bob_RadReload_Bow. Without this the nock is right but late: the arrow
--- appears roughly 200 ms after the character has finished reaching for it.
+-- Complete the nock when the CLIP ends, not at vanilla's hardcoded 1000 ms (:180).
+--
+-- NOT WRAPPED IN ISReloadWeaponAction.getReloadTime, and that is the whole point. bowNockMs
+-- returns the REAL duration in milliseconds; getReloadTime divides by ReloadSpeed (:69-72),
+-- which would halve every nock. Vanilla needs that divide because its constants are speed-1.0
+-- durations. Ours are not.
+--
+-- The client reaches the same instant by a different road: the node plays at ReloadSpeed, set
+-- in initVars, and AnimationTrack fires the end event one blend-out early
+-- (:425-431). Because bowNockSpeed DERIVES the speed from this duration, the two land on the
+-- same millisecond at every skill level -- see its comment for the algebra. The arrangement
+-- this replaced agreed only at speed 1.0.
 --
 -- Faithful to vanilla serverStart (:163-182) apart from the duration. The ejectSpentRounds and
 -- `not self.bullets -> forceComplete` guard are what make an MP nock terminate at all when the
--- chosen arrow cannot be found server-side; dropping either would hang the action. The
--- WeaponReloadType branch chain is not reproduced because every bow declares handgun and so
--- always took the else.
+-- chosen arrow cannot be found server-side; dropping either would hang the action.
 function RadArcheryNockAction:serverStart()
     self:initVars()
     if isServer() then
@@ -141,7 +165,10 @@ function RadArcheryNockAction:serverStart()
         end
     end
     emulateAnimEvent(self.netAction,
-        ISReloadWeaponAction.getReloadTime(self.character, RadArchery.BowActionEndMs),
+        RadArchery.bowNockMs(self.gun:getType(),
+                             self.character:getPerkLevel(Perks.Archery),
+                             self.character:getMoodles():getMoodleLevel(MoodleType.PANIC),
+                             RadArchery.wornQuiver(self.character) ~= nil),
         "loadFinished", nil)
 end
 

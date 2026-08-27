@@ -20,7 +20,7 @@
 --
 --   1. THE ROUTING. For a bow the rack button queues RadArcheryUnnockAction instead of
 --      ISRackFirearm, so 'x' becomes byte-identical to the radial's un-nock slice -- the arrow
---      that is actually nocked, the UnloadBow clip, and RadArchery.BowActionEndMs timing.
+--      that is actually nocked, the UnloadBow clip, and RadArchery.bowNockMs timing.
 --      Without it 'x' also played the wrong ANIMATION: ISRackFirearm:start seeds
 --      WeaponReloadType from the item script (:20), and every bow declares handgun, so the
 --      character un-nocked a bow using vanilla's UnloadHandgun clip.

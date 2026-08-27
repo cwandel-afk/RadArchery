@@ -363,37 +363,12 @@ function RadArchery.setBowNockSpeed(character, gun)
     return ms
 end
 
--- When the server should end a bow reload action, in milliseconds, before the ReloadSpeed
--- divide that ISReloadWeaponAction.getReloadTime applies (:69-72). ONE number covers both the
--- nock and the un-nock: LoadBow.xml and UnloadBow.xml are the same clip (UnloadBow just plays
--- Bob_RadReload_Bow with m_AnimReverse) with the same m_BlendTime, so their End events land at
--- the same moment.
---
--- WHY THIS IS NOT VANILLA'S NUMBER. Vanilla hardcodes a duration per weapon class and expects
--- the clip to match it: 1000 ms for the nock (ISReloadWeaponAction.lua:180 -- bows declare
--- WeaponReloadType = handgun, so they land in that else-branch) and 2300 ms for the un-nock
--- (ISUnloadBulletsFromFirearm.lua:40). Bob_RadReload_Bow is 667 ms. That slack is not merely
--- cosmetic on a server -- it is long enough for the anim graph to play the whole thing A SECOND
--- TIME. See RadArcheryNockAction:animEvent for the chain, and note the un-nock's 2300 ms made
--- it the worse of the two.
---
--- 467 = 667 (clip) - 200 (the nodes' m_BlendTime, which AnimNode.getBlendOutTime falls back to
--- because m_BlendOutTime is unset, :256-261). m_EarlyTransitionOut fires a node's End event
--- when the blend-out STARTS, not at the last frame (AnimationTrack.java:425-431), so the
--- client's loadFinished / unloadFinished lands at 467 ms, and this is the number that matches.
---
--- Both sides scale by ReloadSpeed, so this stays aligned across Reloading levels: the client's
--- track advances at speedDelta x real time (AnimationTrack.java:392) while the server divides
--- by the same figure. The residual is 0.2 x (1 - 1/ReloadSpeed) seconds -- 50 ms early at
--- Reloading 0, 89 ms late at Reloading 10. tools/reload-timing-audit.py re-derives this whole
--- number from the clips and the nodes so it cannot drift when the animation is re-authored.
-RadArchery.BowActionEndMs = 467
-
 -- When the server hands the arrow back during an un-nock. UnloadBow.xml puts its
 -- playReloadSound event at m_Time = Start, so single-player returns the arrow as the animation
--- BEGINS; this is the server's stand-in for that. It only has to beat BowActionEndMs, because
--- ISUnloadBulletsFromFirearm:animEvent only sets unloadFinished once the count has reached zero
--- (:88-94) -- fire them in the wrong order and the un-nock waits a whole extra cycle.
+-- BEGINS; this is the server's stand-in for that. It only has to beat the SHORTEST nock the
+-- curve can produce, because ISUnloadBulletsFromFirearm:animEvent only sets unloadFinished once
+-- the count has reached zero (:88-94) -- fire them in the wrong order and the un-nock waits a
+-- whole extra cycle.
 --
 -- Emulated events REPEAT every duration until the action ends (AnimEventEmulator.update, and
 -- LuaManager.java:10173-10178 passes isOnce = false), which is how vanilla empties a shotgun one

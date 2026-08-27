@@ -62,13 +62,10 @@ def read(path, defects):
     return path.read_text(encoding="utf-8")
 
 
-def script_bows(defects):
+def script_bows(bows_dir):
     """Every item name declared by a bow script."""
     names = set()
-    scripts = sorted(BOWS_DIR.glob("*.txt"))
-    if not scripts:
-        defects.append("{} contains no bow scripts.".format(BOWS_DIR))
-        return names
+    scripts = sorted(bows_dir.glob("*.txt"))
     for path in scripts:
         text = strip_comments(path.read_text(encoding="utf-8"))
         names.update(re.findall(r"^\s*item\s+(\w+)", text, flags=re.M))
@@ -108,10 +105,7 @@ def audit(registry_path, bows_dir):
                        "the nock ladder cannot be checked against it.")
 
     # ---- A. ROSTER -------------------------------------------------------
-    names = set()
-    for path in sorted(bows_dir.glob("*.txt")):
-        body = strip_comments(path.read_text(encoding="utf-8"))
-        names.update(re.findall(r"^\s*item\s+(\w+)", body, flags=re.M))
+    names = script_bows(bows_dir)
 
     for bow in sorted(names - set(nock)):
         defects.append(
@@ -167,14 +161,16 @@ def audit(registry_path, bows_dir):
                 "RadArchery.{} is {}, which must be positive.".format(name, value))
 
     # ---- E. THE FLOOR IS APPLIED, not merely declared ---------------------
+    # The regex assumes the function's closing 'end' is unindented while nested ends are indented.
     body = re.search(r"function RadArchery\.bowNockMs\b.*?\nend", code, flags=re.S)
     if not body:
         defects.append("RadArcheryRegistry.lua: RadArchery.bowNockMs is not defined.")
     elif "factor < RadArchery.NockFactorFloor" not in body.group(0):
         defects.append(
-            "RadArchery.bowNockMs never reads NockFactorFloor. A zero factor makes the "
-            "duration infinite and a negative one makes it negative, and emulateAnimEvent "
-            "with a non-positive duration fires every server tick.")
+            "RadArchery.bowNockMs never clamps against NockFactorFloor. The floor is "
+            "declared but not applied. A zero factor makes the duration infinite and a "
+            "negative one makes it negative, and emulateAnimEvent with a non-positive "
+            "duration fires every server tick.")
 
     return defects
 

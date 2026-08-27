@@ -16,11 +16,15 @@ TreeBranch2       -> 3  >- CarvedArrow -+feather/card-> FineCarvedArrow -+head+c
 UnusableWood      -> 1 /
 ```
 
-The **yield table lives only in the four base recipes**; flattening the chain into a
+The **yield table is AUTHORED only in the four base recipes**; flattening the chain into a
 (wood × tier) matrix would restate it sixteen times with nothing to cross-check it. The
 upgrade recipes are **1:1**, which makes the extras scale with the wood automatically and
 never strands an odd shaft. Base recipes carry **no `SkillRequired` at all**; everything above
 is `Carving:1`, because what gates a stone-tipped arrow is finding flint, not grinding.
+
+The **bulk recipes do restate it, twenty-four times** — that is the whole reason
+`tools/bulk-recipe-audit.py` exists. See *Bulk batches* below before touching a number in
+`RadArcheryBulkArrowRecipes.txt`.
 
 Non-obvious item ids: `Base.TreeBranch2` is "Tree Branch", `Base.UnusableWood` is "Scrap
 Wood", `Base.SharpedStone` is "Sharp Flint Flake" (there is no "flint stake").
@@ -78,6 +82,54 @@ Wood", `Base.SharpedStone` is "Sharp Flint Flake" (there is no "flint stake").
 - **The head recipes take no knife on purpose.** `Base.SharpedStone` carries the tag
   `base:sharpknife`, so a `tags[base:sharpknife] mode:keep` row could plausibly be satisfied
   by the same flake the recipe destroys as the head.
+
+## Bulk batches
+
+**Added 2026-08-27.** `42/media/scripts/crafting/RadArcheryBulkArrowRecipes.txt` ships 24 batch
+recipes beside the 8 singles — every carve wood, fletching and all three tips, at ×5 / ×10 / ×15.
+The singles are unchanged and remain the authored source of every number.
+
+**The batch unit differs by stage, and that is not an inconsistency.** Fletching and tipping are
+1:1 chains, so their batches are counted in **arrows out** and the discount comes off an input.
+Carving cannot be: a Plank yields 4, a Tree Branch 3, Scrap Wood 1, so a fixed 5-arrows-out batch
+has no integer wood count near the right price — **one plank is 25% of a five-arrow batch**, so
+the only choices are a 20% discount or a 20% *penalty*, and the Tree Branch tier lands on the
+penalty. Carve batches are therefore counted in **wood in** and pay the discount out as bonus
+arrows, where the larger output numbers make one arrow worth a few percent. Do not "unify" the
+two; the asymmetry is what makes a slight discount expressible at all.
+
+**Only two things may discount: feathers on fletching and cordage on tipping.** Wood is the carve
+batch's own unit, and shafts and arrowheads are a physical 1:1 floor. `time` and `xpAward` scale
+**strictly linearly** — a batch must never be a speed run or a better carving grind, and the
+singles' uniform 40 time / 1 xp per arrow only survives if the batches multiply straight through.
+
+**The ×5 tier pays 0% for Scrap Wood, fletching and tipping, on purpose.** One item is 20% of a
+five-batch, so the integer options are 0% or −20%, and −20% is not slight. Those tiers are
+click-savers and are the reference the ×10 / ×15 discounts are measured from. Rounding them down
+to buy a discount reintroduces the 20% cliff the whole design avoids.
+
+**The batch knife row carries `MayDegradeHeavy`, the singles' carries `MayDegradeLight`, and that
+is deliberate.** `processKeepInputItem` runs the degrade check **once per matched inventory item**
+(`CraftRecipeData.java:1264-1297`) and the tool row matches one knife however big the batch, so a
+batch rolls for wear once where N singles roll N times. The flags are chances, not amounts — Heavy
+passes multiplier `1.0` to `damageCheck`, `MayDegrade` `2.0`, Light `3.0`, VeryLight `6.0`, and a
+**lower** multiplier means **more** wear — so Heavy is 3× Light and closes about a fifth of the
+gap. Nothing in the grammar closes the rest; there is no "roll N times" flag. **Do not "correct"
+the flag back to Light on the grounds that it does not match the single.**
+
+**`CraftRecipeGroup` is a hardcoded Java enum with one value, `OpenBox`.** Mods cannot add
+collapsible group headers to the crafting menu, so these 24 sit flat in the Carving tab. If that
+ever needs collapsing, the only lever is fewer recipes — for example three unified carve recipes
+using a priced wood row (`item 12 [3:Base.Plank;3:Base.LargeBranch;4:Base.TreeBranch2;
+12:Base.UnusableWood]`, decompile-verified to work at a uniform −7.7%), but the ratio arithmetic
+then forces plank counts of 3 / 6 / 9 rather than 5 / 10 / 15.
+
+`python tools/bulk-recipe-audit.py` re-derives every figure in the bulk file from the single it
+batches: linear time and xp, matching gates, exact scaling on the rows that may not discount, a
+non-negative discount under a 15% ceiling that **rises** from ×5 to ×15, Plank and Large Branch
+agreeing, the cordage alternatives keeping their relative pricing, the `MayDegradeHeavy` flag, and
+an EN display name for every batch. Twelve negative tests were run against it and each check was
+confirmed to fire.
 
 ## Recipe display names
 

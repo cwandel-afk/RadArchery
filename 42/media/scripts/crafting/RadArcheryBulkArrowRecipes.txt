@@ -1,0 +1,624 @@
+module Base
+{
+    /* =================================================================================
+       BULK ARROW CRAFTING -- added 2026-08-27.
+
+       Twenty-four batch recipes sitting beside the eight single recipes in
+       RadArcheryBowRecipes.txt. Nothing here replaces those: the singles remain the
+       cheapest way to turn one found stick into one arrow, and they remain the only
+       place the yield table is AUTHORED. Everything below RESTATES that table, which is
+       exactly what .claude/rules/arrow-crafting.md warns about -- so
+       `python tools/bulk-recipe-audit.py` re-derives every number in this file from the
+       singles and fails if a batch drifts. Do not hand-edit a figure here without
+       re-running it.
+
+       THE BATCH UNIT DIFFERS BY STAGE, AND THAT IS DELIBERATE.
+
+         carve   -- the batch is 5 / 10 / 15 PIECES OF WOOD, and the discount is paid
+                    out as bonus arrows.
+         fletch  -- the batch is 5 / 10 / 15 ARROWS OUT.
+         tip     -- the batch is 5 / 10 / 15 ARROWS OUT.
+
+       Fletching and tipping are 1:1 chains, so an arrow count lands exactly. Carving is
+       not: a Plank yields 4, a Tree Branch 3, Scrap Wood 1, so "5 arrows out" has no
+       integer wood count anywhere near the right price. One plank IS 25% of a
+       five-arrow batch, so the only choices for a fixed 5-arrow output are a 20%
+       discount or a 20% PENALTY -- and the Tree Branch tier lands on the penalty. Wood
+       in dodges that entirely: the output numbers are large enough that a single bonus
+       arrow is a few percent, which is the resolution this feature needs.
+
+       THE DISCOUNT LADDER, as wood-per-arrow against the matching single recipe:
+
+           Plank        (4/item)  5 -> 21  -4.8%   10 -> 43  -7.0%   15 -> 66  -9.1%
+           LargeBranch  (4/item)  5 -> 21  -4.8%   10 -> 43  -7.0%   15 -> 66  -9.1%
+           TreeBranch2  (3/item)  5 -> 16  -6.3%   10 -> 33  -9.1%   15 -> 50 -10.0%
+           UnusableWood (1/item)  5 ->  5   0.0%   10 -> 11  -9.1%   15 -> 17 -11.8%
+
+           Fletch  5 arrows -> 5 feathers 0.0%   10 -> 9 -10.0%   15 -> 13 -13.3%
+           Tip     5 arrows -> 5 cordage  0.0%   10 -> 9 -10.0%   15 -> 13 -13.3%
+                                                 (twine-equivalent uses)
+
+       EVERY LADDER RISES WITH BATCH SIZE AND TOPS OUT NEAR 10%. That monotonicity is
+       the whole design goal and the audit enforces it, along with a 15% ceiling.
+
+       THE x5 TIER PAYS NOTHING FOR SCRAP WOOD, FLETCHING AND TIPPING, ON PURPOSE. One
+       item is 20% of a five-batch, so the integer choices are 0% or -20%, and -20% is
+       not "slight". Those tiers are click-savers -- five crafts collapse into one --
+       and they are the reference the x10 and x15 discounts are measured from. Do not
+       "fix" the zero by rounding down; that reintroduces the 20% cliff this whole
+       design was chosen to avoid.
+
+       WHAT IS *NOT* DISCOUNTED, AND WHY:
+
+         - arrow shafts on fletch and tip. Arrows cannot come from fewer arrows.
+         - arrowheads on the three tip recipes. A point per arrow is the physical
+           floor; only the cordage binding them on has any slack.
+         - time and xpAward. Both scale STRICTLY LINEARLY with the batch, so an x15
+           batch costs exactly what fifteen singles cost. Bulk buys materials and
+           clicks; it must never become a speed run or a carving-XP exploit. The singles
+           hold a uniform 40 time / 1 xp per arrow so that no wood path is a better
+           grind than another (see RadArcheryBowRecipes.txt), and multiplying through by
+           the batch is the only way to keep that true here.
+
+       KNIFE WEAR IS THE ONE DISCOUNT THE GRAMMAR CANNOT FULLY CLOSE, HENCE
+       MayDegradeHeavy. processKeepInputItem runs the degrade check ONCE PER MATCHED
+       INVENTORY ITEM (CraftRecipeData.java:1264-1297), and the tool row matches one
+       knife however big the batch is -- so a 15-plank batch would roll for wear once
+       where fifteen singles roll fifteen times. The flags are chances, not amounts:
+       Heavy passes multiplier 1.0 to damageCheck, MayDegrade 2.0, Light 3.0, VeryLight
+       6.0 (:1270-1297), and a LOWER multiplier means MORE wear. The singles use
+       MayDegradeLight; every batch recipe here uses MayDegradeHeavy, which is three
+       times the per-craft wear and closes roughly a fifth of the gap. It cannot close
+       all of it -- there is no "roll N times" flag -- so bulk crafting is still easier
+       on a knife per arrow than crafting singly. That residual is accepted and
+       measured; it is recorded here so nobody "corrects" the flag back to Light on the
+       grounds that it does not match the single recipes.
+
+       CORDAGE ROW AMOUNTS SCALE WITH THE BATCH AND THE `N:` RATIOS SCALE WITH THEM. The
+       rule from .claude/rules/arrow-crafting.md holds unchanged: consumption ends in
+       Math.min(toConsume, (int)reqtally) (CraftRecipeData.java:562-564), so a priced
+       entry can only ever be CHEAPER than its row and THE ROW AMOUNT MUST EQUAL THE
+       DEAREST ALTERNATIVE -- Thread, at twice twine's use count. Hence rows of
+       10 / 18 / 26 with Thread priced at the full row.
+
+       Drainables aggregate across items correctly at these sizes: the x15 tip asks 13
+       twine uses and a roll holds 5, and the consumption loop walks the matched items
+       decrementing requiredTally by consumed/itemscale each pass (:565-566), so three
+       rolls are spent 5 + 5 + 3 and the third keeps its last two uses. Verified against
+       the decompile, not assumed.
+
+       No SkillRequired on the carve batches, Carving:1 on fletch and tip -- identical to
+       the singles they batch. A batch must never be a way around a gate.
+       ================================================================================= */
+
+    /* ---------------------------------------------------------------------------------
+       CARVE -- Plank, 4 arrows per plank single. --------------------------------------- */
+
+    craftRecipe CarveArrowsPlank5
+    {
+        time = 800,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:20,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 5 [Base.Plank] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 21 Base.CarvedArrow,
+        }
+    }
+
+    craftRecipe CarveArrowsPlank10
+    {
+        time = 1600,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:40,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 10 [Base.Plank] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 43 Base.CarvedArrow,
+        }
+    }
+
+    craftRecipe CarveArrowsPlank15
+    {
+        time = 2400,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:60,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 15 [Base.Plank] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 66 Base.CarvedArrow,
+        }
+    }
+
+    /* ---------------------------------------------------------------------------------
+       CARVE -- Large Branch, 4 arrows per branch single. Same ladder as the Plank; the
+       two woods share a yield, so they must share a batch table or one becomes the
+       strictly better source. The audit checks that they agree. ------------------------ */
+
+    craftRecipe CarveArrowsLargeBranch5
+    {
+        time = 800,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:20,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 5 [Base.LargeBranch] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 21 Base.CarvedArrow,
+        }
+    }
+
+    craftRecipe CarveArrowsLargeBranch10
+    {
+        time = 1600,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:40,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 10 [Base.LargeBranch] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 43 Base.CarvedArrow,
+        }
+    }
+
+    craftRecipe CarveArrowsLargeBranch15
+    {
+        time = 2400,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:60,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 15 [Base.LargeBranch] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 66 Base.CarvedArrow,
+        }
+    }
+
+    /* ---------------------------------------------------------------------------------
+       CARVE -- Tree Branch, 3 arrows per branch single. Base.TreeBranch2 is the item
+       displayed as "Tree Branch"; Base.TreeBranch is something else entirely. ---------- */
+
+    craftRecipe CarveArrowsTreeBranch5
+    {
+        time = 600,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:15,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 5 [Base.TreeBranch2] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 16 Base.CarvedArrow,
+        }
+    }
+
+    craftRecipe CarveArrowsTreeBranch10
+    {
+        time = 1200,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:30,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 10 [Base.TreeBranch2] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 33 Base.CarvedArrow,
+        }
+    }
+
+    craftRecipe CarveArrowsTreeBranch15
+    {
+        time = 1800,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:45,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 15 [Base.TreeBranch2] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 50 Base.CarvedArrow,
+        }
+    }
+
+    /* ---------------------------------------------------------------------------------
+       CARVE -- Scrap Wood, 1 arrow per piece single. Base.UnusableWood is the item
+       displayed as "Scrap Wood".
+
+       This is the grindiest single in the mod -- one craft per arrow -- so it gains the
+       most here even at x5, where the payout is five arrows for five pieces and the
+       entire win is four fewer craft actions. See the x5 note in the header. ----------- */
+
+    craftRecipe CarveArrowsScrapWood5
+    {
+        time = 200,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:5,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 5 [Base.UnusableWood] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 5 Base.CarvedArrow,
+        }
+    }
+
+    craftRecipe CarveArrowsScrapWood10
+    {
+        time = 400,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:10,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 10 [Base.UnusableWood] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 11 Base.CarvedArrow,
+        }
+    }
+
+    craftRecipe CarveArrowsScrapWood15
+    {
+        time = 600,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:15,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 15 [Base.UnusableWood] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 17 Base.CarvedArrow,
+        }
+    }
+
+    /* ---------------------------------------------------------------------------------
+       FLETCH -- batch is arrows OUT, shafts 1:1, feathers discounted.
+
+       The nine-item list is carried verbatim from FletchArrow and must stay an explicit
+       item list: an input row is either tags[...] or [Base.A;Base.B], never both, and
+       the plastic cards carry no feather tag. The ID card ids are `IDcard`, lowercase c.
+       Do not "simplify" this to tags[base:feather] in a batch recipe while leaving the
+       single alone -- the two would then accept different ingredients. ----------------- */
+
+    craftRecipe FletchArrows5
+    {
+        time = 300,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:5,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 5 [Base.CarvedArrow] mode:destroy flags[Prop2],
+            item 5 [Base.ChickenFeather;Base.TurkeyFeather;Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male] mode:destroy,
+        }
+        outputs
+        {
+            item 5 Base.FineCarvedArrow,
+        }
+    }
+
+    craftRecipe FletchArrows10
+    {
+        time = 600,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:10,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 10 [Base.CarvedArrow] mode:destroy flags[Prop2],
+            item 9 [Base.ChickenFeather;Base.TurkeyFeather;Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male] mode:destroy,
+        }
+        outputs
+        {
+            item 10 Base.FineCarvedArrow,
+        }
+    }
+
+    craftRecipe FletchArrows15
+    {
+        time = 900,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:15,
+        category = Carving,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 15 [Base.CarvedArrow] mode:destroy flags[Prop2],
+            item 13 [Base.ChickenFeather;Base.TurkeyFeather;Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male] mode:destroy,
+        }
+        outputs
+        {
+            item 15 Base.FineCarvedArrow,
+        }
+    }
+
+    /* ---------------------------------------------------------------------------------
+       TIP -- batch is arrows OUT. Shafts and heads stay 1:1; only the cordage discounts.
+
+       NO KNIFE ROW, exactly as on the singles. Base.SharpedStone itself carries the tag
+       base:sharpknife, so a tags[base:sharpknife] mode:keep row could plausibly be
+       satisfied by the same flake the recipe destroys as the head. Omitting the row
+       removes the ambiguity rather than betting on how the engine resolves it -- and
+       these batches destroy up to fifteen flakes, so the bet would be fifteen times
+       worse here than on the single.
+
+       NO mode ON THE CORDAGE ROWS. Every cordage is base:drainable; mode:destroy is a
+       separate unconditional RemoveItem at ItemUser.java:68 that runs AFTER the use
+       deduction, so it would spend the uses and then bin the rest of the roll. ---------- */
+
+    craftRecipe TipArrowsStone5
+    {
+        time = 350,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:10,
+        category = Carving,
+        inputs
+        {
+            item 5 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 5 [Base.SharpedStone] mode:destroy,
+            item 10 [5:Base.Twine;5:Base.DentalFloss;5:Base.Thread_Sinew;10:Base.Thread],
+        }
+        outputs
+        {
+            item 5 Base.StoneTippedArrow,
+        }
+    }
+
+    craftRecipe TipArrowsStone10
+    {
+        time = 700,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:20,
+        category = Carving,
+        inputs
+        {
+            item 10 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 10 [Base.SharpedStone] mode:destroy,
+            item 18 [9:Base.Twine;9:Base.DentalFloss;9:Base.Thread_Sinew;18:Base.Thread],
+        }
+        outputs
+        {
+            item 10 Base.StoneTippedArrow,
+        }
+    }
+
+    craftRecipe TipArrowsStone15
+    {
+        time = 1050,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:30,
+        category = Carving,
+        inputs
+        {
+            item 15 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 15 [Base.SharpedStone] mode:destroy,
+            item 26 [13:Base.Twine;13:Base.DentalFloss;13:Base.Thread_Sinew;26:Base.Thread],
+        }
+        outputs
+        {
+            item 15 Base.StoneTippedArrow,
+        }
+    }
+
+    craftRecipe TipArrowsBone5
+    {
+        time = 350,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:10,
+        category = Carving,
+        inputs
+        {
+            item 5 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 5 [Base.SharpBoneFragment] mode:destroy,
+            item 10 [5:Base.Twine;5:Base.DentalFloss;5:Base.Thread_Sinew;10:Base.Thread],
+        }
+        outputs
+        {
+            item 5 Base.BoneTippedArrow,
+        }
+    }
+
+    craftRecipe TipArrowsBone10
+    {
+        time = 700,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:20,
+        category = Carving,
+        inputs
+        {
+            item 10 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 10 [Base.SharpBoneFragment] mode:destroy,
+            item 18 [9:Base.Twine;9:Base.DentalFloss;9:Base.Thread_Sinew;18:Base.Thread],
+        }
+        outputs
+        {
+            item 10 Base.BoneTippedArrow,
+        }
+    }
+
+    craftRecipe TipArrowsBone15
+    {
+        time = 1050,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:30,
+        category = Carving,
+        inputs
+        {
+            item 15 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 15 [Base.SharpBoneFragment] mode:destroy,
+            item 26 [13:Base.Twine;13:Base.DentalFloss;13:Base.Thread_Sinew;26:Base.Thread],
+        }
+        outputs
+        {
+            item 15 Base.BoneTippedArrow,
+        }
+    }
+
+    /* flags[ItemCount] on the metal row is LOAD-BEARING and scales with the batch: every
+       empty can declares a `component FluidContainer`, and
+       CraftRecipeData.processDestroyAndUsedItems hits `continue` for any non-ItemCount
+       row whose matched item has one (:541-543), skipping ItemUser.UseItem entirely --
+       the craft would succeed and leave all fifteen cans in the bag. flags[IsEmpty] keeps
+       the recipe from eating cans the player is storing water in. Base.BeerCan -- the
+       SEALED one -- stays out deliberately. */
+
+    craftRecipe TipArrowsMetal5
+    {
+        time = 350,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:10,
+        category = Carving,
+        inputs
+        {
+            item 5 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 5 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty] mode:destroy flags[IsEmpty;ItemCount],
+            item 10 [5:Base.Twine;5:Base.DentalFloss;5:Base.Thread_Sinew;10:Base.Thread],
+        }
+        outputs
+        {
+            item 5 Base.TippedCarvedArrow,
+        }
+    }
+
+    craftRecipe TipArrowsMetal10
+    {
+        time = 700,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:20,
+        category = Carving,
+        inputs
+        {
+            item 10 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 10 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty] mode:destroy flags[IsEmpty;ItemCount],
+            item 18 [9:Base.Twine;9:Base.DentalFloss;9:Base.Thread_Sinew;18:Base.Thread],
+        }
+        outputs
+        {
+            item 10 Base.TippedCarvedArrow,
+        }
+    }
+
+    craftRecipe TipArrowsMetal15
+    {
+        time = 1050,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:30,
+        category = Carving,
+        inputs
+        {
+            item 15 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 15 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty] mode:destroy flags[IsEmpty;ItemCount],
+            item 26 [13:Base.Twine;13:Base.DentalFloss;13:Base.Thread_Sinew;26:Base.Thread],
+        }
+        outputs
+        {
+            item 15 Base.TippedCarvedArrow,
+        }
+    }
+}

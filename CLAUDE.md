@@ -50,6 +50,7 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 | `python tools/translation-audit.py` | non-EN languages against EN |
 | `python tools/item-tag-audit.py` | every item tag resolves, and no vanilla recipe eats an item for carrying one |
 | `python tools/recipe-consumption-audit.py` | no recipe row destroys a whole drainable (twine, floss) to spend one use of it |
+| `python tools/bulk-recipe-audit.py` | the 24 bulk arrow batches against the 8 singles they restate -- linear time/xp, gates, and a discount ladder that rises and stays under 15% |
 | `python tools/icon-audit.py` | every `Icon =` resolves to an existing 32×32 PNG |
 | `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod |
 | `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance` |

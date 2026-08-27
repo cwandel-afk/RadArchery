@@ -62,10 +62,26 @@ Wood", `Base.SharpedStone` is "Sharp Flint Flake" (there is no "flint stake").
   fails on the combination, and on a row that mixes drainable with non-drainable alternates —
   where the same `item N` would mean N uses of one and N whole items of the other.
 - **An input row is either `tags[...]` or an item list `[Base.A;Base.B]`, never both** — no
-  vanilla recipe mixes the forms. That is why fletching lists the two feathers, two credit cards
-  and five ID cards explicitly instead of using `tags[base:feather]`, which the cards do not
-  carry. (`tags[base:idcard]` would not serve either — `IDcard_Blank` lacks it.) Cost: other
-  mods' feathers will not satisfy it.
+  vanilla recipe mixes the forms. That is why fletching lists the two feathers, two credit cards,
+  five ID cards and three plastic bottles explicitly instead of using `tags[base:feather]`, which
+  the cards do not carry. (`tags[base:idcard]` would not serve either — `IDcard_Blank` lacks it.)
+  Cost: other mods' feathers will not satisfy it.
+- **The fletching row takes plastic bottles, cut into vanes** (added 2026-08-27):
+  `Base.PopBottle`, `Base.PopBottleRare`, `Base.WaterBottle` — every vanilla item whose fluid
+  container is a `BottlePlastic`. `Base.PlasticCup` is the only other plastic container and is a
+  cup, not a bottle. **They are why that row carries `flags[IsEmpty;ItemCount]`**: `ItemCount` is
+  what makes a fluid-container input get consumed at all (see the `FluidContainer` bullet below),
+  and `IsEmpty` keeps the recipe off a bottle holding clean water. **Both are inert for the other
+  nine items** — every `IsEmpty` test in `InputScript` sits behind a type guard
+  (`isFluidContainer()`, `instanceof InventoryContainer`, `instanceof DrainableComboItem`, radio,
+  weapon part; `:1044-1125`), and `ItemCount` on a one-use `base:normal` item consumes exactly one
+  and decrements the tally by exactly one. **One bottle fletches one arrow**, as one feather or
+  one credit card does: a non-drainable cannot be priced below one item per row unit, since the
+  `N:` prefix only ever scales an entry *down*, so a better rate would mean raising the row amount
+  and tripling what a feather costs.
+- **The fletching row must stay byte-identical across `FletchArrow` and `FletchArrows5/10/15`
+  apart from the amount.** `bulk-recipe-audit.py` pairs a batch row to its single by exact item
+  list, so changing one and not the others fails the audit rather than silently diverging.
 - **An item id that resolves to nothing is silent.** `InputScript.Load` keeps whatever string it
   is handed, so a misspelling just makes that alternative never appear. Ids are case sensitive
   and vanilla's casing is not guessable — the ID cards are `Base.IDcard*`, lowercase `c`.

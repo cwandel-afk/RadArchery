@@ -342,11 +342,22 @@ module Base
     /* ---------------------------------------------------------------------------------
        FLETCH -- batch is arrows OUT, shafts 1:1, feathers discounted.
 
-       The nine-item list is carried verbatim from FletchArrow and must stay an explicit
-       item list: an input row is either tags[...] or [Base.A;Base.B], never both, and
-       the plastic cards carry no feather tag. The ID card ids are `IDcard`, lowercase c.
-       Do not "simplify" this to tags[base:feather] in a batch recipe while leaving the
-       single alone -- the two would then accept different ingredients. ----------------- */
+       The twelve-item list -- two feathers, two credit cards, five ID cards and the three
+       plastic bottles -- is carried verbatim from FletchArrow, flags included, and must
+       stay an explicit item list: an input row is either tags[...] or [Base.A;Base.B],
+       never both, and the plastic cards carry no feather tag. The ID card ids are
+       `IDcard`, lowercase c.
+
+       flags[IsEmpty;ItemCount] is on this row because of the bottles and is explained in
+       full over FletchArrow in RadArcheryBowRecipes.txt. Short version: ItemCount is what
+       makes a fluid-container input get consumed at all (CraftRecipeData.java:541-543), and
+       IsEmpty keeps the recipe off a bottle holding clean water. Both are inert for the
+       other nine items.
+
+       THE ROW MUST STAY BYTE-IDENTICAL TO THE SINGLE'S APART FROM THE AMOUNT.
+       bulk-recipe-audit.py pairs a batch row to its single by exact item list, so changing
+       one and not the other does not silently diverge -- it fails the audit. Keep it that
+       way. --------------------------------------------------------------------------- */
 
     craftRecipe FletchArrows5
     {
@@ -361,7 +372,7 @@ module Base
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
             item 5 [Base.CarvedArrow] mode:destroy flags[Prop2],
-            item 5 [Base.ChickenFeather;Base.TurkeyFeather;Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male] mode:destroy,
+            item 5 [Base.ChickenFeather;Base.TurkeyFeather;Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male;Base.PopBottle;Base.PopBottleRare;Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount],
         }
         outputs
         {
@@ -382,7 +393,7 @@ module Base
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
             item 10 [Base.CarvedArrow] mode:destroy flags[Prop2],
-            item 9 [Base.ChickenFeather;Base.TurkeyFeather;Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male] mode:destroy,
+            item 9 [Base.ChickenFeather;Base.TurkeyFeather;Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male;Base.PopBottle;Base.PopBottleRare;Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount],
         }
         outputs
         {
@@ -403,7 +414,7 @@ module Base
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
             item 15 [Base.CarvedArrow] mode:destroy flags[Prop2],
-            item 13 [Base.ChickenFeather;Base.TurkeyFeather;Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male] mode:destroy,
+            item 13 [Base.ChickenFeather;Base.TurkeyFeather;Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male;Base.PopBottle;Base.PopBottleRare;Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount],
         }
         outputs
         {

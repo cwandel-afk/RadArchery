@@ -236,11 +236,39 @@ module Base
     /* THE FLETCHING INPUT MUST BE AN EXPLICIT ITEM LIST, NOT tags[base:feather].
        An input row is either a tag row or an item-list row -- no vanilla recipe mixes the
        two forms -- and the plastic cards carry no feather tag, so a tag row could not
-       offer them. Listing the nine items covers both vanilla feathers, both credit cards
-       and all five ID cards in one row. Accepted trade-off: feathers added by other mods
-       will not satisfy it. Do not "simplify" this to a tag without also dropping the card
-       options -- and note tags[base:idcard] would not cover them either, since
-       IDcard_Blank does not carry it.
+       offer them. Listing the twelve items covers both vanilla feathers, both credit cards,
+       all five ID cards and the three plastic bottles in one row. Accepted trade-off:
+       feathers added by other mods will not satisfy it. Do not "simplify" this to a tag
+       without also dropping the card and bottle options -- and note tags[base:idcard] would
+       not cover the cards either, since IDcard_Blank does not carry it.
+
+       THE THREE PLASTIC BOTTLES (added 2026-08-27) ARE CUT INTO VANES, and they are the
+       reason this row carries flags[IsEmpty;ItemCount]. Base.PopBottle, Base.PopBottleRare
+       and Base.WaterBottle are every vanilla item whose fluid container is a BottlePlastic;
+       Base.PlasticCup is the only other plastic container and is a cup, not a bottle.
+
+         - flags[ItemCount] IS LOAD-BEARING. All three declare a `component FluidContainer`,
+           and CraftRecipeData.processDestroyAndUsedItems hits `continue` for any
+           non-ItemCount row whose matched item has one (:541-543), skipping ItemUser.UseItem
+           entirely. Without the flag the craft succeeds, hands over the arrow and leaves the
+           bottle in the bag -- the same silent-accounting bug the empty cans hit on
+           TipArrowMetal.
+         - flags[IsEmpty] stops the recipe destroying a bottle the player is storing clean
+           water in (InputScript.java:1107 tests fc.isEmpty()). Looted pop bottles spawn full
+           (OnCreate = ItemCodeOnCreate.onCreatePopBottle), so one gets drunk or dumped first.
+
+       BOTH FLAGS ARE INERT FOR THE OTHER NINE ITEMS, which is why they can sit on a shared
+       row. Every IsEmpty test in InputScript sits behind a type guard -- isFluidContainer(),
+       instanceof InventoryContainer, instanceof DrainableComboItem, radio, weapon part
+       (:1044-1125) -- and a feather or a credit card reaches none of them. ItemCount for a
+       one-use base:normal item consumes exactly one item and decrements the tally by exactly
+       one, identical to the branch it replaces.
+
+       ONE BOTTLE FLETCHES ONE ARROW, as one feather or one credit card does. A non-drainable
+       cannot be priced below one item per row unit -- the `N:` prefix only ever scales an
+       entry DOWN from the row amount, so buying the bottle a better rate would mean raising
+       the row amount and tripling what a feather costs. The credit card already sets the
+       one-card-one-arrow precedent, so this matches rather than concedes.
 
        THE ID CARD IDs ARE `IDcard`, LOWERCASE c (literature.txt:4799-4855). `Base.IDCard`
        parses without complaint and simply never matches anything -- InputScript.Load keeps
@@ -264,7 +292,7 @@ module Base
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
             item 1 [Base.CarvedArrow] mode:destroy flags[Prop2],
-            item 1 [Base.ChickenFeather;Base.TurkeyFeather;Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male] mode:destroy,
+            item 1 [Base.ChickenFeather;Base.TurkeyFeather;Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male;Base.PopBottle;Base.PopBottleRare;Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount],
         }
         outputs
         {

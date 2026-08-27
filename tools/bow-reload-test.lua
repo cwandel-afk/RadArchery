@@ -17,6 +17,13 @@
 -- millisecond figure directly. Those two agree only because speed is DERIVED from the target.
 -- If someone "simplifies" bowNockSpeed, that assertion is what catches it -- and the symptom
 -- it prevents is a multiplayer-only timing drift nobody can see in single player.
+--
+-- THE FINAL SECTION drives the impure RadArchery.setBowNockSpeed against a stubbed character,
+-- the way tools/xp-award-test.lua drives its listener against a stubbed player. Its whole
+-- point is Perks.Archery possibly being nil -- 42/media/perks.txt is parsed at startup and a
+-- malformed block is DROPPED with only a debug-log warning (CustomPerks.java:98-123), and
+-- getPerkLevel(nil) errors. The stub's getPerkLevel raises if it is ever called with a nil
+-- perk, so an unguarded read fails this test exactly as it would crash a real client.
 
 local here = (arg and arg[0] or ""):match("^(.*)[/\\][^/\\]*$") or "."
 package.path = here .. "/../42/media/lua/shared/?.lua;" .. package.path
@@ -134,6 +141,68 @@ for _, bow in ipairs(ladder) do
         end
     end
 end
+
+print("\nsetBowNockSpeed -- Perks.Archery may be nil, and getPerkLevel(nil) must never be called")
+-- ItemBodyLocation / MoodleType are vanilla globals this file has no other reason to stub;
+-- setBowNockSpeed reads MoodleType.PANIC directly and RadArchery.wornQuiver (required below)
+-- reads ItemBodyLocation.SATCHEL. Neither is guarded -- both are vanilla and always present,
+-- unlike the mod-declared Archery perk.
+ItemBodyLocation = { SATCHEL = "Satchel" }
+MoodleType = { PANIC = "Panic" }
+
+-- RadArchery.wornQuiver lives in RadArcheryQuiverStow.lua, resolved by setBowNockSpeed AT CALL
+-- TIME (never required by the registry itself -- that file requires this one, so a reverse
+-- require would be a cycle). The test requires it directly so the call has something to find.
+require "RadArcheryQuiverStow"
+
+-- IsoPlayer stand-in with only what setBowNockSpeed actually touches. getPerkLevel raises on a
+-- nil perk so an unguarded Archery read fails loudly instead of returning a wrong number.
+local function makeCharacter(opts)
+    opts = opts or {}
+    local written = {}
+    return {
+        getPerkLevel = function(_, perk)
+            if perk == nil then
+                error("getPerkLevel(nil) called -- the Archery read was left unguarded")
+            end
+            return opts.archery or 0
+        end,
+        getMoodles = function()
+            return { getMoodleLevel = function(_, _) return opts.panic or 0 end }
+        end,
+        getWornItem = function(_, _) return nil end,   -- no quiver worn
+        setVariable = function(_, key, value) written[key] = value end,
+    }, written
+end
+
+local GUN = { getType = function() return FAST end }
+
+Perks = nil
+local ok, result = pcall(RadArchery.setBowNockSpeed, makeCharacter({ archery = 7 }), GUN)
+if not ok then
+    print(string.format("  *** %-52s threw: %s", "Perks itself nil -- must not throw", tostring(result)))
+    failures = failures + 1
+else
+    checkNear("Perks itself nil -- falls back to Archery 0",
+              result, RadArchery.bowNockMs(FAST, 0, 0, false), 0.01)
+end
+
+Perks = {}
+local char2 = makeCharacter({ archery = 7 })
+checkNear("Perks.Archery nil -- falls back to Archery 0",
+          RadArchery.setBowNockSpeed(char2, GUN), RadArchery.bowNockMs(FAST, 0, 0, false), 0.01)
+
+Perks = { Archery = "Archery" }
+local char3, written3 = makeCharacter({ archery = 7 })
+local ms3 = RadArchery.setBowNockSpeed(char3, GUN)
+checkNear("Perks.Archery present -- reads the real level",
+          ms3, RadArchery.bowNockMs(FAST, 7, 0, false), 0.01)
+checkNear("ReloadSpeed anim variable matches bowNockSpeed(ms)",
+          written3.ReloadSpeed, RadArchery.bowNockSpeed(ms3), 0.0001)
+
+print("\nsetBowNockSpeed -- a nil or malformed character is inert, not a crash")
+check("nil character", RadArchery.setBowNockSpeed(nil, GUN), nil)
+check("character missing getPerkLevel", RadArchery.setBowNockSpeed({}, GUN), nil)
 
 print("")
 if failures > 0 then

@@ -330,18 +330,31 @@ function RadArchery.bowNockSpeed(ms)
 end
 
 -- Read the character, write the anim variable, hand back the duration the caller must emulate.
--- Returns nil for a non-bow, so the caller can fall back to vanilla.
+-- Returns nil for a non-bow (or a nil/malformed character), so the caller can fall back to
+-- vanilla.
 --
 -- RadArchery.wornQuiver is resolved AT CALL TIME rather than required at file scope, because
 -- RadArcheryQuiverStow.lua requires this file -- a require here would be a cycle. Both files
 -- assign into the same RadArchery global, so by the time an action runs, it is there.
 --
--- Reading the moodle is exactly what vanilla setReloadSpeed does (:82), including on the
--- server inside serverStart, so this inherits vanilla's exposure rather than adding one.
+-- Perks.Archery may be nil -- 42/media/perks.txt is parsed at startup and a malformed block is
+-- DROPPED with only a debug-log warning (CustomPerks.java:98-123). Treating that as Archery 0
+-- rather than bailing out is deliberate, the same call RadArchery.applyBowStrain makes: the bow
+-- should still nock on a game where the skill failed to register, just without the skill
+-- relief. getPerkLevel(nil) would error. MoodleType.PANIC is vanilla and always present, so it
+-- is read unguarded -- this mod's own exposure is the Archery read only; the PANIC read
+-- inherits vanilla's exposure exactly as setReloadSpeed's own moodle read does (:82).
 function RadArchery.setBowNockSpeed(character, gun)
+    if character == nil or character.getPerkLevel == nil then return nil end
+
+    local archery = 0
+    if Perks and Perks.Archery then
+        archery = character:getPerkLevel(Perks.Archery)
+    end
+
     local ms = RadArchery.bowNockMs(
         gun and gun:getType(),
-        character:getPerkLevel(Perks.Archery),
+        archery,
         character:getMoodles():getMoodleLevel(MoodleType.PANIC),
         RadArchery.wornQuiver(character) ~= nil)
     if ms == nil then return nil end

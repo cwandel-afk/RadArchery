@@ -12,7 +12,7 @@ code revived — see `memory-project-history.md`.
 
 ```
 42/media/          # all shipped game content
-  scripts/         # item defs (.txt): ammo/ bows/ crafting/ models/ sounds/
+  scripts/         # item defs (.txt): ammo/ bows/ crafting/ fixing/ models/ sounds/
   lua/             # client/ server/ shared/ (incl. shared/TimedActions/ and shared/Translate/)
   AnimSets/player/ # animation graph nodes (.xml)
   anims_X/Bob/     # animation clips (Bob_Rad*)
@@ -51,6 +51,7 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 | `python tools/item-tag-audit.py` | every item tag resolves, and no vanilla recipe eats an item for carrying one |
 | `python tools/recipe-consumption-audit.py` | no recipe row destroys a whole drainable (twine, floss) to spend one use of it |
 | `python tools/bulk-recipe-audit.py` | the 24 bulk arrow batches against the 8 singles they restate -- linear time/xp, gates, and a discount ladder that rises and stays under 15% |
+| `python tools/bow-repair-audit.py` | bow repair end to end -- one fixer per block (a merged block silently drops 14 of the 16 bows onto the engine's 10% rung), the compound matrix, skill names that resolve, and drainables priced in uses |
 | `python tools/icon-audit.py` | every `Icon =` resolves to an existing 32×32 PNG |
 | `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod |
 | `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance` |
@@ -129,6 +130,7 @@ Topic rules live in `.claude/rules/` and load when you touch the matching files:
 | `muzzle-attachment.md` | the `muzzle` block — it controls hit registration, not visuals |
 | `muzzle-flash.md` | putting the gunshot light out — and why the arrow tracer cannot be one |
 | `bow-color-variants.md` | adding a compound color |
+| `bow-repair.md` | the `fixing` blocks -- why every block holds exactly ONE fixer |
 | `item-tags.md` | the `Tags` field -- a closed registry, and the recipe that ate our arrows |
 | `models-and-icons.md` | model blocks, and why icons must be exactly 32×32 |
 | `animation-nodes.md` | node naming and how selection *actually* ranks |

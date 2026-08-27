@@ -65,6 +65,11 @@ ALLOW_PREFIXES = {
         "design specs. Documentation of decisions, not shipped mod content -- the "
         "twin is a disposable MP test harness and carries no design history. Note "
         "this hides the whole subtree, so never put anything the game loads here.",
+    'docs/superpowers/plans/':
+        "implementation plans. Same contract as the specs prefix above -- an "
+        "argument from a design to the code, not shipped mod content, and the "
+        "twin carries no design history. The same warning applies: never put "
+        "anything the game loads under here.",
 }
 
 

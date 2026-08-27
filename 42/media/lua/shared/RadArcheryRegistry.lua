@@ -196,6 +196,160 @@ RadArchery.BowReloadAnim = {
     CompoundBowHeavyPink   = "bownock",
 }
 
+-- ============================== BOW NOCK SPEED ==============================
+--
+-- How long nocking an arrow takes, in MILLISECONDS, at Archery 0, calm, no quiver.
+--
+-- WHY MILLISECONDS AND NOT A SPEED MULTIPLIER. The anim node scales off the ReloadSpeed
+-- variable (<m_SpeedScale>ReloadSpeed</m_SpeedScale> in LoadBow.xml and UnloadBow.xml;
+-- AnimNode.getSpeedScale reads a non-numeric m_SpeedScale as a variable name, :200-202), so
+-- a multiplier is what the engine ultimately wants. Storing the multiplier is still wrong:
+--
+--   * The number a designer reasons about is "a heavy compound takes two and a half seconds",
+--     and that should be the number in the file.
+--   * The clip length then becomes a free variable. Re-export Bob_RadReload_Bow at a different
+--     length and only NockClipMs changes -- every duration below stays exactly as designed.
+--   * It makes the client and the server agree EXACTLY. See bowNockSpeed.
+--
+-- KEYED TO DRAW WEIGHT, ascending with the BowStrain ladder, so one physical property explains
+-- both costs. Do NOT invert this. BowStrain's own header records that keying strain to
+-- RecoilDelay -- which DESCENDS with bow quality -- made the heaviest bow the cheapest to
+-- shoot, and calls that a defect; the same inversion here would earn the same verdict.
+--
+-- EVERY COLOUR OF A TIER MUST CARRY THE SAME NUMBER, and EVERY NEW BOW MUST BE ADDED. A bow
+-- missing from this table falls back to vanilla's Reloading-perk speed, silently, which looks
+-- like nothing at all in game.
+--
+-- Run `luajit tools/bow-reload-test.lua` and `python tools/bow-reload-audit.py` after editing.
+RadArchery.BowNockMs = {
+    CrudeCarvedBow         = 1900,
+    CarvedBow              = 2070,
+    FineCarvedBow          = 2130,
+
+    CompoundBowRed         = 2290,
+    CompoundBowBlue        = 2290,
+    CompoundBowGreen       = 2290,
+    CompoundBowTan         = 2290,
+    CompoundBowWhite       = 2290,
+    CompoundBowBlack       = 2290,
+    CompoundBowYellow      = 2290,
+    CompoundBowPink        = 2290,
+
+    CompoundBowHeavyRed    = 2500,
+    CompoundBowHeavyBlue   = 2500,
+    CompoundBowHeavyGreen  = 2500,
+    CompoundBowHeavyTan    = 2500,
+    CompoundBowHeavyWhite  = 2500,
+    CompoundBowHeavyBlack  = 2500,
+    CompoundBowHeavyYellow = 2500,
+    CompoundBowHeavyPink   = 2500,
+}
+
+-- Length of Bob_RadReload_Bow in milliseconds. tools/reload-timing-audit.py re-derives this
+-- from the .glb, so a re-export cannot silently desynchronise it.
+RadArchery.NockClipMs = 667
+
+-- The nodes' effective blend-out, in milliseconds. AnimNode.getBlendOutTime falls back to
+-- m_BlendTime when m_BlendOutTime is unset (:256-261), and m_EarlyTransitionOut makes the End
+-- event fire when the blend-out STARTS rather than at the last frame
+-- (AnimationTrack.java:425-431).
+--
+-- LoadBow.xml's own header says m_BlendTime does nothing VISUALLY on the action-anim path, and
+-- that is true. It is still load-bearing for TIMING: delete it and the End event moves to the
+-- last frame, shifting every duration below by 200 ms.
+RadArchery.NockBlendOutMs = 200
+
+-- Archery's payoff: +2.7% speed per level, so 1.27x at level 10.
+RadArchery.NockArcheryPerLevel = 0.027
+
+-- Panic's cost, MULTIPLICATIVE, unlike vanilla's flat subtraction (:82). Our speed band is
+-- narrower than vanilla's 0.8..1.8, so a flat -0.20 would cost the slowest bow 26% and the
+-- fastest 15% -- an asymmetry with no design behind it. Panic levels run 0..4
+-- (Moodle.MoodleLevel, MinMoodleLevel..MaxMoodleLevel).
+RadArchery.NockPanicPerLevel = 0.05
+
+-- A worn quiver's bonus, filling the slot vanilla's ammo strap occupies. That strap check keys
+-- off RELOAD_FAST_BULLETS / RELOAD_FAST_SHELLS and a magazine-or-shell test (:88-105) that no
+-- arrow can satisfy, so for bows it is dead code.
+RadArchery.NockQuiverBonus = 1.15
+
+-- Floor on the COMPOSITE factor. Unreachable through clamped inputs, which is not a reason to
+-- drop it: a zero factor makes the duration infinite and a negative one makes it negative, and
+-- emulateAnimEvent with a non-positive duration fires every server tick rather than once
+-- (AnimEventEmulator.update; LuaManager.java:10173-10178 passes isOnce = false). Another mod
+-- writing these coefficients can produce one.
+RadArchery.NockFactorFloor = 0.25
+
+-- How long the nock should take for this bow and this character, in milliseconds.
+--
+-- PURE ON PURPOSE -- numbers in, a number out, no engine objects -- so
+-- tools/bow-reload-test.lua can assert the whole curve offline. A nock that takes 2.2 seconds
+-- instead of 2.5 plays identically to the eye.
+--
+-- Returns nil for an unknown bow rather than a default. The callers fall back to vanilla's
+-- setReloadSpeed, which is inert-and-wrong rather than confidently-wrong; the audit is what
+-- catches the omission.
+function RadArchery.bowNockMs(bowType, archeryLevel, panicLevel, hasQuiver)
+    local base = bowType and RadArchery.BowNockMs[bowType]
+    if type(base) ~= "number" then return nil end
+
+    local function clamp(value, lo, hi)
+        if type(value) ~= "number" then return lo end
+        if value < lo then return lo end
+        if value > hi then return hi end
+        return value
+    end
+
+    local factor = (1 + clamp(archeryLevel, 0, 10) * RadArchery.NockArcheryPerLevel)
+                 * (1 - clamp(panicLevel, 0, 4) * RadArchery.NockPanicPerLevel)
+    if hasQuiver then
+        factor = factor * RadArchery.NockQuiverBonus
+    end
+    if factor < RadArchery.NockFactorFloor then
+        factor = RadArchery.NockFactorFloor
+    end
+
+    return base / factor
+end
+
+-- The ReloadSpeed that lands the clip's end event exactly on `ms`.
+--
+-- THIS IS WHY THE TABLE IS IN MILLISECONDS. The engine fires the end event at
+-- clipMs/speed - blendMs in real time; the server emulates at a millisecond figure directly.
+-- Deriving speed from the target makes the blend term cancel:
+--
+--   clipMs/speed - blendMs = (ms + blendMs) - blendMs = ms
+--
+-- exactly, at every speed. The previous arrangement stored (clip - blend) pre-subtracted and
+-- divided it by ReloadSpeed, which agrees with the engine ONLY at speed 1.0 and drifts in
+-- OPPOSITE directions either side of it -- 50 ms early at Reloading 0, 88 ms late at Reloading
+-- 10, single player against multiplayer. That was live and invisible.
+function RadArchery.bowNockSpeed(ms)
+    if type(ms) ~= "number" or ms <= 0 then return 1.0 end
+    return RadArchery.NockClipMs / (ms + RadArchery.NockBlendOutMs)
+end
+
+-- Read the character, write the anim variable, hand back the duration the caller must emulate.
+-- Returns nil for a non-bow, so the caller can fall back to vanilla.
+--
+-- RadArchery.wornQuiver is resolved AT CALL TIME rather than required at file scope, because
+-- RadArcheryQuiverStow.lua requires this file -- a require here would be a cycle. Both files
+-- assign into the same RadArchery global, so by the time an action runs, it is there.
+--
+-- Reading the moodle is exactly what vanilla setReloadSpeed does (:82), including on the
+-- server inside serverStart, so this inherits vanilla's exposure rather than adding one.
+function RadArchery.setBowNockSpeed(character, gun)
+    local ms = RadArchery.bowNockMs(
+        gun and gun:getType(),
+        character:getPerkLevel(Perks.Archery),
+        character:getMoodles():getMoodleLevel(MoodleType.PANIC),
+        RadArchery.wornQuiver(character) ~= nil)
+    if ms == nil then return nil end
+
+    character:setVariable("ReloadSpeed", RadArchery.bowNockSpeed(ms))
+    return ms
+end
+
 -- When the server should end a bow reload action, in milliseconds, before the ReloadSpeed
 -- divide that ISReloadWeaponAction.getReloadTime applies (:69-72). ONE number covers both the
 -- nock and the un-nock: LoadBow.xml and UnloadBow.xml are the same clip (UnloadBow just plays

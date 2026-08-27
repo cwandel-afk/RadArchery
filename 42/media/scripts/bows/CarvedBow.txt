@@ -72,6 +72,20 @@ module Base
         Tags             = Firearm,
         IsAimedFirearm   = TRUE,
         ProjectileCount  = 1,
+
+        /* ONE ZOMBIE PER ARROW. The engine default is 1000 (HandWeapon.java:62, confirmed in
+           the shipped jar, not just the decompile), and CombatManager.calculateHitInfoList
+           reads it straight into `maxHit` (:2310) and only breaks the ranged hit loop at
+           `++hitCount >= maxHit` (:2382) -- so without this line a single arrow hits every
+           valid target in the cone. Vanilla's single-projectile firearms ship MaxHitcount = 1
+           (Pistol, HuntingRifle); the shotgun's 9 is the outlier and pairs with
+           ProjectileCount = 9 above.
+
+           PiercingBullets is NOT the lever. It only narrows eligible targets to a ~1-degree
+           line from the shooter (:2371); it caps nothing, so it cannot express "one zombie".
+           The cap also holds in MP: the server re-checks hitsPerShot against getMaxHitCount()
+           when it applies a client hit (network/fields/hit/Player.java:136). */
+        MaxHitCount      = 1,
         MultipleHitConditionAffected = FALSE,
         Ranged           = TRUE,
         SubCategory      = Firearm,

@@ -7,6 +7,11 @@ is the one that matters most: it holds the preservation contract, requiring ever
 File.java:line cited in shipped source to also appear in .claude/rules/ so that
 shrinking a comment cannot quietly discard an engine fact.
 
+`comment_blocks` -- and therefore every check built on it -- does not see a trailing inline
+comment (`local x = 1 -- why`). Catching one needs a Lua string-literal scanner: '--' inside
+a string literal is not a comment at all, and 42/media/lua/server/RadArcheryRecovery.lua:228
+has one that such a scanner would misflag. Known limit, not an oversight.
+
 Run: python tools/comment-audit.py
 """
 import re
@@ -130,9 +135,11 @@ def check_no_line_comments(path, stripped, defects):
 def comment_blocks(path, text):
     """Runs of consecutive comment lines, as (1-based start line, list of lines).
 
-    Lua '--' and '--[[ ]]', PZ script '/* */'. A blank line ends a block; a line of code
-    ends a block. Returned raw so both the length checks and the doc-reference check see
-    the same segmentation.
+    Lua '--' and '--[[ ]]', PZ script '/* */'. A blank line between free-standing
+    single-line comments ends a block; a line of code ends a block. A blank line INSIDE an
+    open '--[[ ]]' or '/* */' span does NOT split it -- the span is tracked by depth, and a
+    blank line only closes the current run when no span is open. Returned raw so both the
+    length checks and the doc-reference check see the same segmentation.
     """
     lines = text.splitlines()
     flags = [False] * len(lines)
@@ -184,6 +191,27 @@ def check_line_length(path, blocks, defects):
                         label(path), start + offset, len(line), MAX_COMMENT_LINE))
 
 
+def check_block_length(path, blocks, defects):
+    """One-line summaries only, except the file header.
+
+    The header is the file's FIRST comment block, and only if it starts on line 1, 2 or 3 --
+    every PZ script opens with 'module Base' then '{' before any content, so a .txt header
+    comment legitimately begins on line 3. It gets 3 lines: purpose, then the rule pages
+    covering it. Everything else gets one line, including a first block that starts later
+    (a bow script with no leading comment) -- that block is not a header, it is just the
+    first body block on offer, and is capped the same as any other. The escape valve for
+    anything longer is a rule page.
+    """
+    for index, (start, lines) in enumerate(blocks):
+        is_header = index == 0 and start <= 3
+        cap = MAX_HEADER_BLOCK if is_header else MAX_BODY_BLOCK
+        if len(lines) > cap:
+            defects.append(
+                "{}:{} {} comment block is {} lines (max {}). Migrate the content to a "
+                "rule page and leave a one-line why.".format(
+                    label(path), start, "header" if is_header else "body", len(lines), cap))
+
+
 def audit(lua_dir, scripts_dir, rules_dir, claude_md):
     defects = []
     paths = sorted(scripts_dir.rglob("*.txt")) + sorted(lua_dir.rglob("*.lua"))
@@ -195,6 +223,7 @@ def audit(lua_dir, scripts_dir, rules_dir, claude_md):
             check_no_line_comments(path, stripped, defects)
         blocks = comment_blocks(path, text)
         check_line_length(path, blocks, defects)
+        check_block_length(path, blocks, defects)
     return defects
 
 
@@ -230,6 +259,10 @@ CASES = [
      lambda root: _sub(root / "lua" / "shared" / "RadArcheryStrain.lua",
                        "\n    return strain\nend",
                        "\n-- " + "x" * 110 + "\n    return strain\nend", count=1)),
+    ("a multi-line body comment",
+     lambda root: _sub(root / "lua" / "shared" / "RadArcheryStrain.lua",
+                       "\n    return strain\nend",
+                       "\n-- one\n-- two\n    return strain\nend", count=1)),
 ]
 
 
@@ -262,15 +295,25 @@ def _audit_fixture(root):
 
 
 def negative_tests():
-    """Every case must be DETECTED. A guard that cannot fail is not a guard."""
+    """Every case must be DETECTED. A guard that cannot fail is not a guard.
+
+    Detected means a defect string absent before the mutation is present after it --
+    not merely that the total count rose. A raw-count comparison can be fooled: injecting
+    an unmatched '/*' collapses comment_blocks' naive forward depth count into one giant
+    block spanning everything up to the next real closer, so several pre-existing
+    block-length defects merge into a single (longer) one and the total COUNT can drop
+    even though the mutation is plainly caught (the unterminated '/*' defect, and the
+    merged block's own now-worse length, both appear fresh). Set-difference sees both.
+    """
     print("negative tests (each must be detected):")
     all_ok = True
     for case_label, break_it in CASES:
         root = _fixture()
         try:
-            before = len(_audit_fixture(root))
+            before = set(_audit_fixture(root))
             break_it(root)
-            detected = len(_audit_fixture(root)) > before
+            after = set(_audit_fixture(root))
+            detected = bool(after - before)
             print("  {:<52} {}".format(case_label, "detected" if detected else "*** MISSED ***"))
             all_ok = all_ok and detected
         finally:

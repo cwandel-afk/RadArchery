@@ -27,7 +27,8 @@ MAX_BODY_BLOCK = 1
 
 
 def label(path):
-    """Defect lines name '<dir>/<file>': 19 bow scripts are the same shape and one basename cannot tell them apart."""
+    """Defect lines name '<dir>/<file>': 19 bow scripts are the same shape and one
+    basename cannot tell them apart."""
     return "{}/{}".format(path.parent.name, path.name)
 
 
@@ -70,7 +71,8 @@ def audit(lua_dir, scripts_dir, rules_dir, claude_md):
 CASES = [
     ("an unterminated /* in a bow script",
      lambda root: _sub(root / "scripts" / "bows" / "CarvedBow.txt",
-                        "the other six. */", "the other six.", count=1)),
+                        "        attachment rifle_back_bag",
+                        "/* no closer\n        attachment rifle_back_bag", count=1)),
 ]
 
 

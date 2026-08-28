@@ -93,16 +93,15 @@ def _strip_block_comments(buf):
     return buf
 
 
-def check_unterminated_block(path, text, defects):
+def check_unterminated_block(path, stripped, defects):
     """A '/*' with no '*/' drops the WHOLE file at parse time, not just the comment.
 
-    Runs the real stripComments algorithm (see _strip_block_comments) and flags any
-    '/*' that survives it -- that is exactly the opener stripComments could not pair,
-    so the raw comment text reaches the parser and the item silently ceases to exist.
-    Guarded on perks.txt and sandbox-options.txt before this tool; every
-    scripts/*.txt is edited by the cleanup, so all of them need it.
+    Consumes the output of _strip_block_comments and flags any '/*' that survives it
+    -- that is exactly the opener stripComments could not pair, so the raw comment
+    text reaches the parser and the item silently ceases to exist. Guarded on
+    perks.txt and sandbox-options.txt before this tool; every scripts/*.txt is
+    edited by the cleanup, so all of them need it.
     """
-    stripped = _strip_block_comments(text)
     i = stripped.find("/*")
     if i != -1:
         line = stripped.count("\n", 0, i) + 1
@@ -112,16 +111,15 @@ def check_unterminated_block(path, text, defects):
             "it.".format(label(path), line))
 
 
-def check_no_line_comments(path, text, defects):
+def check_no_line_comments(path, stripped, defects):
     """'//' is never a comment to ScriptParser -- it survives as literal text.
 
-    Only '/* */' is stripped, so a '//' line corrupts the item it sits in. Block-comment
-    bodies are masked first via _strip_block_comments -- the same back-to-front pairing
-    ScriptParser itself uses -- so a '//' inside a well-formed block is harmless, stripped
-    as part of that block rather than flagged here.
+    Only '/* */' is stripped, so a '//' line corrupts the item it sits in. Consumes
+    the already-masked text from _strip_block_comments -- the same back-to-front
+    pairing ScriptParser itself uses -- so a '//' inside a well-formed block is
+    harmless, stripped as part of that block rather than flagged here.
     """
-    masked = _strip_block_comments(text)
-    for n, line in enumerate(masked.splitlines(), 1):
+    for n, line in enumerate(stripped.splitlines(), 1):
         if "//" in line:
             defects.append(
                 "{}:{} uses a '//' comment. ScriptParser.stripComments strips only "
@@ -129,12 +127,74 @@ def check_no_line_comments(path, text, defects):
                     label(path), n))
 
 
+def comment_blocks(path, text):
+    """Runs of consecutive comment lines, as (1-based start line, list of lines).
+
+    Lua '--' and '--[[ ]]', PZ script '/* */'. A blank line ends a block; a line of code
+    ends a block. Returned raw so both the length checks and the doc-reference check see
+    the same segmentation.
+    """
+    lines = text.splitlines()
+    flags = [False] * len(lines)
+
+    if path.suffix == ".lua":
+        depth, n = 0, 0
+        while n < len(lines):
+            stripped = lines[n].strip()
+            if depth:
+                flags[n] = True
+                if "]]" in lines[n]:
+                    depth = 0
+            elif stripped.startswith("--[["):
+                flags[n] = True
+                if "]]" not in stripped[4:]:
+                    depth = 1
+            elif stripped.startswith("--"):
+                flags[n] = True
+            n += 1
+    else:
+        depth = 0
+        for n, line in enumerate(lines):
+            opens, closes = line.count("/*"), line.count("*/")
+            if depth or opens:
+                flags[n] = True
+            depth = max(0, depth + opens - closes)
+
+    blocks, cur, start = [], [], 0
+    for n, line in enumerate(lines):
+        if flags[n]:
+            if not cur:
+                start = n + 1
+            cur.append(line)
+        elif cur:
+            blocks.append((start, cur))
+            cur = []
+    if cur:
+        blocks.append((start, cur))
+    return blocks
+
+
+def check_line_length(path, blocks, defects):
+    """Comments wrap at 100 columns. Anything longer belongs in a rule page."""
+    for start, lines in blocks:
+        for offset, line in enumerate(lines):
+            if len(line) > MAX_COMMENT_LINE:
+                defects.append(
+                    "{}:{} comment line is {} chars (max {}).".format(
+                        label(path), start + offset, len(line), MAX_COMMENT_LINE))
+
+
 def audit(lua_dir, scripts_dir, rules_dir, claude_md):
     defects = []
-    for path in sorted(scripts_dir.rglob("*.txt")):
+    paths = sorted(scripts_dir.rglob("*.txt")) + sorted(lua_dir.rglob("*.lua"))
+    for path in paths:
         text = path.read_text(encoding="utf-8", errors="replace")
-        check_unterminated_block(path, text, defects)
-        check_no_line_comments(path, text, defects)
+        if path.suffix == ".txt":
+            stripped = _strip_block_comments(text)
+            check_unterminated_block(path, stripped, defects)
+            check_no_line_comments(path, stripped, defects)
+        blocks = comment_blocks(path, text)
+        check_line_length(path, blocks, defects)
     return defects
 
 
@@ -166,6 +226,10 @@ CASES = [
     ("a // comment in a bow script",
      lambda root: _sub(root / "scripts" / "bows" / "CarvedBow.txt",
                         "item CarvedBow", "// a note\n    item CarvedBow", count=1)),
+    ("a comment line over 100 characters",
+     lambda root: _sub(root / "lua" / "shared" / "RadArcheryStrain.lua",
+                       "\n    return strain\nend",
+                       "\n-- " + "x" * 110 + "\n    return strain\nend", count=1)),
 ]
 
 

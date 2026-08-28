@@ -62,6 +62,32 @@ rises toward its target at `(target − current)/500` per tick but drops to it i
 (`BodyDamage.java:2366-2370`) — so the crossing shot sets it up and it fades in over a few
 seconds. Engine behaviour, not a tuning bug. **Every colour of a tier must carry the same base.**
 
+## Which body parts, and why exactly these
+
+`RadArchery.StrainParts` is copied from the engine's firearm branch
+(`IsoGameCharacter.java:16998-17002`): full strain to the **right** hand, forearm and upper arm,
+and **a tenth** of it to the left hand and forearm. The engine gates that off-hand share behind
+`getSecondaryHandItem() == weapon`, which is always true for a bow — every bow ships
+`RequiresEquippedBothHands = TRUE` and `TwoHandWeapon = TRUE` — so it is unconditional here.
+
+**Do not "simplify" this to both arms equally.** This replaces the firearm branch rather than
+sitting beside it, so a bow straining a different arm than every gun in the game would read as a
+bug to any player who noticed.
+
+The parts are kept as **strings**, resolved to `BodyPartType` at apply time. That is what lets the
+pure formula and `bow-strain-test.lua` run outside the game at all — the engine enum does not
+exist in a bare `luajit`.
+
+The full base ladder, at Archery 0 / Strength 5, firing continuously:
+
+| bow | base | shots to Pain |
+|---|---|---|
+| CrudeCarvedBow | 1.15 | ~16.8 |
+| CarvedBow | 1.30 | ~14.9 |
+| FineCarvedBow | 1.35 | ~14.3 |
+| CompoundBow* | 1.50 | ~12.9 |
+| CompoundBowHeavy* | 1.70 | ~11.4 |
+
 ## Deployment split — read before touching either half
 
 | | applies locally | sends command | notes |

@@ -47,6 +47,23 @@ Unreachable from Lua for the same reason as above:
 `IsoGameCharacter.java:8643-8644` reads it, to draw the aim outline, while real target selection
 uses raw `getMinAngle()` (`CombatManager.java:1407`).
 
+## Why `BowArcheryScaling` duplicates the bow scripts' numbers
+
+`scripting/objects/Item.java` declares `hitChance` and the three `aimingPerk*` fields as **bare
+public fields** (`:214-218`) with no getters; `criticalChance` is declared separately, also with no
+getter, at `:88`. None of those specific fields are readable as public fields from Kahlua either,
+and that combination — no getter, not Kahlua-visible — is why the values are duplicated in the
+registry rather than read live.
+
+**This is not a blanket "Item has no getters" situation.** `Item.getMaxRange()` does exist
+(`:790-798`), and `RadArcheryBow.lua` reads `getMinDamage()` / `getMaxDamage()` straight off
+`getScriptItem()` for the damage bonuses. Only these five fields need the copy.
+
+**Drift is silent**, so always run `python tools/archery-skill-audit.py` after editing either the
+table or a bow script, and **add every new bow**. Colours within a tier are mechanically identical,
+so all eight rows of a tier carry one set of numbers — change a tier's balance in every one of its
+rows *and* every one of its scripts.
+
 ## Hit chance caps at 95
 
 `CombatManager.java:2651` clamps `min(getHitChance(), 95)` *before* adding the perk modifier, so a

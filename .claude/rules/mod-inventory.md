@@ -62,6 +62,38 @@ is meaningless. See `nocked-arrow-display.md` and `models-and-icons.md`.
 `memory-project-history.md` before assuming either can be restored by reverting a commit. The
 current quiver is a fresh build, not that code revived.
 
+## `RadArchery.BowArrows` — what each field means
+
+| field | meaning |
+|---|---|
+| `ammoType` | the registered AmmoType id (see `registries.lua`) |
+| `item` | full item key lodged in the zombie on recovery, and counted in inventory |
+| `recoverChance` | DEFAULT % the fired arrow survives and lodges. Players override it per arrow in sandbox; this is the option's default **and** the fallback when it cannot be read |
+| `sandboxKey` | shortName of that option — the key under `SandboxVars.RadArchery`. Must match an `option RadArchery.<key>` block in `sandbox-options.txt` |
+| `minBonus` / `maxBonus` | flat damage added to the bow's Min/MaxDamage while this arrow is bound |
+| `nockedDisplay` | the off-hand display item shown while this arrow is nocked. A typo fails silently — run `nocked-arrow-audit.py` |
+| `hitBonus` | flat points added to `HitChance` while bound |
+
+**`hitBonus` is applied by `RadArcheryAiming.lua`, not `RadArcheryBow.lua`.** Both handlers tick
+every frame on the same bow and stay compatible only because they write **disjoint** fields —
+accuracy versus damage and ammo. Putting an accuracy term in the damage handler would have them
+fighting over `HitChance` on alternating ticks. The engine clamps `min(getHitChance(), 95)` before
+the perk modifier, so at high Archery the compound bows absorb the bonus in the clamp; expected,
+not a bug.
+
+**`carved` is the 0.0 damage baseline every bow's `MinDamage`/`MaxDamage` was designed against.**
+Tipping and looting are both upgrades on top of it. Do not rebalance by making `carved` negative
+without restating every bow's damage. `carved` and `tipped` deliberately **share** a
+`nockedDisplay`: same mesh and texture, and the display item carries no per-arrow behaviour.
+
+`RadArchery.BowArrowPreference` is the order the handler tries when auto-picking an arrow for an
+empty bow — first match in inventory wins, and the **last entry is also the fallback**.
+`RadArchery.Bows` is every bow item type handled by `RadArcheryBow.lua`, `RadArcheryRecovery.lua`
+and `RadArcheryXP.lua`'s `isBow()` — **add every new bow**. `RadArchery.BowReloadAnim` maps a bow
+to the `WeaponReloadType` anim-variable value forced during the nock (`bownock` → `LoadBow.xml`);
+the bows keep `WeaponReloadType = handgun` on their scripts and this parallel table adds the nock
+animation.
+
 ## Invariants
 
 - **A packed item weighs less than its loose contents, and that is vanilla's convention, not a

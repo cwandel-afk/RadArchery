@@ -1,16 +1,7 @@
 module Base
 {
-    /* RadArchery custom sounds.
-
-       Custom file= clips must be played with character:playSoundLocal(), NOT the
-       world-emitter character:playSound() path, which does not reliably resolve mod clips.
-       distanceMax is short: a bow is quiet and should not carry like a gunshot. The shot's own SoundRadius, not these clips, is what attracts zombies.
-
-       BowRelease — the bow's release thwip, played by lua/client/RadArcheryBowFireSound.lua
-       at the moment of firing. The bows deliberately set SwingSound = null on their item
-       scripts and route the sound through Lua instead, because the engine fires SwingSound
-       through the emitter path that does not resolve custom file= clips.
-*/
+    /* Custom sounds. file= clips need playSoundLocal, which is why the bows set
+       SwingSound = null and fire through Lua instead. See animation-clips.md. */
     sound BowRelease
     {
         category = Item,

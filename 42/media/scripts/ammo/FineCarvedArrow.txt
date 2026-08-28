@@ -1,18 +1,7 @@
 module Base
 {
-    /* The fletched carved shaft -- feathers, or a credit card cut into vanes.
-
-       Deliberately declares NO model block: it reuses `model CarvedArrow` from
-       CarvedArrow.txt, as TippedCarvedArrow does. All five carved-line arrows are
-       visually identical and differ only in what is bound to the tip; redefining a
-       model block with the same name in a second file would collide, so do not add
-       one here.
-
-       Its bonuses live in RadArchery.BowArrows (lua/shared/RadArcheryRegistry.lua),
-       NOT on this item -- a Type = Normal ammo item has no damage or accuracy field.
-       Fletching is an ACCURACY upgrade: hitBonus = 3 and recoverChance = 40, with
-       damage still at the carved baseline of 0.00. The hit-chance term is applied by
-       lua/client/RadArcheryAiming.lua, not RadArcheryBow.lua -- see that file. */
+    /* Fletched carved shaft -- an ACCURACY upgrade, applied by RadArcheryAiming.lua.
+       No model block; stats in RadArchery.BowArrows. See arrow-crafting.md, models-and-icons.md */
 
     item FineCarvedArrow
     {

@@ -16,12 +16,29 @@ paths:
 beside its item. `model CarvedArrow` stays in `ammo/CarvedArrow.txt` even though the nocked arrow
 shares its mesh, because the *block* has one consumer.
 
+**Two files must never declare a `model` block of the same name** -- the five carved-line
+arrows are visually identical and all reuse `model CarvedArrow`, so `FineCarvedArrow.txt`,
+`TippedCarvedArrow.txt`, `StoneTippedArrow.txt` and `BoneTippedArrow.txt` deliberately declare no
+model block at all. Adding one "for completeness" collides with the block they already share.
+
 The three carved bows are the exception: they carry their own meshes (`CarvedBow_Crude` /
 `CarvedBow` / `CarvedBow_Fine`) and, since 2026-08-06, their own icons.
 
 **`Icon = X` resolves to `textures/Item_X.png`**, so `Icon = CarvedBow_Crude` reads
 `Item_CarvedBow_Crude.png` — the `Item_` prefix belongs to the filename only and must never
 appear in the field. A missing icon file is silent: the item shows a blank slot, no error.
+
+## The in-game attachment editor rewrites the whole FILE, not just the block
+
+`AttachmentEditorState.writeScript` deletes every comment in the script it saves -- and the scope
+is the **file**, not the `model` block being edited. It has already destroyed the header comment
+of `ammo/RadArcheryArrowPacks.txt` on a pass that tuned only `CarbonArrowPack`, and the `muzzle`
+and `rifle_back` documentation before that (`muzzle-attachment.md`, `bow-back-attachment.md`).
+
+**After every in-game attachment pass, diff the file and restore what the editor ate.** Do not
+assume it left the rest of the file alone. Tuning ground placement in the editor is still the
+right method -- `Debug menu -> Dev -> Attachment` -- because no offline audit can judge how a
+prop sits on the floor; the recovery step is what is easy to forget.
 
 # Worn models are a different world from `model` blocks
 

@@ -1,118 +1,11 @@
 module Base
 {
-    /* BOW REPAIR. Pure script data -- there is deliberately no Lua in this feature.
-
-       TWO FAMILIES, TWO ECONOMIES:
-
-         - The 16 compound bows are repaired ONLY by cannibalising another compound bow,
-           exactly as every vanilla firearm is (generated/fixing.txt: Fix Pistol takes a
-           Pistol, Fix Shotgun takes a Shotgun or a Sawnoff). They are scavenged machines;
-           you cannot whittle one, and you cannot tape one.
-         - The 3 carved bows are repaired from vanilla materials that match how they are
-           built -- a length of wood plus cordage to re-lash a limb, wood glue, or duct
-           tape as a field bodge. They are field-repairable on purpose, and they mirror
-           the carving line in RadArcheryBowRecipes.txt that makes them.
-
-       ------------------------------------------------------------------------------
-       WHY EVERY BLOCK HOLDS EXACTLY ONE FIXER. THIS IS THE WHOLE DESIGN.
-
-       FixingManager.getCondRepaired ranks donors by POSITION, not by kind
-       (FixingManager.java:205-210, confirmed in the SHIPPED JAR and not merely the
-       decompile -- `javap -c` shows the indexOf tableswitch over 50.0 / 20.0 / 10.0 and
-       the getConditionModifier multiply at :193):
-
-           switch (fixing.getFixers().indexOf(fixer)) {
-               case 0 -> 50.0 * (1.0 / (haveBeenRepaired + 1));
-               case 1 -> 20.0 * (1.0 / (haveBeenRepaired + 1));
-               default -> 10.0 * (1.0 / (haveBeenRepaired + 1));
-           }
-           ...
-           result *= fixing.getConditionModifier();     // :223
-
-       So a single block listing all 16 bows CANNOT say "every other compound bow is worth
-       the same": exactly one donor would land on the 20% rung and the other fourteen on
-       10%. That split is arbitrary -- the colours are cosmetically and mechanically
-       identical -- and it is VISIBLE to the player in the option tooltip ("potential
-       repair X%", ISInventoryPaneContextMenu.lua:2470).
-
-       One fixer per block puts every fixer at index 0, a flat 50%, and then
-       ConditionModifier sets the real number. Two facts make spreading the matrix across
-       many blocks safe rather than noisy:
-
-         - `Require` takes a LIST (Fixing.java:45-51, split on ';').
-         - FixingManager.getFixes returns EVERY block whose required list contains the
-           item (:22-34), and ISInventoryPaneContextMenu feeds them all into ONE submenu
-           (:905-911). Thirty-two blocks therefore present as a single "Repair <bow>" menu.
-
-       The result is colour-blind and has exactly two rungs, which is the specified
-       behaviour: the same bow repairs 50%, ANY other compound bow repairs 20%, and the
-       engine's 10% rung is never reached by this mod at all.
-
-       ConditionModifier defaults to 1.0 when omitted (Fixing.java:22). The self blocks
-       state it anyway: it is the number the donor blocks are read against, and a reader
-       comparing the two halves should not have to know the default to see the ratio.
-
-       DO NOT MERGE THESE BLOCKS. Collapsing the 16 donor blocks into one 16-fixer block
-       is the obvious "simplification" and it silently reintroduces the 10% rung for
-       fourteen of the sixteen bows, with nothing in console.txt to say so.
-       tools/bow-repair-audit.py fails on any block holding more than one Fixer for
-       exactly this reason.
-
-       ------------------------------------------------------------------------------
-       SKILLS GATE SOFTLY, AND THEY ALSO DRIVE QUALITY.
-
-       A fixer's skills are NOT a hard requirement -- the fixing system has no "you cannot
-       do this". Being under the bar raises failure by 30 points per level and cuts the
-       repair by 15 points per level; being over it lowers failure by 5 per level and adds
-       up to +25 to the repair (FixingManager.java:176-189 and :211-219).
-
-       Compound bows carry `Archery=3; Maintenance=1`. Archery is the real gate --
-       at Archery 0 a repair fails essentially always and costs a condition point -- while
-       Maintenance is the quality driver, so a non-archer mechanic still contributes.
-       Success awards Rand(3,6) XP in EVERY skill named on the fixer (:74-86), so repairs
-       feed both skills a little.
-
-       One gate for all 16 compounds is deliberate. Per-tier gates would be a one-line
-       change per block if the heavy tier should ever cost more; it is not worth 16 more
-       numbers to keep in agreement today.
-
-       Diminishing returns are the engine's and need no help from us: every rung is
-       divided by (haveBeenRepaired + 1), so a bow cannot be repaired indefinitely.
-
-       ------------------------------------------------------------------------------
-       DRAINABLE FIXERS ARE PRICED IN USES, NOT ITEMS.
-
-       `Fixer = Base.Twine=1` spends ONE USE, not the roll: useFixer branches on
-       DrainableComboItem and calls UseAndSync() numberOfUse times (:96-108). This is the
-       fixing system's own version of the cordage rule in RadArcheryBowRecipes.txt, and
-       the same trap it documents -- a whole roll consumed to spend a fifth of it.
-
-       The four cordages hold different amounts, so the counts below equalise them at
-       FIVE REPAIRS PER ITEM (UseDelta 0.2 / 0.2 / 0.1 / 0.05 -> 5 / 5 / 10 / 20 uses):
-
-           Base.Twine        =1        Base.Thread_Sinew =2
-           Base.DentalFloss  =1        Base.Thread       =4
-
-       Left unpriced they would each cost one use, and thread -- four times the twine at a
-       fifth of the weight -- would trivially outclass every other binding in the mod.
-       Duct tape holds 4 uses (UseDelta 0.25) and is charged 2, so a roll is two bodges.
-
-       ------------------------------------------------------------------------------
-       KNOWN ENGINE EDGE CASE, NOT ONE THIS MOD INTRODUCED.
-
-       Sacrificing an EQUIPPED, NOCKED bow reaches useFixer's HandWeapon branch
-       (:112-160): it clears both hand slots, returns any weapon parts, and -- because a
-       nocked bow has getCurrentAmmoCount() == 1 -- spawns CreateItem(getAmmoType()).
-       getAmmoType() resolves through registries.lua to ONE item key per AmmoType, so the
-       arrow handed back is always Base.CarvedArrow whichever arrow was actually nocked.
-       Engine-owned, identical to the path every vanilla firearm takes, and it costs the
-       player nothing they did not choose to destroy. The hand-slot clear is the half to
-       watch against this mod's off-hand display arrow -- see .claude/rules/bow-repair.md. */
+    /* Bow repair -- script data only, no Lua. ONE fixer per block is the whole design: a
+       merged block drops fourteen of the sixteen bows onto the engine's 10% rung.
+       Rungs, skill gates and the drainable pricing: bow-repair.md */
 
 
-    /* ---------------------------------------------------------------------------
-       COMPOUND BOWS, RUNG 1 OF 2 -- the same bow, 50 x 1.0 = 50%.
-       ------------------------------------------------------------------------ */
+    /* COMPOUND, RUNG 1 -- the same bow, 50 x 1.0 = 50%. */
 
     fixing RadArcheryRepairCompoundBowRed
     {
@@ -226,18 +119,7 @@ module Base
         ConditionModifier = 1.0,
     }
 
-    /* ---------------------------------------------------------------------------
-       COMPOUND BOWS, RUNG 2 OF 2 -- any OTHER compound bow, 50 x 0.4 = 20%.
-
-       One block per DONOR, whose Require list is the other fifteen bows. That is what
-       makes the rung colour-blind: a Black Compound Bow repairs all fifteen others at the
-       same 20%, and the tier is irrelevant -- a Heavy donates to a regular bow and back
-       again, because a bow is a bow's parts either way.
-
-       Each donor's own bow is EXCLUDED from its Require list on purpose. Leaving it in
-       would match the self block above as well, and the player would be offered the very
-       same bow twice in one submenu at two different percentages.
-       ------------------------------------------------------------------------ */
+    /* COMPOUND, RUNG 2 -- any other compound bow, 50 x 0.4 = 20%. One block per DONOR. */
 
     fixing RadArcheryRepairCompoundBowRedDonor
     {
@@ -351,22 +233,7 @@ module Base
         ConditionModifier = 0.4,
     }
 
-    /* ---------------------------------------------------------------------------
-       CARVED BOWS -- vanilla materials, one Require list covering all three tiers.
-
-       Re-lashing a limb with wood and cordage is the proper repair and sits at the full
-       50%. Wood glue is a real but lesser fix at 35%, and duct tape is the field bodge at
-       20% -- the same number a donated compound bow is worth, which is the intended read:
-       tape gets you shooting again, it does not restore the bow.
-
-       GlobalItem is consumed IN ADDITION to whichever fixer was chosen
-       (FixingManager.fixItem:67-69), and that is how a two-ingredient repair is expressed
-       here: the fixing grammar has no multi-item input row the way a craftRecipe does.
-       Base.Sapling is the same stock the two upper carved tiers are carved from.
-
-       Duct tape carries no wood and no Carving requirement. It is explicitly the repair
-       that asks nothing of you but the tape.
-       ------------------------------------------------------------------------ */
+    /* CARVED -- wood + cordage 50%, wood glue 35%, duct tape 20%. bow-repair.md */
 
     fixing RadArcheryRepairCarvedBowTwine
     {

@@ -1,38 +1,8 @@
 module Base
 {
-    /* Display-only arrow bundles for the Leather Quiver, driven by
-       lua/client/RadArcheryQuiverDisplay.lua. These are NEVER lootable, never craftable,
-       and never enter any container -- the handler creates an instance with instanceItem()
-       and puts it straight into the radarchery:quiverarrows worn slot, never into the
-       player's inventory. Not being in the inventory is also what keeps them out of the
-       inventory UI; `Hidden = TRUE` would NOT do that, since Item.isHidden() has only two
-       consumers engine-wide and both are wash-blood context menus
-       (ISWorldObjectContextMenuLogic.java:4602, 4647).
-
-       Type = Clothing, NOT Type = Weapon. The off-hand nocked arrows must be weapons
-       because ModelManager renders a non-weapon in the HAND only when overrideHandModels
-       is set. These are worn items and render through the ItemVisuals / ClothingItem path
-       instead, where that rule does not apply and WeaponSprite is meaningless.
-
-       EVERY ONE OF THESE MUST HAVE A RESOLVABLE ClothingItem. InventoryItem.getVisual()
-       returns null when the ClothingItem is missing or not ready
-       (InventoryItem.java:2314-2328), and SyncClothingPacket.java:202-205 dereferences
-       getVisual() with no null check -- so a broken XML here does not render wrong, it
-       CRASHES every remote client that can see the wearer. tools/quiver-audit.py fails on
-       a missing or model-less clothing item for this reason.
-
-       NO Tags, and in particular never radarchery:arrow -- these are props, and a tag
-       would offer them to recipes as real arrows. Same rule as the off-hand display arrows
-       (.claude/rules/nocked-arrow-display.md).
-
-       Which bundle shows at which arrow count is RadArchery.QuiverArrowTiers, not anything
-       in this file. Buckets: 1 / 2 / 3 / 4 / 5-6 / 7-9 / 10+.
-
-       THE SUFFIX IS THE ARROW COUNT THE MESH DRAWS. _07 is the seven-arrow bundle and its
-       ClothingItem loads QuiverArrows_7.fbx; keep the two numbers equal when adding one,
-       because nothing downstream can tell a mismatched pair from a matched one -- both
-       render a perfectly plausible bundle of arrows. All seven share one texture; only the
-       mesh differs. */
+    /* Display-only arrow bundles, swapped into a worn slot by RadArcheryQuiverDisplay.lua.
+       Type = Clothing, no Tags, and each needs a resolvable ClothingItem or remote clients
+       CRASH on the wearer. See mod-inventory.md and models-and-icons.md. */
 
     item RadArcheryQuiverArrows_01
     {

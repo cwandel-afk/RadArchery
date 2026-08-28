@@ -54,8 +54,9 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 | `python tools/recipe-consumption-audit.py` | no recipe row destroys a whole drainable (twine, floss) to spend one use of it |
 | `python tools/bulk-recipe-audit.py` | the 24 bulk arrow batches against the 8 singles they restate -- linear time/xp, gates, and a discount ladder that rises and stays under 15% |
 | `python tools/bow-repair-audit.py` | bow repair end to end -- one fixer per block (a merged block silently drops 14 of the 16 bows onto the engine's 10% rung), the compound matrix, skill names that resolve, and drainables priced in uses |
+| `python tools/skillbook-audit.py` | the Archery skill books -- the free-string join between item and `SkillBook` table, the multiplier ladder re-derived from the installed game, and the loot placement's wiring (the placement itself is the loot audit's) |
 | `python tools/icon-audit.py` | every `Icon =` resolves to an existing 32×32 PNG |
-| `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod |
+| `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod, and that a skill book is reachable in every camping/fishing/hunting store and library |
 | `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance` |
 | `luajit tools/arrow-recovery-test.lua` | where the recovered arrow is created, in all three deployments |
 | `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` |
@@ -68,6 +69,7 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 | `python tools/bow-strain-audit.py` | bow muscle strain is wired end to end (a missed bow strains nothing, silently) |
 | `luajit tools/bow-strain-test.lua` | the strain curve and its calibration -- ~15 shots to the Pain moodle at Archery 0 |
 | `python tools/parity-audit.py` | this mod has not drifted from its MP test twin (see below) |
+| `python tools/comment-audit.py` | shipped comments -- block and line length, bare doc names, and the `//` / unpaired `/*` that drop a whole script file at parse time. **Blocks a release on `scripts/*.txt` only**; Lua defects are advisory until the tree is clean, then `--all`. `/cleanup-comments` clears them |
 | `powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1` | stages the Workshop upload — run before every upload |
 
 **Risky bow, model-attachment and animation changes are developed in the sibling mod
@@ -156,6 +158,7 @@ Topic rules live in `.claude/rules/` and load when you touch the matching files:
 | `loot.md` | distribution injection |
 | `translations.md` | the JSON translation files |
 | `release-and-workshop.md` | Workshop staging and git facts |
+| `skill-books.md` | the five Archery books -- the string join, the ladder, and why they ship no art |
 | `memory-project-history.md` | what was removed/renamed/rebuilt, and why |
 
 `docs/archive/workspace-CLAUDE.md` is the old shared multi-mod workspace guide, kept for its

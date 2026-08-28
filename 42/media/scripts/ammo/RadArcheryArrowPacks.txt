@@ -1,37 +1,8 @@
 module Base
 {
-    /* Packaged carbon hunting arrows. Loot-only bulk, opened (and re-packed) with the
-       Packing recipes in crafting/RadArcheryPackingRecipes.txt.
-
-       NO Tags LINE, DELIBERATELY. A tag is a promise to every recipe in every installed
-       mod -- see .claude/rules/item-tags.md and the vanilla GatherGunpowder recipe that
-       once ate our arrows. In particular NOT radarchery:arrow: AcceptItemFunction.
-       RadArchery_Quiver admits that tag and nothing else, so a pack cannot be stuffed
-       into a quiver. Open it first, then fill the quiver. That is the intended flow, not
-       an oversight.
-
-       PACKED IS LIGHTER THAN LOOSE, which is vanilla's own convention and the only thing
-       that makes re-packing worth doing: 50 x Bullets9mm = 1.0 against Bullets9mmBox 0.8,
-       100 x Nails = 5.0 against NailsBox 2.0. Twelve arrows loose weigh 0.60 against this
-       pack's 0.5; sixty weigh 3.00 against the crate's 2.0.
-
-       WorldStaticModel points at the authored CarbonArrowPack / CarbonArrowCrate meshes,
-       declared as model blocks below. See planning/2026-08-26-loot-rebalance-design.md,
-       "Art handoff".
-
-       The two `attachment world` offset/rotate pairs below are zeroed as a neutral
-       starting pass, not tuned values -- ground placement can only be judged in game
-       (Debug menu -> Dev -> Attachment) and no offline audit can verify it. Tune there,
-       not by guessing numbers. Keep any future explanatory comment OUT of the model
-       blocks themselves: AttachmentEditorState.writeScript rewrites a whole model block
-       and deletes every comment inside it the moment someone saves from that editor.
-
-       CarbonArrowPack's attachment world has since been tuned in-game; CarbonArrowCrate's
-       is still the neutral zero pass above. AttachmentEditorState.writeScript rewrites the
-       ENTIRE file, not just the model block being edited -- it deleted this whole header
-       comment on the pass that tuned the pack. Restore this block from git (see
-       .claude/rules -- or `git log -- 42/media/scripts/ammo/RadArcheryArrowPacks.txt`)
-       after every in-game attachment pass; do not assume the editor left it alone. */
+    /* Loot-only arrow packs, opened and re-packed by RadArcheryPackingRecipes.txt.
+       No Tags line and packed-is-lighter are both deliberate -- mod-inventory.md.
+       In-game attachment passes eat this comment: see models-and-icons.md. */
 
     item CarbonArrowPack
     {

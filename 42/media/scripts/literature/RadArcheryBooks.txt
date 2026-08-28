@@ -1,49 +1,8 @@
 module Base
 {
-    /* The Archery skill books -- five tiers, mirroring vanilla's Aiming and Reloading
-       books exactly (media/scripts/generated/items/literature.txt).
-
-       WHAT MAKES A SKILL BOOK WORK IS NOT IN THIS FILE. `SkillTrained` is a free string
-       (Item.java:2970-2971) handed straight to Literature.setSkillTrained (:2049); the
-       engine never validates it against a perk. The name is resolved in LUA, through the
-       SkillBook table -- ISReadABook.lua:105 and :492-502 -- so an item declaring
-       SkillTrained = Archery with no SkillBook["Archery"] entry is not an error. It is a
-       book that trains nothing, and it errors the inventory context menu on right-click
-       (ISInventoryPaneContextMenu.lua:1061 indexes the missing entry without a nil check).
-       lua/server/RadArcheryBooks.lua owns that half.
-
-       ItemType = base:literature is the ONLY type field, matching vanilla's own literature
-       defs. `Type = ...` -- which the rest of this mod's items carry -- has no parse branch
-       in Item.java at all; ItemType is what selects the LITERATURE branch at :2043 and
-       constructs a Literature rather than an InventoryItem. Adding a Type line here would
-       be inert, not merely redundant.
-
-       LvlSkillTrained / NumLevelsTrained / NumberOfPages are vanilla's numbers verbatim.
-       The tier ladder (1/3/5/7/9, two levels each) is load-bearing rather than flavour:
-       ISReadABook.lua:492-502 selects the XP multiplier by switching on LvlSkillTrained,
-       and prints 'ERROR: book has unhandled skill level' for anything that is not one of
-       those five values -- a book at level 2 would read successfully and multiply nothing.
-
-       ART IS VANILLA'S, AND THIS FILE SHIPS NONE OF ITS OWN. Icon, StaticModel and
-       WorldStaticModel are BookReloading's, taken verbatim from
-       media/scripts/generated/items/literature.txt -- the Reloading manual is the closest
-       vanilla analogue to an archery manual, and reusing it means the books already look
-       right on the ground, in the hand and in the inventory with no art to tune.
-
-       This is why there is NO `model` block below and no mesh, texture or icon PNG in this
-       mod for these items. `model Book13` / `Book13_Ground` / `BookClosed13_Ground` are
-       declared in media/scripts/generated/models_items.txt:4361-4385 and resolve by name
-       through the script manager's global model registry; `Icon = Book13` resolves to the
-       texture `Item_Book13`, which lives in vanilla's media/texturepacks/UI2.pack rather
-       than as a loose file. Both audits know to look there -- see icon-audit.py's vanilla
-       branch and skillbook-audit.py's model check -- so do not "fix" a passing audit by
-       copying vanilla art into this mod.
-
-       THE GROUND MODEL SPLITS AT TIER 4, and that is vanilla's split, not an arbitrary one:
-       BookReloading1-3 use Book13_Ground (mesh WorldItems/BookOpen) and 4-5 use
-       BookClosed13_Ground (mesh WorldItems/BookClosedNew). An open book for the early
-       tiers, a closed one for the advanced. Keeping it costs nothing and dropping it would
-       be a visible difference from the books these are modelled on. */
+    /* The five Archery skill books. What makes one work is NOT in this file: the join to the
+       perk is a free string resolved by a Lua table, and the art is vanilla's, deliberately.
+       The join, the ladder and the five legal LvlSkillTrained rungs: skill-books.md */
 
     item BookArchery1
     {

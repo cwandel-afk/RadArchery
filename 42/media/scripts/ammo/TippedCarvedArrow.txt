@@ -1,14 +1,7 @@
 module Base
 {
-    /* The scrap-headed carved arrow. Deliberately declares NO model block: it reuses
-       `model CarvedArrow` from CarvedArrow.txt, because the two arrows are visually
-       identical and only differ in what the head is made of. Redefining a model block
-       with the same name in a second file would collide, so do not add one here.
-
-       Damage lives in RadArchery.BowArrows (minBonus / maxBonus in
-       lua/shared/RadArcheryRegistry.lua), NOT on this item -- a Type = Normal ammo item
-       has no damage field. The bonus is applied to the bow by lua/client/RadArcheryBow.lua
-       while this arrow is bound. */
+    /* Scrap-headed carved arrow. No model block -- it reuses `model CarvedArrow`.
+       Stats live in RadArchery.BowArrows. Rules: mod-inventory.md, models-and-icons.md */
 
 	item TippedCarvedArrow
     {

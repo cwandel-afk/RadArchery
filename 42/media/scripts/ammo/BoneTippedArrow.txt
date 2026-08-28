@@ -1,14 +1,7 @@
 module Base
 {
-    /* A fine carved shaft with a sharpened bone fragment hafted on with cordage.
-
-       No model block by design -- reuses `model CarvedArrow` from CarvedArrow.txt.
-       See the header of FineCarvedArrow.txt.
-
-       No MetalValue: the head is bone. Mechanically identical to the stone head
-       (0.20/0.30 damage, 50% recovery in RadArchery.BowArrows) -- the two are
-       parallel options gated on what the world gives you, flint or carcasses, not a
-       progression. */
+    /* Bone-tipped carved arrow. No model block -- it reuses `model CarvedArrow`.
+       Stats live in RadArchery.BowArrows. Rules: mod-inventory.md, models-and-icons.md */
 
     item BoneTippedArrow
     {

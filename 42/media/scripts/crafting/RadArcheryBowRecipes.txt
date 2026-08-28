@@ -1,44 +1,8 @@
 module Base
 {
-    /* Carved bow line -- gated on the vanilla Carving skill at 1 / 4 / 9.
-       All three are always visible in the Carving tab (NeedToBeLearn = false) and
-       show greyed with their level requirement until the player qualifies, so the
-       progression is discoverable from level 1.
+    /* Wood tiers and the flags vanilla uses that these must not: arrow-crafting.md */
 
-       xpAward follows vanilla's ~10x-level convention for carving recipes
-       (CarveShortBat = Carving:70 at level 7, CarveBat = Carving:90 at level 9,
-       recipes_carving.txt).
-
-       No bowstring item by design: twine stands in for the string, as vanilla does
-       in its own cordage-using carving recipes. */
-
-    /* THE WOOD IS THE TIER GATE, AND THE TWO UPPER TIERS TAKE SAPLING STOCK ON PURPOSE.
-       Only CarveCrudeBow takes a branch (Base.TreeBranch2). A branch is knotty and its
-       grain twists, so it is exactly what a crude bow is -- and exactly what a bow you
-       trust your life to is not. CarveBow and CarveFineBow take Base.Sapling: a single
-       young stem, straight-grained end to end. Balance follows the realism for free,
-       since Sapling forages at roughly half a branch's weight in every forest zone
-       (Foraging/Categories/Firewood.lua:119) and Base.LargeBranch, which both tiers took
-       until 2026-08-26, is everywhere.
-
-       THIS DELIBERATELY DIVERGES FROM VANILLA, WHICH NEVER LISTS SAPLING ALONE. Every
-       vanilla row is [Base.LongStick;Base.Sapling] (recipes_spears.txt:13/59/109/163/216,
-       recipes_carving.txt:225, recipes_carpentry.txt:30). Long Stick is a trimmed sapling
-       and fits the grain argument, but it is common enough that pairing it here would
-       leave the gate unfelt. The omission is the change; do not "restore" the pairing.
-
-       THREE FLAGS VANILLA PUTS ON THIS ITEM AND WE DO NOT:
-
-         - no mode:destroy. Sapling is base:weapon, not drainable, so ItemUser.UseItem
-           removes it unprompted -- same as the LargeBranch row did. Adding the mode would
-           be the twine over-consumption bug in a new coat (see the cordage note below).
-         - no flags[InheritCondition] (InputScript.java:288), though the vanilla spears
-           use it on this exact item. A worn sapling would hand over a pre-damaged bow,
-           which is the same defect the minorCondition note below rejects, arrived at from
-           the ingredient side. Durability is this line's identity.
-         - no flags[AllowDestroyedItem] (:252), though recipes_carving.txt:225 uses it. A
-           SNAPPED sapling must not become a Fine Carved Bow. A merely worn one still
-           qualifies: InputScript.java:998 excludes only isBroken() items. */
+    /* Only the crude bow takes a branch; the upper two take Sapling. arrow-crafting.md */
 
     craftRecipe CarveCrudeBow
     {
@@ -82,15 +46,7 @@ module Base
         }
     }
 
-    /* None of the three tiers use RecipeCodeOnCreate.minorCondition. Its formula
-       (RecipeCodeOnCreate.java:1061-1064) is max(ConditionMax * (condPerc/100), ConditionMax/2)
-       with condPerc = clamp(Rand.Next(5 + skill*10, 10 + skill*20), 5, 100) -- the /2 floor
-       dominates at low skill, so it silently capped a level-1 Crude Carved Bow at 2/3
-       condition (~30 shots) and a level-4 Carved Bow at 3-4/5 (~90-120 shots), both well
-       under the shot counts this line is designed around. Durability is this line's whole
-       identity, so the designed numbers win over the vanilla flavour touch; it was removed
-       from Crude and Carved rather than kept as a considered divergence like this comment
-       used to describe. */
+    /* No minorCondition: its floor caps a low-skill bow well under spec. arrow-crafting.md */
     craftRecipe CarveFineBow
     {
         time = 600,
@@ -113,45 +69,9 @@ module Base
         }
     }
 
-    /* ---------------------------------------------------------------------------------
-       ARROWS -- an upgrade chain, rebuilt on 2026-08-11.
+    /* An upgrade chain, so the yield table lives in one place. arrow-crafting.md */
 
-           Plank/LargeBranch -> 4 \
-           TreeBranch2       -> 3  >-- CarvedArrow --+feather/card--> FineCarvedArrow
-           UnusableWood      -> 1 /                                          |
-                                              +-------------------+---------+
-                                              |         |         |
-                                          +flint    +bone     +scrap metal
-                                              v         v         v
-                                          Stone-    Bone-    TippedCarved
-
-       The two recipes this replaced (CarveArrows, CarveTippedArrows) both took 2 Twigs.
-       Player feedback on v1.0 was near-unanimous that twigs are not a plausible arrow
-       shaft, and twigs are now not an arrow source at all. Do not add them back.
-
-       WHY A CHAIN AND NOT A RECIPE PER (wood x tier). The yield table is the only thing
-       that varies by wood type, and in a chain it exists in exactly ONE place -- the four
-       base recipes below. Flattening the matrix would restate it in sixteen recipes with
-       nothing to cross-check them. The cost is three craft actions to reach a tipped
-       arrow, which is accepted.
-
-       WHY 1:1 ON THE UPGRADE RECIPES. It makes the extra ingredients scale with the wood
-       automatically -- fletching a plank's four arrows costs four feathers, a scrap-wood
-       arrow costs one -- with no per-wood duplication, and it never strands a player
-       holding an odd number of shafts.
-
-       Full rationale: planning/2026-08-11-arrow-crafting-design.md. --------------------- */
-
-    /* No SkillRequired at all on the four base recipes, not Carving:0. Whittling a stick
-       into an arrow is the one thing a survivor should manage on day one; the carved bow
-       line above already carries this mod's carving progression at 1 / 4 / 9.
-
-       time and xpAward are held at 40 time / 1 xp PER ARROW, which is the rate the deleted
-       CarveArrows used (150/5 for five arrows). Keeping it uniform means no wood path is a
-       better carving grind than another.
-
-       flags[Prop2] on the wood is correct here and was correctly ABSENT on the old recipe:
-       these are a single held piece, where twigs were a stack of two. */
+    /* No SkillRequired, and 40 time / 1 xp per arrow on every wood. arrow-crafting.md */
 
     craftRecipe CarveArrowsPlank
     {
@@ -191,8 +111,7 @@ module Base
         }
     }
 
-    /* Base.TreeBranch2 is the item whose display name is "Tree Branch" -- the id is not
-       guessable from the name, and Base.TreeBranch is something else. */
+    /* Base.TreeBranch2 is the item named "Tree Branch"; Base.TreeBranch is something else. */
     craftRecipe CarveArrowsTreeBranch
     {
         time = 120,
@@ -212,8 +131,7 @@ module Base
         }
     }
 
-    /* Base.UnusableWood is the item whose display name is "Scrap Wood". Same trap as
-       TreeBranch2: nothing in the id says so. */
+    /* Base.UnusableWood is the item named "Scrap Wood". Same unguessable-id trap. */
     craftRecipe CarveArrowsScrapWood
     {
         time = 40,
@@ -233,52 +151,7 @@ module Base
         }
     }
 
-    /* THE FLETCHING INPUT MUST BE AN EXPLICIT ITEM LIST, NOT tags[base:feather].
-       An input row is either a tag row or an item-list row -- no vanilla recipe mixes the
-       two forms -- and the plastic cards carry no feather tag, so a tag row could not
-       offer them. Listing the twelve items covers both vanilla feathers, both credit cards,
-       all five ID cards and the three plastic bottles in one row. Accepted trade-off:
-       feathers added by other mods will not satisfy it. Do not "simplify" this to a tag
-       without also dropping the card and bottle options -- and note tags[base:idcard] would
-       not cover the cards either, since IDcard_Blank does not carry it.
-
-       THE THREE PLASTIC BOTTLES (added 2026-08-27) ARE CUT INTO VANES, and they are the
-       reason this row carries flags[IsEmpty;ItemCount]. Base.PopBottle, Base.PopBottleRare
-       and Base.WaterBottle are every vanilla item whose fluid container is a BottlePlastic;
-       Base.PlasticCup is the only other plastic container and is a cup, not a bottle.
-
-         - flags[ItemCount] IS LOAD-BEARING. All three declare a `component FluidContainer`,
-           and CraftRecipeData.processDestroyAndUsedItems hits `continue` for any
-           non-ItemCount row whose matched item has one (:541-543), skipping ItemUser.UseItem
-           entirely. Without the flag the craft succeeds, hands over the arrow and leaves the
-           bottle in the bag -- the same silent-accounting bug the empty cans hit on
-           TipArrowMetal.
-         - flags[IsEmpty] stops the recipe destroying a bottle the player is storing clean
-           water in (InputScript.java:1107 tests fc.isEmpty()). Looted pop bottles spawn full
-           (OnCreate = ItemCodeOnCreate.onCreatePopBottle), so one gets drunk or dumped first.
-
-       BOTH FLAGS ARE INERT FOR THE OTHER NINE ITEMS, which is why they can sit on a shared
-       row. Every IsEmpty test in InputScript sits behind a type guard -- isFluidContainer(),
-       instanceof InventoryContainer, instanceof DrainableComboItem, radio, weapon part
-       (:1044-1125) -- and a feather or a credit card reaches none of them. ItemCount for a
-       one-use base:normal item consumes exactly one item and decrements the tally by exactly
-       one, identical to the branch it replaces.
-
-       ONE BOTTLE FLETCHES ONE ARROW, as one feather or one credit card does. A non-drainable
-       cannot be priced below one item per row unit -- the `N:` prefix only ever scales an
-       entry DOWN from the row amount, so buying the bottle a better rate would mean raising
-       the row amount and tripling what a feather costs. The credit card already sets the
-       one-card-one-arrow precedent, so this matches rather than concedes.
-
-       THE ID CARD IDs ARE `IDcard`, LOWERCASE c (literature.txt:4799-4855). `Base.IDCard`
-       parses without complaint and simply never matches anything -- InputScript.Load keeps
-       whatever string it is given. recipe-consumption-audit.py fails on an id no item
-       script defines, and suggests the right casing.
-
-       Fletching is an ACCURACY upgrade, not a damage one: FineCarvedArrow carries
-       hitBonus = 3 and recoverChance = 40 in RadArchery.BowArrows, with damage still at
-       the carved baseline of 0.00. "Feathers make it hit harder" was the same realism
-       complaint in a new coat. */
+    /* Explicit item list; flags[IsEmpty;ItemCount] are load-bearing. arrow-crafting.md */
     craftRecipe FletchArrow
     {
         time = 60,
@@ -300,80 +173,7 @@ module Base
         }
     }
 
-    /* THE THREE HEAD RECIPES TAKE NO KNIFE, DELIBERATELY. Hafting a point onto a finished
-       shaft is a binding operation, not a carving cut -- and, concretely, Base.SharpedStone
-       itself carries the tag base:sharpknife, so with a tags[base:sharpknife] mode:keep row
-       present a single flint flake could plausibly satisfy both the tool row and the
-       mode:destroy head row. Omitting the row removes the ambiguity rather than betting on
-       how the engine resolves it.
-
-       CORDAGE COSTS *USES*, NOT ITEMS -- AND THE ROW MUST CARRY NO MODE AT ALL.
-       Every cordage here is base:drainable, so CraftRecipeData.processDestroyAndUsedItems
-       (:520-575) passes the amount to ItemUser.UseItem as a USE count, deducted at
-       ItemUser.java:33-35. A roll is spent a fraction at a time, never swallowed whole.
-       (The same is true of the `item 2 [Base.Twine]` on the carved bows above: two fifths
-       of a roll.)
-
-       THE FOUR CORDAGES DO NOT HOLD THE SAME NUMBER OF USES, hence the `N:` ratios. Left
-       unpriced they would all cost one use, and thread -- which holds four times what a
-       roll of twine does at a fifth of the weight -- would trivially outclass every other
-       binding in the mod. UseDelta per item and what this row charges:
-
-           Base.Twine        0.2   ->  5 uses    costs 1  ->   5 arrows per roll
-           Base.DentalFloss  0.2   ->  5 uses    costs 1  ->   5 arrows per roll
-           Base.Thread_Sinew 0.1   -> 10 uses    costs 1  ->  10 arrows per item
-           Base.Thread       0.05  -> 20 uses    costs 2  ->  10 arrows per spool
-
-       Sinew is the crafted, archery-appropriate heavy thread and vanilla lists it beside
-       Twine at `item 1` (recipes_bone.txt:510), so it keeps thread's arrow count rather
-       than twine's. InputScript.Load reads the `N:` prefix into a per-item amount
-       (:632-639) and getRelativeScale returns entryAmount / rowAmount (:438-441); the
-       availability check scales the same way (`requses = uses / scale`,
-       CraftRecipeData.java:1045), so a part-used roll still reads correctly.
-
-       THE ROW AMOUNT IS 2 BECAUSE IT MUST EQUAL THE DEAREST ALTERNATIVE. Consumption is
-       `toConsume = min((int)(reqtally * itemscale), (int)reqtally)`
-       (CraftRecipeData.java:562-564) -- the clamp means a ratio can only ever make an
-       entry CHEAPER than its row. Writing `item 1 [...;2:Base.Thread]` would not charge
-       two uses of thread; it would charge one, silently, forever. Ratios scale down from
-       the row amount, never up. `python tools/recipe-consumption-audit.py` fails on an
-       entry priced above its row and prints the arrows-per-item for every row.
-
-       These rows carried `mode:destroy` until 2026-08-19 and it ate the whole roll every
-       craft. mode:destroy is NOT "consume the amount I asked for": it is a separate,
-       unconditional `if (destroy) RemoveItem(item)` at ItemUser.java:68, run AFTER the
-       use deduction. On a base:normal input the two agree, so it reads as harmless
-       boilerplate; on a drainable they differ by the rest of the roll. Vanilla's cordage
-       rows carry no mode either -- recipes_bone.txt:510 is
-       `item 1 [Base.Twine;Base.Thread_Sinew] flags[Prop1]`. With no mode, UseItem removes
-       the roll only once it actually empties. `python tools/recipe-consumption-audit.py`
-       fails if the mode comes back.
-
-       All three stay at Carving:1: what gates a stone-tipped arrow is finding flint, not
-       grinding the skill.
-
-       Stone and bone out-damage the metal head (0.20/0.30 vs 0.15/0.25) while the metal
-       head recovers more often (55% vs 50%) -- a knapped point is sharper and wider, a
-       metal shard survives an impact that chips flint or snaps bone. Urban players get
-       durability, rural players get damage. The numbers live in RadArchery.BowArrows.
-
-       THE METAL HEAD ACCEPTS EMPTY CANS 1:1 WITH SCRAP METAL, AND flags[ItemCount] ON THAT
-       ROW IS LOAD-BEARING -- WITHOUT IT THE CAN IS NEVER CONSUMED. Every empty can declares
-       a `component FluidContainer`, and CraftRecipeData.processDestroyAndUsedItems hits
-       `continue` for any non-ItemCount row whose item has one (:541-543), skipping
-       ItemUser.UseItem entirely. The craft would succeed, hand over the arrow, and leave
-       the can in the player's bag -- the same silent-accounting family as the twine bug
-       below, pointing the other way. Every vanilla can recipe carries the flag for exactly
-       this reason (recipes_improvised_weapons.txt:135/167/191, recipes_gasmasks.txt:108).
-       It is a no-op for Base.ScrapMetal, which is base:normal with a single use.
-
-       flags[IsEmpty] keeps the recipe from eating a can the player is storing water in
-       (InputScript.java:1101-1107 tests fc.isEmpty() for a fluid container), as vanilla's
-       gas-mask recipe does. Base.BeerCan -- the SEALED one -- is deliberately absent even
-       though it carries base:emptycan; that is a vanilla tagging quirk, and it is a full
-       beer. A can is worth less metal than scrap (MetalValue 10-20 vs 30); 1:1 is a
-       deliberate generosity, and the grammar supports [1:Base.ScrapMetal;2:Base.TinCanEmpty]
-       if that ever needs tightening. */
+    /* No knife row; cordage costs USES, so no mode:destroy. arrow-crafting.md */
 
     craftRecipe TipArrowStone
     {

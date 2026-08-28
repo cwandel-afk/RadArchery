@@ -40,6 +40,24 @@ $workshopRootFiles = @("preview.png", "workshop.txt")
 
 if (-not (Test-Path $workshop)) { throw "Workshop folder not found: $workshop" }
 
+# Refuse to stage source the comment audit rejects. Run before any copying, so a blocked run
+# leaves the upload folder exactly as it was.
+#
+# IT GATES ON scripts/*.txt ONLY, and that asymmetry is deliberate. A stray `//` or an
+# unpaired `/*` there makes ScriptParser drop the WHOLE file, so the items in it cease to
+# exist with nothing in console.txt -- a broken release that looks like a working one. A
+# malformed Lua comment cannot break anything, so those are reported as advisory rather
+# than blocking every upload until the tree is tidy. `/cleanup-comments` clears them; once
+# it is clean, add --all below to gate on Lua too.
+Write-Output "running comment audit..."
+$auditOut = & python (Join-Path $PSScriptRoot "comment-audit.py")
+if ($LASTEXITCODE -ne 0) {
+    $auditOut | ForEach-Object { Write-Output $_ }
+    Write-Output ""
+    Write-Output "comment audit failed -- run /cleanup-comments, or python tools\comment-audit.py to see why."
+    exit 1
+}
+
 # Refuse to stage anything while the description still holds an unfilled placeholder. Checked
 # before any copying so a blocked run leaves the upload folder exactly as it was. A placeholder
 # that reaches Steam is published text, and nothing downstream would catch it.

@@ -132,60 +132,57 @@ local vanillaTotal = {}
 for name, l in pairs(ProceduralDistributions.list) do vanillaTotal[name] = totalOf(l.items) end
 
 -- ---------------------------------------------------------------------------
--- SKILL BOOK MIRROR: the vanilla side, snapshotted BEFORE the mod runs.
+-- SKILL BOOKS: where a player can actually find one, checked room by room.
 --
--- RadArcheryLoot.lua does not author book weights, it copies BookAiming's. That makes its
--- BOOK_EXPECTED counts a claim about the SHIPPED GAME, and a claim nobody re-checks is a
--- constant waiting to go stale -- so this reads the same vanilla files the mod reads and
--- re-derives them here. Snapshotting before dofile() of the loot script matters: afterwards
--- the arrays hold BookArchery too, and a check that walked them then could not tell a
--- faithful copy from one that had copied itself.
---
--- Deduped by table identity for the same reason the mirror is: vanilla aliases one array
--- under several keys (three bag tables share SurvivorItems), so a name-keyed count would
--- report more lists than exist.
+-- The books were mirrored from BookAiming's own 23 lists until 2026-08-28. That mirror was
+-- not broken -- the weights landed and the odds were good -- but it put an archery manual
+-- where a FIREARM manual belongs, and camping, fishing and hunting stores got nothing from
+-- it at all. The placement is authored now, so the check that matters is no longer "does it
+-- match vanilla" but "can a player who walks into one of these four kinds of building find
+-- one". That question is answered against Distributions.lua, not against a weight table.
 -- ---------------------------------------------------------------------------
-local BOOK_SOURCE, BOOK_MINE = "BookAiming", "BookArchery"
+local BOOK_MINE = "BookArchery"
 
--- Vanilla's own thinning curve across the five tiers, restated here because the themed
--- supplement is checked against it. Every vanilla list carrying a full set uses this shape:
--- GunStoreLiterature 10/8/6/4/2, BookstoreBooks 1/0.8/0.6/0.4/0.2, GarageFirearms the same.
+-- Vanilla's own thinning curve across the five tiers; BOOK_LISTS holds tier 1 and scales.
+-- Every vanilla list carrying a full set uses this shape: GunStoreLiterature 10/8/6/4/2,
+-- CampingStoreBooks the same for BookTrapping, BookstoreBooks 1/0.8/0.6/0.4/0.2.
 local BOOK_TIER_SCALE = { 1, 0.8, 0.6, 0.4, 0.2 }
 
-local function bookWeightsIn(items)
-    local found, n = nil, #items
-    for i = 1, n - 1, 2 do
-        local tier = type(items[i]) == "string" and items[i]:match("^" .. BOOK_SOURCE .. "([1-5])$")
-        if tier then
-            found = found or {}
-            found[tonumber(tier)] = tonumber(items[i + 1])
-        end
-    end
-    return found
-end
+-- The promise this feature makes, as room types. A player standing in one of these must have
+-- a non-zero chance of a book from SOME injected list. Written as rooms rather than as list
+-- names on purpose: a list name is a thing this file could get wrong in the same way the
+-- code under test could, and it is the room the player actually walks into.
+local BOOK_ROOMS = {
+    camping = "camping store", campingstorage = "camping store back room",
+    outdoorsupply = "outdoor supply", outdoorsupply_storage = "outdoor supply back room",
+    fishingstorage = "fishing store",
+    hunting = "hunting store", hunterstorage = "hunting store back room",
+    library = "public library", universitylibrary = "university library",
+}
 
-local vanillaBooks = { container = {}, vehicle = {}, bag = {} }
+-- Which rooms draw each procedural list, read out of the loaded Distributions table. The
+-- in-game audit builds the same map; this one is built independently and from the vanilla
+-- file directly, so the two cannot agree by both being wrong in the same place.
+local roomsByList = {}
 do
-    local function sweep(root, unwrap, into)
-        local seen = {}
-        for name, v in pairs(root or {}) do
-            local items = unwrap(v)
-            if items and not seen[items] then
-                seen[items] = true
-                local w = bookWeightsIn(items)
-                if w then into[name] = w end
+    local function walk(roomName, room)
+        if type(room) ~= "table" then return end
+        for key, container in pairs(room) do
+            if key ~= "procList" and type(container) == "table"
+                and type(container.procList) == "table" then
+                for _, proc in pairs(container.procList) do
+                    if type(proc) == "table" and type(proc.name) == "string" then
+                        roomsByList[proc.name] = roomsByList[proc.name] or {}
+                        roomsByList[proc.name][roomName] = true
+                    end
+                end
             end
         end
     end
-    local wrapped = function(v)
-        if type(v) == "table" and type(v.items) == "table" then return v.items end
+    for roomName, room in pairs(Distributions[1] or {}) do walk(roomName, room) end
+    for roomName, room in pairs(Distributions or {}) do
+        if type(roomName) == "string" then walk(roomName, room) end
     end
-    local flat = function(v)
-        if type(v) == "table" and type(v[1]) == "string" then return v end
-    end
-    sweep(ProceduralDistributions.list, wrapped, vanillaBooks.container)
-    sweep(VehicleDistributions, wrapped, vanillaBooks.vehicle)
-    sweep(BagsAndContainers, flat, vanillaBooks.bag)
 end
 
 dofile(LUA_DIR .. "shared/RadArcheryRegistry.lua")
@@ -280,169 +277,116 @@ if os.getenv("RADARCHERY_LOOT_DUMP") then
 end
 
 -- ---------------------------------------------------------------------------
--- SKILL BOOK MIRROR: the mod side, checked against the snapshot above.
+-- SKILL BOOKS: the mod side, checked against the promise above.
 --
--- Three separate ways the mirror can be wrong, and only the first is loud at runtime:
---   * it copied the wrong NUMBER of lists (the mod prints, but a print in console.txt
---     among the WorldGen warnings is not a test);
---   * it copied the right lists at the WRONG WEIGHTS -- silent, and reads as a balance
---     decision to anyone who later diffs it against vanilla;
---   * it copied a list vanilla puts no book in at all -- silent, and puts Archery books
---     somewhere the firearm books never appear.
+-- Four ways the placement can be wrong, and NONE of them is loud at runtime:
+--   * a list name that does not exist -- addItem returns without an error;
+--   * a list that exists but no room draws from, so the weight lands nowhere a player
+--     can reach (this is the defect the arrows shipped with once, see loot.md);
+--   * a ladder that lost its higher tiers, or was written as five flat numbers -- reads
+--     as a balance decision to anyone who later diffs it;
+--   * an injection twice into one list, which spawns books at double rate with a log that
+--     looks entirely correct because both injections really did land.
 -- ---------------------------------------------------------------------------
--- Which lists vanilla ITSELF stocks with skill books, read out of the loaded tables. This is
--- the authoritative answer to "does the mirror already reach this list?", and it exists
--- because the obvious way to ask -- grepping ProceduralDistributions.lua -- gets it wrong:
--- the file mixes tab and four-space indentation, so a name-matching regex attributed
--- HuntingLockers' books to a neighbouring list and BOOK_LISTS was written with a collision
--- in it. Run this before adding an entry to BOOK_LISTS.
---
---   RADARCHERY_BOOK_LISTS=1 luajit tools/loot-audit-offline.lua
-if os.getenv("RADARCHERY_BOOK_LISTS") then
-    for scope, t in pairs(vanillaBooks) do
-        local names = {}
-        for n in pairs(t) do names[#names+1] = tostring(n) end
-        table.sort(names)
-        print("VANILLA-BOOKS " .. scope .. ": " .. table.concat(names, " "))
-    end
-end
-
 print("")
-print("Skill book mirror (Archery books must land exactly where BookAiming does):")
+print("Skill books (a player must be able to find one in each promised room type):")
 
-local bookOk = true
-local function bookFail(msg)
-    bookOk = false
-    print("  ! " .. msg)
-end
+-- Written as a function, not a do-block, so the negative tests at the end of this file can
+-- break the tables and re-run it. A check nobody has ever seen fail is a check nobody has
+-- seen work -- the same reason every other pass here has a negative case.
+local function checkBooks()
+    local bookOk = true
+    local function bookFail(msg)
+        bookOk = false
+        print("  ! " .. msg)
+    end
 
-do
     -- What the mod actually injected, read back out of its own log.
-    local mine = { container = {}, vehicle = {}, bag = {} }
+    local mine, reached = {}, {}
     for _, entry in ipairs(_G.__RADARCHERY_LOOT_LOG) do
         local tier = entry.item:match("^Base%." .. BOOK_MINE .. "([1-5])$")
         if tier then
-            if not entry.listExists then
-                bookFail(entry.item .. " was injected into " .. entry.scope .. " list '"
-                    .. entry.list .. "', which does not exist")
+            if entry.scope ~= "container" then
+                bookFail(entry.item .. " landed in the '" .. entry.scope .. "' scope; the"
+                    .. " books are container-only")
+            elseif not entry.listExists then
+                bookFail(entry.item .. " was injected into list '" .. entry.list
+                    .. "', which does not exist")
             else
-                local scope = mine[entry.scope]
-                if not scope then
-                    bookFail(entry.item .. " landed in unexpected scope '" .. entry.scope .. "'")
-                else
-                    scope[entry.list] = scope[entry.list] or {}
-                    if scope[entry.list][tonumber(tier)] then
-                        bookFail(entry.item .. " injected TWICE into '" .. entry.list
-                            .. "' -- the identity dedupe did not hold")
-                    end
-                    scope[entry.list][tonumber(tier)] = entry.weight
+                mine[entry.list] = mine[entry.list] or {}
+                if mine[entry.list][tonumber(tier)] then
+                    bookFail(entry.item .. " injected TWICE into '" .. entry.list .. "'")
+                end
+                mine[entry.list][tonumber(tier)] = entry.weight
+                for roomName in pairs(roomsByList[entry.list] or {}) do
+                    reached[roomName] = true
                 end
             end
         end
     end
 
-    for _, scope in ipairs({ "container", "vehicle", "bag" }) do
-        local want, got = vanillaBooks[scope], mine[scope]
-        local wantN, gotN = 0, 0
-        for _ in pairs(want) do wantN = wantN + 1 end
-        for _ in pairs(got) do gotN = gotN + 1 end
-
-        for listName, tiers in pairs(want) do
-            local hasTiers = got[listName]
-            if not hasTiers then
-                bookFail(scope .. " list '" .. listName .. "' holds BookAiming but no "
-                    .. BOOK_MINE)
-            else
-                for tier, weight in pairs(tiers) do
-                    local h = hasTiers[tier]
-                    if h == nil then
-                        bookFail(string.format("%s '%s': vanilla has %s%d at %s, mod has no"
-                            .. " %s%d", scope, listName, BOOK_SOURCE, tier, tostring(weight),
-                            BOOK_MINE, tier))
-                    elseif math.abs(h - weight) > 1e-9 then
-                        bookFail(string.format("%s '%s': %s%d is %s but %s%d is %s",
-                            scope, listName, BOOK_SOURCE, tier, tostring(weight),
-                            BOOK_MINE, tier, tostring(h)))
-                    end
-                end
-                for tier in pairs(hasTiers) do
-                    if tiers[tier] == nil then
-                        bookFail(string.format("%s '%s': mod injected %s%d where vanilla has"
-                            .. " no %s%d", scope, listName, BOOK_MINE, tier, BOOK_SOURCE, tier))
-                    end
+    -- The ladder, per list. Tier 1 is the authored number; the rest must be vanilla's curve.
+    local listCount = 0
+    for listName, tiers in pairs(mine) do
+        listCount = listCount + 1
+        if not roomsByList[listName] then
+            bookFail("'" .. listName .. "' is drawn by no room's procList -- books injected"
+                .. " into it can never spawn")
+        end
+        local base = tiers[1]
+        if not base then
+            bookFail("'" .. listName .. "' has no tier 1 -- the whole ladder scales from it")
+        else
+            for tier, ratio in ipairs(BOOK_TIER_SCALE) do
+                local w = tiers[tier]
+                if w == nil then
+                    bookFail(string.format("'%s' is missing tier %d", listName, tier))
+                elseif math.abs(w - base * ratio) > 1e-9 then
+                    bookFail(string.format("'%s' tier %d is %s, expected %s (%s x %s)",
+                        listName, tier, tostring(w), tostring(base * ratio),
+                        tostring(base), tostring(ratio)))
                 end
             end
         end
-        -- A mod list vanilla puts no book in is NOT a defect -- it is the themed
-        -- supplement (BOOK_LISTS in RadArcheryLoot.lua), which exists because vanilla stocks
-        -- its firearm books in gun stores and libraries and touches none of the camping,
-        -- hunting or ranger lists this mod is built around. It is checked on its own terms
-        -- instead of being excused: all five tiers present, and thinned by vanilla's own
-        -- 1/0.8/0.6/0.4/0.2 curve. A themed list that quietly lost its higher tiers, or that
-        -- was written as five flat numbers, would otherwise look exactly like this one.
-        local themed = 0
-        for listName, tiers in pairs(got) do
-            if not want[listName] then
-                if scope ~= "container" then
-                    bookFail(scope .. " list '" .. listName .. "' got Archery books, but the"
-                        .. " themed supplement is container-only")
-                end
-                themed = themed + 1
-                local base = tiers[1]
-                if not base then
-                    bookFail("themed list '" .. listName .. "' has no tier 1 -- the whole"
-                        .. " ladder is scaled from it")
-                else
-                    for tier, ratio in ipairs(BOOK_TIER_SCALE) do
-                        local w = tiers[tier]
-                        if w == nil then
-                            bookFail(string.format("themed list '%s' is missing tier %d",
-                                listName, tier))
-                        elseif math.abs(w - base * ratio) > 1e-9 then
-                            bookFail(string.format("themed list '%s' tier %d is %s, expected"
-                                .. " %s (%s x %s)", listName, tier, tostring(w),
-                                tostring(base * ratio), tostring(base), tostring(ratio)))
-                        end
-                    end
-                end
-            end
+    end
+
+    -- The promise. Reported room by room rather than as a count, because the count passing
+    -- while one shop type yields nothing is exactly the failure this replaced.
+    local roomNames = {}
+    for roomName in pairs(BOOK_ROOMS) do roomNames[#roomNames + 1] = roomName end
+    table.sort(roomNames)
+    for _, roomName in ipairs(roomNames) do
+        local ok = reached[roomName]
+        print(string.format("  %-24s %-26s %s", roomName, BOOK_ROOMS[roomName],
+            ok and "reachable" or "*** NO BOOK CAN SPAWN HERE ***"))
+        if not ok then
+            bookFail(BOOK_ROOMS[roomName] .. " ('" .. roomName .. "') is drawn by no list"
+                .. " this mod puts a book in")
         end
+    end
+    print(string.format("  %d list(s) carry Archery books", listCount))
 
-        -- A themed list that vanilla ALSO stocks would be injected twice. RadArcheryLoot.lua
-        -- resolves that in the mirror's favour and prints; this is the check that makes the
-        -- print unnecessary to notice.
-        for listName in pairs(want) do
-            if got[listName] then
-                local tiers, vanillaTiers = got[listName], want[listName]
-                local n = 0
-                for _ in pairs(tiers) do n = n + 1 end
-                local vn = 0
-                for _ in pairs(vanillaTiers) do vn = vn + 1 end
-                if n ~= vn then
-                    bookFail(string.format("%s '%s' has %d mod tier(s) against %d vanilla --"
-                        .. " the mirror and BOOK_LISTS may have collided", scope, listName,
-                        n, vn))
-                end
-            end
-        end
-
-        print(string.format("  %-10s vanilla %d list(s), mirrored %d, themed %d",
-            scope, wantN, gotN - themed, themed))
+    -- Vacuity guard. Every check above is driven by what the LOG holds, so an injection that
+    -- stopped running entirely would pass the ladder checks having examined nothing -- and
+    -- the room report would be the only thing that noticed. Say it outright.
+    if listCount == 0 then
+        bookFail("no Archery book was injected anywhere -- this check compared nothing")
     end
 
-    -- Vacuity guard. Every comparison above is driven by what the SNAPSHOT found, so if the
-    -- snapshot came back empty the whole block passes having compared nothing -- which is
-    -- exactly what a renamed vanilla book, or a load-order change, would look like.
-    local totalVanilla = 0
-    for _, scope in pairs(vanillaBooks) do
-        for _ in pairs(scope) do totalVanilla = totalVanilla + 1 end
+    -- The room map is the other half that can be silently empty: if Distributions.lua ever
+    -- changes shape, roomsByList comes back empty, every list looks unreachable and the
+    -- report blames the mod for a defect in this file.
+    local mapped = 0
+    for _ in pairs(roomsByList) do mapped = mapped + 1 end
+    if mapped < 100 then
+        bookFail(string.format("the room map holds only %d list(s) -- Distributions.lua has"
+            .. " changed shape and every reachability answer above is this file's fault,"
+            .. " not the mod's", mapped))
     end
-    if totalVanilla == 0 then
-        bookFail("no vanilla " .. BOOK_SOURCE .. " placement found at all -- this check"
-            .. " compared nothing. The base game has renamed or moved its skill books.")
-    end
+    return bookOk
 end
 
+local bookOk = checkBooks()
 print("  " .. (bookOk and "PASS" or "FAIL"))
 
 -- ---------------------------------------------------------------------------
@@ -555,16 +499,16 @@ allOk = check("a vehicle part flooded with packaged arrows",
     appendThenRemove(VehicleDistributions.HunterTruckBed.items, "Base.CarbonArrowCrate", 3))
     and allOk
 
--- The skill book reachability exemption must not be a hole. LockerArmyBedroomHome is
--- unreachable in vanilla and is excused for BOOKS ONLY; putting a bow there is a placement
--- this mod chose, and must fail exactly as any other dead list would. Without this case the
--- exemption could widen to "any list holding a book" and nobody would notice.
+-- LockerArmyBedroomHome is defined in ProceduralDistributions and referenced by no room's
+-- procList anywhere in the game. It carried a books-only exemption from the reachability
+-- failure while the books were mirrored from vanilla; that exemption is gone, and this case
+-- pins the dead-list failure it used to have to work around.
 --
 -- Both halves are needed. The reachability pass walks the LOG, not the tables, so appending
--- to the items array alone would leave mirroredOnly[LockerArmyBedroomHome] true and prove
--- nothing; adding only the log entry would trip the earlier "missing after injection" check
--- instead, and the case would report "detected" for the wrong reason.
-allOk = check("a bow placed in a list that is unreachable in vanilla", function()
+-- to the items array alone proves nothing; adding only the log entry would trip the earlier
+-- "missing after injection" check instead, and the case would report "detected" for the
+-- wrong reason.
+allOk = check("a bow placed in a list no room draws from", function()
     local items = pdl.LockerArmyBedroomHome.items
     table.insert(items, "Base.CompoundBowRed")
     table.insert(items, 2)
@@ -579,6 +523,119 @@ allOk = check("a bow placed in a list that is unreachable in vanilla", function(
         table.remove(items)
         _G.__RADARCHERY_LOOT_LOG = saved
     end
+end) and allOk
+
+-- ---------------------------------------------------------------------------
+-- The same discipline for the skill books. checkBooks() reads the injection LOG and the
+-- room map, so each case breaks one of those and confirms the right check fires.
+-- ---------------------------------------------------------------------------
+local function bookCheck(label, mutate)
+    quiet()
+    local undo = mutate()
+    local ok = checkBooks()
+    if undo then undo() end
+    loud()
+    print(string.format("  %-48s %s", label, (not ok) and "detected" or "*** MISSED ***"))
+    return not ok
+end
+
+-- Editing the log rather than BOOK_LISTS: the log is what every check reads, and a case that
+-- edited the source table would need the whole injection replayed to mean anything.
+local function withLog(mutateCopy)
+    local saved = _G.__RADARCHERY_LOOT_LOG
+    local copy = {}
+    for i, e in ipairs(saved) do
+        copy[i] = { scope = e.scope, list = e.list, item = e.item, weight = e.weight,
+            listExists = e.listExists }
+    end
+    mutateCopy(copy)
+    _G.__RADARCHERY_LOOT_LOG = copy
+    return function() _G.__RADARCHERY_LOOT_LOG = saved end
+end
+
+local function isBookEntry(e)
+    return e.item:match("^Base%.BookArchery[1-5]$") ~= nil
+end
+
+print("")
+print("Negative tests, skill books (each must be detected):")
+
+-- The promise itself. Dropping every library entry must name the two library rooms, not
+-- merely lower a count -- this is the check that replaced the vanilla mirror comparison.
+allOk = bookCheck("a whole room type left with no book", function()
+    return withLog(function(copy)
+        for i = #copy, 1, -1 do
+            if isBookEntry(copy[i]) and copy[i].list:match("Library") then
+                table.remove(copy, i)
+            end
+        end
+    end)
+end) and allOk
+
+allOk = bookCheck("a book list that no room draws from", function()
+    return withLog(function(copy)
+        table.insert(copy, { scope = "container", list = "LockerArmyBedroomHome",
+            item = "Base.BookArchery1", weight = 10, listExists = true })
+    end)
+end) and allOk
+
+allOk = bookCheck("a misspelled book list name", function()
+    return withLog(function(copy)
+        table.insert(copy, { scope = "container", list = "LibraryOutdoorz",
+            item = "Base.BookArchery1", weight = 10, listExists = false })
+    end)
+end) and allOk
+
+-- A ladder that lost its top tiers reads as a balance decision, not as a defect.
+allOk = bookCheck("a tier missing from one list's ladder", function()
+    return withLog(function(copy)
+        for i = #copy, 1, -1 do
+            if copy[i].item == "Base.BookArchery5" and copy[i].list == "LibraryOutdoors" then
+                table.remove(copy, i)
+            end
+        end
+    end)
+end) and allOk
+
+-- Five flat numbers instead of vanilla's curve: every tier present, every weight wrong.
+allOk = bookCheck("a ladder written flat instead of thinned", function()
+    return withLog(function(copy)
+        for _, e in ipairs(copy) do
+            if isBookEntry(e) and e.list == "LibraryOutdoors" then e.weight = 10 end
+        end
+    end)
+end) and allOk
+
+allOk = bookCheck("one book injected twice into a list", function()
+    return withLog(function(copy)
+        table.insert(copy, { scope = "container", list = "LibraryOutdoors",
+            item = "Base.BookArchery1", weight = 10, listExists = true })
+    end)
+end) and allOk
+
+-- Books are container-only. A vehicle or bag entry means an accessor was wired up wrong.
+allOk = bookCheck("a book injected into the vehicle scope", function()
+    return withLog(function(copy)
+        table.insert(copy, { scope = "vehicle", list = "HunterTruckBed",
+            item = "Base.BookArchery1", weight = 10, listExists = true })
+    end)
+end) and allOk
+
+-- The vacuity guard: the injection stopping altogether must be louder than a quiet pass.
+allOk = bookCheck("the book injection lost entirely", function()
+    return withLog(function(copy)
+        for i = #copy, 1, -1 do
+            if isBookEntry(copy[i]) then table.remove(copy, i) end
+        end
+    end)
+end) and allOk
+
+-- And the guard on this file's own room map, which would otherwise blame the mod for a
+-- change in Distributions.lua.
+allOk = bookCheck("the room map coming back empty", function()
+    local saved = {}
+    for k, v in pairs(roomsByList) do saved[k] = v; roomsByList[k] = nil end
+    return function() for k, v in pairs(saved) do roomsByList[k] = v end end
 end) and allOk
 
 print("")

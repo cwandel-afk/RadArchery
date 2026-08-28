@@ -1,17 +1,7 @@
 module Base
 {
-    /* A fine carved shaft with a knapped flint point hafted on with cordage.
-
-       No model block by design -- reuses `model CarvedArrow` from CarvedArrow.txt.
-       See the header of FineCarvedArrow.txt.
-
-       No MetalValue: the head is stone. Base.TippedCarvedArrow is the scrap-metal
-       variant and is the only carved-line arrow that carries one.
-
-       Damage and recovery live in RadArchery.BowArrows: 0.20/0.30 damage and 50%
-       recovery. It out-damages the metal head while recovering less often, because a
-       knapped point is sharper and wider but a metal shard survives the impact that
-       chips flint. */
+    /* Stone-tipped carved arrow. No model block -- it reuses `model CarvedArrow`.
+       Stats live in RadArchery.BowArrows. Rules: mod-inventory.md, models-and-icons.md */
 
     item StoneTippedArrow
     {

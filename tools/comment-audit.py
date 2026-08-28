@@ -212,6 +212,23 @@ def check_block_length(path, blocks, defects):
                     label(path), start, "header" if is_header else "body", len(lines), cap))
 
 
+DOC_REF_WITH_PATH = re.compile(r"[\w./\\-]*[/\\]([\w-]+\.md)\b")
+
+
+def check_doc_refs(path, blocks, defects):
+    """Rule pages are cited by bare name -- 'loot.md', never '.claude/rules/loot.md'.
+
+    Paths rot when a page moves and add nothing: the name is unique across the rules
+    directory. Engine citations (HandWeapon.java:824) carry no separator and are unaffected.
+    """
+    for start, lines in blocks:
+        for offset, line in enumerate(lines):
+            for match in DOC_REF_WITH_PATH.finditer(line):
+                defects.append(
+                    "{}:{} references '{}' by path. Use the bare name '{}'.".format(
+                        label(path), start + offset, match.group(0), match.group(1)))
+
+
 def audit(lua_dir, scripts_dir, rules_dir, claude_md):
     defects = []
     paths = sorted(scripts_dir.rglob("*.txt")) + sorted(lua_dir.rglob("*.lua"))
@@ -224,6 +241,7 @@ def audit(lua_dir, scripts_dir, rules_dir, claude_md):
         blocks = comment_blocks(path, text)
         check_line_length(path, blocks, defects)
         check_block_length(path, blocks, defects)
+        check_doc_refs(path, blocks, defects)
     return defects
 
 
@@ -263,6 +281,11 @@ CASES = [
      lambda root: _sub(root / "lua" / "shared" / "RadArcheryStrain.lua",
                        "\n    return strain\nend",
                        "\n-- one\n-- two\n    return strain\nend", count=1)),
+    ("a doc reference written as a path",
+     lambda root: _sub(root / "lua" / "shared" / "RadArcheryStrain.lua",
+                       "\n    return strain\nend",
+                       "\n-- see .claude/rules/muscle-strain.md\n    return strain\nend",
+                       count=1)),
 ]
 
 
@@ -304,6 +327,11 @@ def negative_tests():
     block-length defects merge into a single (longer) one and the total COUNT can drop
     even though the mutation is plainly caught (the unterminated '/*' defect, and the
     merged block's own now-worse length, both appear fresh). Set-difference sees both.
+
+    Theoretical blind spot, never observed: if a mutation's defect string exactly
+    matches one already in the baseline (e.g. an identically-shaped block elsewhere in
+    the same file), set-difference reports MISSED even though the new defect is real.
+    A case added in a file with many same-shaped blocks should check for this.
     """
     print("negative tests (each must be detected):")
     all_ok = True

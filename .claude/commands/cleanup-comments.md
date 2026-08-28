@@ -7,7 +7,10 @@ Clean up comments in RadArchery's **shipped** source: `42/media/lua/**/*.lua` an
 and are out of scope.
 
 Run this before every Steam Workshop upload. `tools/sync-workshop.ps1` refuses to stage while
-`tools/comment-audit.py` reports a defect, so a red audit blocks the release.
+`tools/comment-audit.py` reports a **script** defect — a stray `//` or an unpaired `/*` in a
+`scripts/*.txt` drops the whole file at parse time. Lua defects are reported as **advisory** and do
+not block a release; they are this command's worklist. Once `42/media/lua` is clean, add `--all` to
+the audit call in `sync-workshop.ps1` so Lua gates too.
 
 ## The style
 
@@ -44,9 +47,10 @@ rules table.
 
 ## How to work
 
-1. `python tools/comment-audit.py` — the defect list is the worklist. The `--- advisory ---`
-   section below it lists citations no rule page appears to document; treat it as a prompt to
-   check, not as a verdict (the pages often cite in bare shorthand the audit cannot resolve).
+1. `python tools/comment-audit.py` — the defect list is the worklist. Blocking defects print
+   first; the two `--- advisory ---` sections below are the Lua backlog and the citations no rule
+   page appears to document. Treat the citation list as a prompt to check, not a verdict — the
+   pages often cite in bare shorthand the audit cannot resolve.
 2. Take one file at a time. Read the whole comment block before touching it.
 3. Migrate what survives into the right rule page, then rewrite the comment as one line.
 4. **For `.txt` files only:** never leave a `/*` unpaired and never write `//`.

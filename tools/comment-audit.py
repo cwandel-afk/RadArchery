@@ -2,12 +2,23 @@
 """Comment style and knowledge-preservation audit for shipped source.
 
 Shipped source was ~43% comment before this existed, with the same 84-line block
-copy-pasted across 16 bow scripts. The style checks bound that and are the gate:
-they fail the build. The citation check is advisory and only WARNS, because the
-rule pages routinely cite in bare shorthand (`:16996` under a heading that named
-the class 26 lines earlier) which this file cannot resolve without guessing -- and
-a wrong guess would report a fact as documented when it is not. It prints a
-worklist for a human; it does not block a release on it.
+copy-pasted across 16 bow scripts. The style checks bound that.
+
+THREE SEVERITIES, AND ONLY ONE BLOCKS A RELEASE.
+
+  script defects  -- BLOCKING. A malformed comment in a scripts/*.txt is not
+                     untidiness: a stray `//` or an unpaired `/*` makes
+                     ScriptParser drop the WHOLE file, so the items in it cease
+                     to exist with nothing in console.txt.
+  lua defects     -- advisory. A malformed Lua comment cannot break anything; it
+                     is a cleanup worklist, and gating a release on it would
+                     block every upload until the whole tree is done. Pass --all
+                     to promote these to blocking once it is.
+  citations       -- advisory. The rule pages routinely cite in bare shorthand
+                     (`:16996` under a heading that named the class 26 lines
+                     earlier), which this file cannot resolve without guessing --
+                     and a wrong guess reports a fact as documented when it is
+                     not, licensing the deletion of the only record of it.
 
 `comment_blocks` -- and therefore every check built on it -- does not see a trailing inline
 comment (`local x = 1 -- why`). Catching one needs a Lua string-literal scanner: '--' inside
@@ -285,19 +296,26 @@ def check_citations(lua_dir, scripts_dir, rules_dir, claude_md, warnings):
 
 
 def audit(lua_dir, scripts_dir, rules_dir, claude_md):
-    """Returns (defects, warnings). Only defects fail the build -- see check_citations."""
+    """Returns (defects, warnings).
+
+    A defect is a ("script" | "lua", message) pair. The scope is what the release
+    gate reads: see the module docstring for why only "script" blocks.
+    """
     defects, warnings = [], []
     paths = sorted(scripts_dir.rglob("*.txt")) + sorted(lua_dir.rglob("*.lua"))
     for path in paths:
         text = path.read_text(encoding="utf-8", errors="replace")
+        found = []
         if path.suffix == ".txt":
             stripped = _strip_block_comments(text)
-            check_unterminated_block(path, stripped, defects)
-            check_no_line_comments(path, stripped, defects)
+            check_unterminated_block(path, stripped, found)
+            check_no_line_comments(path, stripped, found)
         blocks = comment_blocks(path, text)
-        check_line_length(path, blocks, defects)
-        check_block_length(path, blocks, defects)
-        check_doc_refs(path, blocks, defects)
+        check_line_length(path, blocks, found)
+        check_block_length(path, blocks, found)
+        check_doc_refs(path, blocks, found)
+        scope = "script" if path.suffix == ".txt" else "lua"
+        defects.extend((scope, message) for message in found)
     check_citations(lua_dir, scripts_dir, rules_dir, claude_md, warnings)
     return defects, warnings
 
@@ -375,9 +393,9 @@ def _fixture():
 
 
 def _audit_fixture(root):
-    """Findings of BOTH severities, flattened -- a case must provoke one, gate or advisory."""
+    """Findings of EVERY severity, flattened -- a case must provoke one, gate or advisory."""
     defects, warnings = audit(root / "lua", root / "scripts", root / "rules", root / "CLAUDE.md")
-    return defects + warnings
+    return [message for _, message in defects] + warnings
 
 
 def negative_tests():
@@ -412,10 +430,57 @@ def negative_tests():
     return all_ok
 
 
-def main():
+def scope_tests():
+    """The scope split is what the release gate reads, so it is pinned like any check.
+
+    Every other case asserts a defect is DETECTED. These two assert it lands in the right
+    severity: a malformed scripts/*.txt must block a release, and a malformed .lua must not.
+    Getting that backwards is silent in both directions -- a broken script ships, or every
+    upload is blocked by untidiness.
+    """
+    print("scope tests (the release gate reads this split):")
+    cases = [
+        ("a // in a bow script blocks", "script",
+         lambda root: _sub(root / "scripts" / "bows" / "CarvedBow.txt",
+                           "\titem CarvedBow", "// a note\n\titem CarvedBow", count=1)),
+        ("a multi-line lua comment does not", "lua",
+         lambda root: _sub(root / "lua" / "shared" / "RadArcheryStrain.lua",
+                           "\n    return strain\nend",
+                           "\n-- one\n-- two\n    return strain\nend", count=1)),
+    ]
+    all_ok = True
+    for case_label, want, break_it in cases:
+        root = _fixture()
+        try:
+            before = {(s, m) for s, m in audit(root / "lua", root / "scripts",
+                                               root / "rules", root / "CLAUDE.md")[0]}
+            break_it(root)
+            after = {(s, m) for s, m in audit(root / "lua", root / "scripts",
+                                              root / "rules", root / "CLAUDE.md")[0]}
+            scopes = {s for s, _ in after - before}
+            ok = scopes == {want}
+            print("  {:<52} {}".format(
+                case_label, "ok" if ok else "*** WRONG SCOPE {} ***".format(sorted(scopes))))
+            all_ok = all_ok and ok
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+    return all_ok
+
+
+def main(argv=()):
+    gate_all = "--all" in argv
     defects, warnings = audit(LUA_DIR, SCRIPTS_DIR, RULES_DIR, CLAUDE_MD)
-    for defect in defects:
-        print(defect)
+    blocking = [m for scope, m in defects if gate_all or scope == "script"]
+    advisory = [m for scope, m in defects if not gate_all and scope == "lua"]
+
+    for message in blocking:
+        print(message)
+    if advisory:
+        print("")
+        print("--- advisory: {} lua comment defect(s), not blocking. Run /cleanup-comments, "
+              "then --all to gate on them. ---".format(len(advisory)))
+        for message in advisory:
+            print(message)
     if warnings:
         print("")
         print("--- advisory: {} citation(s) with no rule-page home ---".format(len(warnings)))
@@ -423,17 +488,23 @@ def main():
             print(warning)
 
     negatives_ok = negative_tests()
+    print("")
+    scopes_ok = scope_tests()
 
     print("")
-    if defects:
-        print("FAIL {} defect(s)".format(len(defects)))
+    if blocking:
+        print("FAIL {} blocking defect(s)".format(len(blocking)))
         return 1
     if not negatives_ok:
         print("FAIL the audit failed to detect a defect it is supposed to catch")
         return 1
-    print("OK")
+    if not scopes_ok:
+        print("FAIL a defect landed in the wrong severity -- the release gate reads that split")
+        return 1
+    print("OK{}".format("" if not advisory else
+                        " ({} advisory lua defect(s))".format(len(advisory))))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

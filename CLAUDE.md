@@ -69,7 +69,7 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 | `python tools/bow-strain-audit.py` | bow muscle strain is wired end to end (a missed bow strains nothing, silently) |
 | `luajit tools/bow-strain-test.lua` | the strain curve and its calibration -- ~15 shots to the Pain moodle at Archery 0 |
 | `python tools/parity-audit.py` | this mod has not drifted from its MP test twin (see below) |
-| `python tools/comment-audit.py` | shipped comments -- block and line length, bare doc names, and the `//` / unpaired `/*` that drop a whole script file at parse time. `/cleanup-comments` clears what it reports |
+| `python tools/comment-audit.py` | shipped comments -- block and line length, bare doc names, and the `//` / unpaired `/*` that drop a whole script file at parse time. **Blocks a release on `scripts/*.txt` only**; Lua defects are advisory until the tree is clean, then `--all`. `/cleanup-comments` clears them |
 | `powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1` | stages the Workshop upload — run before every upload |
 
 **Risky bow, model-attachment and animation changes are developed in the sibling mod

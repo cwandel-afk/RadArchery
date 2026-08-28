@@ -41,11 +41,14 @@ $workshopRootFiles = @("preview.png", "workshop.txt")
 if (-not (Test-Path $workshop)) { throw "Workshop folder not found: $workshop" }
 
 # Refuse to stage source the comment audit rejects. Run before any copying, so a blocked run
-# leaves the upload folder exactly as it was. Comments are shipped text: an over-long block is
-# only untidy, but a stray `//` or an unpaired `/*` in a scripts/*.txt makes ScriptParser drop
-# the WHOLE file, and the items in it cease to exist with nothing in console.txt. That is a
-# broken release that looks like a working one, which is why this is a gate and not a warning.
-# `/cleanup-comments` is the tool for clearing what it reports.
+# leaves the upload folder exactly as it was.
+#
+# IT GATES ON scripts/*.txt ONLY, and that asymmetry is deliberate. A stray `//` or an
+# unpaired `/*` there makes ScriptParser drop the WHOLE file, so the items in it cease to
+# exist with nothing in console.txt -- a broken release that looks like a working one. A
+# malformed Lua comment cannot break anything, so those are reported as advisory rather
+# than blocking every upload until the tree is tidy. `/cleanup-comments` clears them; once
+# it is clean, add --all below to gate on Lua too.
 Write-Output "running comment audit..."
 $auditOut = & python (Join-Path $PSScriptRoot "comment-audit.py")
 if ($LASTEXITCODE -ne 0) {

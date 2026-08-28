@@ -32,32 +32,84 @@ def label(path):
     return "{}/{}".format(path.parent.name, path.name)
 
 
+def _java_last_index_of(buf, sub, from_index):
+    """Python translation of java.lang.String.lastIndexOf(String, int).
+
+    Java hard-codes a negative fromIndex to "not found" -- it is not a wrap-around
+    slice bound the way a negative index is in Python. str.rfind's `end` argument
+    instead means "the match must fit inside buf[:end]", which is the same
+    restriction once `end` is set to `from_index + len(sub)`: the highest start
+    index k with k <= from_index and buf[k:k+len(sub)] == sub is exactly the highest
+    k with k + len(sub) <= from_index + len(sub). A from_index at or past the end of
+    the string needs no special case: Python already clamps an out-of-range `end` to
+    len(buf), which is Java's own clamp-to-length behaviour for lastIndexOf(str).
+    """
+    if from_index < 0:
+        return -1
+    return buf.rfind(sub, 0, from_index + len(sub))
+
+
+def _blank_span(buf, lo, hi):
+    """Blank a stripped span instead of deleting it, keeping every later character's
+    line number equal to the original file's -- see _strip_block_comments."""
+    return buf[:lo] + "".join(ch if ch == "\n" else " " for ch in buf[lo:hi]) + buf[hi:]
+
+
+def _strip_block_comments(buf):
+    """Faithful emulation of ScriptParser.stripComments (ScriptParser.java:52-86).
+
+    The engine pairs comments from the LAST '*/' in the file backward to the nearest
+    preceding '/*' -- the opposite direction from a naive left-to-right scan. That
+    difference is not cosmetic: an opener with nothing after it to its right can
+    still be the one left dangling once real pairs are resolved back-to-front, in
+    shapes a forward scanner calls balanced (verified by hand against this function
+    for both an opener stranded ahead of every real block and a closer deleted from
+    a non-last block -- see the CASES below).
+
+    Each resolved pair is blanked (chars -> ' ', '\\n' kept) rather than removed.
+    Deleting would shift every later index the way Java's own StringBuilder.replace
+    does, which this function would then have to track. Blanking needs no such
+    bookkeeping: every lastIndexOf call below only ever searches at or before the
+    `start` of the pair just resolved, which blanking never touches, so the two are
+    behaviourally identical for this algorithm -- and blanking has the added benefit
+    of leaving every surviving character's line number identical to the input's.
+    """
+    end = _java_last_index_of(buf, "*/", len(buf) - 1)
+    while end != -1:
+        start = _java_last_index_of(buf, "/*", end - 1)
+        if start == -1:
+            break
+        inner_comment_end = _java_last_index_of(buf, "*/", end - 1)
+        while inner_comment_end > start:
+            inner_comment_start = start
+            start = _java_last_index_of(buf, "/*", start - 2)
+            if start == -1:
+                break
+            inner_comment_end = _java_last_index_of(buf, "*/", inner_comment_start - 2)
+        if start == -1:
+            break
+        buf = _blank_span(buf, start, end + 2)
+        end = _java_last_index_of(buf, "*/", start)
+    return buf
+
+
 def check_unterminated_block(path, text, defects):
     """A '/*' with no '*/' drops the WHOLE file at parse time, not just the comment.
 
-    ScriptParser.stripComments removes only well-formed pairs, so the raw comment text
-    survives into the parser and the item silently ceases to exist. Guarded on perks.txt
-    and sandbox-options.txt before this tool; every scripts/*.txt is edited by the
-    cleanup, so all of them need it.
+    Runs the real stripComments algorithm (see _strip_block_comments) and flags any
+    '/*' that survives it -- that is exactly the opener stripComments could not pair,
+    so the raw comment text reaches the parser and the item silently ceases to exist.
+    Guarded on perks.txt and sandbox-options.txt before this tool; every
+    scripts/*.txt is edited by the cleanup, so all of them need it.
     """
-    depth = 0
-    for line in text.splitlines():
-        rest = line
-        while rest:
-            if depth == 0:
-                i = rest.find("/*")
-                if i < 0:
-                    break
-                depth, rest = 1, rest[i + 2:]
-            else:
-                j = rest.find("*/")
-                if j < 0:
-                    break
-                depth, rest = 0, rest[j + 2:]
-    if depth:
+    stripped = _strip_block_comments(text)
+    i = stripped.find("/*")
+    if i != -1:
+        line = stripped.count("\n", 0, i) + 1
         defects.append(
-            "{}: unterminated '/*'. ScriptParser.stripComments removes only well-formed "
-            "pairs, so this drops the WHOLE file and every item in it.".format(label(path)))
+            "{}:{}: unterminated '/*'. ScriptParser.stripComments (ScriptParser.java:"
+            "52-86) could not pair it, so it drops the WHOLE file and every item in "
+            "it.".format(label(path), line))
 
 
 def audit(lua_dir, scripts_dir, rules_dir, claude_md):
@@ -68,11 +120,31 @@ def audit(lua_dir, scripts_dir, rules_dir, claude_md):
     return defects
 
 
+def _shape_b_non_last_closer_removed(root):
+    """Shape B: a closer deleted from a comment block that is not the file's last.
+
+    Two throwaway comments are injected here rather than reusing any of the file's
+    own -- shipped comment content is exactly what Tasks 6-19 rewrite and delete, and
+    an anchor built from it would start raising _sub's AssertionError partway through
+    the plan (that already happened once to this file's first case). `module Base`
+    and the back-attachment block are executing code no task in this plan touches.
+    """
+    path = root / "scripts" / "bows" / "CarvedBow.txt"
+    _sub(path, "module Base", "module Base\n/* synthetic-a */", count=1)
+    _sub(path, "        attachment rifle_back_bag",
+         "/* synthetic-b */\n        attachment rifle_back_bag", count=1)
+    _sub(path, "/* synthetic-a */", "/* synthetic-a", count=1)
+
+
 CASES = [
     ("an unterminated /* in a bow script",
      lambda root: _sub(root / "scripts" / "bows" / "CarvedBow.txt",
                         "        attachment rifle_back_bag",
                         "/* no closer\n        attachment rifle_back_bag", count=1)),
+    ("an unterminated /* before the first block",
+     lambda root: _sub(root / "scripts" / "bows" / "CarvedBow.txt",
+                        "module Base", "/* no closer\nmodule Base", count=1)),
+    ("a closer removed from a non-last block", _shape_b_non_last_closer_removed),
 ]
 
 

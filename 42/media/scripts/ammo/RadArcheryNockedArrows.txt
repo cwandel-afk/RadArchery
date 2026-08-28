@@ -1,43 +1,8 @@
 module Base
 {
-    /* Display-only arrows for the off-hand nock, driven by
-       lua/client/RadArcheryNockedArrow.lua. These are NEVER lootable, never craftable,
-       and never enter any container -- the handler creates an instance with instanceItem()
-       and puts it straight into the secondary hand slot. Same engine-managed-part pattern
-       as RadGunMod's FNSCARHMag / HKG36CMag.
-
-       Type = Weapon is MANDATORY and is not a stylistic choice. ModelManager's
-       addEquippedModelInstance renders a HandWeapon in the off-hand unconditionally, but
-       renders a non-weapon only when overrideHandModels is set (ModelManager.java:746),
-       which never happens in normal play. A Type = Normal arrow here renders NOTHING.
-
-       WeaponSprite is likewise MANDATORY on a Type = Weapon item, and StaticModel alone
-       is silently insufficient. HandWeapon.getStaticModel() is
-       `staticModel != null ? staticModel : weaponSprite`, but HandWeapon.staticModel is
-       never assigned anywhere in the class -- Item.java's HandWeapon-creation block calls
-       setWeaponSprite() but never setStaticModel(). So for a weapon, only WeaponSprite is
-       ever read; StaticModel here exists for the world/inventory render paths only. Omit
-       WeaponSprite and getStaticModel() returns null, which NPEs in
-       ModelManager.addStaticForcedTex on every render frame once the item is equipped --
-       this crashed the game in testing before WeaponSprite was added. Always set
-       WeaponSprite = StaticModel's value, matching the bow scripts' field ordering.
-
-       Art is shared with the existing arrows: mesh/texture CarvedArrow (carved) and
-       HuntingArrow (carbon hunting). No new assets. Both pairs were renamed on 2026-08-07
-       from MakeshiftArrow and CrossbowBolt respectively.
-
-       The attachment Bip01_Prop2 block below is intentionally all zeros. Alignment is NOT
-       tuned here -- it is baked into the Bob_Rad*_Bow animation clips, which were
-       re-exported so the hand meets the arrow at the bone origin. This is the one
-       deliberate exception to the workspace's usual "fix fit on the attachment block,
-       never by re-exporting" rule: an attachment offset is a single static value, but the
-       hand's position relative to Bip01_Prop2 moves throughout a clip, so no fixed offset
-       could fit idle, aim and run simultaneously -- only re-exporting the clips could. Do
-       NOT put non-zero values here; doing so moves the arrow away from the pose every
-       Bob_Rad*_Bow clip was authored against. (A future third arrow whose mesh origin
-       differs from these two may need a non-zero offset -- that belongs on its OWN model
-       block, since it is declared per model and cannot disturb these two, and the 18
-       shared clips can't be re-authored per arrow.) */
+    /* Off-hand display arrows, created straight into the hand slot by
+       RadArcheryNockedArrow.lua. Never lootable or craftable.
+       Type = Weapon and WeaponSprite are both mandatory: nocked-arrow-display.md */
 
 	item NockedArrowCarved
     {
@@ -68,12 +33,7 @@ module Base
 
         attachment Bip01_Prop2
         {
-            /* INTENTIONALLY ZERO. Alignment is baked into the Bob_Rad*_Bow clips,
-               which were re-exported so the hand meets the arrow at the bone origin.
-               Do NOT "tune" these -- doing so moves the arrow away from the pose the
-               animations were authored against. (This applies to THIS arrow's mesh
-               origin only -- a future arrow with a different mesh origin tunes its
-               own model block's Bip01_Prop2, which cannot disturb this one.) */
+            /* Intentionally zero -- alignment is baked into the clips. nocked-arrow-display.md */
             offset = 0.0000 0.0000 0.0000,
             rotate = 0.0000 0.0000 0.0000,
         }
@@ -108,12 +68,7 @@ module Base
 
         attachment Bip01_Prop2
         {
-            /* INTENTIONALLY ZERO. Alignment is baked into the Bob_Rad*_Bow clips,
-               which were re-exported so the hand meets the arrow at the bone origin.
-               Do NOT "tune" these -- doing so moves the arrow away from the pose the
-               animations were authored against. (This applies to THIS arrow's mesh
-               origin only -- a future arrow with a different mesh origin tunes its
-               own model block's Bip01_Prop2, which cannot disturb this one.) */
+            /* Intentionally zero -- alignment is baked into the clips. nocked-arrow-display.md */
             offset = 0.0000 0.0000 0.0000,
             rotate = 0.0000 0.0000 0.0000,
         }

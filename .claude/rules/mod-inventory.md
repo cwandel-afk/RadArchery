@@ -57,6 +57,17 @@ current quiver is a fresh build, not that code revived.
 
 ## Invariants
 
+- **A packed item weighs less than its loose contents, and that is vanilla's convention, not a
+  bonus.** It is the only thing that makes re-packing worth doing: 50x `Bullets9mm` = 1.0 against
+  `Bullets9mmBox` 0.8, 100x `Nails` = 5.0 against `NailsBox` 2.0. Twelve loose carbon arrows weigh
+  0.60 against `CarbonArrowPack`'s 0.5; sixty weigh 3.00 against the crate's 2.0.
+- **The arrow packs carry no `Tags` line on purpose.** `AcceptItemFunction.RadArchery_Quiver`
+  admits `radarchery:arrow` and nothing else, so a pack cannot be stuffed into a quiver -- open it
+  first. Giving a pack the tag would also offer it to every installed mod's recipes. See
+  `item-tags.md`.
+- **`TippedCarvedArrow` is the only carved-line arrow carrying a `MetalValue`** (0.2). Stone and
+  bone heads have none, and the two are parallel options gated on what the world gives you --
+  flint or carcasses -- not a progression. Damage and recovery live in `RadArchery.BowArrows`.
 - Item IDs stay in `module Base`.
 - Every bow declares `AmmoType = radarchery:carved_arrow`; per-arrow binding happens at runtime
   through modData, never `setAmmoType`. See `arrow-nocking.md`.

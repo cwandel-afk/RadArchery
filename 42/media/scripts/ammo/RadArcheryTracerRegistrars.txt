@@ -1,46 +1,8 @@
 module Base
 {
-    /* Bullet-tracer config registrars. These items exist for ONE reason, are never lootable,
-       never craftable, and are never meant to be held.
-
-       Every ranged shot runs CombatManager.fireWeapon -> addTracerEffect ->
-       IsoBulletTracerEffects.createEffect, which looks the firing weapon's AmmoType up in
-       isoBulletTracerEffectsConfigOptionsHashMap and dereferences the result with NO null
-       check (IsoBulletTracerEffects.java:204). A missing entry is an instant
-       NullPointerException raised on the AttackCollisionCheck anim event, which unwinds all
-       the way out of IsoWorld.updateWorld and kills the frame -- in play, a crash on fire.
-
-       That map has exactly one populator in the entire engine: Item.resolveItemTypes()
-       (scripting/objects/Item.java:3634-3641). ScriptManager runs it over EVERY parsed item
-       script and calls IsoBulletTracerEffects.load() for any item that declares an AmmoType
-       and does not carry the FAKE_WEAPON tag. So an AmmoType gets a tracer config ONLY if
-       some item script statically declares it. Registering it in registries.lua does NOT do
-       this, and neither does binding it at runtime with weapon:setAmmoType().
-
-       All 17 bow scripts declare AmmoType = radarchery:carved_arrow. RadArcheryBow.lua then
-       rebinds the LIVE AmmoType to whichever arrow the player is carrying, so hunting and
-       tipped arrows reached the fire path with no tracer config and crashed the game, while
-       carved -- the one type a script happened to declare -- always worked. That asymmetry is
-       the whole bug. These three items declare all three types where the parser can see them.
-
-       Carved is listed here too even though the bows already cover it. Relying on a bow's
-       AmmoType field to register carved makes this invariant non-local: retune one bow and
-       carved starts crashing with no obvious connection. Keep all three declared here.
-
-       Type = Normal is deliberate. A Type = Weapon item with no WeaponSprite NPEs in
-       ModelManager.addStaticForcedTex the moment it is equipped (see the header of
-       RadArcheryNockedArrows.txt) and these carry no art at all; Normal keeps them inert on
-       every render path. DisplayCategory = Ammo matters too: InventoryItem.getLootCategory
-       (:4345) and ItemPickerJava (:1595) both return early on the "Ammo" category, before
-       reaching their "a NORMAL item that has an AmmoType" branch, so these never perturb loot
-       classification.
-
-       Do NOT add Tags = base:fake_weapon here. That tag is the exact condition
-       resolveItemTypes() skips on, and adding it silently restores the crash.
-
-       ADD ONE PER NEW AMMO TYPE. An arrow whose AmmoType is only ever bound from Lua will
-       crash the game on its first shot without an entry here. Verify with
-       `python tools/tracer-config-audit.py`. */
+    /* Parser-only registrars: an AmmoType with no item declaring it crashes the game
+       on fire. One per ammo type, never tagged fake_weapon, never Type = Weapon.
+       Full derivation and the audit that guards it: ammo-types.md */
 
     item RadArcheryTracerRegistrarCarved
     {

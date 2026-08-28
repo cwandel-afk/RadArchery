@@ -112,11 +112,29 @@ def check_unterminated_block(path, text, defects):
             "it.".format(label(path), line))
 
 
+def check_no_line_comments(path, text, defects):
+    """'//' is never a comment to ScriptParser -- it survives as literal text.
+
+    Only '/* */' is stripped, so a '//' line corrupts the item it sits in. Block-comment
+    bodies are masked first via _strip_block_comments -- the same back-to-front pairing
+    ScriptParser itself uses -- so a '//' inside a well-formed block is harmless, stripped
+    as part of that block rather than flagged here.
+    """
+    masked = _strip_block_comments(text)
+    for n, line in enumerate(masked.splitlines(), 1):
+        if "//" in line:
+            defects.append(
+                "{}:{} uses a '//' comment. ScriptParser.stripComments strips only "
+                "'/* */', so this survives as literal text and corrupts the item.".format(
+                    label(path), n))
+
+
 def audit(lua_dir, scripts_dir, rules_dir, claude_md):
     defects = []
     for path in sorted(scripts_dir.rglob("*.txt")):
         text = path.read_text(encoding="utf-8", errors="replace")
         check_unterminated_block(path, text, defects)
+        check_no_line_comments(path, text, defects)
     return defects
 
 
@@ -145,6 +163,9 @@ CASES = [
      lambda root: _sub(root / "scripts" / "bows" / "CarvedBow.txt",
                         "module Base", "/* no closer\nmodule Base", count=1)),
     ("a closer removed from a non-last block", _shape_b_non_last_closer_removed),
+    ("a // comment in a bow script",
+     lambda root: _sub(root / "scripts" / "bows" / "CarvedBow.txt",
+                        "item CarvedBow", "// a note\n    item CarvedBow", count=1)),
 ]
 
 
@@ -180,13 +201,13 @@ def negative_tests():
     """Every case must be DETECTED. A guard that cannot fail is not a guard."""
     print("negative tests (each must be detected):")
     all_ok = True
-    for label, break_it in CASES:
+    for case_label, break_it in CASES:
         root = _fixture()
         try:
             before = len(_audit_fixture(root))
             break_it(root)
             detected = len(_audit_fixture(root)) > before
-            print("  {:<52} {}".format(label, "detected" if detected else "*** MISSED ***"))
+            print("  {:<52} {}".format(case_label, "detected" if detected else "*** MISSED ***"))
             all_ok = all_ok and detected
         finally:
             shutil.rmtree(root, ignore_errors=True)

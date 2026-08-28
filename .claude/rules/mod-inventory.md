@@ -51,6 +51,13 @@ multiplayer never consults an accept function at all.** The quiver overfilled by
 un-nocking still honoured the cap, so returned arrows went to the main inventory instead.
 **Before adding any count rule to any container, remember that half the paths cannot see it.**
 
+**The bundles are `Type = Clothing`, and `Hidden = TRUE` is not what keeps them out of the
+inventory UI** -- never being in an inventory is. `Item.isHidden()` has exactly two consumers
+engine-wide and both are wash-blood context menus (`ISWorldObjectContextMenuLogic.java:4602`,
+`:4647`). The off-hand nocked arrows must be `Type = Weapon` for the opposite reason; these render
+through the `ItemVisuals` / `ClothingItem` path, where that rule does not apply and `WeaponSprite`
+is meaningless. See `nocked-arrow-display.md` and `models-and-icons.md`.
+
 **There is no crossbow.** It was removed before/around v1, as were the original two quivers — see
 `memory-project-history.md` before assuming either can be restored by reverting a commit. The
 current quiver is a fresh build, not that code revived.

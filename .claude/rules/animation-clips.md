@@ -118,6 +118,9 @@ fails on any zero-duration clip.
 would also fire `SwingSound` at the animation's start rather than a chosen frame. Sounds live in
 `scripts/sounds/radarchery_sounds.txt`: `BowRelease` → `media/sound/BowReleaseSound.ogg`.
 
+`distanceMax` is deliberately short -- a bow is quiet. What attracts zombies is the bow item's
+own `SoundRadius`, not these clips, so shortening one does not make the weapon stealthier.
+
 ## The exporter's scene must hold exactly one rig
 
 Two object names in every clip file are **exact-match** engine lookups, and both are silent when

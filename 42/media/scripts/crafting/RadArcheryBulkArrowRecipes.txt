@@ -1,98 +1,10 @@
 module Base
 {
-    /* =================================================================================
-       BULK ARROW CRAFTING -- added 2026-08-27.
+    /* Twenty-four batch recipes restating the eight singles in RadArcheryBowRecipes.txt,
+       which stay the only place the yield table is AUTHORED. bulk-recipe-audit.py re-derives
+       every figure here, so do not hand-edit one. Ladder and rationale: arrow-crafting.md */
 
-       Twenty-four batch recipes sitting beside the eight single recipes in
-       RadArcheryBowRecipes.txt. Nothing here replaces those: the singles remain the
-       cheapest way to turn one found stick into one arrow, and they remain the only
-       place the yield table is AUTHORED. Everything below RESTATES that table, which is
-       exactly what .claude/rules/arrow-crafting.md warns about -- so
-       `python tools/bulk-recipe-audit.py` re-derives every number in this file from the
-       singles and fails if a batch drifts. Do not hand-edit a figure here without
-       re-running it.
-
-       THE BATCH UNIT DIFFERS BY STAGE, AND THAT IS DELIBERATE.
-
-         carve   -- the batch is 5 / 10 / 15 PIECES OF WOOD, and the discount is paid
-                    out as bonus arrows.
-         fletch  -- the batch is 5 / 10 / 15 ARROWS OUT.
-         tip     -- the batch is 5 / 10 / 15 ARROWS OUT.
-
-       Fletching and tipping are 1:1 chains, so an arrow count lands exactly. Carving is
-       not: a Plank yields 4, a Tree Branch 3, Scrap Wood 1, so "5 arrows out" has no
-       integer wood count anywhere near the right price. One plank IS 25% of a
-       five-arrow batch, so the only choices for a fixed 5-arrow output are a 20%
-       discount or a 20% PENALTY -- and the Tree Branch tier lands on the penalty. Wood
-       in dodges that entirely: the output numbers are large enough that a single bonus
-       arrow is a few percent, which is the resolution this feature needs.
-
-       THE DISCOUNT LADDER, as wood-per-arrow against the matching single recipe:
-
-           Plank        (4/item)  5 -> 21  -4.8%   10 -> 43  -7.0%   15 -> 66  -9.1%
-           LargeBranch  (4/item)  5 -> 21  -4.8%   10 -> 43  -7.0%   15 -> 66  -9.1%
-           TreeBranch2  (3/item)  5 -> 16  -6.3%   10 -> 33  -9.1%   15 -> 50 -10.0%
-           UnusableWood (1/item)  5 ->  5   0.0%   10 -> 11  -9.1%   15 -> 17 -11.8%
-
-           Fletch  5 arrows -> 5 feathers 0.0%   10 -> 9 -10.0%   15 -> 13 -13.3%
-           Tip     5 arrows -> 5 cordage  0.0%   10 -> 9 -10.0%   15 -> 13 -13.3%
-                                                 (twine-equivalent uses)
-
-       EVERY LADDER RISES WITH BATCH SIZE AND TOPS OUT NEAR 10%. That monotonicity is
-       the whole design goal and the audit enforces it, along with a 15% ceiling.
-
-       THE x5 TIER PAYS NOTHING FOR SCRAP WOOD, FLETCHING AND TIPPING, ON PURPOSE. One
-       item is 20% of a five-batch, so the integer choices are 0% or -20%, and -20% is
-       not "slight". Those tiers are click-savers -- five crafts collapse into one --
-       and they are the reference the x10 and x15 discounts are measured from. Do not
-       "fix" the zero by rounding down; that reintroduces the 20% cliff this whole
-       design was chosen to avoid.
-
-       WHAT IS *NOT* DISCOUNTED, AND WHY:
-
-         - arrow shafts on fletch and tip. Arrows cannot come from fewer arrows.
-         - arrowheads on the three tip recipes. A point per arrow is the physical
-           floor; only the cordage binding them on has any slack.
-         - time and xpAward. Both scale STRICTLY LINEARLY with the batch, so an x15
-           batch costs exactly what fifteen singles cost. Bulk buys materials and
-           clicks; it must never become a speed run or a carving-XP exploit. The singles
-           hold a uniform 40 time / 1 xp per arrow so that no wood path is a better
-           grind than another (see RadArcheryBowRecipes.txt), and multiplying through by
-           the batch is the only way to keep that true here.
-
-       KNIFE WEAR IS THE ONE DISCOUNT THE GRAMMAR CANNOT FULLY CLOSE, HENCE
-       MayDegradeHeavy. processKeepInputItem runs the degrade check ONCE PER MATCHED
-       INVENTORY ITEM (CraftRecipeData.java:1264-1297), and the tool row matches one
-       knife however big the batch is -- so a 15-plank batch would roll for wear once
-       where fifteen singles roll fifteen times. The flags are chances, not amounts:
-       Heavy passes multiplier 1.0 to damageCheck, MayDegrade 2.0, Light 3.0, VeryLight
-       6.0 (:1270-1297), and a LOWER multiplier means MORE wear. The singles use
-       MayDegradeLight; every batch recipe here uses MayDegradeHeavy, which is three
-       times the per-craft wear and closes roughly a fifth of the gap. It cannot close
-       all of it -- there is no "roll N times" flag -- so bulk crafting is still easier
-       on a knife per arrow than crafting singly. That residual is accepted and
-       measured; it is recorded here so nobody "corrects" the flag back to Light on the
-       grounds that it does not match the single recipes.
-
-       CORDAGE ROW AMOUNTS SCALE WITH THE BATCH AND THE `N:` RATIOS SCALE WITH THEM. The
-       rule from .claude/rules/arrow-crafting.md holds unchanged: consumption ends in
-       Math.min(toConsume, (int)reqtally) (CraftRecipeData.java:562-564), so a priced
-       entry can only ever be CHEAPER than its row and THE ROW AMOUNT MUST EQUAL THE
-       DEAREST ALTERNATIVE -- Thread, at twice twine's use count. Hence rows of
-       10 / 18 / 26 with Thread priced at the full row.
-
-       Drainables aggregate across items correctly at these sizes: the x15 tip asks 13
-       twine uses and a roll holds 5, and the consumption loop walks the matched items
-       decrementing requiredTally by consumed/itemscale each pass (:565-566), so three
-       rolls are spent 5 + 5 + 3 and the third keeps its last two uses. Verified against
-       the decompile, not assumed.
-
-       No SkillRequired on the carve batches, Carving:1 on fletch and tip -- identical to
-       the singles they batch. A batch must never be a way around a gate.
-       ================================================================================= */
-
-    /* ---------------------------------------------------------------------------------
-       CARVE -- Plank, 4 arrows per plank single. --------------------------------------- */
+    /* CARVE -- Plank, 4 arrows per plank single. */
 
     craftRecipe CarveArrowsPlank5
     {
@@ -151,10 +63,7 @@ module Base
         }
     }
 
-    /* ---------------------------------------------------------------------------------
-       CARVE -- Large Branch, 4 arrows per branch single. Same ladder as the Plank; the
-       two woods share a yield, so they must share a batch table or one becomes the
-       strictly better source. The audit checks that they agree. ------------------------ */
+    /* CARVE -- Large Branch. Shares the Plank yield, so it shares its batch table. */
 
     craftRecipe CarveArrowsLargeBranch5
     {
@@ -213,9 +122,7 @@ module Base
         }
     }
 
-    /* ---------------------------------------------------------------------------------
-       CARVE -- Tree Branch, 3 arrows per branch single. Base.TreeBranch2 is the item
-       displayed as "Tree Branch"; Base.TreeBranch is something else entirely. ---------- */
+    /* CARVE -- Tree Branch (Base.TreeBranch2; Base.TreeBranch is something else). */
 
     craftRecipe CarveArrowsTreeBranch5
     {
@@ -274,13 +181,7 @@ module Base
         }
     }
 
-    /* ---------------------------------------------------------------------------------
-       CARVE -- Scrap Wood, 1 arrow per piece single. Base.UnusableWood is the item
-       displayed as "Scrap Wood".
-
-       This is the grindiest single in the mod -- one craft per arrow -- so it gains the
-       most here even at x5, where the payout is five arrows for five pieces and the
-       entire win is four fewer craft actions. See the x5 note in the header. ----------- */
+    /* CARVE -- Scrap Wood (Base.UnusableWood). The grindiest single, so the biggest win. */
 
     craftRecipe CarveArrowsScrapWood5
     {
@@ -339,25 +240,7 @@ module Base
         }
     }
 
-    /* ---------------------------------------------------------------------------------
-       FLETCH -- batch is arrows OUT, shafts 1:1, feathers discounted.
-
-       The twelve-item list -- two feathers, two credit cards, five ID cards and the three
-       plastic bottles -- is carried verbatim from FletchArrow, flags included, and must
-       stay an explicit item list: an input row is either tags[...] or [Base.A;Base.B],
-       never both, and the plastic cards carry no feather tag. The ID card ids are
-       `IDcard`, lowercase c.
-
-       flags[IsEmpty;ItemCount] is on this row because of the bottles and is explained in
-       full over FletchArrow in RadArcheryBowRecipes.txt. Short version: ItemCount is what
-       makes a fluid-container input get consumed at all (CraftRecipeData.java:541-543), and
-       IsEmpty keeps the recipe off a bottle holding clean water. Both are inert for the
-       other nine items.
-
-       THE ROW MUST STAY BYTE-IDENTICAL TO THE SINGLE'S APART FROM THE AMOUNT.
-       bulk-recipe-audit.py pairs a batch row to its single by exact item list, so changing
-       one and not the other does not silently diverge -- it fails the audit. Keep it that
-       way. --------------------------------------------------------------------------- */
+    /* FLETCH -- arrows OUT. The item list must stay byte-identical to FletchArrow's. */
 
     craftRecipe FletchArrows5
     {
@@ -422,19 +305,7 @@ module Base
         }
     }
 
-    /* ---------------------------------------------------------------------------------
-       TIP -- batch is arrows OUT. Shafts and heads stay 1:1; only the cordage discounts.
-
-       NO KNIFE ROW, exactly as on the singles. Base.SharpedStone itself carries the tag
-       base:sharpknife, so a tags[base:sharpknife] mode:keep row could plausibly be
-       satisfied by the same flake the recipe destroys as the head. Omitting the row
-       removes the ambiguity rather than betting on how the engine resolves it -- and
-       these batches destroy up to fifteen flakes, so the bet would be fifteen times
-       worse here than on the single.
-
-       NO mode ON THE CORDAGE ROWS. Every cordage is base:drainable; mode:destroy is a
-       separate unconditional RemoveItem at ItemUser.java:68 that runs AFTER the use
-       deduction, so it would spend the uses and then bin the rest of the roll. ---------- */
+    /* TIP -- arrows OUT. No knife row and no mode on the cordage, as on the singles. */
 
     craftRecipe TipArrowsStone5
     {
@@ -562,13 +433,7 @@ module Base
         }
     }
 
-    /* flags[ItemCount] on the metal row is LOAD-BEARING and scales with the batch: every
-       empty can declares a `component FluidContainer`, and
-       CraftRecipeData.processDestroyAndUsedItems hits `continue` for any non-ItemCount
-       row whose matched item has one (:541-543), skipping ItemUser.UseItem entirely --
-       the craft would succeed and leave all fifteen cans in the bag. flags[IsEmpty] keeps
-       the recipe from eating cans the player is storing water in. Base.BeerCan -- the
-       SEALED one -- stays out deliberately. */
+    /* flags[ItemCount] is what makes the cans get consumed at all. arrow-crafting.md */
 
     craftRecipe TipArrowsMetal5
     {

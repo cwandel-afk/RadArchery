@@ -61,6 +61,10 @@ Wood", `Base.SharpedStone` is "Sharp Flint Flake" (there is no "flint stake").
   cordage rows carry no mode (`recipes_bone.txt:510`). `python tools/recipe-consumption-audit.py`
   fails on the combination, and on a row that mixes drainable with non-drainable alternates —
   where the same `item N` would mean N uses of one and N whole items of the other.
+- **Drainables aggregate correctly across several items.** The ×15 tip asks 13 twine uses and a
+  roll holds 5; the consumption loop walks the matched items decrementing `requiredTally` by
+  `consumed / itemscale` each pass (`CraftRecipeData.java:565-566`), so three rolls are spent
+  5 + 5 + 3 and the third keeps its last two uses. Decompile-verified, not assumed.
 - **An input row is either `tags[...]` or an item list `[Base.A;Base.B]`, never both** — no
   vanilla recipe mixes the forms. That is why fletching lists the two feathers, two credit cards,
   five ID cards and three plastic bottles explicitly instead of using `tags[base:feather]`, which
@@ -98,6 +102,28 @@ Wood", `Base.SharpedStone` is "Sharp Flint Flake" (there is no "flint stake").
 - **The head recipes take no knife on purpose.** `Base.SharpedStone` carries the tag
   `base:sharpknife`, so a `tags[base:sharpknife] mode:keep` row could plausibly be satisfied
   by the same flake the recipe destroys as the head.
+
+## The quiver and the packing recipes
+
+**`MakeLeatherQuiver` is vanilla's `SewHideSatchel` one level lower**
+(`recipes_tailoring_leatherAndHide.txt:356`) -- a quiver is a simpler object than a shoulder bag,
+and the satchel outputs `Bag_HideSatchel`, which wears on the same `base:satchel` slot. Tailoring,
+not Carving and not Archery: Tailoring is unambiguously B42's leather skill (145 recipes to
+Carving's 58), and a brand-new archer must be able to make the thing that carries their arrows.
+
+- **The awl is deliberately omitted**, though `SewHideSatchel` requires one (`:369`). A ruled
+  decision, not an oversight: this recipe sits a level below the satchel it is calibrated against,
+  and the tooling is relaxed to match. A quiver is punched and threaded, not shaped. **Do not add
+  the awl back to make it "match" `SewHideSatchel`** -- the two are calibrated one level apart.
+- **`base:heavythread` is a drainable, so its row carries no `mode:destroy`** -- same trap as the
+  cordage rows above. `Base.LeatherStrips` is not drainable and its flag is correct.
+
+**The packing recipes are the one place `mode:destroy` is right.** `RadArcheryPackingRecipes.txt`
+is modelled on vanilla's `OpenBoxOfBullets50` (`recipes_ammunition.txt:20`) and `OpenCarton12` /
+`Place12BoxesInCarton` (`recipes_packing.txt:244`, `:332`). `Base.CarbonHuntingArrow` and
+`Base.CarbonArrowPack` are `base:normal`, so both branches of `ItemUser` remove exactly the
+counted items and the drainable trap above does not apply. **No `itemMapper`**: vanilla needs one
+because a single recipe serves eleven calibres, and each of these has exactly one input type.
 
 ## Bulk batches
 
@@ -184,6 +210,9 @@ unfelt. **The omission is the change — do not "restore" the pairing.**
 
 `Sapling` also has `ConditionMax = 5` and a `WeaponSprite`, so `flags[Prop2]` renders it in the
 craft animation as the branch did.
+
+**No bowstring item, by design.** The `item 2 [Base.Twine]` row stands in for the string, as
+vanilla's own cordage-using carving recipes do. There is nothing to add.
 
 ## Bow condition
 

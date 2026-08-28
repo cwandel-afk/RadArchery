@@ -1,19 +1,7 @@
 module Base
 {
-    /* RadArchery shared model blocks.
-
-       model HuntingArrow  <- WorldStaticModel on CarbonHuntingArrow, whose own model block
-                              also uses mesh = HuntingArrow, texture = HuntingArrow, as does
-                              the NockedArrowHunting off-hand display item.
-
-       This block and its art were named CrossbowBolt until 2026-08-07. The crossbow left
-       the mod on 2026-08-03 and its art was kept because the arrows borrowed it; the names
-       were renamed with the rest of the crossbow cleanup so nothing in the mod refers to a
-       weapon it does not ship. Backing files: models_x/HuntingArrow.fbx +
-       textures/HuntingArrow.png, plus textures/Item_HuntingArrow.png for the inventory icon.
-
-       The carved arrows use a separate mesh (models_x/CarvedArrow.fbx, declared in
-       ammo/CarvedArrow.txt) -- same shaft, different head. */
+    /* Shared model blocks. `model HuntingArrow` is here because two scripts reference it;
+       everything else declares its model beside its item. See models-and-icons.md. */
 
 	model HuntingArrow
     {

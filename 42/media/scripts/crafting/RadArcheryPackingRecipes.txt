@@ -1,23 +1,7 @@
 module Base
 {
-    /* Opening and re-packing arrow packaging. Modelled on vanilla's ammo pair --
-       craftRecipe OpenBoxOfBullets50 (recipes_ammunition.txt:20) and OpenCarton12 /
-       Place12BoxesInCarton (recipes_packing.txt:244, :332).
-
-       NO itemMapper. Vanilla needs one because a single recipe serves eleven calibres;
-       each of these has exactly one input type, so a mapper would be four lines of
-       indirection restating what the inputs block already says.
-
-       NO SkillRequired, no crafting station, no magazine. Vanilla's own open-box recipes
-       have none either -- opening a box is not a skill. NeedToBeLearn = false matches the
-       rest of this mod's recipes and keeps them visible in the Packing tab from level 1.
-
-       mode:destroy IS CORRECT HERE, unlike on a cordage row. The trap documented in
-       .claude/rules/arrow-crafting.md is specific to DRAINABLES, where mode:destroy runs
-       an unconditional RemoveItem AFTER the use deduction and eats the remaining uses.
-       Base.CarbonHuntingArrow and Base.CarbonArrowPack are base:normal, so both branches
-       of ItemUser remove exactly the counted items. flags[ItemCount] is a no-op for a
-       base:normal input and is carried to match vanilla's PackBeerBottles. */
+    /* Opening and re-packing arrow packaging, modelled on vanilla's ammo pair.
+       mode:destroy is correct here and nowhere near a drainable: arrow-crafting.md */
 
     craftRecipe RadArcheryOpenArrowPack
     {

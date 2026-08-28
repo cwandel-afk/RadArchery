@@ -62,10 +62,20 @@ function RadArcheryNockAction:initVars()
     -- guard. Perks.Archery is dropped whenever 42/media/perks.txt fails to parse, with only a
     -- debug-log warning (CustomPerks.java:98-123), and getPerkLevel(nil) throws. One derivation,
     -- both users, one guard.
-    self.nockMs = RadArchery.setBowNockSpeed(self.character, self.gun)
-    if self.nockMs == nil then
+    local nockMs = RadArchery.setBowNockSpeed(self.character, self.gun)
+    if nockMs == nil then
+        -- LOUD ON PURPOSE, and not behind RadArchery.Debug. Reaching here means a weapon in
+        -- the bow nock path is absent from RadArchery.BowNockMs, so it silently nocks at the
+        -- vanilla RELOADING firearms perk instead of Archery -- the whole defect this feature
+        -- exists to remove, wearing the face of a feature that simply does not work. It is
+        -- also unreachable while tools/bow-reload-audit.py passes, which is exactly why it
+        -- must announce itself rather than wait to be noticed: nothing on screen distinguishes
+        -- a bow nocking on the wrong perk from one nocking on the right one.
+        print("[RadArchery] WARNING: " .. tostring(self.gun and self.gun:getType()) ..
+              " is not in RadArchery.BowNockMs -- nocking at the vanilla Reloading speed")
         ISReloadWeaponAction.setReloadSpeed(self.character, false)
     end
+    self.nockMs = nockMs
 
     if not self.arrowType then return end
 

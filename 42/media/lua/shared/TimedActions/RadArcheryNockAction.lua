@@ -57,7 +57,13 @@ function RadArcheryNockAction:initVars()
     --
     -- Falls back to vanilla for anything not in RadArchery.BowNockMs. Inert beats confidently
     -- wrong; tools/bow-reload-audit.py is what catches a missing bow.
-    if RadArchery.setBowNockSpeed(self.character, self.gun) == nil then
+    -- THE DURATION IS KEPT, NOT RECOMPUTED. serverStart needs the same figure, and deriving it
+    -- a second time there would read Perks.Archery raw -- outside setBowNockSpeed's nil-perk
+    -- guard. Perks.Archery is dropped whenever 42/media/perks.txt fails to parse, with only a
+    -- debug-log warning (CustomPerks.java:98-123), and getPerkLevel(nil) throws. One derivation,
+    -- both users, one guard.
+    self.nockMs = RadArchery.setBowNockSpeed(self.character, self.gun)
+    if self.nockMs == nil then
         ISReloadWeaponAction.setReloadSpeed(self.character, false)
     end
 
@@ -164,12 +170,13 @@ function RadArcheryNockAction:serverStart()
             self.netAction:forceComplete()
         end
     end
-    emulateAnimEvent(self.netAction,
-        RadArchery.bowNockMs(self.gun:getType(),
-                             self.character:getPerkLevel(Perks.Archery),
-                             self.character:getMoodles():getMoodleLevel(MoodleType.PANIC),
-                             RadArchery.wornQuiver(self.character) ~= nil),
-        "loadFinished", nil)
+    -- self.nockMs was derived by initVars on the line above. It is nil only for a bow missing
+    -- from RadArchery.BowNockMs, which tools/bow-reload-audit.py fails on -- so the fallback is
+    -- unreachable while that audit passes, and exists so an unlisted bow nocks at vanilla speed
+    -- rather than hanging the player on a loadFinished that never arrives. Vanilla's own figure
+    -- (ISReloadWeaponAction.lua:180) is the right one there: initVars gave that bow vanilla's
+    -- ReloadSpeed, so vanilla's timing contract is the one its clip is playing under.
+    emulateAnimEvent(self.netAction, self.nockMs or 1000, "loadFinished", nil)
 end
 
 -- KEEP OTHER MODS' FIREARM-RELOAD COSMETICS OFF THE BOW. Added 2026-08-22.

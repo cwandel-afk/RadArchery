@@ -160,6 +160,11 @@ def lua_number_text(text, name):
 
 # Each action: (file, what, class, the anim variable its animEvent must clear on the client,
 # the vanilla duration it is overriding, and where that hardcode lives).
+def strip_lua_comments(text):
+    """Lua source with -- comments removed, so no check can pass on its own explanation."""
+    return re.sub("--[^" + chr(10) + "]*", "", text)
+
+
 ACTIONS = (
     ("RadArcheryNockAction.lua", "nock", "RadArcheryNockAction", "isLoading",
      "1000 ms", "ISReloadWeaponAction.lua:180"),
@@ -282,14 +287,35 @@ def audit(node_paths, anims_dir, registry_path, action_paths):
             defects.append(
                 "{}: no serverStart override -- the server would fall back to vanilla's "
                 "hardcoded {} ({})".format(filename, vanilla_ms, vanilla_ref))
-        elif "RadArchery.bowNockMs" not in text:
-            defects.append(
-                "{}: serverStart does not use RadArchery.bowNockMs".format(filename))
+        else:
+            # SCOPED TWICE OVER, and both scopings earned their place by failing first.
+            #
+            # To serverStart's OWN BODY, because initVars assigns self.nockMs -- a
+            # whole-file search would still find it after serverStart stopped reading it,
+            # and the check would pass while the server emulated at a hardcoded figure.
+            #
+            # And to CODE, because the comment above that emulateAnimEvent call explains
+            # why the value is reused and so names self.nockMs in prose. Without stripping
+            # comments the negative test below was MISSED: the mutation removed the only
+            # real read, and the explanation of it kept the check green. Same trap as the
+            # getReloadTime ban below, which must name in a comment the thing it bans.
+            #
+            # The regex carries no backslash escapes on purpose: MULTILINE ^end anchors the
+            # function's own closing end, which this codebase writes unindented while every
+            # nested end is indented.
+            body = re.search("function %s:serverStart(.*?)^end" % cls,
+                             strip_lua_comments(text), re.S | re.M)
+            if body is None or "self.nockMs" not in body.group(0):
+                defects.append(
+                    "{}: serverStart does not emulate at the curve's duration. initVars stores "
+                    "it on self.nockMs; re-deriving it inside serverStart would bypass "
+                    "setBowNockSpeed's nil-perk guard and duplicate the derivation."
+                    .format(filename))
 
         # THE INVERTED CHECK. bowNockMs already returns the real duration, so passing it
         # through getReloadTime divides by ReloadSpeed a second time and halves every nock.
         # Restoring that call is the natural edit for someone matching vanilla's shape.
-        if "getReloadTime" in re.sub(r"--[^\n]*", "", text):
+        if "getReloadTime" in strip_lua_comments(text):
             defects.append(
                 "{}: still calls ISReloadWeaponAction.getReloadTime. bowNockMs returns the "
                 "REAL duration; getReloadTime would divide it by ReloadSpeed again."
@@ -334,7 +360,7 @@ CASES = [
                            "function RadArcheryNockAction:serverStartDISABLED",
                            action="RadArcheryNockAction.lua")),
     ("nock serverStart no longer reads the curve",
-     lambda root: _set_lua(root, "RadArchery.bowNockMs", "1000",
+     lambda root: _set_lua(root, "self.nockMs or 1000", "1000",
                            action="RadArcheryNockAction.lua")),
     ("nock serverStart puts getReloadTime back",
      lambda root: _set_lua(root, "emulateAnimEvent(self.netAction,",
@@ -356,7 +382,7 @@ CASES = [
                            "function RadArcheryUnnockAction:initVarsDISABLED",
                            action="RadArcheryUnnockAction.lua")),
     ("un-nock serverStart no longer reads the curve",
-     lambda root: _set_lua(root, "RadArchery.bowNockMs", "2300",
+     lambda root: _set_lua(root, "self.nockMs or 2300", "2300",
                            action="RadArcheryUnnockAction.lua")),
     ("client-side isUnloading clear removed",
      lambda root: _set_lua(root, 'clearVariable("isUnloading")', 'clearVariable("isNotUnloading")',

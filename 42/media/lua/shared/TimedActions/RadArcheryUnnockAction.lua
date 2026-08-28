@@ -37,7 +37,11 @@ end
 -- Same duration as the nock: UnloadBow.xml plays Bob_RadReload_Bow reversed off the same
 -- ReloadSpeed variable, so this costs no second constant.
 function RadArcheryUnnockAction:initVars()
-    if RadArchery.setBowNockSpeed(self.character, self.gun) == nil then
+    -- Kept rather than recomputed, for the reason RadArcheryNockAction:initVars spells out:
+    -- serverStart needs the same figure, and re-deriving it there would read Perks.Archery
+    -- outside setBowNockSpeed's nil-perk guard.
+    self.nockMs = RadArchery.setBowNockSpeed(self.character, self.gun)
+    if self.nockMs == nil then
         ISReloadWeaponAction.setReloadSpeed(self.character, false)
     end
 end
@@ -136,12 +140,10 @@ end
 -- the count guard at :89 refuses to complete and the action waits for the next repeat.
 function RadArcheryUnnockAction:serverStart()
     self:initVars()
-    local ms = RadArchery.bowNockMs(self.gun:getType(),
-                                    self.character:getPerkLevel(Perks.Archery),
-                                    self.character:getMoodles():getMoodleLevel(MoodleType.PANIC),
-                                    RadArchery.wornQuiver(self.character) ~= nil)
+    -- Same contract as the nock: initVars derived it, and the fallback is vanilla's own figure
+    -- (ISUnloadBulletsFromFirearm.lua:40) for a bow the curve does not cover.
     emulateAnimEvent(self.netAction, RadArchery.UnnockReturnMs, "playReloadSound", nil)
-    emulateAnimEvent(self.netAction, ms, "unloadFinished", nil)
+    emulateAnimEvent(self.netAction, self.nockMs or 2300, "unloadFinished", nil)
 end
 
 -- The twin of RadArcheryNockAction:complete -- read that comment for the whole mechanism.

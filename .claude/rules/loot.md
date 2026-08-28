@@ -155,6 +155,53 @@ already stocks, checked for room reachability by the audit, kept under the crowd
 
 Related: [[skill-books]].
 
+## The in-game self-audit
+
+`lua/server/item/RadArcheryLootAudit.lua` reads the live distribution tables back rather than
+looking for loot. `RadArchery.Debug = true` runs it on world init; `RadArchery.auditLoot()` runs it
+from the in-game console at any time, with no restart. Read the results with
+`Get-Content "$env:USERPROFILE\Zomboid\console.txt" -Wait -Tail 200 | Select-String "RadArchery"`.
+
+**Every expectation in it is written out, never imported from `RadArcheryLoot.lua`.** A check that
+reads its expectations from the code under test passes no matter what that code does. The
+duplication is the point; do not "DRY" it.
+
+- **A weight is a literal percent chance per roll, independent of every other item in the list.**
+  `getActualSpawnChance` (`ItemPickerJava.java:2118`) computes
+  `(weight * 100 * lootModifier + zombieDensity) * overTimeModifier` against `Rand.Next(10000)`, so
+  weight 8 at the default modifier is a 4.8% chance per roll. **The list's total weight does not
+  divide into it** — a big list is not a worse place to be, it just holds more stuff.
+  `lootModifier` is the per-category sandbox setting: `getLootType` (`:1563`) sorts a bow into
+  `RangedWeapon` and the carbon arrow into `Ammo`, both defaulting to 0.6
+  (`SandboxOptions.java:89-95`).
+- **Crowding is reported as two different numbers, both wanted.** "Mod share" is mod weight over
+  the list's total — since every item rolls independently, that ratio is the expected fraction of
+  what spawns here that is mod content. "Any mod item" is the probability a container yields at
+  least one, which comes from the per-roll chances, not the ratio.
+- **`table.sort` throws outright on a mixed-type comparison, and `VehicleDistributions` mixes
+  string part names with numeric indices.** The audit sorts by `tostring`; a plain `table.sort`
+  crashes the whole run the moment vehicles are walked.
+- **Mirrored book lists are exempt from the reachability failure, and only they are.** That check
+  asks whether *this mod* picked a list name that reads right and goes nowhere. The question has
+  no meaning for the books, whose placement is copied from vanilla — `LockerArmyBedroomHome` is
+  defined in `ProceduralDistributions`, referenced by no room's `procList` anywhere in the game,
+  and holds vanilla's own Aiming and Reloading books, which cannot spawn there either. **The
+  exemption is deliberately the narrowest one that works:** a list is exempt only if *every*
+  container injection into it is a book, so the moment a bow, arrow or quiver also lands there the
+  failure comes back. It cannot quietly excuse a curated placement mistake.
+- **`BagsAndContainers` is deliberately absent from the two-root sweep.** That sweep feeds only the
+  bow-colour fairness and tier-ratio checks, and no bow is injected into a bag; both walk
+  `sub.items`, which a flat bag array does not have, so adding the root would contribute nothing
+  while reading as coverage. The bag scope is checked where it is used, in the replay and crowding
+  passes.
+- **A bag array's roll count is not a property of the array.** Three bag tables set
+  `items = BagsAndContainers.SurvivorItems` and each carries its own `rolls`, so the audit reports
+  the **maximum** over every bag referencing it — not the first found, which would depend on
+  `pairs()` order and make the printed chance vary between runs.
+- The audit's handler runs after the injection's because PZ loads the directory alphabetically
+  (`...Loot.lua` before `...LootAudit.lua`) and handlers fire in registration order. If that ever
+  changes, the manual console call still works.
+
 ## Audit
 
 `luajit tools/loot-audit-offline.lua` replays the loot injection against the real vanilla

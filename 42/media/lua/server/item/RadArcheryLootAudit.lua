@@ -1,18 +1,6 @@
--- Loot self-audit — a development tool, inert in normal play.
---
--- Walking into a hunting cabin and not finding a bow proves nothing: container loot is
--- random, so absence is only evidence after dozens of containers. This reads the live
--- distribution tables back instead, which turns "did the loot land where I intended" into
--- a deterministic check that runs in one second.
---
--- Two ways to run it:
---   1. Set RadArchery.Debug = true in lua/shared/RadArcheryRegistry.lua. The audit then
---      runs automatically on world init and writes to console.txt.
---   2. Call RadArchery.auditLoot() from the in-game Lua console at any time. This works
---      regardless of the Debug flag and needs no restart.
---
--- Read the results with:
---   Get-Content "$env:USERPROFILE\Zomboid\console.txt" -Wait -Tail 200 | Select-String "RadArchery"
+-- Loot self-audit -- a development tool, inert in normal play. Absence proves nothing
+-- in a random loot table, so this reads the live distribution tables back instead.
+-- How to run it, and every design decision in it: loot.md
 
 require 'Items/ProceduralDistributions'
 require 'Items/Distributions'
@@ -20,70 +8,39 @@ require 'Vehicles/VehicleDistributions'
 
 RadArchery = RadArchery or {}
 
--- ---------------------------------------------------------------------------
--- Expectations. Deliberately written out here rather than imported from
--- RadArcheryLoot.lua — a check that reads its expectations from the code under test
--- passes no matter what that code does.
--- ---------------------------------------------------------------------------
+-- Written out, never imported: a check reading them from the code under test always passes.
 
--- Craft-only. The carved line is gated behind Carving 1/4/9 and its arrows behind
--- Carving 1; finding one in a container would make the whole crafting tier pointless.
+-- Craft-only: finding one in a container would make the whole crafting tier pointless.
 local NEVER_LOOTABLE = {
     "CrudeCarvedBow", "CarvedBow", "FineCarvedBow",
     "CarvedArrow", "FineCarvedArrow", "StoneTippedArrow", "BoneTippedArrow",
     "TippedCarvedArrow",
-    -- Render-only off-hand items driven by RadArcheryNockedArrow.lua. They are not real
-    -- equipment and must never reach a player's inventory as loot.
+    -- Render-only off-hand items; they must never reach an inventory as loot.
     "NockedArrowCarved", "NockedArrowHunting",
-    -- Parser-only items whose sole job is to make the engine build a bullet-tracer config
-    -- for each custom AmmoType (see scripts/ammo/RadArcheryTracerRegistrars.txt). They hold
-    -- no art and mean nothing in an inventory.
+    -- Parser-only tracer registrars -- no art, and meaningless in an inventory. ammo-types.md
     "RadArcheryTracerRegistrarCarved", "RadArcheryTracerRegistrarTipped",
     "RadArcheryTracerRegistrarHunting", "RadArcheryTracerRegistrarFineCarved",
     "RadArcheryTracerRegistrarStoneTipped", "RadArcheryTracerRegistrarBoneTipped",
 }
 
--- The colours of each compound tier are mechanically identical, so no colour may be
--- easier to find than another. This is the invariant the pre-release loot pass existed to
--- restore: colours used to be split across two lists, which made three of them
--- reachable only from a gun store's case rack.
+-- Colours are mechanically identical, so none may be easier to find than another.
 local BOW_COLORS = { "Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink" }
 local BOW_TIERS = { normal = "CompoundBow", heavy = "CompoundBowHeavy" }
 
--- GunStoreCases holds bags and cases and no weapon of any kind, so no bow may be in it.
--- Named explicitly because putting bows back is the easy mistake: the list sounds like a
--- weapon rack, and bows did spawn there before v1.
+-- GunStoreCases holds no weapon of any kind; putting bows back is the easy mistake.
 local NO_WEAPONS_LIST = "GunStoreCases"
 
--- Arrow payload per item, for the supply invariant below. Written out here rather than
--- imported from RadArcheryLoot.lua for the same reason as every other expectation in this
--- file: a check that reads its numbers from the code under test passes no matter what that
--- code does.
+-- Arrow payload per item, for the supply invariant -- written out, not imported.
 local ARROW_PAYLOAD = {
     CarbonHuntingArrow = 1,
     CarbonArrowPack    = 12,
     CarbonArrowCrate   = 60,
 }
 
--- A list may not deliver more than this multiple of its LOOSE arrow weight once packaging
--- payload is counted. At the shipped weights the worst ratio is 3.5, so this leaves real
--- margin without being vacuous.
+-- Supply ceiling as a multiple of loose weight; the worst shipped ratio is 3.5.
 local SUPPLY_CEILING = 5
 
--- ROOMS THIS MOD CLAIMS TO SERVE.
---
--- A distribution list existing is not the same as a player being able to reach it.
--- Distributions.lua maps each room type to the lists its containers roll, and until
--- 2026-08-26 nothing here checked that mapping -- so `CampingLockers` (which resolves to
--- `campworkerdorm`, not a camping store) and `GunStoreGuns` (referenced twice, both in
--- `pawnshopoffice`) both read as correct while a player could search camping stores
--- forever and find nothing. Two camping stores and two gun stores were searched in a real
--- session; the camping stores had a mathematically zero chance.
---
--- Every room below must be reachable by at least one list RadArchery injects into. These
--- are written out as an expectation, not derived from the loot tables, for the same reason
--- as everything else in this file: a check that reads its expectations from the code under
--- test passes no matter what that code does.
+-- Rooms this mod claims to serve. A list existing is not a player reaching it. loot.md
 local SERVED_ROOMS = {
     -- Retail floors, the places a player goes looking on purpose.
     "gunstore", "hunting", "camping", "sportstore", "armysurplus", "pawnshop",
@@ -108,8 +65,7 @@ local function totalWeight(items)
     return total
 end
 
--- Returns every weight this item was entered at. More than one entry means the item got
--- injected twice, which is what a broken re-entry guard looks like.
+-- More than one weight means a double injection -- a broken re-entry guard.
 local function weightsOf(items, fullType)
     local found = {}
     for i = 1, #items - 1, 2 do
@@ -120,17 +76,7 @@ local function weightsOf(items, fullType)
     return found
 end
 
--- A weight is a LITERAL PERCENT CHANCE PER ROLL, independent of every other item in the
--- list. getActualSpawnChance (ItemPickerJava.java:2118) computes
---   (weight * 100 * lootModifier + zombieDensity) * overTimeModifier
--- and compares it to Rand.Next(10000), so weight 8 with the default modifier is a 4.8%
--- chance per roll. The list's total weight does NOT divide into it — a big list is not a
--- worse place to be, it just holds more stuff.
---
--- lootModifier is the per-category sandbox setting: getLootType (:1563) sorts a bow into
--- "RangedWeapon" and the carbon arrow into "Ammo" (DisplayCategory = Ammo), and both of
--- those options default to 0.6 (SandboxOptions.java:89-95). Players who raise or lower
--- loot settings scale everything below with them.
+-- A weight is a literal percent per roll; the list total does not divide in. loot.md
 local LOOT_MULTIPLIER = 0.6
 
 local function perRollChance(weight)
@@ -142,8 +88,7 @@ local function containerChance(weight, rolls)
     return 1 - (1 - perRollChance(weight)) ^ (rolls or 1)
 end
 
--- Exported so tools/loot-audit-offline.lua can print the player-facing loot table without
--- restating this formula. A second copy of it would drift from this one silently.
+-- Exported so the offline audit need not restate this formula and drift from it.
 RadArchery.containerChance = containerChance
 
 -- Chance at least one item from a set lands, for "any bow" / "any mod item" questions.
@@ -155,9 +100,7 @@ local function anyChance(weights, rolls)
     return 1 - none
 end
 
--- Sorts by tostring rather than by the raw key. VehicleDistributions mixes string part
--- names with numeric indices, and table.sort throws outright on a mixed-type comparison --
--- so a plain table.sort here crashes the whole audit the moment vehicles are walked.
+-- Sorts by tostring: table.sort throws on the mixed-type keys VehicleDistributions has.
 local function sortedKeys(t)
     local keys = {}
     for k in pairs(t) do table.insert(keys, k) end
@@ -165,8 +108,7 @@ local function sortedKeys(t)
     return keys
 end
 
--- Both roots the mod injects into, as {label, name -> listTable} pairs, so a sweep covers
--- container loot and zombie-carried loot in one pass.
+-- Both roots as {label, name -> listTable} pairs, so one sweep covers container and zombie.
 local function scopes()
     local out = {}
     if ProceduralDistributions and ProceduralDistributions.list then
@@ -178,17 +120,11 @@ local function scopes()
     if VehicleDistributions then
         table.insert(out, { label = "vehicle", lists = VehicleDistributions })
     end
-    -- BagsAndContainers is DELIBERATELY absent. This function feeds findItemEverywhere and
-    -- totalWeightEverywhere, whose only callers are the bow-colour fairness and tier-ratio
-    -- checks, and no bow is injected into a bag. Both walk `sub.items`, which a flat bag
-    -- array does not have, so adding the root here would silently contribute nothing while
-    -- reading as coverage. The bag scope is checked where it is actually used: through
-    -- listFor, in the replay and crowding passes.
+    -- BagsAndContainers is deliberately absent here -- it would read as coverage. loot.md
     return out
 end
 
--- Every list an item lives in, searching both roots, each list's junk sub-table, and both
--- the "Base."-prefixed and bare spellings the engine accepts.
+-- Searches both roots, each list's junk table, and both spellings the engine accepts.
 local function findItemEverywhere(bareType)
     local hits = {}
     for _, scope in ipairs(scopes()) do
@@ -210,8 +146,7 @@ local function findItemEverywhere(bareType)
     return hits
 end
 
--- Total weight an item carries across every list in both roots. Used for the colour
--- fairness check, where the absolute number matters less than colours agreeing.
+-- Total weight across both roots; used where colours agreeing matters more than the number.
 local function totalWeightEverywhere(bareType)
     local total = 0
     for _, scope in ipairs(scopes()) do
@@ -233,11 +168,7 @@ local function totalWeightEverywhere(bareType)
     return total
 end
 
--- How many rolls a bag array actually gets, which is NOT a property of the array. The array
--- is shared: three bag tables set `items = BagsAndContainers.SurvivorItems`, and each carries
--- its own `rolls`. The worst case is the one worth reporting, so this takes the maximum over
--- every bag that references the array -- not the first one found, which would depend on
--- pairs() order and make the printed chance vary between runs.
+-- Takes the MAXIMUM rolls over every bag referencing the array -- not pairs() order. loot.md
 local function bagRolls(items)
     local best = nil
     for _, bag in pairs(BagsAndContainers or {}) do
@@ -257,13 +188,7 @@ local function listFor(entry)
     if entry.scope == "vehicle" then
         return VehicleDistributions and VehicleDistributions[entry.list]
     end
-    -- The bag root is the one shape that is not {rolls =, items =}: BagsAndContainers.<name>
-    -- IS the flat array (see addBag in RadArcheryLoot.lua). Every caller below reads
-    -- `.items` and `.rolls`, so it is normalised here rather than special-cased at each of
-    -- the four call sites -- the alternative is four places to forget.
-    --
-    -- The wrapper is a fresh table each call, so it must never be compared by identity or
-    -- written through. It is read-only reporting scaffolding; the real array is `.items`.
+    -- Normalises the flat bag array once rather than at four call sites; wrapper is read-only.
     if entry.scope == "bag" then
         local items = BagsAndContainers and BagsAndContainers[entry.list]
         if type(items) ~= "table" then return nil end
@@ -273,9 +198,7 @@ local function listFor(entry)
     return pd and pd[entry.list]
 end
 
--- Every room type that references each distribution list, read out of the live
--- Distributions[1] room table. `all` is included deliberately -- it is the pseudo-room
--- whose entries apply in every building.
+-- `all` is included deliberately -- the pseudo-room whose entries apply in every building.
 local function roomsByList()
     local byList = {}
     local dist = Distributions and Distributions[1]
@@ -283,8 +206,7 @@ local function roomsByList()
     for roomName, room in pairs(dist) do
         if type(room) == "table" then
             for _, container in pairs(room) do
-                -- Outfit_* entries live in `all` alongside container types and carry
-                -- `items` rather than `procList`, so this skips them without a name test.
+                -- Outfit_* entries carry `items`, not `procList`, so this skips them by shape.
                 if type(container) == "table" and type(container.procList) == "table" then
                     for _, entry in ipairs(container.procList) do
                         if type(entry) == "table" and entry.name then
@@ -338,15 +260,12 @@ function RadArchery.auditLoot()
     say("--------------------------------------------")
 
     for _, fullType in ipairs(order) do
-        -- The item must exist as a registered script item. A typo here, or a script parse
-        -- error that de-registered the item, leaves a distribution entry pointing at
-        -- nothing.
+        -- A typo, or a parse error de-registering the item, leaves the entry pointing at nothing.
         if getScriptManager():getItem(fullType) == nil then
             fail(fullType .. " is not a registered item (typo, or its script failed to parse)")
         end
 
-        -- Per-scope rollups: 30-odd lists per item is too many to print one by one, and
-        -- the number that matters is how likely the item is overall.
+        -- Per-scope rollups: what matters is how likely the item is overall, not list by list.
         local perScope = {}
         for _, entry in ipairs(byItem[fullType]) do
             if not entry.listExists then
@@ -381,13 +300,7 @@ function RadArchery.auditLoot()
         say(string.format("  %-30s %s", fullType, table.concat(parts, "  |  ")))
     end
 
-    -- Per-list crowding. The per-item numbers above each look tiny, but a list receives
-    -- fourteen bow colours at once, so their sum is what a player actually experiences.
-    --
-    -- Two different numbers, both wanted. "mod share" is mod weight over the list's total:
-    -- since every item rolls independently at its own weight, that ratio is the expected
-    -- fraction of what spawns here that is mod content. "any mod item" is the probability a
-    -- container yields at least one, which comes from the per-roll chances, not the ratio.
+    -- Per-list crowding. Two numbers, both wanted: mod share, and any-mod-item. loot.md
     say("--------------------------------------------")
     say("Share of each list that is now RadArchery content:")
     local modWeight, modWeights = {}, {}
@@ -403,9 +316,7 @@ function RadArchery.auditLoot()
         local scopeName, listName = key:match("^(%a+):(.+)$")
         local list = listFor({ scope = scopeName, list = listName })
         if not (list and list.items) then
-            -- The log said this list existed at injection time and it does not now, so
-            -- something removed it afterwards. Report it rather than indexing nil: an
-            -- audit that dies partway through has told you less than one that fails.
+            -- Report rather than index nil: an audit that dies partway says less than one failing.
             fail(listName .. " was injected into but no longer exists in the "
                 .. scopeName .. " tables")
             goto continue
@@ -426,31 +337,14 @@ function RadArchery.auditLoot()
         ::continue::
     end
 
-    -- REACHABILITY. Everything above this point can pass on a mod nobody can find loot
-    -- from: it all asks whether an item landed in a list, never whether a player can open
-    -- a container that draws from that list. Distributions.lua answers that, and it was
-    -- sitting unread in memory the whole time.
+    -- Reachability -- everything above passes on a mod nobody can find loot from. loot.md
     say("--------------------------------------------")
     say("Room reachability (which room types can draw each list):")
     local byList = roomsByList()
     local reachedRooms = {}
     local injectedLists = {}
 
-    -- MIRRORED LISTS ARE EXEMPT FROM THE FAILURE, AND ONLY THEY ARE.
-    --
-    -- The reachability check asks "did this mod pick a list name that reads right and goes
-    -- nowhere?" -- CampingLockers, GunStoreGuns, the mistakes that cost this mod months.
-    -- That question has no meaning for the skill books: their placement is not chosen here,
-    -- it is copied from where vanilla puts BookAiming (see RadArcheryLoot.lua's mirror), so
-    -- an unreachable list among them is a fact about the base game rather than a defect in
-    -- this file. LockerArmyBedroomHome is exactly that -- defined in ProceduralDistributions,
-    -- referenced by no room's procList anywhere in the game, and holding vanilla's own
-    -- Aiming and Reloading books, which therefore cannot spawn there either.
-    --
-    -- The exemption is deliberately the NARROWEST one that works: a list is exempt only if
-    -- EVERY container injection into it is a book. The moment a bow, arrow or quiver is also
-    -- injected there, this mod HAS chosen the list and the failure comes back -- so this
-    -- cannot quietly excuse a curated placement mistake in a list that happens to hold books.
+    -- Mirrored book lists are exempt, and the exemption is the narrowest that works. loot.md
     local mirroredOnly = {}
     for _, entry in ipairs(log) do
         if entry.listExists and entry.scope == "container" then
@@ -483,10 +377,7 @@ function RadArchery.auditLoot()
         end
     end
 
-    -- The positive half, and the one that catches the real mistake. Above, a plausible
-    -- but wrong list name still passes as long as SOME room references it -- CampingLockers
-    -- is referenced by campworkerdorm and looked fine for months. This asks the question
-    -- the player actually asks: I walked into a camping store, could I have found anything?
+    -- The positive half: I walked into a camping store, could I have found anything?
     local missing = {}
     for _, roomName in ipairs(SERVED_ROOMS) do
         if not reachedRooms[roomName] then table.insert(missing, roomName) end
@@ -499,12 +390,7 @@ function RadArchery.auditLoot()
     say(string.format("served room types reached: %d/%d",
         #SERVED_ROOMS - #missing, #SERVED_ROOMS))
 
-    -- ARROW-EQUIVALENT SUPPLY. A weight buys its item -- but a PACK's weight buys twelve
-    -- arrows and a CRATE's buys sixty, so a packaging weight that reads as rare on the
-    -- table can quietly multiply a list's ammo supply. Nothing else in this file can see
-    -- that: crowding counts weight, not payload, so a flooded list and a correct one look
-    -- identical from every angle except playing for a week. Setting a pack to "half the
-    -- loose arrow rate" would multiply a list's supply by about nine.
+    -- Arrow-equivalent supply. Crowding counts weight, not payload, so it cannot see this.
     say("--------------------------------------------")
     say("Arrow-equivalent supply per list (loose + 12x pack + 60x crate):")
     local supplyRoots = { { "", ProceduralDistributions.list } }
@@ -552,9 +438,7 @@ function RadArchery.auditLoot()
     end
     say("craft-only / render-only items checked: " .. #NEVER_LOOTABLE .. " (all must be absent)")
 
-    -- Negative check: no colour of a tier may be more findable than its siblings, and no
-    -- colour may be missing. The colours are mechanically identical, so any spread here is
-    -- a distribution bug rather than a design choice.
+    -- No colour may be more findable than its siblings, or missing. They are identical.
     for tier, prefix in pairs(BOW_TIERS) do
         local reference, referenceColor
         for _, color in ipairs(BOW_COLORS) do
@@ -610,10 +494,7 @@ function RadArchery.auditLoot()
     return #failures == 0
 end
 
--- Runs after RadArcheryLoot.lua's own OnInitWorld handler: PZ loads this directory
--- alphabetically, so ...Loot.lua registers before ...LootAudit.lua and handlers fire in
--- registration order. If that ever changes, the manual RadArchery.auditLoot() call still
--- works from the console.
+-- Runs after the injection's handler: PZ loads the directory alphabetically. loot.md
 Events.OnInitWorld.Add(function()
     if RadArchery.Debug then RadArchery.auditLoot() end
 end)

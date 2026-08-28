@@ -54,9 +54,9 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 | `python tools/recipe-consumption-audit.py` | no recipe row destroys a whole drainable (twine, floss) to spend one use of it |
 | `python tools/bulk-recipe-audit.py` | the 24 bulk arrow batches against the 8 singles they restate -- linear time/xp, gates, and a discount ladder that rises and stays under 15% |
 | `python tools/bow-repair-audit.py` | bow repair end to end -- one fixer per block (a merged block silently drops 14 of the 16 bows onto the engine's 10% rung), the compound matrix, skill names that resolve, and drainables priced in uses |
-| `python tools/skillbook-audit.py` | the Archery skill books -- the free-string join between item and `SkillBook` table, and the multiplier ladder, re-derived from the installed game |
+| `python tools/skillbook-audit.py` | the Archery skill books -- the free-string join between item and `SkillBook` table, the multiplier ladder re-derived from the installed game, and the loot placement's wiring (the placement itself is the loot audit's) |
 | `python tools/icon-audit.py` | every `Icon =` resolves to an existing 32×32 PNG |
-| `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod |
+| `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod, and that a skill book is reachable in every camping/fishing/hunting store and library |
 | `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance` |
 | `luajit tools/arrow-recovery-test.lua` | where the recovered arrow is created, in all three deployments |
 | `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` |

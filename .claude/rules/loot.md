@@ -6,7 +6,7 @@ paths:
 
 # Loot distribution
 
-`lua/server/item/RadArcheryLoot.lua` injects into four roots on `OnInitWorld`:
+`lua/server/item/RadArcheryLoot.lua` injects into three roots on `OnInitWorld`:
 
 - **`ProceduralDistributions.list[<name>].items`** — container loot. Bows and arrows
   reach hunting cabins (`Hunter`, `HuntingLockers`), ranger stations, gun/pawn retail, sporting
@@ -23,13 +23,15 @@ paths:
   — `TruckBed`, `TruckBedOpen` and `TrailerTrunk` all point at the same `HunterTruckBed`
   table — so injecting by vehicle name enters the item three times into one table and trips
   the audit's double-injection check.
-- **`BagsAndContainers.<name>`** — bag loot, and the only root here that is **not** a table of
-  lists: it is a flat `{name, weight, ...}` array with no `items` wrapper of its own, so it needs
-  its own accessor (`addBag`). `BagsAndContainers.SurvivorItems` is referenced **by** three bag
-  tables — `SurvivorBag`, `SurvivorBag_Mid` and `SurvivorBag_Late` all set
-  `items = ...SurvivorItems` — so injecting into the array once covers all three, exactly as
-  injecting into a vehicle *part* table covers every vehicle referencing it. Injecting per bag
-  instead enters the same item three times into one array.
+**`BagsAndContainers.<name>`** was a fourth root and is not one now. Only the mirrored skill books
+ever reached it, so `addBag` went with the mirror on 2026-08-28. If bag loot returns, it is the
+one root that is **not** a table of lists — a flat `{name, weight, ...}` array with no `items`
+wrapper, needing its own accessor — and `BagsAndContainers.SurvivorItems` is referenced **by**
+three bag tables (`SurvivorBag`, `SurvivorBag_Mid` and `SurvivorBag_Late` all set
+`items = ...SurvivorItems`), so injecting into the array once covers all three, exactly as
+injecting into a vehicle *part* table covers every vehicle referencing it. Injecting per bag
+instead enters the same item three times into one array. `RadArcheryLootAudit.lua` still
+dispatches the `bag` scope and still requires the file, for its roll-count map.
 
 Rules, all enforced by the audit:
 
@@ -91,67 +93,54 @@ Rules, all enforced by the audit:
 Bow color weights are fractional and split per tier — see `bow-color-variants.md` before adding
 a color.
 
-## Skill books are MIRRORED from vanilla, not authored
+## Skill books are placed by hand, and were mirrored from vanilla until 2026-08-28
 
-Every other table in `RadArcheryLoot.lua` is a curated placement decision. The book tables are
-not. The brief was that the Archery books spawn exactly where the Aiming and Reloading books do,
-and those two are byte-identical to each other in all three roots they appear in — 23 procedural
-lists, 8 vehicle part tables and one bag array, the same tier weights in every one. So the
-implementation reads vanilla's own placement at load and copies it, rather than transcribing 32
-tables of numbers that would silently rot the first time the base game retunes a list.
+The Archery books spawn in **camping, fishing and hunting stores and in libraries**. The list is
+`BOOK_LISTS` in `RadArcheryLoot.lua`, authored in the same terms as `BOW_LISTS`.
 
-- **`BookAiming` is the twin that is read**, not `BookReloading`. They agree today; if a patch
-  splits them this file follows Aiming, and the count assertion is what surfaces the change —
-  rather than a wrong number nobody notices.
-- **A mirror can find nothing and report success**, which is this codebase's worst failure class,
-  so the counts are asserted rather than trusted. A patch renaming the books, or a load-order
-  change running this before the distribution tables are populated, drops a count to zero and
-  prints. **Do not relax those numbers to quiet a print** — they are measurements of the shipped
-  game, and `loot-audit-offline.lua` re-derives them from the same vanilla files. The print is
-  deliberately **not** behind `RadArchery.Debug`: in game, books that spawn nowhere are
-  indistinguishable from bad luck.
-- **Tiers are mirrored individually, never summed and redistributed.** Vanilla thins the higher
-  tiers within a list (10/8/6/4/2 on a gun-store literature shelf) and several lists carry only
-  tiers 1-3 or only 4-5. That shape *is* the placement; collapsing it to one number per list would
-  put Archery V on a living-room shelf where vanilla puts no book above tier 3.
-- **The walk is deduped by TABLE IDENTITY, not by name.** Vanilla aliases the same array under
-  more than one key — three bag tables share `SurvivorItems`, and the vehicle tables are built
-  from references — so a name-keyed walk hands the same array over twice and doubles every weight
-  in it. That is invisible afterwards: the list spawns books at twice the intended rate with a log
-  that looks correct, because both injections really did land.
-- **Each array's length is snapshotted before the walk.** Every caller appends to the same array
-  the scan reads, so scanning and injecting in one pass would walk over entries it had just added
-  — and since those are `BookArchery` rather than `BookAiming` it would not loop forever, it would
-  quietly read past the end of what it meant to examine.
-- **Only the flat arrays at the top of `BagsAndContainers` are eligible**, identified by a string
-  in slot 1. The bag tables themselves (`{rolls =, items =, junk =}`) are skipped deliberately:
-  their `items` is a reference to one of those arrays, so accepting both shapes enters every book
-  twice.
+The first cut did something else: it read vanilla's own `BookAiming` placement out of the loaded
+tables at world init and copied it — 23 procedural lists, 8 vehicle part tables and one bag array,
+weights and all — on the brief that the Archery books should spawn exactly where the Aiming and
+Reloading books do.
 
-### The themed supplement — the one authored half
+**That mirror was not broken, and it is worth knowing why it was replaced anyway.** It injected
+correctly at correct weights; measured against the shipped game it gave an army-surplus literature
+shelf a 39% chance of an Archery book per container, gun-store literature 27%, and the university
+military-history shelf 30%. What it could not do was put a book anywhere an archer looks. Vanilla
+stocks firearm manuals where **firearm** manuals belong, so a camping store, a fishing store and a
+hunting store got nothing at all from the mirror, there is no general library list in its set, and
+the placements it did make ran down to living-room shelves at 0.007% — a number that is not a
+placement so much as a rounding artefact of one. Every bow, arrow and quiver in this mod waits in
+the hunting lodge; the manual was in the army surplus two towns over.
 
-The mirror is faithful, and that is its limit: vanilla puts firearm books where **firearm** books
-belong — gun stores, army surplus, bookshops, police laundry — and touches none of the camping,
-hunting, ranger or sport lists this mod is built around. Mirroring alone ships an archery manual
-findable only in a gun store while every bow, arrow and quiver waits in the hunting lodge next
-door. `BOOK_LISTS` is therefore authored in the same terms as `BOW_LISTS`: chosen by what vanilla
-already stocks, checked for room reachability by the audit, kept under the crowding ceiling.
+**A report of "the books do not spawn" is therefore not necessarily an injection failure**, and
+that distinction cost an investigation. Rule out the two cheaper explanations first: container
+loot rolls **once, when the container is first generated**, so a mod added to an existing save
+puts nothing into any building already visited; and `ItemPickerJava.Parse()` runs *after*
+`OnInitWorld` (`IsoWorld.java:1787-1803`), so the injection timing is sound and is not the
+suspect it looks like.
 
-- **One number per list, thinned across tiers by vanilla's own ratio.** Every vanilla list with a
-  full set thins the same way (`GunStoreLiterature` 10/8/6/4/2, `BookstoreBooks`
-  1/0.8/0.6/0.4/0.2), so the entry is the tier-1 weight and `BOOK_TIER_SCALE` reproduces the
-  curve. Five numbers per list would be five chances to drift from that shape.
-- **A list may appear in the supplement or in the mirror, never both.** A double injection is the
-  one book defect the audit reports as a hard failure, and it is reachable without anyone editing
-  the file — a future patch putting `BookAiming` into, say, `Hunter` would make the two collide.
-  `injectBooks` resolves it in the mirror's favour and prints, rather than trusting the two tables
-  to stay disjoint. `HuntingLockers`, `SurvivalGear` and `Trapper` are therefore **deliberately
-  absent** from the supplement: vanilla already carries `BookAiming` in all three. **Do not
-  "complete the set"** — `injectBooks` would skip them and print on every world load.
-- **Those names were read out of the LOADED tables, not grepped:**
-  `RADARCHERY_BOOK_LISTS=1 luajit tools/loot-audit-offline.lua`. A regex over
+- **One number per list, thinned across tiers by vanilla's own ratio.** Every vanilla list
+  carrying a full set thins the same way — `CampingStoreBooks` gives `BookTrapping` 10/8/6/4/2,
+  `FishingStoreGear` gives `BookFishing` the same, `BookstoreBooks` runs 1/0.8/0.6/0.4/0.2 — so
+  the entry is the tier-1 weight and `BOOK_TIER_SCALE` reproduces the curve. Five numbers per
+  list would be five chances to drift from that shape, and a flat five would put Archery V
+  wherever Archery I is.
+- **10 is vanilla's storefront skill-book weight**, which is why `CampingStoreBooks` and
+  `LibraryOutdoors` carry it: a list at 10 reads as a shelf the base game would have stocked.
+- **`CampingStoreBooks` is the single best entry in the table** and one to protect. It is the
+  camping store's own book shelf, and the `camping`, `fishingstorage` and `hunting` rooms all
+  draw from it — one list serving all three of the shop types this feature is named for.
+- **The library is reached through its sections, not through a "library" list.** `LibraryOutdoors`
+  is the hunting/fishing/nature shelf and `LibrarySports` the sports shelf; the university has no
+  outdoors section, so `UniversityLibrarySports` carries that weight instead.
+- **Those names were read out of the LOADED tables, not grepped.** A regex over
   `ProceduralDistributions.lua` gets this wrong — the file mixes tab and four-space indentation,
-  and a name-matching pass attributed `HuntingLockers`' books to a neighbouring list.
+  and a name-matching pass once attributed `HuntingLockers`' books to a neighbouring list.
+- **The books are container-only.** The vehicle and bag roots carried them under the mirror and
+  do not now; `RadArcheryLoot.lua` no longer defines `addBag` or requires
+  `Distribution_BagsAndContainers` at all, and that require moved to `RadArcheryLootAudit.lua`,
+  which still reads the global for its roll-count map.
 
 Related: [[skill-books]].
 
@@ -181,14 +170,14 @@ duplication is the point; do not "DRY" it.
 - **`table.sort` throws outright on a mixed-type comparison, and `VehicleDistributions` mixes
   string part names with numeric indices.** The audit sorts by `tostring`; a plain `table.sort`
   crashes the whole run the moment vehicles are walked.
-- **Mirrored book lists are exempt from the reachability failure, and only they are.** That check
-  asks whether *this mod* picked a list name that reads right and goes nowhere. The question has
-  no meaning for the books, whose placement is copied from vanilla — `LockerArmyBedroomHome` is
-  defined in `ProceduralDistributions`, referenced by no room's `procList` anywhere in the game,
-  and holds vanilla's own Aiming and Reloading books, which cannot spawn there either. **The
-  exemption is deliberately the narrowest one that works:** a list is exempt only if *every*
-  container injection into it is a book, so the moment a bow, arrow or quiver also lands there the
-  failure comes back. It cannot quietly excuse a curated placement mistake.
+- **Nothing is exempt from the reachability failure, and the one exemption that existed is gone.**
+  While the books were mirrored they were excused from it, because the check asks whether *this
+  mod* picked a list name that reads right and goes nowhere — a question with no meaning for a
+  placement copied from vanilla. (`LockerArmyBedroomHome` is defined in `ProceduralDistributions`,
+  referenced by no room's `procList` anywhere in the game, and holds vanilla's own Aiming and
+  Reloading books, which cannot spawn there either.) Every list in the file is now a placement
+  this mod chose, so **do not reintroduce the exemption**: it was the narrowest one that worked
+  and it is still one more way a dead list can pass.
 - **`BagsAndContainers` is deliberately absent from the two-root sweep.** That sweep feeds only the
   bow-colour fairness and tier-ratio checks, and no bow is injected into a bag; both walk
   `sub.items`, which a flat bag array does not have, so adding the root would contribute nothing
@@ -206,10 +195,21 @@ duplication is the point; do not "DRY" it.
 
 `luajit tools/loot-audit-offline.lua` replays the loot injection against the real vanilla
 `ProceduralDistributions`, `Distributions` and `VehicleDistributions` tables without launching the
-game, then breaks those tables **fifteen** ways to confirm each defect class is still detected.
-Three of those are the reachability net: an injection into a real, correctly named list that no
-room draws from; a served room type left unreachable; and a vehicle part flooded with packaged
-arrows. Every earlier check passes on all three.
+game, then breaks those tables **sixteen** ways for the gear and **nine** more for the books, to
+confirm each defect class is still detected. Three of the gear cases are the reachability net: an
+injection into a real, correctly named list that no room draws from; a served room type left
+unreachable; and a vehicle part flooded with packaged arrows. Every earlier check passes on all
+three.
+
+The book half asks a different question, and the question is the point. It does not compare the
+placement against anything vanilla does — there is nothing left to compare it to. It resolves each
+book list back through `Distributions.lua` to the rooms that draw it, and **names the room types
+the feature promises**: camping store and its back room, outdoor supply and its back room, fishing
+store, hunting store and its back room, public library, university library. A room with no book
+reachable is reported by name rather than as a count, because a count that still passes while one
+shop type yields nothing is the exact failure the mirror had. Two vacuity guards sit under it: one
+for the injection stopping altogether, and one for this file's own room map coming back empty,
+which would otherwise blame the mod for a change in `Distributions.lua`.
 
 `RADARCHERY_LOOT_DUMP=1 luajit tools/loot-audit-offline.lua` prints the per-container
 probabilities `docs/loot-table.csv` and `docs/loot-table-discord.md` are built from, so those two

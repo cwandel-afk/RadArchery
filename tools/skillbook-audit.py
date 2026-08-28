@@ -40,7 +40,7 @@ Every failure below is quiet, and most of them look like a balance decision rath
     with nothing in console.txt.
 
 What this tool does NOT own: the loot placement, which is `luajit tools/loot-audit-offline.lua`
-(the books are mirrored from vanilla's own BookAiming placement, and that tool re-derives it);
+(it checks the books are findable in each camping, fishing, hunting store and library);
 and whether an icon resolves at all, which is `python tools/icon-audit.py` (it knows to look
 in the base game's texture packs for an icon a mod does not ship).
 
@@ -83,7 +83,8 @@ VANILLA_ITEMS = ("scripts", "generated", "items", "literature.txt")
 VANILLA_MODELS = ("scripts", "generated", "models_items.txt")
 
 # The vanilla twin whose ladder and tier shape this mod copies. Aiming and Reloading are
-# identical in both; Aiming is the one read, matching RadArcheryLoot.lua's mirror.
+# identical in both, and Aiming is the one read. The loot placement no longer follows it --
+# an archery manual belongs in a camping store, not on an army surplus shelf.
 TWIN = "Aiming"
 
 # Vanilla's tier shape, from media/scripts/generated/items/literature.txt. LvlSkillTrained is
@@ -165,7 +166,7 @@ def check_item_scripts(defects):
         if name not in items:
             defects.append(
                 "{} declares no `item {}`. Vanilla ships five tiers per skill and the loot "
-                "mirror injects all five, so a missing one is an entry pointing at nothing."
+                "placement injects all five, so a missing one is an entry pointing at nothing."
                 .format(BOOKS_SCRIPT.name, name))
             continue
         body = items[name]
@@ -510,7 +511,7 @@ def check_registration(defects):
 
 
 def check_loot_wiring(defects):
-    """The loot mirror's wiring only. The placement itself is loot-audit-offline.lua's."""
+    """The book placement's wiring only. The placement itself is loot-audit-offline.lua's."""
     if not LOOT_LUA.is_file():
         defects.append("{} does not exist.".format(LOOT_LUA))
         return
@@ -526,49 +527,56 @@ def check_loot_wiring(defects):
         defects.append("{} defines injectBooks but never calls it from injectLoot."
                        .format(LOOT_LUA.name))
 
-    if "BagsAndContainers" not in code:
-        defects.append(
-            "{} does not reach the BagsAndContainers root. Vanilla puts its skill books in "
-            "BagsAndContainers.SurvivorItems as well as the procedural and vehicle lists, so "
-            "without it the mirror is incomplete in a way nothing in game reveals."
-            .format(LOOT_LUA.name))
-
-    if "Items/Distribution_BagsAndContainers" not in code:
-        defects.append("{} reads BagsAndContainers without requiring it."
-                       .format(LOOT_LUA.name))
-
-    # The mirror's counts are its only defence against copying nothing and reporting success.
+    # The placement table itself. Checked as a table WITH ENTRIES rather than as a name: an
+    # empty BOOK_LISTS leaves injectBooks looping over nothing, which is the same silent
+    # never-spawns as deleting the call, in a file that still reads as fully wired up.
     #
-    # Checked as a TABLE, a COMPARISON and a PRINT rather than as a name. An earlier version
-    # of this check tested only that the identifier BOOK_EXPECTED appeared somewhere in the
-    # file, and its own negative test slipped through: renaming the declaration left the
-    # read site behind, the substring was still found, and the check passed on a file whose
-    # counts had been removed. A constant nobody compares is not a check.
-    table = re.search(r"BOOK_EXPECTED\s*=\s*\{(.*?)\}", code, re.S)
+    # The books were mirrored from vanilla's own BookAiming placement until 2026-08-28, and
+    # this check used to pin the mirror's BOOK_EXPECTED counts. The mirror worked; it simply
+    # put an archery manual where a firearm manual belongs. The placement is authored now,
+    # so what needs pinning is that the table exists and reaches more than one room type.
+    table = re.search(r"BOOK_LISTS\s*=\s*\{(.*?)\n\}", code, re.S)
     if not table:
         defects.append(
-            "{} has no BOOK_EXPECTED table. A mirror that finds nothing injects nothing and "
-            "logs nothing -- the books would simply never spawn, which in game is "
-            "indistinguishable from bad luck.".format(LOOT_LUA.name))
+            "{} has no BOOK_LISTS table. The books are placed by name now, not mirrored from "
+            "vanilla, so that table is the whole placement -- without it they spawn nowhere, "
+            "which in game is indistinguishable from bad luck.".format(LOOT_LUA.name))
     else:
-        for scope in ("container", "vehicle", "bag"):
-            if not re.search(r"\b{}\s*=".format(scope), table.group(1)):
-                defects.append(
-                    "{}: BOOK_EXPECTED has no `{}` count. Vanilla puts skill books in all "
-                    "three roots, so an unpinned scope is one the mirror can silently stop "
-                    "reaching.".format(LOOT_LUA.name, scope))
+        entries = re.findall(r"([A-Za-z_][A-Za-z0-9_]*)\s*=\s*[0-9.]+", table.group(1))
+        if len(entries) < 5:
+            defects.append(
+                "{}: BOOK_LISTS holds only {} list(s). The brief is camping, fishing and "
+                "hunting stores and libraries, and no single vanilla list serves all four."
+                .format(LOOT_LUA.name, len(entries)))
 
-    compared = re.search(r"pairs\s*\(\s*BOOK_EXPECTED\s*\)(.{0,600}?)\bend\b", code, re.S)
-    if not compared:
+    # Five tiers ship, so five must be injected. A loop bound to fewer puts Archery I-III in
+    # the world and leaves IV and V unobtainable -- they have no recipe either.
+    if not re.search(r"for\s+tier\s*=\s*1\s*,\s*5\b", code):
         defects.append(
-            "{}: BOOK_EXPECTED is never iterated and compared against what the mirror "
-            "actually copied. The counts are the only thing standing between a mirror that "
-            "found nothing and a mod that reports success.".format(LOOT_LUA.name))
-    elif "print" not in compared.group(1):
-        defects.append(
-            "{}: the BOOK_EXPECTED mismatch branch does not print. A count that is checked "
-            "and then not reported is the silent no-op this whole file exists to prevent."
+            "{}: injectBooks does not loop tiers 1 to 5. Vanilla ships five tiers per skill "
+            "and so does this mod; a shorter loop leaves the top tiers unfindable."
             .format(LOOT_LUA.name))
+
+    # The ladder shape. Vanilla thins the higher tiers within a list rather than repeating one
+    # weight, and BOOK_TIER_SCALE is what reproduces that. A table nothing multiplies by is a
+    # table that has quietly stopped being applied, and every list would carry Archery V as
+    # often as Archery I with nothing in game to reveal it.
+    scale = re.search(r"BOOK_TIER_SCALE\s*=\s*\{([^}]*)\}", code)
+    if not scale:
+        defects.append("{} has no BOOK_TIER_SCALE -- every list would carry all five tiers "
+                       "at one weight.".format(LOOT_LUA.name))
+    else:
+        ratios = [float(x) for x in re.findall(r"[0-9.]+", scale.group(1))]
+        if len(ratios) != 5:
+            defects.append("{}: BOOK_TIER_SCALE has {} entry(ies), not 5."
+                           .format(LOOT_LUA.name, len(ratios)))
+        elif ratios != sorted(ratios, reverse=True) or len(set(ratios)) != len(ratios):
+            defects.append("{}: BOOK_TIER_SCALE does not thin strictly across the tiers ({}). "
+                           "A later tier as common as an earlier one is a transcription slip."
+                           .format(LOOT_LUA.name, ratios))
+        if not re.search(r"BOOK_TIER_SCALE\s*\[\s*tier\s*\]", code):
+            defects.append("{}: BOOK_TIER_SCALE is declared but never indexed by tier -- the "
+                           "curve is not being applied.".format(LOOT_LUA.name))
 
 
 def check_translations(defects):

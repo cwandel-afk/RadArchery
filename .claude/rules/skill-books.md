@@ -77,6 +77,14 @@ this mod.**
 `Book13_Ground` (mesh `WorldItems/BookOpen`); 4-5 use `BookClosed13_Ground` (mesh
 `WorldItems/BookClosedNew`). An open book for the early tiers, a closed one for the advanced.
 
+## Where they spawn
+
+Camping, fishing and hunting stores, and libraries — `BOOK_LISTS` in `RadArcheryLoot.lua`. The
+placement is authored, not inherited: the first cut mirrored vanilla's `BookAiming` lists and put
+an archery manual on an army surplus shelf while every bow in the mod waited in the hunting lodge.
+It is the one part of this feature that is a design decision rather than a copy of vanilla's, and
+[[loot]] holds the reasoning and the room-by-room audit.
+
 ## Audit
 
 `python tools/skillbook-audit.py` owns the join: the item's `SkillTrained` spelling against the
@@ -85,4 +93,9 @@ the model and icon names resolving against the installed game, and the multiplie
 it **re-derives from the installed game** rather than hardcoding, because a hardcoded copy of
 someone else's balance number goes stale silently.
 
-Related: [[archery-skill-xp]].
+It also owns the placement's **wiring** — `BOOK_LISTS` exists and holds more than one list, all
+five tiers are injected, and `BOOK_TIER_SCALE` still thins them — but not the placement itself,
+which is `loot-audit-offline.lua`'s. Eight negative tests were run against those checks; each was
+confirmed to fire.
+
+Related: [[archery-skill-xp]], [[loot]].

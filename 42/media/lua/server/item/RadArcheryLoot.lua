@@ -1,7 +1,6 @@
 require 'Items/ProceduralDistributions'
 require 'Items/Distributions'
 require 'Vehicles/VehicleDistributions'
-require 'Items/Distribution_BagsAndContainers'
 
 if _G.__RADARCHERY_LOOT_DONE then return end
 _G.__RADARCHERY_LOOT_DONE = true
@@ -44,15 +43,6 @@ local function addVehicle(partName, itemName, weight)
     if not (part and part.items) then return end
     table.insert(part.items, itemName)
     table.insert(part.items, weight)
-end
-
--- Bag loot -- the one root that is a flat array rather than a table of lists. loot.md
-local function addBag(listName, itemName, weight)
-    local list = BagsAndContainers and BagsAndContainers[listName]
-    record("bag", listName, itemName, weight, (list and type(list) == "table") and true or false)
-    if not (list and type(list) == "table") then return end
-    table.insert(list, itemName)
-    table.insert(list, weight)
 end
 
 -- Weights are fractional per-roll percents; reachability and crowding rule this file. loot.md
@@ -285,139 +275,60 @@ local function addOutfitFlat(itemType, outfits)
     end
 end
 
--- Skill books. NOT authored -- they mirror vanilla's BookAiming placement. loot.md
+-- Skill books. Placed where an archer would look, not where vanilla puts BookAiming.
+--
+-- The first cut mirrored BookAiming's own 23 lists. It injected correctly -- the weights
+-- landed and the odds were fine -- but the weight sat where a FIREARM manual belongs: army
+-- surplus, gun-store literature, the university military-history shelf, and living-room
+-- shelves at 0.007%. Camping, fishing and hunting stores got nothing at all from it, and
+-- there is no general library list in vanilla's set. Archery is a woodcraft skill and the
+-- placement now says so. loot.md
+--
+-- Every number below is the TIER 1 weight; the rest of the ladder is scaled from it. 10 is
+-- vanilla's own storefront skill-book weight -- BookTrapping in CampingStoreBooks and
+-- BookFishing in FishingStoreGear both ship 10/8/6/4/2 -- so a list at 10 reads as a shelf
+-- the base game would have stocked.
 
-local BOOK_SOURCE_PREFIX = "BookAiming"
-local BOOK_PREFIX        = "BookArchery"
+local BOOK_PREFIX = "BookArchery"
 
--- Measured against the shipped game on 2026-08-28. Read the note above before changing one.
-local BOOK_EXPECTED = { container = 23, vehicle = 8, bag = 1 }
-
--- Snapshots the array length first: every caller appends to the array this reads.
-local function collectBookWeights(items)
-    local found = nil
-    local n = #items
-    for i = 1, n - 1, 2 do
-        local name = items[i]
-        if type(name) == "string" then
-            local tier = name:match("^" .. BOOK_SOURCE_PREFIX .. "([1-5])$")
-            if tier then
-                found = found or {}
-                found[tonumber(tier)] = items[i + 1]
-            end
-        end
-    end
-    return found
-end
-
--- Deduped by TABLE IDENTITY, not by name -- vanilla aliases arrays under keys. loot.md
-local function mirrorBooks(entries, inject)
-    local seen, count = {}, 0
-    for listName, items in entries do
-        if type(items) == "table" and not seen[items] then
-            seen[items] = true
-            local weights = collectBookWeights(items)
-            if weights then
-                count = count + 1
-                for tier = 1, 5 do
-                    if weights[tier] then
-                        inject(listName, "Base." .. BOOK_PREFIX .. tier, weights[tier])
-                    end
-                end
-            end
-        end
-    end
-    return count
-end
-
--- Yields only arrays holding items, so grouping tables are skipped, not injected into.
-local function itemsIterator(root, unwrap)
-    local t = root or {}
-    local k, v
-    return function()
-        repeat
-            k, v = next(t, k)
-            if k == nil then return nil end
-            local items = unwrap(v)
-            if items then return k, items end
-        until false
-    end
-end
-
-local function wrappedItems(v)
-    if type(v) == "table" and type(v.items) == "table" then return v.items end
-    return nil
-end
-
--- Flat arrays only: a bag table's `items` references one, so both shapes would double.
-local function flatItems(v)
-    if type(v) == "table" and type(v[1]) == "string" then return v end
-    return nil
-end
-
--- The themed half the mirror cannot give; one number per list, thinned by tier. loot.md
-
+-- Vanilla's thinning curve, verbatim: every base list carrying a full set uses this shape.
 local BOOK_TIER_SCALE = { 1, 0.8, 0.6, 0.4, 0.2 }
 
--- HuntingLockers, SurvivalGear and Trapper are absent: the mirror already reaches them.
 local BOOK_LISTS = {
-    -- Hunting cabins. The one place the themed weight sits above vanilla's own.
-    Hunter = 2,
+    -- CAMPING STORES. CampingStoreBooks is the store's own book shelf and is the single
+    -- best placement in the mod -- the `camping`, `fishingstorage` and `hunting` rooms all
+    -- draw from it, so one entry serves all three of the shops named for this feature.
+    CampingStoreBooks = 10,
 
-    -- The storefronts -- what finding one in a camping store actually means. loot.md
-    CampingStoreGear = 3, CampingStoreCases = 2,
+    -- The rest of the camping floor, thinner: these are gear shelves, not book shelves.
+    CampingStoreGear = 4, CampingStoreCases = 3,
 
-    -- The sportstore counter -- where a beginner's manual would actually be sold.
-    SportStoreAccessories = 2,
+    -- The outdoor-supply magazine rack -- the one shelf in that store that sells reading.
+    OutdoorSupplyMagazines = 6,
 
-    -- Park ranger stations -- the storage room's trap shelf.
-    RangerStorageGuns = 2, RangerLockers = 2, RangerDesk = 1.5, RangerStorageTraps = 2,
+    -- FISHING STORES. Gear shelf and the staff lockers behind the counter.
+    FishingStoreGear = 4, FishingLockers = 2,
 
-    -- House lists despite the names, kept for the same reason BOW_LISTS keeps them.
-    ClosetSportsEquipment = 1.5, CrateSports = 1,
+    -- HUNTING STORES. GunStoreMagazineRack is the hunting store's magazine rack; it is also
+    -- reached from `gunstore`, which is the only gun-store placement kept from the mirror.
+    GunStoreMagazineRack = 6,
 
-    -- Camping, non-retail, and deliberately lighter than the storefront pair above.
-    CampingLockers = 1, CrateCamping = 1,
+    -- Hunting stockrooms and the cabin caches that share their theme.
+    HuntingLockers = 3, Hunter = 4, Trapper = 3,
+
+    -- LIBRARIES. LibraryOutdoors is the hunting/fishing/nature section and gets the full
+    -- storefront weight; a public library is the other place this book is meant to be found.
+    LibraryOutdoors = 10, LibrarySports = 8, LibraryBooks = 4,
+
+    -- The university has no outdoors section, so its sports shelf carries the weight.
+    UniversityLibrarySports = 6, UniversityLibraryBooks = 3,
 }
 
 local function injectBooks()
-    local got = {
-        container = mirrorBooks(
-            itemsIterator(ProceduralDistributions and ProceduralDistributions.list, wrappedItems),
-            addItem),
-        vehicle   = mirrorBooks(itemsIterator(VehicleDistributions, wrappedItems), addVehicle),
-        bag       = mirrorBooks(itemsIterator(BagsAndContainers, flatItems), addBag),
-    }
-
-    -- `mirrored` is read back out of the log, so the test asks what actually landed.
-    local mirrored = {}
-    for _, entry in ipairs(_G.__RADARCHERY_LOOT_LOG) do
-        if entry.scope == "container" and entry.item:match("^Base%." .. BOOK_PREFIX .. "[1-5]$") then
-            mirrored[entry.list] = true
-        end
-    end
-
     for listName, baseWeight in pairs(BOOK_LISTS) do
-        if mirrored[listName] then
-            print(("[RadArchery] Skill book list '%s' is in BOTH the vanilla mirror and "
-                .. "BOOK_LISTS -- the themed entry was skipped to avoid a double injection. "
-                .. "The base game has started stocking %s there; drop it from BOOK_LISTS.")
-                :format(listName, BOOK_SOURCE_PREFIX))
-        else
-            for tier = 1, 5 do
-                addItem(listName, "Base." .. BOOK_PREFIX .. tier,
-                    baseWeight * BOOK_TIER_SCALE[tier])
-            end
-        end
-    end
-
-    -- Not behind RadArchery.Debug: books that spawn nowhere look exactly like bad luck.
-    for scope, expected in pairs(BOOK_EXPECTED) do
-        if got[scope] ~= expected then
-            print(("[RadArchery] Skill book loot MIRROR MISMATCH in %s scope: copied %d "
-                .. "vanilla %s list(s), expected %d. The base game has moved its skill "
-                .. "books -- re-run tools/loot-audit-offline.lua and update BOOK_EXPECTED.")
-                :format(scope, got[scope], BOOK_SOURCE_PREFIX, expected))
+        for tier = 1, 5 do
+            addItem(listName, "Base." .. BOOK_PREFIX .. tier,
+                baseWeight * BOOK_TIER_SCALE[tier])
         end
     end
 end

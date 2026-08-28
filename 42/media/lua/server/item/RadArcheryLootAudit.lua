@@ -5,6 +5,9 @@
 require 'Items/ProceduralDistributions'
 require 'Items/Distributions'
 require 'Vehicles/VehicleDistributions'
+-- Read by bagRolls and listFor. RadArcheryLoot.lua stopped requiring it when the skill
+-- books left the bag root, and this file reads the global directly. loot.md
+require 'Items/Distribution_BagsAndContainers'
 
 RadArchery = RadArchery or {}
 
@@ -50,6 +53,10 @@ local SERVED_ROOMS = {
     "pawnshopoffice",
     -- Ranger stations and the camp worker dorms.
     "rangerlocker", "rangeroffice", "rangerstorage", "garage_ranger", "campworkerdorm",
+    -- Fishing stores and the two library types -- served by the skill books alone, which is
+    -- why they are listed: nothing else in the mod reaches them, so a book list quietly
+    -- renamed would leave these three rooms with a mathematically zero yield and no error.
+    "fishingstorage", "library", "universitylibrary",
 }
 
 local function say(msg)
@@ -344,29 +351,17 @@ function RadArchery.auditLoot()
     local reachedRooms = {}
     local injectedLists = {}
 
-    -- Mirrored book lists are exempt, and the exemption is the narrowest that works. loot.md
-    local mirroredOnly = {}
+    -- No exemption: every list in this file is a placement this mod chose, books included.
     for _, entry in ipairs(log) do
         if entry.listExists and entry.scope == "container" then
             injectedLists[entry.list] = true
-            local isBook = entry.item:match("^Base%.BookArchery[1-5]$") ~= nil
-            if mirroredOnly[entry.list] == nil then
-                mirroredOnly[entry.list] = isBook
-            elseif not isBook then
-                mirroredOnly[entry.list] = false
-            end
         end
     end
     for _, listName in ipairs(sortedKeys(injectedLists)) do
         local rooms = byList[listName]
         if not rooms then
-            if mirroredOnly[listName] then
-                say(string.format("  %-28s UNREACHABLE IN VANILLA TOO -- mirrored skill book"
-                    .. " placement only, not a placement this mod chose", listName))
-            else
-                fail(listName .. " is referenced by no room's procList -- nothing injected"
-                    .. " into it can ever spawn. Check the name against Distributions.lua")
-            end
+            fail(listName .. " is referenced by no room's procList -- nothing injected"
+                .. " into it can ever spawn. Check the name against Distributions.lua")
         else
             for roomName in pairs(rooms) do reachedRooms[roomName] = true end
             local names = sortedKeys(rooms)

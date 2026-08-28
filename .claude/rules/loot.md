@@ -6,7 +6,7 @@ paths:
 
 # Loot distribution
 
-`lua/server/item/RadArcheryLoot.lua` injects into three roots on `OnInitWorld`:
+`lua/server/item/RadArcheryLoot.lua` injects into four roots on `OnInitWorld`:
 
 - **`ProceduralDistributions.list[<name>].items`** — container loot. Bows and arrows
   reach hunting cabins (`Hunter`, `HuntingLockers`), ranger stations, gun/pawn retail, sporting
@@ -23,6 +23,13 @@ paths:
   — `TruckBed`, `TruckBedOpen` and `TrailerTrunk` all point at the same `HunterTruckBed`
   table — so injecting by vehicle name enters the item three times into one table and trips
   the audit's double-injection check.
+- **`BagsAndContainers.<name>`** — bag loot, and the only root here that is **not** a table of
+  lists: it is a flat `{name, weight, ...}` array with no `items` wrapper of its own, so it needs
+  its own accessor (`addBag`). `BagsAndContainers.SurvivorItems` is referenced **by** three bag
+  tables — `SurvivorBag`, `SurvivorBag_Mid` and `SurvivorBag_Late` all set
+  `items = ...SurvivorItems` — so injecting into the array once covers all three, exactly as
+  injecting into a vehicle *part* table covers every vehicle referencing it. Injecting per bag
+  instead enters the same item three times into one array.
 
 Rules, all enforced by the audit:
 
@@ -83,6 +90,70 @@ Rules, all enforced by the audit:
 
 Bow color weights are fractional and split per tier — see `bow-color-variants.md` before adding
 a color.
+
+## Skill books are MIRRORED from vanilla, not authored
+
+Every other table in `RadArcheryLoot.lua` is a curated placement decision. The book tables are
+not. The brief was that the Archery books spawn exactly where the Aiming and Reloading books do,
+and those two are byte-identical to each other in all three roots they appear in — 23 procedural
+lists, 8 vehicle part tables and one bag array, the same tier weights in every one. So the
+implementation reads vanilla's own placement at load and copies it, rather than transcribing 32
+tables of numbers that would silently rot the first time the base game retunes a list.
+
+- **`BookAiming` is the twin that is read**, not `BookReloading`. They agree today; if a patch
+  splits them this file follows Aiming, and the count assertion is what surfaces the change —
+  rather than a wrong number nobody notices.
+- **A mirror can find nothing and report success**, which is this codebase's worst failure class,
+  so the counts are asserted rather than trusted. A patch renaming the books, or a load-order
+  change running this before the distribution tables are populated, drops a count to zero and
+  prints. **Do not relax those numbers to quiet a print** — they are measurements of the shipped
+  game, and `loot-audit-offline.lua` re-derives them from the same vanilla files. The print is
+  deliberately **not** behind `RadArchery.Debug`: in game, books that spawn nowhere are
+  indistinguishable from bad luck.
+- **Tiers are mirrored individually, never summed and redistributed.** Vanilla thins the higher
+  tiers within a list (10/8/6/4/2 on a gun-store literature shelf) and several lists carry only
+  tiers 1-3 or only 4-5. That shape *is* the placement; collapsing it to one number per list would
+  put Archery V on a living-room shelf where vanilla puts no book above tier 3.
+- **The walk is deduped by TABLE IDENTITY, not by name.** Vanilla aliases the same array under
+  more than one key — three bag tables share `SurvivorItems`, and the vehicle tables are built
+  from references — so a name-keyed walk hands the same array over twice and doubles every weight
+  in it. That is invisible afterwards: the list spawns books at twice the intended rate with a log
+  that looks correct, because both injections really did land.
+- **Each array's length is snapshotted before the walk.** Every caller appends to the same array
+  the scan reads, so scanning and injecting in one pass would walk over entries it had just added
+  — and since those are `BookArchery` rather than `BookAiming` it would not loop forever, it would
+  quietly read past the end of what it meant to examine.
+- **Only the flat arrays at the top of `BagsAndContainers` are eligible**, identified by a string
+  in slot 1. The bag tables themselves (`{rolls =, items =, junk =}`) are skipped deliberately:
+  their `items` is a reference to one of those arrays, so accepting both shapes enters every book
+  twice.
+
+### The themed supplement — the one authored half
+
+The mirror is faithful, and that is its limit: vanilla puts firearm books where **firearm** books
+belong — gun stores, army surplus, bookshops, police laundry — and touches none of the camping,
+hunting, ranger or sport lists this mod is built around. Mirroring alone ships an archery manual
+findable only in a gun store while every bow, arrow and quiver waits in the hunting lodge next
+door. `BOOK_LISTS` is therefore authored in the same terms as `BOW_LISTS`: chosen by what vanilla
+already stocks, checked for room reachability by the audit, kept under the crowding ceiling.
+
+- **One number per list, thinned across tiers by vanilla's own ratio.** Every vanilla list with a
+  full set thins the same way (`GunStoreLiterature` 10/8/6/4/2, `BookstoreBooks`
+  1/0.8/0.6/0.4/0.2), so the entry is the tier-1 weight and `BOOK_TIER_SCALE` reproduces the
+  curve. Five numbers per list would be five chances to drift from that shape.
+- **A list may appear in the supplement or in the mirror, never both.** A double injection is the
+  one book defect the audit reports as a hard failure, and it is reachable without anyone editing
+  the file — a future patch putting `BookAiming` into, say, `Hunter` would make the two collide.
+  `injectBooks` resolves it in the mirror's favour and prints, rather than trusting the two tables
+  to stay disjoint. `HuntingLockers`, `SurvivalGear` and `Trapper` are therefore **deliberately
+  absent** from the supplement: vanilla already carries `BookAiming` in all three. **Do not
+  "complete the set"** — `injectBooks` would skip them and print on every world load.
+- **Those names were read out of the LOADED tables, not grepped:**
+  `RADARCHERY_BOOK_LISTS=1 luajit tools/loot-audit-offline.lua`. A regex over
+  `ProceduralDistributions.lua` gets this wrong — the file mixes tab and four-space indentation,
+  and a name-matching pass attributed `HuntingLockers`' books to a neighbouring list.
+
+Related: [[skill-books]].
 
 ## Audit
 

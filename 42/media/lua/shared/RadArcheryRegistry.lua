@@ -222,27 +222,27 @@ RadArchery.BowReloadAnim = {
 --
 -- Run `luajit tools/bow-reload-test.lua` and `python tools/bow-reload-audit.py` after editing.
 RadArchery.BowNockMs = {
-    CrudeCarvedBow         = 1900,
-    CarvedBow              = 2070,
-    FineCarvedBow          = 2130,
+    CrudeCarvedBow         = 1672,
+    CarvedBow              = 1822,
+    FineCarvedBow          = 1874,
 
-    CompoundBowRed         = 2290,
-    CompoundBowBlue        = 2290,
-    CompoundBowGreen       = 2290,
-    CompoundBowTan         = 2290,
-    CompoundBowWhite       = 2290,
-    CompoundBowBlack       = 2290,
-    CompoundBowYellow      = 2290,
-    CompoundBowPink        = 2290,
+    CompoundBowRed         = 2015,
+    CompoundBowBlue        = 2015,
+    CompoundBowGreen       = 2015,
+    CompoundBowTan         = 2015,
+    CompoundBowWhite       = 2015,
+    CompoundBowBlack       = 2015,
+    CompoundBowYellow      = 2015,
+    CompoundBowPink        = 2015,
 
-    CompoundBowHeavyRed    = 2500,
-    CompoundBowHeavyBlue   = 2500,
-    CompoundBowHeavyGreen  = 2500,
-    CompoundBowHeavyTan    = 2500,
-    CompoundBowHeavyWhite  = 2500,
-    CompoundBowHeavyBlack  = 2500,
-    CompoundBowHeavyYellow = 2500,
-    CompoundBowHeavyPink   = 2500,
+    CompoundBowHeavyRed    = 2200,
+    CompoundBowHeavyBlue   = 2200,
+    CompoundBowHeavyGreen  = 2200,
+    CompoundBowHeavyTan    = 2200,
+    CompoundBowHeavyWhite  = 2200,
+    CompoundBowHeavyBlack  = 2200,
+    CompoundBowHeavyYellow = 2200,
+    CompoundBowHeavyPink   = 2200,
 }
 
 -- Length of Bob_RadReload_Bow in milliseconds. tools/reload-timing-audit.py re-derives this
@@ -359,7 +359,22 @@ function RadArchery.setBowNockSpeed(character, gun)
         RadArchery.wornQuiver(character) ~= nil)
     if ms == nil then return nil end
 
-    character:setVariable("ReloadSpeed", RadArchery.bowNockSpeed(ms))
+    local speed = RadArchery.bowNockSpeed(ms)
+    character:setVariable("ReloadSpeed", speed)
+
+    -- WHY THIS DIAGNOSTIC EXISTS. "The nock does not speed up at Archery 10" has exactly two
+    -- causes and they need opposite fixes: the perk level is not reaching the arithmetic, or
+    -- it is and NockArcheryPerLevel is too small to feel. Nothing on screen tells them apart
+    -- -- a nock that is 21% quicker looks much like one that is not quicker at all. Reading
+    -- the level back is the only way to know which one you have.
+    if RadArchery.Debug then
+        print(string.format(
+            "[RadArchery] nock %s: Archery %d, panic %d, quiver %s -> %.0f ms, ReloadSpeed %.2f",
+            tostring(gun and gun:getType()), archery,
+            character:getMoodles():getMoodleLevel(MoodleType.PANIC),
+            tostring(RadArchery.wornQuiver(character) ~= nil), ms, speed))
+    end
+
     return ms
 end
 

@@ -36,6 +36,19 @@ COLOUR_TIERS = {
 
 # Constants that must exist and be positive numbers. Value ranges are asserted by
 # tools/bow-reload-test.lua against the curve; this only proves they are declared and sane.
+# A clip scaled outside this band stops reading as motion -- slow-motion below,
+# fast-forward above. The band is wider than the shipped curve needs (0.75..1.35 at
+# NockClipMs 2033) so it fails on a real retune rather than on rounding.
+SPEED_BAND = (0.5, 1.6)
+
+# The corners of the curve. Panic is included because the slowest corner is a panicking
+# novice with the heaviest bow, and that is the one most likely to fall off the bottom.
+CURVE_CORNERS = (
+    # (archery, panic, quiver)
+    (0, 0, False), (0, 4, False), (0, 0, True),
+    (10, 0, False), (10, 4, False), (10, 0, True),
+)
+
 REQUIRED_CONSTANTS = (
     "NockClipMs", "NockBlendOutMs", "NockArcheryPerLevel",
     "NockPanicPerLevel", "NockQuiverBonus", "NockFactorFloor",
@@ -172,10 +185,37 @@ def audit(registry_path, bows_dir):
             "negative one makes it negative, and emulateAnimEvent with a non-positive "
             "duration fires every server tick.")
 
+    # ---- F. THE DERIVED SPEED STAYS WATCHABLE ----------------------------
+    clip = lua_number(code, "NockClipMs")
+    blend = lua_number(code, "NockBlendOutMs")
+    per = lua_number(code, "NockArcheryPerLevel")
+    panic_per = lua_number(code, "NockPanicPerLevel")
+    quiver = lua_number(code, "NockQuiverBonus")
+    floor_ = lua_number(code, "NockFactorFloor")
+    if None not in (clip, blend, per, panic_per, quiver, floor_) and nock:
+        lo, hi = SPEED_BAND
+        for bow, base in sorted(nock.items()):
+            for archery, panic, has_quiver in CURVE_CORNERS:
+                factor = (1 + archery * per) * (1 - panic * panic_per)
+                if has_quiver:
+                    factor *= quiver
+                factor = max(factor, floor_)
+                speed = clip / (base / factor + blend)
+                if not lo <= speed <= hi:
+                    defects.append(
+                        "{} at Archery {}, panic {}{} derives ReloadSpeed {:.2f}, outside "
+                        "{:.1f}..{:.1f}. The clip is {:.0f} ms and the target {:.0f} ms; "
+                        "either re-export Bob_RadReload_Bow nearer the middle of the curve "
+                        "or narrow the curve.".format(
+                            bow, archery, panic, " with a quiver" if has_quiver else "",
+                            speed, lo, hi, clip, base / factor))
     return defects
 
 
 CASES = [
+    ("clip length left behind after a curve retune",
+     lambda p: _sub(p, "RadArchery.NockClipMs = 2033",
+                    "RadArchery.NockClipMs = 667")),
     ("a bow dropped from the table",
      lambda p: _sub(p, "    CompoundBowHeavyPink   = 2500,\n", "")),
     ("one colour retuned on its own",
@@ -185,14 +225,28 @@ CASES = [
     ("a constant deleted",
      lambda p: _sub(p, "RadArchery.NockQuiverBonus = 1.15", "")),
     ("a constant set to zero",
-     lambda p: _sub(p, "RadArchery.NockClipMs = 667", "RadArchery.NockClipMs = 0")),
+     lambda p: _sub(p, "RadArchery.NockClipMs = 2033", "RadArchery.NockClipMs = 0")),
     ("the floor clamp removed from bowNockMs",
      lambda p: _sub(p, "if factor < RadArchery.NockFactorFloor then", "if false then")),
 ]
 
 
 def _sub(path, old, new):
-    path.write_text(path.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+    """Mutate a fixture, and refuse to silently do nothing.
+
+    Every case below is anchored on a literal from the registry, and several of those
+    literals are balance numbers that change. When NockClipMs went 667 -> 2033 the case
+    below still named 667, str.replace found nothing, the fixture came back UNMUTATED and
+    the audit passed it -- reported as a MISSED detection only because the harness checks
+    that each case provokes a defect. A mutation that matches nothing is a broken test, so
+    say so here rather than leaving it to be inferred from a detection that never fires.
+    """
+    text = path.read_text(encoding="utf-8")
+    if old not in text:
+        raise AssertionError(
+            "negative test anchor not found in {}: {!r}. The literal it names has "
+            "changed -- update the case.".format(path.name, old))
+    path.write_text(text.replace(old, new), encoding="utf-8")
 
 
 def _fixture():

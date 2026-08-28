@@ -347,8 +347,8 @@ CASES = [
     ("un-nock node given its own blend, breaking the shared constant",
      lambda root: _set_node_field(root, "UnloadBow.xml", "m_BlendTime", "0.05")),
     ("BowActionEndMs resurrected",
-     lambda root: _set_lua(root, "RadArchery.NockClipMs = 667",
-                           "RadArchery.NockClipMs = 667\nRadArchery.BowActionEndMs = 467")),
+     lambda root: _set_lua(root, "RadArchery.NockClipMs = 2033",
+                           "RadArchery.NockClipMs = 2033\nRadArchery.BowActionEndMs = 467")),
     ("arrow return moved after the shortest possible nock",
      lambda root: _set_lua(root, "RadArchery.UnnockReturnMs = 100",
                            "RadArchery.UnnockReturnMs = 2000")),
@@ -417,8 +417,22 @@ def _set_clip_duration(root, seconds):
 
 
 def _set_lua(root, old, new, action=None):
+    """Mutate a fixture, and refuse to silently do nothing.
+
+    Every case below is anchored on a literal, and some of those literals are balance
+    numbers that change. When NockClipMs went 667 -> 2033 the resurrection case still
+    named 667: str.replace found nothing, the fixture came back UNMUTATED, and the audit
+    passed it -- surfacing only as a MISSED detection because the harness checks that
+    every case provokes a defect. A mutation matching nothing is a broken test, so name
+    it here rather than leaving it to be inferred.
+    """
     path = root / (action or "registry.lua")
-    path.write_text(path.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+    text = path.read_text(encoding="utf-8")
+    if old not in text:
+        raise AssertionError(
+            "negative test anchor not found in {}: {!r}. The literal it names has "
+            "changed -- update the case.".format(path.name, old))
+    path.write_text(text.replace(old, new), encoding="utf-8")
 
 
 def _write_glb(path, gltf):

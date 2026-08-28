@@ -247,7 +247,7 @@ RadArchery.BowNockMs = {
 
 -- Length of Bob_RadReload_Bow in milliseconds. tools/reload-timing-audit.py re-derives this
 -- from the .glb, so a re-export cannot silently desynchronise it.
-RadArchery.NockClipMs = 667
+RadArchery.NockClipMs = 2033
 
 -- The nodes' effective blend-out, in milliseconds. AnimNode.getBlendOutTime falls back to
 -- m_BlendTime when m_BlendOutTime is unset (:256-261), and m_EarlyTransitionOut makes the End

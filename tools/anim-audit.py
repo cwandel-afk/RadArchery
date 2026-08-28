@@ -138,11 +138,19 @@ TRAVEL_SCALE = 100.0     # mod clips are centimetres, vanilla clips metres
 # (the smallest genuine defect this class produced was 12%).
 TRAVEL_TOL_PCT = 1.0
 
-# Every PZ clip is 3200 ticks at 4800 ticks/sec -- vanilla and this mod alike. 16
-# frames at 24fps, 20 at 30fps. The 2D blends depend on that uniformity:
+# Every LOCOMOTION clip is 3200 ticks at 4800 ticks/sec -- vanilla and this mod
+# alike. 16 frames at 24fps, 20 at 30fps. The 2D blends depend on that uniformity:
 # AnimLayer.findSyncTrack picks the highest-weight track and AnimLayer.java:328/:340
 # force every other looping track in the layer to that track's TIME FRACTION, so a
 # clip of a different length in the same blend space plays at the wrong phase.
+#
+# THIS IS NOT A GLOBAL RULE, and reading it as one blocks a change it should not.
+# Vanilla's ACTION clips are whatever length the action takes: Bob_Reload_Shotgun_Load
+# 0.700s, Bob_Reload_Handgun_Load 1.500s, Bob_Reload_Rifle_Load 1.733s,
+# Bob_Reload_DBShotgun_Load 2.133s, Bob_Reload_Shotgun 4.000s. This mod's own
+# Bob_RadReload_Bow is 2.033s. The check below already derives the exemption
+# correctly -- only a clip sharing a blend space with a DIFFERENT clip can be forced
+# out of phase by a sync track -- so it was only this comment that overstated it.
 CLIP_SECONDS = 2.0 / 3.0
 LENGTH_TOL_SECONDS = 0.002
 

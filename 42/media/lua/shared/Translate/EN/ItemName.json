@@ -34,5 +34,10 @@
     "Base.RadArcheryQuiverArrows_04": "Quiver Arrows",
     "Base.RadArcheryQuiverArrows_05": "Quiver Arrows",
     "Base.RadArcheryQuiverArrows_07": "Quiver Arrows",
-    "Base.RadArcheryQuiverArrows_10": "Quiver Arrows"
+    "Base.RadArcheryQuiverArrows_10": "Quiver Arrows",
+    "Base.BookArchery1": "Archery I: \"Stance and Draw\"",
+    "Base.BookArchery2": "Archery II: \"Reading Wind and Distance\"",
+    "Base.BookArchery3": "Archery III: \"Instinctive Shooting\"",
+    "Base.BookArchery4": "Archery IV: \"The Silent Hunt\"",
+    "Base.BookArchery5": "Archery V: \"Secrets of the Master Bowyers\""
 }

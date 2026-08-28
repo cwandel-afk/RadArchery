@@ -23,6 +23,17 @@ Both failures this catches are SILENT in game.
   * MISSING FILE. `Icon = X` resolves to textures/Item_X.png. A missing file produces a
     blank inventory slot and no error of any kind.
 
+An item may also point at a VANILLA icon, which this mod neither ships nor should
+(RadArcheryBooks.txt uses BookReloading's `Icon = Book13`). Those resolve through the base
+game's texture packs rather than as loose files, so a mod-tree-only check would report a
+correct item as broken and invite someone to "fix" it by copying vanilla art into the mod.
+The vanilla names are read out of media/texturepacks/*.pack; the size rule does not apply
+to them, because the base game owns those files and already draws them correctly.
+
+The vanilla lookup is a FALLBACK, deliberately: a name that exists in both places is
+checked as the mod's own, since that is the file the engine loads
+(ZomboidFileSystem.activeFileMap resolves mod content over base content).
+
 Reads the PNG IHDR header directly so the tool has no third-party dependency -- neither
 PIL nor ImageMagick is available in this environment.
 
@@ -41,6 +52,19 @@ SCRIPTS_DIR = MEDIA / "scripts"
 TEXTURES_DIR = MEDIA / "textures"
 
 REQUIRED_SIZE = (32, 32)
+
+PZ_CANDIDATES = [
+    Path(r"D:/SteamLibrary/steamapps/common/ProjectZomboid"),
+    Path(r"C:/Program Files (x86)/Steam/steamapps/common/ProjectZomboid"),
+    Path(r"C:/Program Files/Steam/steamapps/common/ProjectZomboid"),
+]
+
+# Icon names in a .pack are stored as plain ASCII runs separated by bytes that are not part
+# of a name, so a maximal-run scan yields exact entries rather than substrings -- verified
+# against UI2.pack, which returns Item_Book1 and Item_Book13 as two separate names rather
+# than one run. That matters: a substring test would report Item_Book1 as present purely
+# because Item_Book13 is, and every typo ending in a digit would pass.
+ICON_NAME_RE = re.compile(rb"Item_[A-Za-z0-9_]+")
 
 
 def png_size(path):
@@ -61,6 +85,35 @@ def png_size(path):
     return struct.unpack(">II", header[16:24])
 
 
+def find_pz_root():
+    for candidate in PZ_CANDIDATES:
+        if (candidate / "media" / "texturepacks").is_dir():
+            return candidate
+    return None
+
+
+def vanilla_icon_names(pz_root):
+    """Every `Item_*` texture name the base game ships, read from its texture packs.
+
+    Returns None when the game cannot be found, which is a NOTE rather than a failure --
+    the audit still checks every icon this mod ships, it just cannot confirm that a
+    vanilla-owned one exists. Returning an empty set instead would fail every vanilla
+    reference on a machine without the game installed.
+    """
+    if pz_root is None:
+        return None
+    packs = sorted((pz_root / "media" / "texturepacks").glob("*.pack"))
+    if not packs:
+        return None
+    names = set()
+    for pack in packs:
+        try:
+            names.update(m.decode("ascii") for m in ICON_NAME_RE.findall(pack.read_bytes()))
+        except OSError:
+            continue
+    return names or None
+
+
 def icon_references(scripts_dir):
     """[(script_path, icon_name)] for every `Icon = X` field under scripts_dir."""
     references = []
@@ -74,7 +127,7 @@ def icon_references(scripts_dir):
     return references
 
 
-def audit(scripts_dir, textures_dir):
+def audit(scripts_dir, textures_dir, vanilla_names=None):
     defects = []
     references = icon_references(scripts_dir)
     if not references:
@@ -85,10 +138,21 @@ def audit(scripts_dir, textures_dir):
     for path, name in references:
         icon = textures_dir / "Item_{}.png".format(name)
         if not icon.exists():
-            defects.append("{}: Icon = {} but {} does not exist. The item renders a BLANK "
-                           "inventory slot with no error. Note the 'Item_' prefix belongs to "
-                           "the filename only and must never appear in the field."
-                           .format(path.name, name, icon.name))
+            # The item may be pointing at a vanilla icon on purpose. Only accept that when
+            # the name is actually in the base game's packs -- "it is not ours, so it must
+            # be vanilla's" would turn every typo into a pass, which is the precise failure
+            # this file exists to prevent.
+            if vanilla_names is not None and "Item_{}".format(name) in vanilla_names:
+                continue
+            extra = ""
+            if vanilla_names is None:
+                extra = (" (Project Zomboid was not found, so a vanilla-owned icon could not "
+                         "be confirmed either -- check by hand before treating this as real.)")
+            defects.append("{}: Icon = {} but {} does not exist, and the base game ships no "
+                           "Item_{} texture. The item renders a BLANK inventory slot with no "
+                           "error. Note the 'Item_' prefix belongs to the filename only and "
+                           "must never appear in the field.{}"
+                           .format(path.name, name, icon.name, name, extra))
             continue
         size = png_size(icon)
         if size is None:
@@ -139,7 +203,7 @@ def negative_tests():
         good = textures / "Item_Thing.png"
         good.write_bytes(_png_bytes(32, 32))
 
-        baseline = audit(scripts, textures)
+        baseline = audit(scripts, textures, {"Item_VanillaBook"})
         if baseline:
             print("  *** the known-good fixture already fails: {}".format(baseline))
             return False
@@ -154,16 +218,49 @@ def negative_tests():
         for label, break_it in cases:
             good.write_bytes(_png_bytes(32, 32))
             break_it()
-            detected = bool(audit(scripts, textures))
+            detected = bool(audit(scripts, textures, {"Item_VanillaBook"}))
             print("  {:<44} {}".format(label, "detected" if detected else "*** MISSED ***"))
             all_ok = all_ok and detected
+
+        # The vanilla fallback, both ways round. A mod may legitimately point at a base-game
+        # icon it does not ship -- but only at one that EXISTS, or the fallback becomes a
+        # blanket excuse for every misspelling.
+        good.write_bytes(_png_bytes(32, 32))
+        (scripts / "vanilla.txt").write_text(
+            "module Base {\n    item Borrowed {\n        Icon = VanillaBook,\n    }\n}\n",
+            encoding="utf-8")
+        if audit(scripts, textures, {"Item_VanillaBook"}):
+            print("  {:<44} {}".format("a real vanilla icon is accepted", "*** REJECTED ***"))
+            all_ok = False
+        else:
+            print("  {:<44} {}".format("a real vanilla icon is accepted", "ok"))
+
+        detected = bool(audit(scripts, textures, {"Item_SomethingElse"}))
+        print("  {:<44} {}".format("a typo'd icon in neither tree",
+                                   "detected" if detected else "*** MISSED ***"))
+        all_ok = all_ok and detected
+
+        # A name present in BOTH must be checked as the mod's own, since that is the file
+        # the engine loads. Without this the size rule could be dodged by shadowing.
+        (textures / "Item_VanillaBook.png").write_bytes(_png_bytes(256, 256))
+        detected = bool(audit(scripts, textures, {"Item_VanillaBook"}))
+        print("  {:<44} {}".format("an oversized icon shadowing a vanilla name",
+                                   "detected" if detected else "*** MISSED ***"))
+        all_ok = all_ok and detected
+        (textures / "Item_VanillaBook.png").unlink()
+        (scripts / "vanilla.txt").unlink()
     finally:
         shutil.rmtree(root, ignore_errors=True)
     return all_ok
 
 
 def main():
-    defects = audit(SCRIPTS_DIR, TEXTURES_DIR)
+    pz_root = find_pz_root()
+    vanilla_names = vanilla_icon_names(pz_root)
+    if vanilla_names is None:
+        print("note: Project Zomboid texture packs not found -- an icon this mod does not "
+              "ship cannot be confirmed as a vanilla one.")
+    defects = audit(SCRIPTS_DIR, TEXTURES_DIR, vanilla_names)
     for defect in defects:
         print(defect)
 

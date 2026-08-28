@@ -24,5 +24,10 @@
     "Base.StoneTippedArrow": "Freccia con punta di pietra",
     "Base.BoneTippedArrow": "Freccia con punta di osso",
     "Base.TippedCarvedArrow": "Freccia intagliata con punta",
-    "Base.CarbonHuntingArrow": "Freccia da caccia in carbonio"
+    "Base.CarbonHuntingArrow": "Freccia da caccia in carbonio",
+    "Base.BookArchery1": "Tiro con l'arco I: \"Postura e trazione\"",
+    "Base.BookArchery2": "Tiro con l'arco II: \"Leggere vento e distanza\"",
+    "Base.BookArchery3": "Tiro con l'arco III: \"Tiro istintivo\"",
+    "Base.BookArchery4": "Tiro con l'arco IV: \"La caccia silenziosa\"",
+    "Base.BookArchery5": "Tiro con l'arco V: \"I segreti dei maestri arcai\""
 }

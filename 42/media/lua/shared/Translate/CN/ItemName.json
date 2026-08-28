@@ -24,5 +24,10 @@
     "Base.StoneTippedArrow": "石镞箭矢",
     "Base.BoneTippedArrow": "骨镞箭矢",
     "Base.TippedCarvedArrow": "金属箭镞雕刻箭矢",
-    "Base.CarbonHuntingArrow": "碳素狩猎箭"
+    "Base.CarbonHuntingArrow": "碳素狩猎箭",
+    "Base.BookArchery1": "弓术 I：《站姿与拉弓》",
+    "Base.BookArchery2": "弓术 II：《风向与距离》",
+    "Base.BookArchery3": "弓术 III：《本能射击》",
+    "Base.BookArchery4": "弓术 IV：《无声狩猎》",
+    "Base.BookArchery5": "弓术 V：《制弓大师的秘密》"
 }

@@ -1,5 +1,7 @@
 module Base
 {
+    /* Heavy Compound Bow. Colours of a tier are mechanically identical -- bow-color-variants.md.
+       Rules: muzzle-attachment.md, bow-back-attachment.md, muscle-strain.md */
 	item CompoundBowHeavyPink
     {
         DisplayCategory  = Weapon,
@@ -37,21 +39,7 @@ module Base
         ReloadTime       = 24,
         AimingTime       = 32,
         RecoilDelay      = 18,
-        /* MUSCLE STRAIN IS OURS, NOT THE ENGINE'S. Zero is the only correct value here --
-           do not "restore" it to 1. Every bow ships IsAimedFirearm = TRUE, so without this
-           each shot ran the firearm branch of IsoGameCharacter.addCombatMuscleStrain
-           (:16987-17002), which scales off AIMING -- the one skill this mod took away from
-           bows -- and off RecoilDelay above, whose curve DESCENDS with bow quality and so
-           made the heavy compound the least tiring bow in the mod to shoot.
-
-           muscleStrainMod ends in `* getStrainModifier()` (HandWeapon.java:824), so 0 makes
-           the whole term 0, and the branch guards its application behind `if (value != 0.0F)`
-           (:16997) -- the engine does nothing at all for a bow, no stiffness and no call.
-           strainModifier has exactly one consumer engine-wide, so this has no other effect.
-
-           lua/client/RadArcheryStrainShot.lua applies the replacement, from
-           RadArchery.BowStrain in the registry. Full derivation:
-           .claude/rules/muscle-strain.md */
+        /* 0 disables the engine's Aiming-scaled strain; Lua replaces it. muscle-strain.md */
         StrainModifier   = 0,
 
         HitChance        = 55,
@@ -63,24 +51,7 @@ module Base
         AimingPerkMinAngleModifier = 0.05,
         AimingPerkRangeModifier = 1,
 
-        /* BOWS DO NOT JAM, AND 0 IS THE WHOLE LEVER. HandWeapon.checkJam returns at
-           `if (chance == 0.0F)` (:2428-2431) BEFORE it rolls, and chance is jamGunChance
-           times the sandbox FirearmJamMultiplier -- so no server setting can resurrect it.
-           Both Lua callers skip the call outright as well (ISReloadWeaponAction.lua:518,
-           ISRackFirearm.lua:65), and nothing else in vanilla or this mod ever calls
-           setJammed(true).
-
-           Raised to 1 on 2026-08-21 to test whether jamming was behind a "cannot reload
-           every 15-25 shots" report, and returned to 0 the same day: that report came from a
-           build which provably shipped 0, so jamming cannot have caused it, and a jam every
-           ~40-65 shots would only have added noise shaped like the bug being hunted.
-
-           IF YOU EVER RAISE THIS, READ RadArcheryRack.lua's JAM BRANCH FIRST. A bow jams
-           EMPTY -- checkJam runs after the shot's ammo decrement -- and an empty jammed bow
-           dead-ends both keys ('R' returns at BeginAutomaticReload's isJammed guard, 'x'
-           reaches RadArchery.unnock, which refuses an empty bow). That branch is what hands
-           it back to vanilla's rack. Without it, jamming is unrecoverable and presents
-           exactly like the bug above. */
+        /* Bows never jam. Raising this arms an unclearable dead end. arrow-nocking.md */
         JamGunChance     = 0,
         ConditionLowerChanceOneIn = 42,
         ConditionMax     = 9,
@@ -89,18 +60,7 @@ module Base
         IsAimedFirearm   = TRUE,
         ProjectileCount  = 1,
 
-        /* ONE ZOMBIE PER ARROW. The engine default is 1000 (HandWeapon.java:62, confirmed in
-           the shipped jar, not just the decompile), and CombatManager.calculateHitInfoList
-           reads it straight into `maxHit` (:2310) and only breaks the ranged hit loop at
-           `++hitCount >= maxHit` (:2382) -- so without this line a single arrow hits every
-           valid target in the cone. Vanilla's single-projectile firearms ship MaxHitcount = 1
-           (Pistol, HuntingRifle); the shotgun's 9 is the outlier and pairs with
-           ProjectileCount = 9 above.
-
-           PiercingBullets is NOT the lever. It only narrows eligible targets to a ~1-degree
-           line from the shooter (:2371); it caps nothing, so it cannot express "one zombie".
-           The cap also holds in MP: the server re-checks hitsPerShot against getMaxHitCount()
-           when it applies a client hit (network/fields/hit/Player.java:136). */
+        /* One zombie per arrow -- the engine default is 1000. mod-inventory.md */
         MaxHitCount      = 1,
         MultipleHitConditionAffected = FALSE,
         Ranged           = TRUE,
@@ -127,23 +87,7 @@ module Base
             rotate = 0.0000 -0.0000 90.0000,
         }
 
-        /* MUZZLE = HIT REGISTRATION, not decoration. Do not zero it, and do not tune it in
-           the in-game attachment editor -- AttachmentEditorState.writeScript rewrites this
-           whole model block and DELETES every comment inside it.
-
-           `rotate` aims the ballistics ray. 180 0 0 selects bone-local -Z, which is the bore
-           on our custom aim animation. Get it wrong and CombatManager silently culls the
-           zombies you are aiming at (removeUnhittableBallisticsTargets requires
-           dotProduct > 0 against this direction, with no reticle fallback), which is what
-           made arrows appear to fire backward on MP servers.
-
-           This block is IDENTICAL on all 19 bows, and that is correct, not lazy: both fields
-           live in the bone-local frame of the shared Bip01_Prop1 bone -- NOT in mesh space,
-           and unaffected by the model's `scale` -- so they do not vary per mesh even though
-           the five bows use five different meshes.
-
-           Full derivation, including why every vanilla long-gun value aims 90 degrees off
-           here: .claude/rules/muzzle-attachment.md */
+        /* Aims the ballistics ray; wrong and hits are culled. muzzle-attachment.md */
         attachment muzzle
         {
             offset = 0.0005 -0.0000 -0.0008,
@@ -156,29 +100,7 @@ module Base
             rotate = 90.0000 0.0000 -180.0000,
         }
 
-        /* Carry-on-back fit. AttachmentType = Rifle puts the bow in the Back hotbar slot,
-           whose transform lives on the CHARACTER model's Bip01_BackPack bone, not here.
-           The engine composes the Bip01_BackPack bone transform, then the character-side
-           attachment, then THIS block (AnimatedModel.java:1461-1487; the self transform is
-           never inverted). These two blocks are the only lever for correcting the fit --
-           do not re-export the FBX,
-           and do not touch `world`, `muzzle` or `Bip01_Prop1`, which serve the ground,
-           ballistics (muzzle controls HIT REGISTRATION -- see
-           .claude/rules/muzzle-attachment.md) and in-hand renders.
-
-           rifle_back     -> worn with no backpack. Character side: offset -0.022 -0.101
-                             0.049, rotate -49 11 0.
-           rifle_back_bag -> worn WITH a backpack, swapped in automatically. Character side:
-                             offset -0.002 -0.076 0.104, rotate -170 -80 -73 -- a very
-                             different pose, so tune it separately; a bow that sits right
-                             without a pack can still be wrong with one.
-
-           The numbers below are the tuned fit copied from this tier's other colours -- all
-           eight share one mesh, so they share one answer. Do not re-derive them. Tune
-           in-game: Debug menu -> Dev -> Attachment, pick the bow, drag the gizmo, Save --
-           the editor writes the block straight back into this file
-           (AttachmentEditorState.writeScript), and the result must then be copied to the
-           tier's other seven colours. */
+        /* Back-slot fit only; tune in-game via Debug -> Attachment. bow-back-attachment.md */
         attachment rifle_back
         {
             offset = 0.0000 0.1000 0.0700,

@@ -229,6 +229,52 @@ def check_doc_refs(path, blocks, defects):
                         label(path), start + offset, match.group(0), match.group(1)))
 
 
+CITE = re.compile(r"\b([A-Za-z][A-Za-z0-9_]*\.java):(\d+)(?:\s*-\s*(\d+))?")
+
+
+def cited_ranges(paths):
+    """Map 'File.java' -> list of (lo, hi) line ranges cited anywhere in `paths`."""
+    ranges = {}
+    for path in paths:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for match in CITE.finditer(text):
+            lo = int(match.group(2))
+            hi = int(match.group(3)) if match.group(3) else lo
+            ranges.setdefault(match.group(1), []).append((lo, min(hi, lo + 400)))
+    return ranges
+
+
+def check_citations(lua_dir, scripts_dir, rules_dir, claude_md, defects):
+    """Every engine citation in shipped source must also live in the rules.
+
+    Comments shrink; rule pages persist and are what a later reader is handed. A citation
+    that exists only in a comment is one shortening away from being lost, and the fact it
+    anchors -- why a value is 0, why an overload is the wrong one -- is unrecoverable
+    without re-deriving it from the decompile. Range-aware, so a comment citing :16996 is
+    covered by a rule citing :16987-17002.
+    """
+    documented = cited_ranges(sorted(rules_dir.glob("*.md")) + [claude_md])
+
+    sources = sorted(lua_dir.rglob("*.lua")) + sorted(scripts_dir.rglob("*.txt"))
+    for path in sources:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        seen = set()
+        for start, lines in comment_blocks(path, text):
+            for offset, line in enumerate(lines):
+                for match in CITE.finditer(line):
+                    java, line_no = match.group(1), int(match.group(2))
+                    if (java, line_no) in seen:
+                        continue
+                    seen.add((java, line_no))
+                    covered = any(lo <= line_no <= hi
+                                  for lo, hi in documented.get(java, ()))
+                    if not covered:
+                        defects.append(
+                            "{}:{} cites {}:{}, which no rule page documents. Migrate the "
+                            "fact to a rule page before shortening this comment.".format(
+                                label(path), start + offset, java, line_no))
+
+
 def audit(lua_dir, scripts_dir, rules_dir, claude_md):
     defects = []
     paths = sorted(scripts_dir.rglob("*.txt")) + sorted(lua_dir.rglob("*.lua"))
@@ -242,6 +288,7 @@ def audit(lua_dir, scripts_dir, rules_dir, claude_md):
         check_line_length(path, blocks, defects)
         check_block_length(path, blocks, defects)
         check_doc_refs(path, blocks, defects)
+    check_citations(lua_dir, scripts_dir, rules_dir, claude_md, defects)
     return defects
 
 
@@ -286,6 +333,10 @@ CASES = [
                        "\n    return strain\nend",
                        "\n-- see .claude/rules/muscle-strain.md\n    return strain\nend",
                        count=1)),
+    ("an engine citation with no rule-page home",
+     lambda root: _sub(root / "lua" / "shared" / "RadArcheryStrain.lua",
+                       "\n    return strain\nend",
+                       "\n-- see ZomboidNoSuch.java:4242\n    return strain\nend", count=1)),
 ]
 
 

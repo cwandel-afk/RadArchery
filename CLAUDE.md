@@ -92,6 +92,15 @@ their `print` output reaches `console.txt` only once you are in-game — deep in
 
 ## Conventions
 
+- **Documentation lands LAST, after the change is verified in game.** Write the code, the
+  audits and the tests; test it in a real session (and on a real server where the change
+  touches one); only then write the `.claude/rules/` page, the `CLAUDE.md` rows and the
+  cross-links. Documentation written against unverified behaviour describes what was
+  intended rather than what shipped, and the two are hardest to tell apart precisely where
+  it matters most: a rule page is trusted later as the record of how the engine actually
+  behaved. Testing first also folds what the session taught into the page, instead of
+  leaving it to be rediscovered. This is why an implementation plan puts its documentation
+  task after its verification task, not before.
 - **Ground every engine claim in the decompiled engine or shipped vanilla scripts**, never in
   another mod. Cite `File.java:line` when you rely on a behaviour. The decompile at
   `~/OneDrive/Documents/ZomboidModStuff/DecompiledZomboid` is older than the install — for

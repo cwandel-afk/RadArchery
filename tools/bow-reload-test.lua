@@ -8,14 +8,16 @@
 --
 -- BALANCE NUMBERS ARE READ FROM THE REGISTRY, NEVER HARDCODED HERE -- same rule as
 -- tools/bow-strain-test.lua and tools/recover-chance-test.lua. What IS asserted literally are
--- the two CORNERS the feature was specified against (2200 ms and ~1317 ms), because those are
+-- the two CORNERS the feature was specified against (1800 ms and ~622 ms), because those are
 -- the design, not an implementation detail.
 --
--- Those corners were 2500 and ~1496 until a playtest on 2026-08-27: at Archery 0 the nock both
--- felt and LOOKED too slow, the second because a 2500 ms target stretches the 2033 ms clip to
--- ReloadSpeed 0.75 and reads as slow motion. The whole table was rescaled by 0.88 rather than
--- compressed, which keeps every ratio the design settled -- the tier ladder, the skill curve
--- and the quiver bonus -- and moves only the overall scale.
+-- Those corners were 2500 and ~1496 as designed, then 2200 and ~1317, and are now 1800 and
+-- ~622 after two rounds of playtesting on 2026-08-27. First: at Archery 0 the nock both felt
+-- and LOOKED too slow, the latter because a 2500 ms target stretches the 2033 ms clip to
+-- ReloadSpeed 0.75, which reads as slow motion. Second: ten Archery levels bought only 1.27x,
+-- a 428 ms spread that measured real and felt like nothing, confirmed against console.txt
+-- rather than by eye. NockArcheryPerLevel went 0.027 -> 0.12, so the skill is now the
+-- dominant lever and draw weight the trim, which is the reverse of the original split.
 --
 -- THE ROUND TRIP IS THE MOST IMPORTANT ASSERTION IN THIS FILE. The engine fires the clip's end
 -- event at clipMs/speed - blendMs (AnimationTrack.java:425-431, where the blend is scaled by
@@ -63,15 +65,15 @@ local FAST = "CrudeCarvedBow"          -- lightest draw
 
 print("corners -- the two figures the feature was specified against")
 checkNear("heavy compound, Archery 0, calm, no quiver",
-          RadArchery.bowNockMs(SLOW, 0, 0, false), 2200, 1)
+          RadArchery.bowNockMs(SLOW, 0, 0, false), 1800, 1)
 checkNear("crude carved, Archery 10, calm, no quiver",
-          RadArchery.bowNockMs(FAST, 10, 0, false), 1316.54, 1)
+          RadArchery.bowNockMs(FAST, 10, 0, false), 621.82, 1)
 
 print("\nmodifiers")
 checkNear("crude carved, Archery 10, with quiver",
-          RadArchery.bowNockMs(FAST, 10, 0, true), 1144.81, 1)
+          RadArchery.bowNockMs(FAST, 10, 0, true), 540.71, 1)
 checkNear("heavy compound, Archery 0, panic 4",
-          RadArchery.bowNockMs(SLOW, 0, 4, false), 2750, 1)
+          RadArchery.bowNockMs(SLOW, 0, 4, false), 2250, 1)
 
 print("\nmonotonic in skill (slower is never faster at a higher level)")
 local previous = nil

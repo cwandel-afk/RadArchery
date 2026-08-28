@@ -222,27 +222,27 @@ RadArchery.BowReloadAnim = {
 --
 -- Run `luajit tools/bow-reload-test.lua` and `python tools/bow-reload-audit.py` after editing.
 RadArchery.BowNockMs = {
-    CrudeCarvedBow         = 1672,
-    CarvedBow              = 1822,
-    FineCarvedBow          = 1874,
+    CrudeCarvedBow         = 1368,
+    CarvedBow              = 1491,
+    FineCarvedBow          = 1533,
 
-    CompoundBowRed         = 2015,
-    CompoundBowBlue        = 2015,
-    CompoundBowGreen       = 2015,
-    CompoundBowTan         = 2015,
-    CompoundBowWhite       = 2015,
-    CompoundBowBlack       = 2015,
-    CompoundBowYellow      = 2015,
-    CompoundBowPink        = 2015,
+    CompoundBowRed         = 1648,
+    CompoundBowBlue        = 1648,
+    CompoundBowGreen       = 1648,
+    CompoundBowTan         = 1648,
+    CompoundBowWhite       = 1648,
+    CompoundBowBlack       = 1648,
+    CompoundBowYellow      = 1648,
+    CompoundBowPink        = 1648,
 
-    CompoundBowHeavyRed    = 2200,
-    CompoundBowHeavyBlue   = 2200,
-    CompoundBowHeavyGreen  = 2200,
-    CompoundBowHeavyTan    = 2200,
-    CompoundBowHeavyWhite  = 2200,
-    CompoundBowHeavyBlack  = 2200,
-    CompoundBowHeavyYellow = 2200,
-    CompoundBowHeavyPink   = 2200,
+    CompoundBowHeavyRed    = 1800,
+    CompoundBowHeavyBlue   = 1800,
+    CompoundBowHeavyGreen  = 1800,
+    CompoundBowHeavyTan    = 1800,
+    CompoundBowHeavyWhite  = 1800,
+    CompoundBowHeavyBlack  = 1800,
+    CompoundBowHeavyYellow = 1800,
+    CompoundBowHeavyPink   = 1800,
 }
 
 -- Length of Bob_RadReload_Bow in milliseconds. tools/reload-timing-audit.py re-derives this
@@ -260,7 +260,7 @@ RadArchery.NockClipMs = 2033
 RadArchery.NockBlendOutMs = 200
 
 -- Archery's payoff: +2.7% speed per level, so 1.27x at level 10.
-RadArchery.NockArcheryPerLevel = 0.027
+RadArchery.NockArcheryPerLevel = 0.12
 
 -- Panic's cost, MULTIPLICATIVE, unlike vanilla's flat subtraction (:82). Our speed band is
 -- narrower than vanilla's 0.8..1.8, so a flat -0.20 would cost the slowest bow 26% and the

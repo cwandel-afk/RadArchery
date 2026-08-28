@@ -178,6 +178,12 @@ local function scopes()
     if VehicleDistributions then
         table.insert(out, { label = "vehicle", lists = VehicleDistributions })
     end
+    -- BagsAndContainers is DELIBERATELY absent. This function feeds findItemEverywhere and
+    -- totalWeightEverywhere, whose only callers are the bow-colour fairness and tier-ratio
+    -- checks, and no bow is injected into a bag. Both walk `sub.items`, which a flat bag
+    -- array does not have, so adding the root here would silently contribute nothing while
+    -- reading as coverage. The bag scope is checked where it is actually used: through
+    -- listFor, in the replay and crowding passes.
     return out
 end
 
@@ -227,6 +233,22 @@ local function totalWeightEverywhere(bareType)
     return total
 end
 
+-- How many rolls a bag array actually gets, which is NOT a property of the array. The array
+-- is shared: three bag tables set `items = BagsAndContainers.SurvivorItems`, and each carries
+-- its own `rolls`. The worst case is the one worth reporting, so this takes the maximum over
+-- every bag that references the array -- not the first one found, which would depend on
+-- pairs() order and make the printed chance vary between runs.
+local function bagRolls(items)
+    local best = nil
+    for _, bag in pairs(BagsAndContainers or {}) do
+        if type(bag) == "table" and bag.items == items and tonumber(bag.rolls) then
+            local r = tonumber(bag.rolls)
+            if not best or r > best then best = r end
+        end
+    end
+    return best or 1
+end
+
 local function listFor(entry)
     if entry.scope == "outfit" then
         local all = Distributions and Distributions[1] and Distributions[1].all
@@ -234,6 +256,18 @@ local function listFor(entry)
     end
     if entry.scope == "vehicle" then
         return VehicleDistributions and VehicleDistributions[entry.list]
+    end
+    -- The bag root is the one shape that is not {rolls =, items =}: BagsAndContainers.<name>
+    -- IS the flat array (see addBag in RadArcheryLoot.lua). Every caller below reads
+    -- `.items` and `.rolls`, so it is normalised here rather than special-cased at each of
+    -- the four call sites -- the alternative is four places to forget.
+    --
+    -- The wrapper is a fresh table each call, so it must never be compared by identity or
+    -- written through. It is read-only reporting scaffolding; the real array is `.items`.
+    if entry.scope == "bag" then
+        local items = BagsAndContainers and BagsAndContainers[entry.list]
+        if type(items) ~= "table" then return nil end
+        return { items = items, rolls = bagRolls(items) }
     end
     local pd = ProceduralDistributions and ProceduralDistributions.list
     return pd and pd[entry.list]
@@ -401,16 +435,44 @@ function RadArchery.auditLoot()
     local byList = roomsByList()
     local reachedRooms = {}
     local injectedLists = {}
+
+    -- MIRRORED LISTS ARE EXEMPT FROM THE FAILURE, AND ONLY THEY ARE.
+    --
+    -- The reachability check asks "did this mod pick a list name that reads right and goes
+    -- nowhere?" -- CampingLockers, GunStoreGuns, the mistakes that cost this mod months.
+    -- That question has no meaning for the skill books: their placement is not chosen here,
+    -- it is copied from where vanilla puts BookAiming (see RadArcheryLoot.lua's mirror), so
+    -- an unreachable list among them is a fact about the base game rather than a defect in
+    -- this file. LockerArmyBedroomHome is exactly that -- defined in ProceduralDistributions,
+    -- referenced by no room's procList anywhere in the game, and holding vanilla's own
+    -- Aiming and Reloading books, which therefore cannot spawn there either.
+    --
+    -- The exemption is deliberately the NARROWEST one that works: a list is exempt only if
+    -- EVERY container injection into it is a book. The moment a bow, arrow or quiver is also
+    -- injected there, this mod HAS chosen the list and the failure comes back -- so this
+    -- cannot quietly excuse a curated placement mistake in a list that happens to hold books.
+    local mirroredOnly = {}
     for _, entry in ipairs(log) do
         if entry.listExists and entry.scope == "container" then
             injectedLists[entry.list] = true
+            local isBook = entry.item:match("^Base%.BookArchery[1-5]$") ~= nil
+            if mirroredOnly[entry.list] == nil then
+                mirroredOnly[entry.list] = isBook
+            elseif not isBook then
+                mirroredOnly[entry.list] = false
+            end
         end
     end
     for _, listName in ipairs(sortedKeys(injectedLists)) do
         local rooms = byList[listName]
         if not rooms then
-            fail(listName .. " is referenced by no room's procList -- nothing injected"
-                .. " into it can ever spawn. Check the name against Distributions.lua")
+            if mirroredOnly[listName] then
+                say(string.format("  %-28s UNREACHABLE IN VANILLA TOO -- mirrored skill book"
+                    .. " placement only, not a placement this mod chose", listName))
+            else
+                fail(listName .. " is referenced by no room's procList -- nothing injected"
+                    .. " into it can ever spawn. Check the name against Distributions.lua")
+            end
         else
             for roomName in pairs(rooms) do reachedRooms[roomName] = true end
             local names = sortedKeys(rooms)

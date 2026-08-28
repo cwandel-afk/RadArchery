@@ -24,5 +24,10 @@
     "Base.StoneTippedArrow": "Flecha com Ponta de Pedra",
     "Base.BoneTippedArrow": "Flecha com Ponta de Osso",
     "Base.TippedCarvedArrow": "Flecha Entalhada Afiada",
-    "Base.CarbonHuntingArrow": "Flecha de Caça de Carbono"
+    "Base.CarbonHuntingArrow": "Flecha de Caça de Carbono",
+    "Base.BookArchery1": "Arquearia I: \"Postura e Tração\"",
+    "Base.BookArchery2": "Arquearia II: \"Lendo o Vento e a Distância\"",
+    "Base.BookArchery3": "Arquearia III: \"Tiro Instintivo\"",
+    "Base.BookArchery4": "Arquearia IV: \"A Caçada Silenciosa\"",
+    "Base.BookArchery5": "Arquearia V: \"Segredos dos Mestres Arqueiros\""
 }

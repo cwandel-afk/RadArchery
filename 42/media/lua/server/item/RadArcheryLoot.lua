@@ -1,6 +1,7 @@
 require 'Items/ProceduralDistributions'
 require 'Items/Distributions'
 require 'Vehicles/VehicleDistributions'
+require 'Items/Distribution_BagsAndContainers'
 
 if _G.__RADARCHERY_LOOT_DONE then return end
 _G.__RADARCHERY_LOOT_DONE = true
@@ -52,6 +53,21 @@ local function addVehicle(partName, itemName, weight)
     if not (part and part.items) then return end
     table.insert(part.items, itemName)
     table.insert(part.items, weight)
+end
+
+-- Bag loot: BagsAndContainers.<name>, a FLAT {name, weight, ...} array with no `items`
+-- wrapper of its own -- a fourth root, and the only one this mod reaches that is not a
+-- table of lists. BagsAndContainers.SurvivorItems is referenced BY three bag tables
+-- (SurvivorBag, SurvivorBag_Mid and SurvivorBag_Late all set `items = ...SurvivorItems`),
+-- so injecting into the array once covers all three -- exactly as injecting into a vehicle
+-- PART table covers every vehicle that references it. Injecting per bag instead would enter
+-- the same item three times into one array.
+local function addBag(listName, itemName, weight)
+    local list = BagsAndContainers and BagsAndContainers[listName]
+    record("bag", listName, itemName, weight, (list and type(list) == "table") and true or false)
+    if not (list and type(list) == "table") then return end
+    table.insert(list, itemName)
+    table.insert(list, weight)
 end
 
 -- ---------------------------------------------------------------------------
@@ -441,6 +457,241 @@ local function addOutfitFlat(itemType, outfits)
 end
 
 -- ---------------------------------------------------------------------------
+-- Skill books
+--
+-- THESE WEIGHTS ARE NOT AUTHORED. Every other table in this file is a curated placement
+-- decision; this one is a MIRROR. The brief was that the Archery books spawn exactly where
+-- the Aiming and Reloading books do, and those two turn out to be byte-identical to each
+-- other in all three roots they appear in -- 23 procedural lists, 8 vehicle part tables and
+-- one bag array, the same tier weights in every one. So the right implementation is not to
+-- transcribe 32 tables of numbers that would silently rot the first time the base game
+-- retunes a list; it is to read vanilla's own placement at load and copy it.
+--
+-- BookAiming is the twin we read rather than BookReloading. They agree today; if a patch
+-- ever splits them this file follows Aiming, and the count assertion below is what surfaces
+-- the change -- not a wrong number nobody notices.
+--
+-- WHAT A MIRROR COSTS. It can find nothing and report success -- the exact failure class
+-- this file's log exists to catch -- so the counts are asserted rather than trusted. A game
+-- patch that renames the books, or a load-order change that runs this before the
+-- distribution tables are populated, drops a count to zero and prints. Do NOT relax these
+-- numbers to quiet a print: they are measurements of the shipped game, and
+-- tools/loot-audit-offline.lua re-derives them from the same vanilla files.
+--
+-- TIERS ARE MIRRORED INDIVIDUALLY, never summed and redistributed. Vanilla thins the higher
+-- tiers within a list (10/8/6/4/2 on a gun-store literature shelf) and several lists carry
+-- only tiers 1-3 or only 4-5. That shape IS the placement: collapsing it to one number per
+-- list would put Archery V on a living-room shelf where vanilla puts no book above tier 3.
+-- ---------------------------------------------------------------------------
+
+local BOOK_SOURCE_PREFIX = "BookAiming"
+local BOOK_PREFIX        = "BookArchery"
+
+-- Measured against the shipped game on 2026-08-28. Read the note above before changing one.
+local BOOK_EXPECTED = { container = 23, vehicle = 8, bag = 1 }
+
+-- Reads a flat {name, weight, ...} array and returns {tier = weight} for the twin's entries,
+-- or nil if the array holds none.
+--
+-- The array length is snapshotted before the walk. Every caller appends to the SAME array
+-- this reads, so scanning and injecting in one pass would walk over the entries it had just
+-- added -- and because those are BookArchery rather than BookAiming it would not loop
+-- forever, it would quietly read past the end of what it meant to examine.
+local function collectBookWeights(items)
+    local found = nil
+    local n = #items
+    for i = 1, n - 1, 2 do
+        local name = items[i]
+        if type(name) == "string" then
+            local tier = name:match("^" .. BOOK_SOURCE_PREFIX .. "([1-5])$")
+            if tier then
+                found = found or {}
+                found[tonumber(tier)] = items[i + 1]
+            end
+        end
+    end
+    return found
+end
+
+-- Mirrors one root. `entries` is an iterator yielding (listName, itemsArray); `inject` is
+-- the matching accessor above. Returns how many lists were copied, for the assertion.
+--
+-- DEDUPED BY TABLE IDENTITY, not by name. Vanilla aliases the same array under more than one
+-- key -- three bag tables share SurvivorItems, and the vehicle tables are built from
+-- references -- so a name-keyed walk can hand the same array over twice and double every
+-- weight in it. That is invisible afterwards: the list simply spawns books at twice the
+-- intended rate, with a log that looks correct because both injections really did land.
+local function mirrorBooks(entries, inject)
+    local seen, count = {}, 0
+    for listName, items in entries do
+        if type(items) == "table" and not seen[items] then
+            seen[items] = true
+            local weights = collectBookWeights(items)
+            if weights then
+                count = count + 1
+                for tier = 1, 5 do
+                    if weights[tier] then
+                        inject(listName, "Base." .. BOOK_PREFIX .. tier, weights[tier])
+                    end
+                end
+            end
+        end
+    end
+    return count
+end
+
+-- The three iterators. Each yields only the arrays that actually hold items, so the grouping
+-- tables above them (VehicleDistributions.Hunter, whose fields are references to part tables)
+-- are skipped rather than injected into.
+local function itemsIterator(root, unwrap)
+    local t = root or {}
+    local k, v
+    return function()
+        repeat
+            k, v = next(t, k)
+            if k == nil then return nil end
+            local items = unwrap(v)
+            if items then return k, items end
+        until false
+    end
+end
+
+local function wrappedItems(v)
+    if type(v) == "table" and type(v.items) == "table" then return v.items end
+    return nil
+end
+
+-- Only the FLAT arrays at the top of BagsAndContainers, identified by a string in slot 1.
+-- The bag tables themselves ({rolls =, items =, junk =}) are skipped deliberately: their
+-- `items` is a reference to one of these arrays, so accepting both shapes here would enter
+-- every book twice. Vanilla puts skill books in exactly one of these arrays, which is what
+-- BOOK_EXPECTED.bag pins.
+local function flatItems(v)
+    if type(v) == "table" and type(v[1]) == "string" then return v end
+    return nil
+end
+
+-- ---------------------------------------------------------------------------
+-- Skill books, part two: the archery-themed placement the mirror cannot give us.
+--
+-- The mirror above is faithful, and that is exactly its limit. Vanilla puts its firearm
+-- books where FIREARM books belong -- gun stores, army surplus, bookshops, police laundry --
+-- and touches NONE of the camping, hunting, ranger or sport lists this mod is otherwise
+-- built around. Mirroring alone would ship an archery manual that a player could only find
+-- by searching a gun store, while every bow, arrow and quiver in the mod is waiting in the
+-- hunting lodge next door.
+--
+-- So this table is authored, in the same terms as BOW_LISTS and QUIVER_LISTS above: chosen
+-- by what vanilla already stocks in each list, checked for room reachability by the audit,
+-- and kept well under the crowding ceiling. It is the ONLY part of the book placement that
+-- is a judgement call; everything the mirror covers stays vanilla's.
+--
+-- ONE NUMBER PER LIST, THINNED ACROSS TIERS BY VANILLA'S OWN RATIO. Every vanilla list that
+-- carries a full set of skill books thins the higher tiers the same way -- GunStoreLiterature
+-- is 10/8/6/4/2, BookstoreBooks 1/0.8/0.6/0.4/0.2, GarageFirearms and PoliceLaundry the same
+-- shape -- so the entry below is the tier-1 weight and BOOK_TIER_SCALE reproduces the curve.
+-- Writing five numbers per list instead would be five chances to drift from that shape.
+--
+-- A LIST MAY APPEAR HERE OR IN THE MIRROR, NEVER BOTH. Injecting into a list twice is the
+-- one book defect the loot audit reports as a hard failure ("present 2 times"), and it is
+-- reachable without anyone editing this file: a future patch that puts BookAiming into, say,
+-- Hunter would make the mirror and this table collide. injectBooks resolves that in the
+-- mirror's favour and prints, rather than trusting these two tables to stay disjoint.
+-- ---------------------------------------------------------------------------
+
+local BOOK_TIER_SCALE = { 1, 0.8, 0.6, 0.4, 0.2 }
+
+-- WHAT IS DELIBERATELY ABSENT, because vanilla already covers it and a second entry would
+-- be a double injection: HuntingLockers, SurvivalGear and Trapper all carry BookAiming
+-- already, so the mirror reaches the hunting-locker shelf, the survivalist cache and the
+-- trapper's kit without help. `Hunter` -- the hunting cabin list proper -- does not, which
+-- is the gap this table's first entry closes. Do not "complete the set" by adding the other
+-- three back: injectBooks would skip them and print on every world load.
+--
+-- These names were read out of the LOADED tables, not grepped:
+--     RADARCHERY_BOOK_LISTS=1 luajit tools/loot-audit-offline.lua
+-- A regex over ProceduralDistributions.lua gets this wrong -- the file mixes tab and
+-- four-space indentation, and a name-matching pass attributed HuntingLockers' books to a
+-- neighbouring list. That mistake is invisible here and shows up only as the collision
+-- print above.
+local BOOK_LISTS = {
+    -- Hunting cabins and lodges. Vanilla stocks HuntingLockers at base 1 and leaves Hunter
+    -- with nothing, so this is the one place the themed weight sits above vanilla's own --
+    -- an archery manual belongs in a hunting cabin more than a rifle manual does.
+    Hunter = 2,
+
+    -- THE STOREFRONTS, and the reason this table exists at all. CampingStoreGear is the
+    -- highest-leverage list in the mod -- eight room types reference it, and in camping and
+    -- hunting stores it is on the counter, the shelves AND the generic containers at
+    -- weightChance 100 (see the BOW_LISTS note). CampingStoreCases is the display case
+    -- beside it. These two are what "found it in a camping store" actually means.
+    CampingStoreGear = 3, CampingStoreCases = 2,
+
+    -- The sportstore counter. Archery is a sport before it is a survival skill, and a sport
+    -- store is where a beginner's manual would actually be sold.
+    SportStoreAccessories = 2,
+
+    -- Park ranger stations. RangerStorageTraps is the storage room's trap shelf -- snares and
+    -- hunting kit and nothing else -- which is where a field manual belongs.
+    RangerStorageGuns = 2, RangerLockers = 2, RangerDesk = 1.5, RangerStorageTraps = 2,
+
+    -- HOUSE lists despite the names (closet, attic, storage unit, pawnshop), kept for the
+    -- same reason BOW_LISTS keeps them: someone's old hobby, boxed up.
+    ClosetSportsEquipment = 1.5, CrateSports = 1,
+
+    -- Camping, non-retail: CampingLockers is campworkerdorm lockers and CrateCamping is
+    -- sheds, closets, storage units and safehouse stashes. Neither is a camping store, and
+    -- both are deliberately lighter than the storefront pair above.
+    CampingLockers = 1, CrateCamping = 1,
+}
+
+local function injectBooks()
+    local got = {
+        container = mirrorBooks(
+            itemsIterator(ProceduralDistributions and ProceduralDistributions.list, wrappedItems),
+            addItem),
+        vehicle   = mirrorBooks(itemsIterator(VehicleDistributions, wrappedItems), addVehicle),
+        bag       = mirrorBooks(itemsIterator(BagsAndContainers, flatItems), addBag),
+    }
+
+    -- The themed supplement. `mirrored` is read back out of the log rather than recomputed,
+    -- so the collision test asks the only question that matters -- did the mirror ALREADY put
+    -- a book in this list -- instead of re-deriving an answer that could drift from it.
+    local mirrored = {}
+    for _, entry in ipairs(_G.__RADARCHERY_LOOT_LOG) do
+        if entry.scope == "container" and entry.item:match("^Base%." .. BOOK_PREFIX .. "[1-5]$") then
+            mirrored[entry.list] = true
+        end
+    end
+
+    for listName, baseWeight in pairs(BOOK_LISTS) do
+        if mirrored[listName] then
+            print(("[RadArchery] Skill book list '%s' is in BOTH the vanilla mirror and "
+                .. "BOOK_LISTS -- the themed entry was skipped to avoid a double injection. "
+                .. "The base game has started stocking %s there; drop it from BOOK_LISTS.")
+                :format(listName, BOOK_SOURCE_PREFIX))
+        else
+            for tier = 1, 5 do
+                addItem(listName, "Base." .. BOOK_PREFIX .. tier,
+                    baseWeight * BOOK_TIER_SCALE[tier])
+            end
+        end
+    end
+
+    -- Deliberately NOT behind RadArchery.Debug. A mirror that copied nothing is a feature
+    -- that reports success while shipping books that spawn in no container in the world,
+    -- which in game is indistinguishable from bad luck.
+    for scope, expected in pairs(BOOK_EXPECTED) do
+        if got[scope] ~= expected then
+            print(("[RadArchery] Skill book loot MIRROR MISMATCH in %s scope: copied %d "
+                .. "vanilla %s list(s), expected %d. The base game has moved its skill "
+                .. "books -- re-run tools/loot-audit-offline.lua and update BOOK_EXPECTED.")
+                :format(scope, got[scope], BOOK_SOURCE_PREFIX, expected))
+        end
+    end
+end
+
+-- ---------------------------------------------------------------------------
 
 local function injectLoot()
     addBows(BOW_LISTS)
@@ -457,6 +708,8 @@ local function injectLoot()
 
     addOutfitBows(OUTFIT_BOWS)
     addOutfitFlat("CarbonHuntingArrow", OUTFIT_ARROWS)
+
+    injectBooks()
 end
 
 Events.OnInitWorld.Add(injectLoot)

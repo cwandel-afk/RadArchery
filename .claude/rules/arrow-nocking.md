@@ -137,6 +137,11 @@ whatever was nocked, in every deployment including single player. Same defect, s
   unconditional `setJammed(false)` — one press, one clear, no roll, no arrow conjured
   (`checkUnJam`'s dice only apply to chambered weapons). The accepted cost is vanilla's
   UnloadHandgun clip, since `ISRackFirearm:start` seeds `WeaponReloadType` from the item script.
+  **`JamGunChance = 0` is a guarantee, not a low roll, and no server setting can undo it.**
+  `HandWeapon.checkJam` returns at `if (chance == 0.0F)` (`HandWeapon.java:2428-2431`)
+  *before* it rolls, and `chance` is the field times the sandbox `FirearmJamMultiplier`.
+  Both Lua callers skip the call outright as well (`ISReloadWeaponAction.lua:518`,
+  `ISRackFirearm.lua:65`), and nothing in vanilla or this mod ever calls `setJammed(true)`.
   **The branch is dormant, not dead.** All 19 bows ship `JamGunChance = 0`, so it never runs
   today; it was raised to 1 on 2026-08-21 as an experiment and returned to 0 the same day. It
   stays because raising that field arms the trap instantly and silently, and

@@ -2,10 +2,12 @@
 """Comment style and knowledge-preservation audit for shipped source.
 
 Shipped source was ~43% comment before this existed, with the same 84-line block
-copy-pasted across 16 bow scripts. The style checks bound that. The citation check
-is the one that matters most: it holds the preservation contract, requiring every
-File.java:line cited in shipped source to also appear in .claude/rules/ so that
-shrinking a comment cannot quietly discard an engine fact.
+copy-pasted across 16 bow scripts. The style checks bound that and are the gate:
+they fail the build. The citation check is advisory and only WARNS, because the
+rule pages routinely cite in bare shorthand (`:16996` under a heading that named
+the class 26 lines earlier) which this file cannot resolve without guessing -- and
+a wrong guess would report a fact as documented when it is not. It prints a
+worklist for a human; it does not block a release on it.
 
 `comment_blocks` -- and therefore every check built on it -- does not see a trailing inline
 comment (`local x = 1 -- why`). Catching one needs a Lua string-literal scanner: '--' inside
@@ -244,14 +246,21 @@ def cited_ranges(paths):
     return ranges
 
 
-def check_citations(lua_dir, scripts_dir, rules_dir, claude_md, defects):
-    """Every engine citation in shipped source must also live in the rules.
+def check_citations(lua_dir, scripts_dir, rules_dir, claude_md, warnings):
+    """Engine citations in shipped source that no rule page appears to document.
 
     Comments shrink; rule pages persist and are what a later reader is handed. A citation
     that exists only in a comment is one shortening away from being lost, and the fact it
     anchors -- why a value is 0, why an overload is the wrong one -- is unrecoverable
     without re-deriving it from the decompile. Range-aware, so a comment citing :16996 is
     covered by a rule citing :16987-17002.
+
+    ADVISORY, not a gate. A rule page that cites `:16996` in bare shorthand under a heading
+    naming the class documents that fact perfectly well and is invisible here. Resolving the
+    shorthand would mean guessing the class from the nearest preceding one, which is wrong on
+    muscle-strain.md itself -- and a wrong guess reports a citation as COVERED, licensing the
+    deletion of the only record of an engine fact. A false positive costs a minute; a false
+    negative costs the fact.
     """
     documented = cited_ranges(sorted(rules_dir.glob("*.md")) + [claude_md])
 
@@ -269,14 +278,15 @@ def check_citations(lua_dir, scripts_dir, rules_dir, claude_md, defects):
                     covered = any(lo <= line_no <= hi
                                   for lo, hi in documented.get(java, ()))
                     if not covered:
-                        defects.append(
+                        warnings.append(
                             "{}:{} cites {}:{}, which no rule page documents. Migrate the "
                             "fact to a rule page before shortening this comment.".format(
                                 label(path), start + offset, java, line_no))
 
 
 def audit(lua_dir, scripts_dir, rules_dir, claude_md):
-    defects = []
+    """Returns (defects, warnings). Only defects fail the build -- see check_citations."""
+    defects, warnings = [], []
     paths = sorted(scripts_dir.rglob("*.txt")) + sorted(lua_dir.rglob("*.lua"))
     for path in paths:
         text = path.read_text(encoding="utf-8", errors="replace")
@@ -288,8 +298,8 @@ def audit(lua_dir, scripts_dir, rules_dir, claude_md):
         check_line_length(path, blocks, defects)
         check_block_length(path, blocks, defects)
         check_doc_refs(path, blocks, defects)
-    check_citations(lua_dir, scripts_dir, rules_dir, claude_md, defects)
-    return defects
+    check_citations(lua_dir, scripts_dir, rules_dir, claude_md, warnings)
+    return defects, warnings
 
 
 def _shape_b_non_last_closer_removed(root):
@@ -365,7 +375,9 @@ def _fixture():
 
 
 def _audit_fixture(root):
-    return audit(root / "lua", root / "scripts", root / "rules", root / "CLAUDE.md")
+    """Findings of BOTH severities, flattened -- a case must provoke one, gate or advisory."""
+    defects, warnings = audit(root / "lua", root / "scripts", root / "rules", root / "CLAUDE.md")
+    return defects + warnings
 
 
 def negative_tests():
@@ -401,9 +413,14 @@ def negative_tests():
 
 
 def main():
-    defects = audit(LUA_DIR, SCRIPTS_DIR, RULES_DIR, CLAUDE_MD)
+    defects, warnings = audit(LUA_DIR, SCRIPTS_DIR, RULES_DIR, CLAUDE_MD)
     for defect in defects:
         print(defect)
+    if warnings:
+        print("")
+        print("--- advisory: {} citation(s) with no rule-page home ---".format(len(warnings)))
+        for warning in warnings:
+            print(warning)
 
     negatives_ok = negative_tests()
 

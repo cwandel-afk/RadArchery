@@ -66,6 +66,15 @@ current quiver is a fresh build, not that code revived.
   recipe the player has installed.** The six arrows carry `radarchery:arrow`, registered in
   `registries.lua`; they carried `base:ammo` until it turned out vanilla's GatherGunpowder eats
   it. See `item-tags.md`.
+- **`MaxHitCount = 1` is what makes an arrow hit ONE zombie, and the engine default is 1000**
+  (`HandWeapon.java:62`, confirmed in the shipped jar). `CombatManager.calculateHitInfoList` reads
+  it straight into `maxHit` (`:2310`) and breaks the ranged hit loop only at `++hitCount >= maxHit`
+  (`:2382`), so without the line one arrow hits every valid target in the cone. Vanilla's
+  single-projectile firearms ship `MaxHitCount = 1` too; the shotgun's 9 is the outlier and pairs
+  with `ProjectileCount = 9`. **`PiercingBullets` is not the lever** -- it only narrows eligible
+  targets to a ~1-degree line from the shooter (`:2371`) and caps nothing. The cap holds in MP as
+  well: the server re-checks `hitsPerShot` against `getMaxHitCount()` when it applies a client hit
+  (`network/fields/hit/Player.java:136`).
 - **`tools/archery-skill-audit.py` requires each bow's script file to be named `<ItemID>.txt`**
   (it globs `scripts/bows/*.txt` and fails on any stem missing from `RadArchery.Bows`), so never
   put two bow items in one file.

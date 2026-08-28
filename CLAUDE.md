@@ -36,7 +36,9 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 |---|---|
 | `python tools/archery-skill-audit.py` | perks, sandbox options, Archery translations, bow stat drift |
 | `python tools/arrow-selection-audit.py` | the nock path, and the rack door `x` opens into it (catches MP-only silent failures) |
-| `python tools/reload-timing-audit.py` | server nock/un-nock timers still match the bow clip |
+| `python tools/reload-timing-audit.py` | server nock/un-nock timers still match the bow clip, and neither re-divides by `ReloadSpeed` |
+| `python tools/bow-reload-audit.py` | the nock-speed table -- roster, colour tiers, agreement with the `BowStrain` ladder, and that the derived clip speed stays watchable |
+| `luajit tools/bow-reload-test.lua` | the nock curve and its corners -- 1.55 s at Archery 0 with a heavy compound, 0.62 s at Archery 10 with a crude bow |
 | `python tools/shot-ammo-sync-audit.py` | the client spends its own arrow on the shot -- else a bow that loses condition is unreloadable for the session (MP only) |
 | `python tools/tracer-config-audit.py` | every AmmoType is script-declared (else firing crashes) |
 | `python tools/muzzle-attachment-audit.py` | every bow's `muzzle` aims down the bore (else hits are culled) |
@@ -149,6 +151,7 @@ Topic rules live in `.claude/rules/` and load when you touch the matching files:
 | `archery-skill-xp.md` | the perk and XP interception |
 | `archery-skill-aiming.md` | the per-weapon Aiming replacement |
 | `muscle-strain.md` | bows tiring the arms -- and why `StrainModifier = 0` is the whole lever |
+| `reload-speed.md` | how long a nock takes -- and why the table is in milliseconds rather than multipliers |
 | `lethal-stealth.md` | the Lethal Stealth integration surface — prone, and what its API does not reach |
 | `loot.md` | distribution injection |
 | `translations.md` | the JSON translation files |

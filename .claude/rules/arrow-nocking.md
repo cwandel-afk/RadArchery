@@ -69,16 +69,19 @@ delivering it sets that node's `transitioningOut` (`LiveAnimNode.java:531-538`, 
 - **Clearing the anim variable is the fix; the timer alone is not.** Both `animEvent` overrides
   clear their variable on the client so the node cannot be re-entered. Shortening the server
   timer without that still leaves a ~200 ms stub of a second play.
-- **`RadArchery.BowActionEndMs` (467) replaces vanilla's hardcoded durations** — 1000 ms for the
-  nock (`ISReloadWeaponAction.lua:180`; bows declare `WeaponReloadType = handgun` so they land
-  in that else-branch) and 2300 ms for the un-nock (`ISUnloadBulletsFromFirearm.lua:40`) — both
-  against a 667 ms clip. 467 = 667 − the nodes' 200 ms `m_BlendTime`, which
-  `AnimNode.getBlendOutTime` falls back to when `m_BlendOutTime` is unset (`:256-261`). One
-  constant serves both because `UnloadBow.xml` is the same clip with `m_AnimReverse`.
+- **The server duration comes from `RadArchery.bowNockMs`**, replacing vanilla's hardcodes —
+  1000 ms for the nock (`ISReloadWeaponAction.lua:180`; bows declare
+  `WeaponReloadType = handgun` so they land in that else-branch) and 2300 ms for the un-nock
+  (`ISUnloadBulletsFromFirearm.lua:40`), which remain only as the unknown-bow fallback. It was
+  a single constant `BowActionEndMs` (467) until 2026-08-27; that constant pre-subtracted the
+  blend and was divided again by `ReloadSpeed`, which made single player and multiplayer
+  disagree by up to 88 ms. **See [[reload-speed]]** for the curve, the algebra and why the
+  table is in milliseconds.
 - **Emulated events REPEAT.** `LuaManager.java:10173-10178` passes `isOnce = false`, so
   `AnimEventEmulator.update` re-fires every `duration` until the action ends — never pass 0.
-  `RadArchery.UnnockReturnMs` (100) must stay below `BowActionEndMs`: the arrow has to be back
-  before `unloadFinished` is emulated or the count guard refuses to complete.
+  `RadArchery.UnnockReturnMs` (100) must stay below the SHORTEST nock the curve can produce:
+  the arrow has to be back before `unloadFinished` is emulated, at every skill level, or the
+  count guard refuses to complete.
 - Every branch added for this is gated on `isClient()`, so single-player behaviour is unchanged.
 
 ## The rack door — `x` is a second way out of the bow
@@ -367,12 +370,13 @@ cannot pass. It owns the **unequip door** on the same terms: the handler must ex
 `lua/shared`, keep its `isClient()` guard, route through `RadArchery.stowArrow`, call
 `syncHandWeaponFields`, and zero the ammo count to exactly 0.
 
-`python tools/reload-timing-audit.py` re-derives `RadArchery.BowActionEndMs` from the clip file
-and the two node files rather than trusting the constant, so re-exporting a longer animation or
-editing `m_BlendTime` cannot silently reintroduce the double-play. It also fails if the two
-nodes stop ending together (one shared constant would no longer fit), if either `serverStart`
-override is lost or stops reading the constant, if either `animEvent` stops clearing its anim
-variable, or if `UnnockReturnMs` is zero or no longer beats `BowActionEndMs`.
+`python tools/reload-timing-audit.py` re-derives `RadArchery.NockClipMs` and `NockBlendOutMs`
+from the clip file and the two node files rather than trusting the constants, so re-exporting a
+different-length animation or editing `m_BlendTime` cannot silently reintroduce the double-play.
+It also fails if the two nodes stop ending together, if either `serverStart` override is lost or
+stops reading `self.nockMs`, if either `initVars` override is lost, if either `animEvent` stops
+clearing its anim variable, if `UnnockReturnMs` is zero or no longer beats the shortest possible
+nock, or if anything calls `getReloadTime` again — see [[reload-speed]].
 
 `luajit tools/loaded-arrow-test.lua` unit tests `RadArchery.loadedArrow` against the real
 registry: modData outranking the live AmmoType, both fallbacks, unknown and non-string keys, and

@@ -16,8 +16,15 @@
      at zero progress and the character is stuck in the Reload action until the bow is unequipped.
      Do NOT substitute Bob_RadBow_Aim either. It is a STATIC held pose, so the nock would complete
      but show the character standing motionless for the whole reload.
-     Events are relative (loadFinished at End, playReloadSound at Start + 0.3) so they track
-     whichever clip is wired in, regardless of its length.
+     Events are relative (loadFinished and the load cue at End, insertAmmoStart at Start) so they
+     track whichever clip is wired in, regardless of its length.
+     THE LOAD CUE IS ANCHORED TO End, NOT A FRACTION. The arrow seats on the string at the very
+     end of Bob_RadReload_Bow, and a fraction cannot express "the very end" safely here: this node
+     sets m_EarlyTransitionOut, so the track stops one blend-out short of the clip and any
+     m_TimePc past ~0.90 is never reached, giving a silent cue with nothing logged. End is the
+     anchor proven to fire on this node, because loadFinished uses it and the whole nock depends
+     on that event arriving. It was m_TimePc 0.3, which was 200 ms into the old 667 ms clip and
+     would have been 610 ms into this one, a third of the way through the draw.
      NOTE: reloads play via the engine ACTION-ANIM system (ISReloadWeaponAction:setActionAnim), whose
      entry/exit blend is engine-fixed and NOT governed by m_BlendTime / m_BlendOutTime here (verified:
      raising them did nothing; vanilla reload nodes don't even set m_BlendOutTime). Any start/end "snap"
@@ -55,7 +62,7 @@
 	</m_Events>
 	<m_Events x_name="b2f8e1a3-4c55-4d91-9a20-2e7b3c0f1b05">
 		<m_EventName>playReloadSound</m_EventName>
-		<m_TimePc>0.3</m_TimePc>
+		<m_Time>End</m_Time>
 		<m_ParameterValue>load</m_ParameterValue>
 	</m_Events>
 	<m_Events x_name="b2f8e1a3-4c55-4d91-9a20-2e7b3c0f1b06">

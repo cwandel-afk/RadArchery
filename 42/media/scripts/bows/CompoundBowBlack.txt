@@ -71,6 +71,8 @@ module Base
         RequiresEquippedBothHands = TRUE,
         TwoHandWeapon    = TRUE,
 
+        /* Dry fire; replaces the engine default pistol click. Sound: radarchery_sounds.txt */
+        ClickSound       = BowDryFire,
         SwingSound       = null,
         HitSound         = BulletImpact,
         ImpactSound      = null,

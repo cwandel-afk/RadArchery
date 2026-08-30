@@ -1,0 +1,21 @@
+module Base
+{
+    craftRecipe Dismantle Pillow
+    {
+        timedAction = Making,
+        time = 100,
+        Tags = AnySurfaceCraft,
+        category = Tailoring,
+        xpAward = Tailoring:10,
+        NeedToBeLearn = false,
+        inputs
+        {
+            item 1 [Base.Pillow] mode:destroy,
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+        }
+        outputs
+        {
+            item 100 Base.ChickenFeather,
+        }
+    }
+}

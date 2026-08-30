@@ -326,22 +326,21 @@ function RadArchery.auditLoot()
             -- Report rather than index nil: an audit that dies partway says less than one failing.
             fail(listName .. " was injected into but no longer exists in the "
                 .. scopeName .. " tables")
-            goto continue
+        else
+            local total = totalWeight(list.items)
+            local mine = modWeight[key]
+            local share = total > 0 and (mine / total) or 0
+            local anyMod = anyChance(modWeights[key], list.rolls)
+            local flag = ""
+            if share > 0.25 then
+                flag = "  <-- CROWDED"
+                fail(listName .. " is " .. string.format("%.1f%%", share * 100)
+                    .. " RadArchery content -- keep a list at or under 25%")
+            end
+            say(string.format("  %-28s vanilla %6.1f + mod %5.1f = %6.1f  mod share %5.1f%%"
+                .. "  any mod item %5.1f%%%s",
+                listName, total - mine, mine, total, share * 100, anyMod * 100, flag))
         end
-        local total = totalWeight(list.items)
-        local mine = modWeight[key]
-        local share = total > 0 and (mine / total) or 0
-        local anyMod = anyChance(modWeights[key], list.rolls)
-        local flag = ""
-        if share > 0.25 then
-            flag = "  <-- CROWDED"
-            fail(listName .. " is " .. string.format("%.1f%%", share * 100)
-                .. " RadArchery content -- keep a list at or under 25%")
-        end
-        say(string.format("  %-28s vanilla %6.1f + mod %5.1f = %6.1f  mod share %5.1f%%"
-            .. "  any mod item %5.1f%%%s",
-            listName, total - mine, mine, total, share * 100, anyMod * 100, flag))
-        ::continue::
     end
 
     -- Reachability -- everything above passes on a mod nobody can find loot from. loot.md

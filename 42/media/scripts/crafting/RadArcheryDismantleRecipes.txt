@@ -16,6 +16,7 @@ module Base
         outputs
         {
             item 100 Base.ChickenFeather,
+            item 2 Base.RippedSheets
         }
     }
 }

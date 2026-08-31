@@ -94,6 +94,37 @@ them needs a full restart.
 their `print` output reaches `console.txt` only once you are in-game — deep in the file, among the
 `WorldGen` warnings.
 
+## The development pipeline
+
+Two slash commands drive the same five agents through the same five stages —
+`/fix-bug <report.md>` and `/new-feature <request.md>`. Write the input from
+`planning/templates/bug-report.md` or `feature-request.md`; the templates exist because input
+quality decides whether Stage 0 is one question or five.
+
+| Stage | Agent | Does |
+|---|---|---|
+| 1 | `decompiled-zomboid-explorer` | locates engine + vanilla content, cited `File.java:line` |
+| 1 | `radarchery-mod-explorer` | locates this mod's files, tables and rule pages |
+| 1 | `mod-conflict-explorer` | locates collisions in **named** third-party mods — never sweeps |
+| 2 | `sherlock-stacktrace` | proves the cause / finds the lever, writes the plan doc |
+| 3 | `radarchery-implementer` | executes the plan, runs the audits, ticks the boxes |
+
+**`docs/pipeline-stages.md` holds the half the two commands share** — Stage 3, the hand-back, the
+`## Verification` record and the hard rules. Each command keeps only what differs: how the work is
+scoped, which locator is asked what, and what `sherlock-stacktrace` must prove before it plans.
+
+Three things the pipeline is built around, all of them earned:
+
+- **Both commands are skippable, and skipping is stated rather than silent.** A plan doc for a
+  one-line recipe fix is how a process gets abandoned instead of used; each command carries its own
+  three-part test for going straight to the work.
+- **Nothing is finished until a `## Verification` section exists in the plan doc.** The implementer
+  cannot run the game, so it hands in-game tasks back un-ticked — that record is what ticks them and
+  what releases the documentation task (and, for a feature, the release tail).
+- **Every stage summary ends with a `Checkpoint:` line**, proceeding or concern. It is a required
+  output field rather than a reflective instruction, because the stage that feels least worth
+  checkpointing is the one already running on momentum.
+
 ## Conventions
 
 - **Documentation lands LAST, after the change is verified in game.** Write the code, the

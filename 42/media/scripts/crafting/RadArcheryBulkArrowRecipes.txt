@@ -1,8 +1,8 @@
 module Base
 {
-    /* Twenty-four batch recipes restating the eight singles in RadArcheryBowRecipes.txt,
-       which stay the only place the yield table is AUTHORED. bulk-recipe-audit.py re-derives
-       every figure here, so do not hand-edit one. Ladder and rationale: arrow-crafting.md */
+    /* Batch recipes restating the singles in RadArcheryBowRecipes.txt, which stay the only
+       place the yield table is AUTHORED. No audit cross-checks this file as of 2026-09-01 --
+       hand-verify every number against the rules and ladder in arrow-crafting.md. */
 
     /* CARVE -- Plank, 4 arrows per plank single. */
 
@@ -309,18 +309,18 @@ module Base
 
     craftRecipe TipArrowsStone5
     {
-        time = 350,
+        time = 200,
         SkillRequired = Carving:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Carving:10,
+        xpAward = Carving:5,
         category = Carving,
         inputs
         {
             item 5 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
-            item 5 [Base.SharpedStone] mode:destroy,
-            item 10 [5:Base.Twine;5:Base.DentalFloss;5:Base.Thread_Sinew;10:Base.Thread],
+            item 5 [Base.StoneArrowhead] mode:destroy,
+            item 10 [5:Base.Twine;5:Base.DentalFloss;5:Base.Thread_Sinew;10:Base.Thread;5:Base.Glue],
         }
         outputs
         {
@@ -330,18 +330,18 @@ module Base
 
     craftRecipe TipArrowsStone10
     {
-        time = 700,
+        time = 400,
         SkillRequired = Carving:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Carving:20,
+        xpAward = Carving:10,
         category = Carving,
         inputs
         {
             item 10 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
-            item 10 [Base.SharpedStone] mode:destroy,
-            item 18 [9:Base.Twine;9:Base.DentalFloss;9:Base.Thread_Sinew;18:Base.Thread],
+            item 10 [Base.StoneArrowhead] mode:destroy,
+            item 18 [9:Base.Twine;9:Base.DentalFloss;9:Base.Thread_Sinew;18:Base.Thread;9:Base.Glue],
         }
         outputs
         {
@@ -351,18 +351,18 @@ module Base
 
     craftRecipe TipArrowsStone15
     {
-        time = 1050,
+        time = 600,
         SkillRequired = Carving:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Carving:30,
+        xpAward = Carving:15,
         category = Carving,
         inputs
         {
             item 15 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
-            item 15 [Base.SharpedStone] mode:destroy,
-            item 26 [13:Base.Twine;13:Base.DentalFloss;13:Base.Thread_Sinew;26:Base.Thread],
+            item 15 [Base.StoneArrowhead] mode:destroy,
+            item 26 [13:Base.Twine;13:Base.DentalFloss;13:Base.Thread_Sinew;26:Base.Thread;13:Base.Glue],
         }
         outputs
         {
@@ -372,18 +372,18 @@ module Base
 
     craftRecipe TipArrowsBone5
     {
-        time = 350,
+        time = 200,
         SkillRequired = Carving:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Carving:10,
+        xpAward = Carving:5,
         category = Carving,
         inputs
         {
             item 5 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
-            item 5 [Base.SharpBoneFragment] mode:destroy,
-            item 10 [5:Base.Twine;5:Base.DentalFloss;5:Base.Thread_Sinew;10:Base.Thread],
+            item 5 [Base.BoneArrowhead] mode:destroy,
+            item 10 [5:Base.Twine;5:Base.DentalFloss;5:Base.Thread_Sinew;10:Base.Thread;5:Base.Glue],
         }
         outputs
         {
@@ -393,18 +393,18 @@ module Base
 
     craftRecipe TipArrowsBone10
     {
-        time = 700,
+        time = 400,
         SkillRequired = Carving:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Carving:20,
+        xpAward = Carving:10,
         category = Carving,
         inputs
         {
             item 10 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
-            item 10 [Base.SharpBoneFragment] mode:destroy,
-            item 18 [9:Base.Twine;9:Base.DentalFloss;9:Base.Thread_Sinew;18:Base.Thread],
+            item 10 [Base.BoneArrowhead] mode:destroy,
+            item 18 [9:Base.Twine;9:Base.DentalFloss;9:Base.Thread_Sinew;18:Base.Thread;9:Base.Glue],
         }
         outputs
         {
@@ -414,18 +414,18 @@ module Base
 
     craftRecipe TipArrowsBone15
     {
-        time = 1050,
+        time = 600,
         SkillRequired = Carving:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Carving:30,
+        xpAward = Carving:15,
         category = Carving,
         inputs
         {
             item 15 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
-            item 15 [Base.SharpBoneFragment] mode:destroy,
-            item 26 [13:Base.Twine;13:Base.DentalFloss;13:Base.Thread_Sinew;26:Base.Thread],
+            item 15 [Base.BoneArrowhead] mode:destroy,
+            item 26 [13:Base.Twine;13:Base.DentalFloss;13:Base.Thread_Sinew;26:Base.Thread;13:Base.Glue],
         }
         outputs
         {
@@ -437,18 +437,18 @@ module Base
 
     craftRecipe TipArrowsMetal5
     {
-        time = 350,
+        time = 200,
         SkillRequired = Carving:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Carving:10,
+        xpAward = Carving:5,
         category = Carving,
         inputs
         {
             item 5 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
-            item 5 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty] mode:destroy flags[IsEmpty;ItemCount],
-            item 10 [5:Base.Twine;5:Base.DentalFloss;5:Base.Thread_Sinew;10:Base.Thread],
+            item 5 [Base.MetalArrowhead] mode:destroy,
+            item 10 [5:Base.Twine;5:Base.DentalFloss;5:Base.Thread_Sinew;10:Base.Thread;5:Base.Glue],
         }
         outputs
         {
@@ -458,18 +458,18 @@ module Base
 
     craftRecipe TipArrowsMetal10
     {
-        time = 700,
+        time = 400,
         SkillRequired = Carving:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Carving:20,
+        xpAward = Carving:10,
         category = Carving,
         inputs
         {
             item 10 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
-            item 10 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty] mode:destroy flags[IsEmpty;ItemCount],
-            item 18 [9:Base.Twine;9:Base.DentalFloss;9:Base.Thread_Sinew;18:Base.Thread],
+            item 10 [Base.MetalArrowhead] mode:destroy,
+            item 18 [9:Base.Twine;9:Base.DentalFloss;9:Base.Thread_Sinew;18:Base.Thread;9:Base.Glue],
         }
         outputs
         {
@@ -479,22 +479,207 @@ module Base
 
     craftRecipe TipArrowsMetal15
     {
-        time = 1050,
+        time = 600,
         SkillRequired = Carving:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Carving:30,
+        xpAward = Carving:15,
         category = Carving,
         inputs
         {
             item 15 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
-            item 15 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty] mode:destroy flags[IsEmpty;ItemCount],
-            item 26 [13:Base.Twine;13:Base.DentalFloss;13:Base.Thread_Sinew;26:Base.Thread],
+            item 15 [Base.MetalArrowhead] mode:destroy,
+            item 26 [13:Base.Twine;13:Base.DentalFloss;13:Base.Thread_Sinew;26:Base.Thread;13:Base.Glue],
         }
         outputs
         {
             item 15 Base.TippedCarvedArrow,
+        }
+    }
+
+    /* HEAD -- raw material IN, heads OUT: CARVE pattern, not TIP. arrow-crafting.md */
+
+    craftRecipe MakeArrowheadsStone5
+    {
+        time = 500,
+        SkillRequired = FlintKnapping:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft;CanBeDoneFromFloor,
+        timedAction = HammerStoneStanding,
+        xpAward = FlintKnapping:25,
+        category = Knapping,
+        inputs
+        {
+            item 5 [Base.SharpedStone] mode:destroy,
+            item 1 tags[base:hammerstone;base:mallet;base:knappingtool] mode:keep flags[Prop1;MayDegradeHeavy],
+        }
+        outputs
+        {
+            item 10 Base.StoneArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsStone10
+    {
+        time = 1000,
+        SkillRequired = FlintKnapping:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft;CanBeDoneFromFloor,
+        timedAction = HammerStoneStanding,
+        xpAward = FlintKnapping:50,
+        category = Knapping,
+        inputs
+        {
+            item 10 [Base.SharpedStone] mode:destroy,
+            item 1 tags[base:hammerstone;base:mallet;base:knappingtool] mode:keep flags[Prop1;MayDegradeHeavy],
+        }
+        outputs
+        {
+            item 21 Base.StoneArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsStone15
+    {
+        time = 1500,
+        SkillRequired = FlintKnapping:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft;CanBeDoneFromFloor,
+        timedAction = HammerStoneStanding,
+        xpAward = FlintKnapping:75,
+        category = Knapping,
+        inputs
+        {
+            item 15 [Base.SharpedStone] mode:destroy,
+            item 1 tags[base:hammerstone;base:mallet;base:knappingtool] mode:keep flags[Prop1;MayDegradeHeavy],
+        }
+        outputs
+        {
+            item 32 Base.StoneArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsBone5
+    {
+        time = 500,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:25,
+        category = Carving,
+        inputs
+        {
+            item 5 [Base.SharpBoneFragment] mode:destroy,
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+        }
+        outputs
+        {
+            item 10 Base.BoneArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsBone10
+    {
+        time = 1000,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:50,
+        category = Carving,
+        inputs
+        {
+            item 10 [Base.SharpBoneFragment] mode:destroy,
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+        }
+        outputs
+        {
+            item 21 Base.BoneArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsBone15
+    {
+        time = 1500,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:75,
+        category = Carving,
+        inputs
+        {
+            item 15 [Base.SharpBoneFragment] mode:destroy,
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+        }
+        outputs
+        {
+            item 32 Base.BoneArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsMetal5
+    {
+        time = 500,
+        SkillRequired = MetalWelding:1,
+        NeedToBeLearn = false,
+        Tags = InHandCraft;Welding,
+        timedAction = Welding,
+        xpAward = MetalWelding:25,
+        category = Metalworking,
+        inputs
+        {
+            item 5 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty] mode:destroy flags[IsEmpty;ItemCount],
+            item 10 [Base.BlowTorch],
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+        }
+        outputs
+        {
+            item 15 Base.MetalArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsMetal10
+    {
+        time = 1000,
+        SkillRequired = MetalWelding:1,
+        NeedToBeLearn = false,
+        Tags = InHandCraft;Welding,
+        timedAction = Welding,
+        xpAward = MetalWelding:50,
+        category = Metalworking,
+        inputs
+        {
+            item 10 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty] mode:destroy flags[IsEmpty;ItemCount],
+            item 20 [Base.BlowTorch],
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+        }
+        outputs
+        {
+            item 32 Base.MetalArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsMetal15
+    {
+        time = 1500,
+        SkillRequired = MetalWelding:1,
+        NeedToBeLearn = false,
+        Tags = InHandCraft;Welding,
+        timedAction = Welding,
+        xpAward = MetalWelding:75,
+        category = Metalworking,
+        inputs
+        {
+            item 15 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty] mode:destroy flags[IsEmpty;ItemCount],
+            item 30 [Base.BlowTorch],
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+        }
+        outputs
+        {
+            item 49 Base.MetalArrowhead,
         }
     }
 }

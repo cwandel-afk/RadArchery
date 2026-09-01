@@ -28,6 +28,13 @@ Data-driven by `RadArchery.Bows` / `RadArchery.BowArrows` / `RadArchery.BowArrow
 `RadArchery.BowReloadAnim` in `lua/shared/RadArcheryRegistry.lua`. AmmoTypes registered in
 `42/media/registries.lua` under the `radarchery:` namespace.
 
+**Three arrowhead crafting materials**, added 2026-09-01 -- Stone, Bone and Metal Arrowhead, in
+`42/media/scripts/materials/`. They are components, not ammo: never fired, never nocked, absent
+from `RadArchery.BowArrows` and from every Lua table, and they carry **no `Tags` line** because
+`radarchery:arrow` means exactly the six arrows above. Each is shaped from raw material at its own
+skill gate (Flint Knapping / Carving / Metal Welding) and then hafted onto a Fine Carved Arrow by
+the `TipArrow*` recipes, which no longer take raw material. See `arrow-crafting.md`.
+
 **One quiver**, the Leather Quiver -- an arrows-only container worn on `base:satchel`, crafted at
 Tailoring 2 and lootable. It ships with **seven display-only arrow-bundle props** (`RadArcheryQuiverArrows_01`, `_02`,
 `_03`, `_04`, `_05`, `_07`, `_10`) that are not real items: they never enter an inventory, never
@@ -110,6 +117,12 @@ animation.
   bone heads have none, and the two are parallel options gated on what the world gives you --
   flint or carcasses -- not a progression. Damage and recovery live in `RadArchery.BowArrows`.
 - Item IDs stay in `module Base`.
+- **Every item a player can hold declares an `Icon =`.** A missing icon *file* is a blank slot,
+  but a missing `Icon` *field* throws when the item is dropped and destroys it -- the world
+  object never finishes constructing, so there is nothing left on the floor to pick up. Only the
+  parser-only registrars and the display-only quiver bundles may go without, because neither
+  ever reaches an inventory. See `models-and-icons.md`, whose `paths:` glob does **not** cover
+  the item scripts this rule is about.
 - Every bow declares `AmmoType = radarchery:carved_arrow`; per-arrow binding happens at runtime
   through modData, never `setAmmoType`. See `arrow-nocking.md`.
 - Every custom AmmoType needs a parser-only registrar item or firing it crashes the game. See

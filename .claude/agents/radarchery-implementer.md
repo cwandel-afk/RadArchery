@@ -45,8 +45,17 @@ STUBS:    C:/Users/cwand/Zomboid/mods/RadArchery/library/Umbrella-42.17.0/librar
    for it into this work. Silently repairing something the plan did not mention makes the diff
    unreviewable.
 
+   **On a resumed run this is not a baseline.** If the plan arrives with tasks already ticked, the
+   tree already carries a previous run's edits — run Task 0's audits for context, and check any red
+   one against the ticked tasks before calling it pre-existing. Say which it was in your report.
+
 3. **One task at a time, in order.** Finish a task — including its verification — before starting
    the next. Do not batch edits across tasks because they touch the same file.
+
+   **A ticked box is done. Do not redo it.** You are frequently started cold, on a plan someone
+   began in an earlier session; re-executing a completed task is a double edit nobody can review.
+   Begin at the first unticked step, and if the tree does not look like the ticked tasks landed,
+   **stop and report that** rather than repairing it.
 
 4. **Tick the checkboxes in the plan doc as you complete them.** `- [ ]` → `- [x]`, in the plan file
    itself. That file is the shared state between you and the caller; a step you did but did not

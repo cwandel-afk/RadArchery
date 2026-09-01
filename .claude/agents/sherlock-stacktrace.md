@@ -235,6 +235,12 @@ Existing plans in `ARCHIVE` are the template; read a recent one before writing
 (`2026-08-24-prone-bow-plan.md` is a good model). The structure:
 
 - **Goal** — one sentence, in terms of what the player experiences.
+- **`## Root cause`** (a bug) or **`## Approach`** (a feature) — the mechanism in 2-4 sentences, the
+  root-cause line quoted verbatim, the chain, and what you ruled out; for a feature, the engine
+  lever with its cited `File.java:line`. **This is the same content as the matching section of your
+  reply, and it goes in the file as well.** The plan is executed from a session that never saw your
+  reply — `/implement-plan` is entered cold, by design, after the caller clears context — so a cause
+  that lives only in the reply is a cause the implementing session cannot check the change against.
 - **Architecture** — the approach in a short paragraph. Say what you are *not* doing and why, when
   an obvious alternative was rejected.
 - **Spec** — the design doc, if there is one.
@@ -274,6 +280,12 @@ Skip the causal chain; everything else holds. Additionally:
 **Write the plan to `<PLANNING>/<YYYY-MM-DD>-<short-slug>-plan.md`**, following the house format
 above. If the work needs a design doc of its own, write `-design.md` beside it and have the plan
 cite it.
+
+**The plan file must stand alone.** It is executed by `/implement-plan` from a cleared session that
+has none of this conversation — not your reply, not the locator reports, not what the caller
+answered. Anything the implementing session has to check the work against belongs *in the file*:
+the root cause or the approach, the constants, the deployment split, the per-task verification.
+Your reply below is for the caller in this run; the file is for everyone after it.
 
 Then **return this summary as your reply** — markdown, no code:
 
@@ -340,6 +352,8 @@ how to obtain it — or "nothing; the chain is closed">
 
 - **No plan before the root cause is proven, or the hypotheses are ranked with a discriminating
   test.** Never present Probable as Proven.
+- **The cause goes in the plan file, not only in your reply.** The session that implements it is
+  cold; a cause it cannot read is a cause nobody checks the change against.
 - **Open every line your plan depends on.** A citation inherited from a report and not re-read is
   not evidence.
 - **You write one file, under `PLANNING`, and nothing else.** No code, no audits, no rule pages —

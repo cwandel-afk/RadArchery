@@ -1,11 +1,12 @@
 ---
-description: Work a bug report end to end — analyse, locate with the explorer agents, root-cause and plan with sherlock-stacktrace, implement with radarchery-implementer
+description: Diagnose a bug report — analyse, locate with the explorer agents, root-cause and plan with sherlock-stacktrace; ends at the plan, which /implement-plan executes in a fresh session
 argument-hint: [path to the bug report .md]
 ---
 
-Work the bug report at **$1** through this project's development lifecycle: analyse it yourself,
-gather context with the three locator agents, get a proven root cause and a plan from
-`sherlock-stacktrace`, then have `radarchery-implementer` execute it.
+Work the bug report at **$1** through Stages 0-2 of this project's development lifecycle: analyse it
+yourself, gather context with the three locator agents, and get a proven root cause and a plan from
+`sherlock-stacktrace`. **It ends there** — implementation is `/implement-plan`, run from a cleared
+session, and Stage 2½ below is the hand-off.
 
 **Read the vault's `Documentation/pipeline-stages.md` first.** It holds Stage 3, Stage 4, the verification record, the
 `Checkpoint:` line and the hard rules — the half this command shares with `/new-feature`. What is
@@ -114,20 +115,37 @@ Relay the root cause and the plan shape to the user, and **get a go-ahead before
 
 ---
 
-## Stage 3 — `radarchery-implementer`
+## Stage 2½ — stop here and hand off
 
-Per The vault's `Documentation/pipeline-stages.md`. Nothing bug-specific to add, except this: **check that the fix
-matches the proven cause.** A plan can be executed faithfully and still address the symptom rather
-than the mechanism, and that is invisible in the implementer's own report.
+**This command ends when the plan doc exists.** Implementation runs in a fresh session:
+
+```
+Plan written to `Planning/imp. plans/<file>.md`.
+Clear context, then run:  /implement-plan <file>.md
+```
+
+Stages 0-2 are the expensive half of this window — the report, three locator reports, the ranked
+hypotheses, everything already answered. None of it is needed to execute the plan, and the plan file
+is written to stand alone precisely so it can be dropped. Carrying it into Stage 3 buys nothing and
+crowds out the plan.
+
+Before you hand off, make sure the plan file carries the **`## Root cause`** section with its cited
+lines. `sherlock-stacktrace` is required to put it there, and it is what the cold session checks the
+change against: **a plan can be executed faithfully and still address the symptom rather than the
+mechanism, and that is invisible in the implementer's own report.** If it is missing, say so in the
+hand-off line so the next session does not have to discover it.
+
+`/implement-plan` owns Stage 3 and Stage 4 from there — the dispatch, the report check, the
+hand-back and the `## Verification` record. Only continue in this session if the user asks you to;
+then follow `/implement-plan` from its Step 3, since nothing is ticked and the tree is clean.
 
 ---
 
-## Stage 4 — hand back
+## Stage 4 — when the fix comes back
 
-Per The vault's `Documentation/pipeline-stages.md` — including the `## Verification` record, which
-releases the
-documentation task. For a bug, the *In game* line is what to do to **reproduce the original
-symptom**, so a pass means the exact steps from the report no longer produce it.
+`/implement-plan` closes the run. What is bug-specific: the *In game* line is what to do to
+**reproduce the original symptom**, so a pass means the exact steps from the report no longer
+produce it.
 
 ### If they come back and it is still broken
 

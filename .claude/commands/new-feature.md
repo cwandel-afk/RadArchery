@@ -1,11 +1,12 @@
 ---
-description: Build a new feature end to end — scope it, locate the engine lever with the explorer agents, design and plan with sherlock-stacktrace, implement with radarchery-implementer
+description: Design a new feature — scope it, locate the engine lever with the explorer agents, design and plan with sherlock-stacktrace; ends at the plan, which /implement-plan executes in a fresh session
 argument-hint: [path to a feature request .md, or describe the feature]
 ---
 
-Build the feature described in **$1** through this project's development lifecycle: scope it with
-the user, find out what the engine already gives you, get a design and a plan from
-`sherlock-stacktrace`, then have `radarchery-implementer` execute it.
+Take the feature described in **$1** through Stages 0-2 of this project's development lifecycle:
+scope it with the user, find out what the engine already gives you, and get a design and a plan from
+`sherlock-stacktrace`. **It ends there** — implementation is `/implement-plan`, run from a cleared
+session, and Stage 2½ below is the hand-off.
 
 **Read the vault's `Documentation/pipeline-stages.md` first.** It holds Stage 3, Stage 4, the verification record, the
 `Checkpoint:` line and the hard rules — the half this command shares with `/fix-bug`. What is below
@@ -180,17 +181,36 @@ strike out what does not apply:
 
 ---
 
-## Stage 3 — `radarchery-implementer`
+## Stage 2½ — stop here and hand off
 
-Per The vault's `Documentation/pipeline-stages.md`, plus two things to watch for in its report specifically: the **count**
-proving a per-item change reached all 19 bows, and whether any task was quietly narrowed.
+**This command ends when the plan doc exists.** Implementation runs in a fresh session:
+
+```
+Plan written to `Planning/imp. plans/<file>.md`.
+Clear context, then run:  /implement-plan <file>.md
+```
+
+Stages 0-2 are the expensive half of this window — the scoping round, three locator reports, the
+rejected designs. None of it is needed to execute the plan, and the plan file is written to stand
+alone precisely so it can be dropped. Carrying it into Stage 3 buys nothing and crowds out the plan,
+which for a feature is the longest document in the run.
+
+Before you hand off, check the plan file carries the **`## Approach`** section with its cited engine
+lines, the **File Structure** table covering everything the completeness list above turned up, and
+the **asset-blocked tasks last** with their specs. The cold session reads the file and nothing else;
+a scope line agreed only in this conversation is a scope line that does not exist.
+
+`/implement-plan` owns Stage 3 and Stage 4 from there — the dispatch, the report check (including
+the **count** proving a per-item change reached all 19 bows), the hand-back and the
+`## Verification` record. Only continue in this session if the user asks you to; then follow
+`/implement-plan` from its Step 3, since nothing is ticked and the tree is clean.
 
 ---
 
-## Stage 4 — hand back
+## Stage 4 — when the work comes back
 
-Per The vault's `Documentation/pipeline-stages.md` — including the `## Verification` record. Two
-additions for a feature:
+`/implement-plan` closes the run, including the `## Verification` record. Two additions for a
+feature:
 
 - **Still open** also covers the **release tail**: the version bump, the release notes and
   `tools/sync-workshop.ps1`. The verification record gates these too — none of it should run against

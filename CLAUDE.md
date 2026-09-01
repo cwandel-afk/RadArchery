@@ -115,10 +115,12 @@ their `print` output reaches `console.txt` only once you are in-game — deep in
 
 ## The development pipeline
 
-Two slash commands drive the same five agents through the same five stages —
-`/fix-bug <report.md>` and `/new-feature <request.md>`. Write the input from
-the vault's `Planning/templates/bug-report.md` or `feature-request.md`; they exist because input
-quality decides whether Stage 0 is one question or five.
+Three slash commands drive the same five agents through the same five stages, across **two
+sessions**. `/fix-bug <report.md>` and `/new-feature <request.md>` run Stages 0-2 and stop at the
+plan doc; you then **clear context** and run `/implement-plan <plan>.md`, which owns Stage 3 and
+Stage 4. Write the input from the vault's `Planning/templates/bug-report.md` or
+`feature-request.md`; they exist because input quality decides whether Stage 0 is one question or
+five.
 
 | Stage | Agent | Does |
 |---|---|---|
@@ -128,14 +130,20 @@ quality decides whether Stage 0 is one question or five.
 | 2 | `sherlock-stacktrace` | proves the cause / finds the lever, writes the plan doc |
 | 3 | `radarchery-implementer` | executes the plan, runs the audits, ticks the boxes |
 
-**The vault's `Documentation/pipeline-stages.md` holds the half the two commands share** — Stage 3, the hand-back, the
-`## Verification` record and the hard rules. Each command keeps only what differs: how the work is
-scoped, which locator is asked what, and what `sherlock-stacktrace` must prove before it plans.
+**The vault's `Documentation/pipeline-stages.md` holds the half the commands share** — Stage 3, the hand-back, the
+`## Verification` record and the hard rules. `/fix-bug` and `/new-feature` keep only what differs:
+how the work is scoped, which locator is asked what, and what `sherlock-stacktrace` must prove
+before it plans.
 
-Three things the pipeline is built around, all of them earned:
+Four things the pipeline is built around, all of them earned:
 
-- **Both commands are skippable, and skipping is stated rather than silent.** A plan doc for a
-  one-line recipe fix is how a process gets abandoned instead of used; each command carries its own
+- **The plan file has to stand alone, because the session that executes it is cold.** Stages 0-2
+  are the expensive half of a context window and none of it is needed to implement — so the root
+  cause or approach with its citations, the constants, the deployment split and the per-task
+  verification all live in the plan doc rather than in the conversation.
+
+- **`/fix-bug` and `/new-feature` are skippable, and skipping is stated rather than silent.** A plan
+  doc for a one-line recipe fix is how a process gets abandoned instead of used; each carries its own
   three-part test for going straight to the work.
 - **Nothing is finished until a `## Verification` section exists in the plan doc.** The implementer
   cannot run the game, so it hands in-game tasks back un-ticked — that record is what ticks them and

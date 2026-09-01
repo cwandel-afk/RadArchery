@@ -13,7 +13,7 @@
     math.min(itemHgt - 2, 32), hard-capped at 32px regardless of UI scale.
 
     Run this after adding any new icon, then verify with:
-        python tools/icon-audit.py
+        (icon sizes are no longer audited -- check 32x32 by hand)
 
 .PARAMETER Size
     Target edge length. Defaults to 32 and there is no good reason to change it.
@@ -97,7 +97,7 @@ foreach ($file in Get-ChildItem -Path $texturesDir -Filter "Item_*.png" | Sort-O
         if ($image.Width -lt $Size -or $image.Height -lt $Size) {
             # Never upscale. An image smaller than the target on either axis would otherwise
             # skip the halving loop below and go straight to a bicubic ENLARGE in the final
-            # step -- blurry, and worse, icon-audit.py would then report it as OK, hiding a
+            # step -- blurry, and worse, it would then LOOK correct at 32x32, hiding a
             # real defect behind a passing audit.
             Write-Host ("  {0,-44} {1}x{2} is smaller than {3}x{3}; skipping, will not upscale" -f $file.Name, $image.Width, $image.Height, $Size)
             $undersized++
@@ -164,7 +164,7 @@ if ($undersized -gt 0) {
 if ($failed -gt 0) {
     Write-Host ("{0} failed to process; see errors above." -f $failed)
 }
-Write-Host "Now run: python tools/icon-audit.py"
+Write-Host "Icons are no longer audited (retired 2026-09-01) -- confirm 32x32 by hand."
 
 if ($failed -gt 0) {
     exit 1

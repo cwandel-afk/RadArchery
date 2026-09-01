@@ -7,6 +7,8 @@ paths:
 
 # Item roster
 
+> **Retired audits.** `archery-skill-audit.py`, `nocked-arrow-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+
 **Nineteen bow items, but only five distinct bows** -- the two compound tiers each ship in eight
 colors. Plus **six arrows**.
 

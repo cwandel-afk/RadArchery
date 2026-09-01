@@ -7,6 +7,8 @@ paths:
 
 # Project history — what was removed, renamed or rebuilt
 
+> **Retired audits.** `nocked-arrow-audit.py`, `graph-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+
 Rolling record of past decisions. Read this before assuming a removed feature can be restored by
 reverting a commit; several of them cannot.
 

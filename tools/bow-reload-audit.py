@@ -7,7 +7,7 @@ a third of the intended time. Nothing is logged, nothing looks broken, and with 
 roster it is the likely mistake.
 
 The second check is subtler and is the reason this file exists rather than a few lines bolted
-onto bow-strain-audit.py: BowNockMs and BowStrain must stay in the SAME order. Both are keyed
+onto the retired bow-strain audit: BowNockMs and BowStrain must stay in the SAME order. Both are keyed
 to draw weight, deliberately -- BowStrain's header records that keying cost to RecoilDelay,
 which descends with bow quality, made the heaviest bow the cheapest to shoot, and calls that a
 defect. Two tables encoding one physical property can drift apart silently. This says so.
@@ -28,7 +28,7 @@ BOWS_DIR = MEDIA / "scripts" / "bows"
 REGISTRY_FILE = MEDIA / "lua" / "shared" / "RadArcheryRegistry.lua"
 
 # Bows whose nock time must be identical, because the members of each group differ only by
-# texture. Same rule tools/bow-strain-audit.py applies to BowStrain.
+# texture. The same rule applies to BowStrain, which section C below cross-checks.
 COLOUR_TIERS = {
     "CompoundBow": ["Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink"],
     "CompoundBowHeavy": ["Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink"],

@@ -1,11 +1,11 @@
 ---
 paths:
   - "42/media/AnimSets/**/*.xml"
-  - "tools/node-selection-audit.py"
-  - "tools/graph-audit.py"
 ---
 
 # Bow node names shadow vanilla
+
+> **Retired audits.** `anim-audit.py`, `graph-audit.py`, `node-selection-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 Every bow node under `AnimSets/player/` (idle, walk, run, sprint, the four sneak states, both
 strafe nodes, aim, aim-strafe and both fire nodes) sets `<m_Name>` to the **exact** vanilla node
@@ -19,6 +19,13 @@ be discarded. Sharing the name is safe because node identity is `parentState` + 
 itself reuses `aim_rifle` in both `aim/` and `aim-strafe/`), and the extra
 `RadArcheryRangedType == bow` condition is what makes the bow node outrank the vanilla node it
 shadows while the vanilla node stays the fallback for every other firearm.
+
+**A condition is only as good as the variable's presence on the machine doing the drawing, and no
+anim variable is implicitly networked.** A node gated on a variable this mod writes needs that
+name registered in `RadArcheryAnimVars.lua`, or the node selects correctly for the archer and
+fails for every other player — see [[animation-variable-sync]], which is the whole account. That
+page no longer loads automatically when you edit an AnimSet XML, so follow this link when adding
+or re-gating a condition.
 
 When adding a bow node, read the target `<m_Name>` out of the vanilla XML — several vanilla names
 differ in case from their filename. The `actions/` reload nodes are the exception: they are picked

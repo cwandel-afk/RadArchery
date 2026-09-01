@@ -1,11 +1,26 @@
 ---
 paths:
-  - "42/media/lua/**/*.lua"
+  - "42/media/lua/client/RadArcheryBow.lua"
+  - "42/media/lua/client/RadArcheryArrowSelect.lua"
+  - "42/media/lua/client/RadArcheryNockedArrow.lua"
+  - "42/media/lua/client/RadArcheryShotAmmo.lua"
+  - "42/media/lua/client/RadArcheryProneBlock.lua"
+  - "42/media/lua/shared/RadArcheryUnnock.lua"
+  - "42/media/lua/shared/RadArcheryUnequip.lua"
+  - "42/media/lua/shared/RadArcheryRack.lua"
+  - "42/media/lua/shared/RadArcheryQuiverStow.lua"
+  - "42/media/lua/shared/RadArcheryProne.lua"
+  - "42/media/lua/shared/TimedActions/**/*.lua"
+  - "42/media/lua/server/RadArcheryQuiver.lua"
   - "tools/arrow-selection-audit.py"
   - "tools/loaded-arrow-test.lua"
+  - "tools/shot-ammo-sync-audit.py"
+  - "tools/shot-ammo-sync-test.lua"
 ---
 
 # Nocking: the arrow lives in modData, never in the live AmmoType
+
+> **Retired audits.** `quiver-audit.py` was removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 **The nocked arrow is chosen by the player and carried in modData — the live AmmoType is
 never rebound.** Until 2026-08-13 `RadArcheryBow.lua` rebound `setAmmoType` from client Lua to

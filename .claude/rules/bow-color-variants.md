@@ -7,6 +7,8 @@ paths:
 
 # Compound bow color variants
 
+> **Retired audits.** `archery-skill-audit.py` was removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+
 **Compound bow color variants are separate items, one script file each.** `ModelScript` holds a
 single `textureName` (`scripting/objects/ModelScript.java:27`) -- there is no texture-choice
 list -- so one color means one `model` block, and one `model` block means one `item`. Colors

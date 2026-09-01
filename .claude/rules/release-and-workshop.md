@@ -4,7 +4,6 @@ paths:
   - "mod.info"
   - "42/mod.info"
   - "README.md"
-  - "RELEASE-*.md"
 ---
 
 # Staging a Workshop upload

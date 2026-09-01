@@ -67,15 +67,16 @@ sequenced, not planned around.
   already been planned around wrongly.
 - **Split the plan in two**: the code half that is auditable without the asset, and the tasks the
   asset blocks. Tell `sherlock-stacktrace` to order the blocked tasks **last**, so the tree is never
-  left with a red audit in the middle of a run — a missing `Icon =` fails `icon-audit.py`, and a
-  missing clip fails `anim-audit.py`, which is correct behaviour and not something to work around.
+  left with a red audit in the middle of a run. (Icons and clips are no longer audited — those
+  tools were retired on 2026-09-01 — but the ordering rule still holds: a half-landed asset is
+  worse than an un-started one.)
 - **Name what the asset must satisfy when it arrives**, so the user is not exporting blind:
-  - icons are **exactly 32×32** PNG (`icon-audit.py`);
+  - icons are **exactly 32×32** PNG (`models-and-icons.md` — check by hand, nothing audits it);
   - clips need the right name, a non-zero duration, and the `Dummy01` / `Translation_Data` rig
     objects intact — **a second rig in the Blender scene renames them, and the archer then renders
     enormous and crawls in place**;
-  - **root motion is the character's ground speed**, so `anim-audit.py` checks every blend corner's
-    root travel against vanilla's — a wrong one animates perfectly and moves wrong;
+  - **root motion is the character's ground speed** — compare every blend corner's root travel
+    against vanilla's by hand (`animation-clips.md`); a wrong one animates perfectly and moves wrong;
   - re-exporting the nock clip is a **multiplayer** change, not an art one: `reload-timing-audit.py`
     re-derives `NockClipMs` from the `.glb` and fails if the constant is left behind.
 - **Hand the blocked tasks back at Stage 4** with the asset spec, and pick them up when the file
@@ -164,7 +165,7 @@ strike out what does not apply:
 |---|---|
 | Item scripts | IDs stay in `module Base`; a per-bow change touches **all 19** (3 carved + 2 compound × 8 colours), and every colour of a tier carries the **same** values |
 | Icons | exactly 32×32 PNG, and `Icon =` resolves |
-| Translations | EN written first, then every other language — `translation-audit.py` compares them |
+| Translations | EN written first, then every other language — compare them by hand (`translations.md`) |
 | Tags | a **closed registry** — an unresolved tag is silent, and a vanilla recipe matching on one has eaten our arrows before |
 | AmmoType | every type needs a script-declared registrar; a missing one is a **hard crash on fire** |
 | Models / muzzle | the `muzzle` block controls **hit registration**, not visuals — a wrong one culls hits |

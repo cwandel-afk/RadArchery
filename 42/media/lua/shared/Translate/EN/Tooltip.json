@@ -10,5 +10,8 @@
     "Tooltip_StoneTippedArrow": "A fletched shaft with a knapped flint point lashed on. Sharper and wider than any scrap you could file down, though stone chips on a hard hit.",
     "Tooltip_BoneTippedArrow": "A fletched shaft with a sharpened bone fragment lashed on. Bites as deep as flint and just as brittle, but a carcass is easier to come by than good stone.",
     "Tooltip_TippedCarvedArrow": "A fletched shaft with a scrap-metal head bound to the end. It gives up a little bite to stone and bone, but metal survives the shot where they shatter.",
+    "Tooltip_StoneArrowhead": "A fist of flint knapped down to a point and a working edge -- the head of a proper arrow, not yet bound to anything.",
+    "Tooltip_BoneArrowhead": "A carcass bone split and worked to a killing point. Every bit as sharp as flint, and easier to come by.",
+    "Tooltip_MetalArrowhead": "A scrap of tin or a flattened can, cut and torched into a point. Slower to make than flint or bone, but it won't shatter on the first hit.",
     "Tooltip_LeatherQuiver": "A stitched leather quiver that rides on the hip, cut to hold arrows and nothing else. Keeps a quiverful of shafts to hand and out of your pack."
 }

@@ -6,7 +6,7 @@ paths:
 
 # Arrow and bow crafting
 
-> **Retired audits.** `recipe-consumption-audit.py`, `bulk-recipe-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+> **Retired audits.** `recipe-consumption-audit.py`, `bulk-recipe-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you. `bulk-recipe-audit.py`'s seven checks were migrated into *Bulk batches* below rather than lost, so that section, not the tool, is now the record of what the bulk file must satisfy.
 
 **Arrow crafting is an upgrade chain, rebuilt 2026-08-11** in response to near-unanimous v1.0
 feedback that twigs are not a plausible arrow shaft. **Twigs are no longer an arrow source at
@@ -14,9 +14,16 @@ all — do not add them back.** Design: the vault's `2026-08-11-arrow-crafting-d
 
 ```
 Plank/LargeBranch -> 4 \
-TreeBranch2       -> 3  >- CarvedArrow -+feather/card-> FineCarvedArrow -+head+cordage-> Stone/Bone/TippedCarved
+TreeBranch2       -> 3  >- CarvedArrow -+feather/card-> FineCarvedArrow
 UnusableWood      -> 1 /
+
+SharpedStone      -[FlintKnapping]-> StoneArrowhead (x2) \
+SharpBoneFragment -[Carving]------>  BoneArrowhead  (x2)  >-+head+cordage/glue-> Stone/Bone/TippedCarved
+Scrap/can         -[MetalWelding]->  MetalArrowhead (x3) /
 ```
+
+**Tipping is two steps, not one, since 2026-09-01** -- shape a loose head from raw material at
+a real skill gate, then haft it onto the shaft. See *Arrowheads* below.
 
 The **yield table is AUTHORED only in the four base recipes**; flattening the chain into a
 (wood × tier) matrix would restate it sixteen times with nothing to cross-check it. The
@@ -24,9 +31,10 @@ upgrade recipes are **1:1**, which makes the extras scale with the wood automati
 never strands an odd shaft. Base recipes carry **no `SkillRequired` at all**; everything above
 is `Carving:1`, because what gates a stone-tipped arrow is finding flint, not grinding.
 
-The **bulk recipes do restate it, twenty-four times** — that is the whole reason
-`tools/bulk-recipe-audit.py` exists. See *Bulk batches* below before touching a number in
-`RadArcheryBulkArrowRecipes.txt`.
+The **bulk recipes do restate it, thirty-three times** — twenty-four original plus nine more for
+the three arrowhead families added 2026-09-01 — with nothing left to cross-check it. Read *Bulk
+batches* below, in full, before touching a number in `RadArcheryBulkArrowRecipes.txt`: the rules
+`bulk-recipe-audit.py` used to re-derive live there now, and nothing will catch a mistake.
 
 Non-obvious item ids: `Base.TreeBranch2` is "Tree Branch", `Base.UnusableWood` is "Scrap
 Wood", `Base.SharpedStone` is "Sharp Flint Flake" (there is no "flint stake").
@@ -86,8 +94,9 @@ Wood", `Base.SharpedStone` is "Sharp Flint Flake" (there is no "flint stake").
   `N:` prefix only ever scales an entry *down*, so a better rate would mean raising the row amount
   and tripling what a feather costs.
 - **The fletching row must stay byte-identical across `FletchArrow` and `FletchArrows5/10/15`
-  apart from the amount.** `bulk-recipe-audit.py` pairs a batch row to its single by exact item
-  list, so changing one and not the others fails the audit rather than silently diverging.
+  apart from the amount.** `bulk-recipe-audit.py` paired a batch row to its single by exact item
+  list; with it gone this is an authoring rule only, and a diverging item list in one of the four
+  recipes would be silent.
 - **An item id that resolves to nothing is silent.** `InputScript.Load` keeps whatever string it
   is handed, so a misspelling just makes that alternative never appear. Ids are case sensitive
   and vanilla's casing is not guessable — the ID cards are `Base.IDcard*`, lowercase `c`.
@@ -101,9 +110,71 @@ Wood", `Base.SharpedStone` is "Sharp Flint Flake" (there is no "flint stake").
   (`recipes_improvised_weapons.txt:135`, `recipes_gasmasks.txt:108`). Pair it with
   `flags[IsEmpty]` so the recipe cannot eat a can the player is storing water in. The flag is a
   no-op for `base:normal` inputs like `Base.ScrapMetal`.
-- **The head recipes take no knife on purpose.** `Base.SharpedStone` carries the tag
-  `base:sharpknife`, so a `tags[base:sharpknife] mode:keep` row could plausibly be satisfied
-  by the same flake the recipe destroys as the head.
+- **`MakeArrowheadStone` takes no knife on purpose**, and neither does any `TipArrow*`.
+  `Base.SharpedStone` carries the tag `base:sharpknife`, so a `tags[base:sharpknife] mode:keep`
+  row could plausibly be satisfied by the same flake the recipe destroys as the head — which is
+  why that recipe's tool row is `base:hammerstone;base:mallet;base:knappingtool` instead.
+  `MakeArrowheadBone` and `MakeArrowheadMetal` do carry a knife row and are safe:
+  `Base.SharpBoneFragment` carries `base:animalbone;base:spearhead`, not `base:sharpknife`, and
+  the metal recipe's material row lists item ids, not tags.
+
+## Arrowheads
+
+**Added 2026-09-01, verified in game on single player and a dedicated server the same day.**
+`Base.StoneArrowhead`, `Base.BoneArrowhead` and `Base.MetalArrowhead` are loose heads in
+`42/media/scripts/materials/` -- one file each, a new folder, because they are crafting components
+and not ammo: never fired, never nocked, never in `RadArchery.BowArrows`. They took the
+raw-material half of the three `TipArrow*` recipes, which now consume a head instead.
+
+| recipe | gate | in | out (observed) |
+|---|---|---|---|
+| `MakeArrowheadStone` | FlintKnapping 1, `category = Knapping` | 1 `Base.SharpedStone` | 2 heads |
+| `MakeArrowheadBone` | Carving 1, `category = Carving` | 1 `Base.SharpBoneFragment` | 2 heads |
+| `MakeArrowheadMetal` | MetalWelding 1, `category = Metalworking` | 1 scrap or empty can | 3 heads |
+
+**`category` is a free string, not an enum** -- `CraftRecipe.java:483-489` assigns it with no
+validation, which is what lets a mod recipe land in the Knapping and Metalworking tabs at all.
+`Metalworking` is copied verbatim from the shipped `recipes_metalWelding.txt`, not guessed. The
+two-step shape is vanilla's own: `MakeLargeStoneAxeHead` then `MakeLargeStoneAxe`
+(`recipes_knapping.txt:243-262`, `:86-106`).
+
+**The yields are exact at every skill level.** Only a `variable[min:max]` output scales with skill
+(`CraftRecipeData.java:1338-1350`, `OutputScript.java:273-313`); a fixed `item N` is what it says.
+Do not "compensate" for a low-skill crafter.
+
+**No `Tags =`, no `ConditionMax`, no `minorCondition` on any of the three.** `radarchery:arrow`
+covers exactly the six `BowArrows` items and an arrowhead is not one (`item-tags.md`); no vanilla
+tag, because a tag is a promise to every recipe the player has installed; no
+`base:showcondition`, because nothing reads the condition. Vanilla's own `StoneAxeHead` ships both
+that tag and `RecipeCodeOnCreate.minorCondition`, but this mod's carved-arrow chain bans
+`minorCondition` mod-wide (*Bow condition* below) and no item in the chain shows a condition bar --
+match the chain, not vanilla. **`Item.conditionMax` still defaults to 10 whether or not a script
+sets it** (`Item.java:134`, confirmed in the shipped jar as `bipush 10 / putfield conditionMax`),
+so an unset field is an inert default rather than a hole.
+
+**Glue joined the hafting row.** `Base.Glue` is `base:drainable`, `UseDelta = 0.2`, so it prices
+identically to Twine and DentalFloss at one use per arrow and never exceeds `Base.Thread`'s `2` --
+the row-amount ceiling in *Recipe grammar traps* above. Observed spending exactly 1 of a bottle's
+5 uses.
+
+**The blowtorch row must never carry `mode:destroy`.** `Base.BlowTorch` is `base:drainable`,
+`UseDelta = 0.1` (10 uses per tank), `KeepOnDeplete = true`; `mode:destroy` would spend the 2 uses
+and then delete the tank, exactly as it did to the cordage rolls in 2026-08-19. Vanilla's own row
+is a bare `item 2 [Base.BlowTorch],` (`recipes_metalWelding.txt:54`) and ours copies it. Observed:
+2 of 10 uses spent, tank kept. The batches therefore charge 10 / 20 / 30 -- one whole tank per ×5,
+which is what makes those numbers legible.
+
+**The head batches follow the CARVE pattern, not the TIP pattern**, and that is the number most
+likely to be gotten wrong now that nothing re-derives it. The yield is not 1 (2, 2 and 3 heads per
+unit), so a fixed heads-out batch has no integer raw-material count -- a 5-heads-out stone batch
+would want 2.5 flakes. They are counted in **raw material in**, every input row including the
+blowtorch scaling exactly, and the discount paid out as bonus heads, mirroring
+`CarveArrowsPlank`/`LargeBranch`/`TreeBranch`/`ScrapWood`. Same reasoning as *Bulk batches* gives
+for the carve family.
+
+**Every one of the three ships an `Icon =`, and that is not cosmetic** -- an item script with no
+icon crashes when the item is dropped and cannot be picked back up. See `models-and-icons.md`;
+that is how the three shipped without one for a task and what the in-game pass caught.
 
 ## The quiver and the packing recipes
 
@@ -129,9 +200,10 @@ because a single recipe serves eleven calibres, and each of these has exactly on
 
 ## Bulk batches
 
-**Added 2026-08-27.** `42/media/scripts/crafting/RadArcheryBulkArrowRecipes.txt` ships 24 batch
-recipes beside the 8 singles — every carve wood, fletching and all three tips, at ×5 / ×10 / ×15.
-The singles are unchanged and remain the authored source of every number.
+**Added 2026-08-27, extended 2026-09-01.** `42/media/scripts/crafting/RadArcheryBulkArrowRecipes.txt`
+ships 33 batch recipes beside the 11 singles — every carve wood, fletching, all three tips and,
+since 2026-09-01, all three arrowhead families, at ×5 / ×10 / ×15. The singles are unchanged and
+remain the authored source of every number.
 
 **The batch unit differs by stage, and that is not an inconsistency.** Fletching and tipping are
 1:1 chains, so their batches are counted in **arrows out** and the discount comes off an input.
@@ -162,18 +234,45 @@ gap. Nothing in the grammar closes the rest; there is no "roll N times" flag. **
 the flag back to Light on the grounds that it does not match the single.**
 
 **`CraftRecipeGroup` is a hardcoded Java enum with one value, `OpenBox`.** Mods cannot add
-collapsible group headers to the crafting menu, so these 24 sit flat in the Carving tab. If that
+collapsible group headers to the crafting menu, so these 33 sit flat in the tab they name. That
+is no longer one tab: the three arrowhead families sit in Knapping, Carving and Metalworking
+respectively, and only the carve, fletch and tip families are all in Carving. If that
 ever needs collapsing, the only lever is fewer recipes — for example three unified carve recipes
 using a priced wood row (`item 12 [3:Base.Plank;3:Base.LargeBranch;4:Base.TreeBranch2;
 12:Base.UnusableWood]`, decompile-verified to work at a uniform −7.7%), but the ratio arithmetic
 then forces plank counts of 3 / 6 / 9 rather than 5 / 10 / 15.
 
-`python tools/bulk-recipe-audit.py` re-derives every figure in the bulk file from the single it
-batches: linear time and xp, matching gates, exact scaling on the rows that may not discount, a
-non-negative discount under a 15% ceiling that **rises** from ×5 to ×15, Plank and Large Branch
-agreeing, the cordage alternatives keeping their relative pricing, the `MayDegradeHeavy` flag, and
-an EN display name for every batch. Twelve negative tests were run against it and each check was
-confirmed to fire.
+**Nothing cross-checks this file — the seven properties above are hand-enforced.**
+`bulk-recipe-audit.py` checked all seven on every run; with it gone, every one is a rule to walk
+through by eye before a change to this file ships:
+
+1. `time` and `xpAward` scale STRICTLY linearly with batch size from the single recipe.
+2. `SkillRequired`, `category`, `timedAction` and `NeedToBeLearn` match the single exactly.
+3. Every row that is not the one discountable row scales EXACTLY by the batch size — wood, the
+   knife/tool row's amount (not its degrade flag, which is rule 6), shafts, arrowheads.
+4. The one discountable row's discount is non-negative, at most 15%, and RISES ×5 → ×10 → ×15.
+5. A row's priced alternatives keep the SAME relative price as the single — Thread stays twice
+   Twine's price, at every tier.
+6. The batch's `mode:keep` tool row carries `MayDegradeHeavy`, never the single's
+   `MayDegradeLight`.
+7. Every batch recipe has an EN key in `Translate/EN/Recipes.json`.
+
+The discount ladder. The first four rows are `bulk-recipe-audit.py`'s final clean run
+(2026-09-01, kept as the record that it was removed clean); the two arrowhead rows were
+derived by hand after it went and their ×5 yields confirmed in game the same day:
+
+| family | ×5 | ×10 | ×15 |
+|---|---|---|---|
+| CarveArrowsPlank / CarveArrowsLargeBranch | 4.8% | 7.0% | 9.1% |
+| CarveArrowsTreeBranch | 6.2% | 9.1% | 10.0% |
+| CarveArrowsScrapWood | 0.0% | 9.1% | 11.8% |
+| FletchArrow / TipArrowStone / TipArrowBone / TipArrowMetal | 0.0% | 10.0% | 13.3% |
+| MakeArrowheadStone / MakeArrowheadBone | 0.0% | 4.76% | 6.25% |
+| MakeArrowheadMetal | 0.0% | 6.25% | 8.16% |
+
+Any future edit to a single recipe's `time`, `xpAward` or a discountable row must be walked
+through rules 1–7 by hand and this table updated to match — there is nothing else that will
+notice if it is not.
 
 ## Recipe display names
 

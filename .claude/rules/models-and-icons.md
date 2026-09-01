@@ -29,12 +29,53 @@ The three carved bows are the exception: they carry their own meshes (`CarvedBow
 `Item_CarvedBow_Crude.png` — the `Item_` prefix belongs to the filename only and must never
 appear in the field. A missing icon file is silent: the item shows a blank slot, no error.
 
+## A missing `Icon =` FIELD is a crash on drop, and the item is then gone
+
+A missing icon **file** is silent. A missing `Icon =` **field** is not: the item cannot be
+dropped, and the attempt destroys it.
+
+Dropping constructs an `IsoWorldInventoryObject`, whose constructor calls `updateSprite`, which
+dereferences `InventoryItem.getTex()`. With no `Icon` field the item never resolved an inventory
+texture, `getTex()` returns null, and the constructor throws — so the world object is never
+finished, the item vanishes from the world, and there is nothing on the floor to pick back up.
+The call path, from the live install:
+
+```
+IsoWorldInventoryObject.updateSprite  <-  IsoWorldInventoryObject.<init>  <-  IsoGridSquare.AddWorldInventoryItem
+NullPointerException: "zombie.inventory.InventoryItem.getTex()" is null
+```
+
+Observed 2026-09-01 on the three arrowheads, which shipped icon-less for one task.
+
+**This is NOT the `WorldStaticModel`, and that was the first and wrong hypothesis.** A missing
+model block only decides whether a 3D prop renders in place of a flat sprite; its absence does not
+throw. The three arrowheads were missing both fields at once, which is exactly the shape of
+evidence that sends you at the model.
+
+**The decompile is misleading here — do not "verify" this against it and conclude it is not
+real.** The decompiled `updateSprite` carries a null-guarded ternary at the corresponding spot and
+its line numbering does not match the shipped build. The evidence for this entry is the runtime
+stack trace above, from the install, which per `CLAUDE.md` outranks the decompile when the two
+disagree.
+
+**Every droppable item this mod ships carries an `Icon =`, and that is what keeps it safe** — not
+any check, since `icon-audit.py` only ever validated icons that were declared. The only icon-less
+scripts are `ammo/RadArcheryTracerRegistrars.txt` and `quivers/RadArcheryQuiverArrows.txt`, whose
+items are parser-only registrars and display-only props: neither ever reaches a player inventory,
+so neither can reach this path. A new item script that can be held must declare an icon before it
+is craftable, not after.
+
 ## The in-game attachment editor rewrites the whole FILE, not just the block
 
 `AttachmentEditorState.writeScript` deletes every comment in the script it saves -- and the scope
 is the **file**, not the `model` block being edited. It has already destroyed the header comment
 of `ammo/RadArcheryArrowPacks.txt` on a pass that tuned only `CarbonArrowPack`, and the `muzzle`
 and `rifle_back` documentation before that (`muzzle-attachment.md`, `bow-back-attachment.md`).
+**It did it again on 2026-09-01**, eating `materials/MetalArrowhead.txt`'s header comment on the
+pass that tuned the three arrowheads' ground placement; the comment was restored by hand. The
+functional fields survived that rewrite intact — `Icon`, `WorldStaticModel`, the mesh name's
+casing and the texture's — so a diff that looks clean on the fields is not evidence the comments
+are still there.
 
 **After every in-game attachment pass, diff the file and restore what the editor ate.** Do not
 assume it left the rest of the file alone. Tuning ground placement in the editor is still the

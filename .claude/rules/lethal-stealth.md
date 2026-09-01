@@ -1,13 +1,15 @@
 ---
 paths:
-  - "42/media/lua/**/*.lua"
-  - "tools/prone-audit.py"
-  - "tools/prone-test.lua"
-  - "tools/offhand-test.lua"
-  - "tools/nocked-arrow-audit.py"
+  - "42/media/lua/client/RadArcheryProneBlock.lua"
+  - "42/media/lua/server/RadArcheryProneCommand.lua"
+  - "42/media/lua/shared/RadArcheryProne.lua"
+  - "42/media/lua/shared/RadArcheryOffHand.lua"
+  - "42/media/lua/shared/RadArcheryAnimVars.lua"
 ---
 
 # Lethal Stealth — the integration surface
+
+> **Retired audits.** `nocked-arrow-audit.py`, `offhand-test.lua`, `graph-audit.py`, `node-selection-audit.py`, `prone-audit.py`, `prone-test.lua` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 Lethal Stealth (Workshop `3531611692`, id `LethalStealth`, global `RET_LTS`) adds a prone
 position. Shooting a bow lying down is not a thing an archer does, and while prone with a bow the

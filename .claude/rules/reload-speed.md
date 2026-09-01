@@ -1,3 +1,14 @@
+---
+paths:
+  - "42/media/lua/shared/TimedActions/**/*.lua"
+  - "42/media/lua/shared/RadArcheryRegistry.lua"
+  - "42/media/AnimSets/player/actions/LoadBow.xml"
+  - "42/media/AnimSets/player/actions/UnloadBow.xml"
+  - "tools/bow-reload-audit.py"
+  - "tools/bow-reload-test.lua"
+  - "tools/reload-timing-audit.py"
+---
+
 # Nock speed — how long drawing an arrow takes, and why the table is in milliseconds
 
 Nocking is keyed to the **Archery** perk and the bow's draw weight, not to vanilla's Reloading

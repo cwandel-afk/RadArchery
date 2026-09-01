@@ -1,4 +1,16 @@
+---
+paths:
+  - "42/media/lua/client/RadArcheryStrainShot.lua"
+  - "42/media/lua/server/RadArcheryStrainCommand.lua"
+  - "42/media/lua/shared/RadArcheryStrain.lua"
+  - "42/media/lua/shared/RadArcheryRegistry.lua"
+  - "42/media/scripts/bows/**/*.txt"
+  - "42/media/sandbox-options.txt"
+---
+
 # Bow muscle strain — the engine's, taken over
+
+> **Retired audits.** `bow-strain-audit.py`, `bow-strain-test.lua` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 Drawing a bow tires the arms. **The engine already did this before the feature existed**, and the
 work was taking it over rather than adding it. Added 2026-08-18.

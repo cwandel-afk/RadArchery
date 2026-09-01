@@ -34,7 +34,7 @@ C:/Users/cwand/OneDrive/Documents/Obsidian Vaults/RadArchery
 
 | Vault path | Was | Holds |
 |---|---|---|
-| `Documentation/` | `docs/` | `dev-setup.md`, `pipeline-stages.md`, `parity-allow-table.md`, `loot-table.csv`, `Discord/` |
+| `Documentation/` | `docs/` | `dev-setup.md`, `pipeline-stages.md`, `parity-allow-table.md`, `retired-audits.md`, `loot-table.csv`, `Discord/` |
 | `Documentation/archive/` | `docs/archive/` | `workspace-CLAUDE.md`, the old multi-mod workspace guide |
 | `Planning/imp. plans/` | — | **new plan and design docs go here** (`sherlock-stacktrace`'s only output) |
 | `Planning/archive/` | `planning/` | the 22 dated design + plan docs written before the move |
@@ -63,44 +63,32 @@ code: `2026-08-24-prone-bow-design.md`, not its folder.
 clone location is load-bearing, wiring the audits to a Project Zomboid install that is not on
 `D:\`, the decompile and the jar, and the MP twin.
 
+**The audit set is CLOSED, and deliberately small.** On 2026-09-01 it was cut from 36 tools to
+14. An audit earns its place only if the thing it guards, when broken, stops **core
+functionality** -- equip → nock → fire → recover → craft, the items existing at all, and loot
+distribution. Flavor and polish (the Archery skill, skill books, the quiver, repair, strain,
+icons, translations, animations, prone) are **not** audited: when they break the mod still
+plays, and the tools cost more to maintain than the failures they prevent. **Do not write new
+audits, and do not extend an existing one to cover a non-core concern** -- write the rule down
+in `.claude/rules/` instead. The vault's `Documentation/retired-audits.md` records what was
+removed, where each one's knowledge went, and the three checks that are now manual.
+
 | Command | Checks |
 |---|---|
-| `python tools/archery-skill-audit.py` | perks, sandbox options, Archery translations, bow stat drift |
+| `python tools/tracer-config-audit.py` | every AmmoType is script-declared (else firing crashes) |
+| `python tools/comment-audit.py` | shipped comments -- the `//` / unpaired `/*` that drop a whole script file at parse time, plus block/line length and bare doc names. **Blocks a release on `scripts/*.txt` only**; Lua defects are advisory until the tree is clean, then `--all`. `/cleanup-comments` clears them |
 | `python tools/arrow-selection-audit.py` | the nock path, and the rack door `x` opens into it (catches MP-only silent failures) |
-| `python tools/reload-timing-audit.py` | server nock/un-nock timers still match the bow clip, and neither re-divides by `ReloadSpeed` |
 | `python tools/bow-reload-audit.py` | the nock-speed table -- roster, colour tiers, agreement with the `BowStrain` ladder, and that the derived clip speed stays watchable |
 | `luajit tools/bow-reload-test.lua` | the nock curve and its corners -- 1.55 s at Archery 0 with a heavy compound, 0.62 s at Archery 10 with a crude bow |
+| `python tools/reload-timing-audit.py` | server nock/un-nock timers still match the bow clip, and neither re-divides by `ReloadSpeed` |
 | `python tools/shot-ammo-sync-audit.py` | the client spends its own arrow on the shot -- else a bow that loses condition is unreloadable for the session (MP only) |
-| `python tools/tracer-config-audit.py` | every AmmoType is script-declared (else firing crashes) |
-| `python tools/muzzle-attachment-audit.py` | every bow's `muzzle` aims down the bore (else hits are culled) |
-| `luajit tools/muzzle-flash-test.lua` | bows put their muzzle-flash light out in the one frame it can be done |
-| `python tools/nocked-arrow-audit.py` | off-hand display arrow items, models, attachment block |
-| `python tools/quiver-audit.py` | the quiver end to end — incl. that every clothing item is *reachable*, not merely present |
-| `python tools/anim-audit.py` | clip names, presence, non-zero duration; node references; the `Dummy01` / `Translation_Data` rig objects (a second rig in the Blender scene renames them; the archer then renders enormous and crawls in place); and **root motion** -- clip length, duplicate clips, and every blend corner's root travel against vanilla's, since the clip's travel IS the character's ground speed and a wrong one animates perfectly |
-| `python tools/graph-audit.py` | anim graph, incl. the masking shadows and the prone pose set. Add `--ship` before uploading: it fails on a node still wired to an `aBob_*` scratch clip |
-| `python tools/node-selection-audit.py` | node selection *with other anim mods installed* |
-| `python tools/anim-var-sync-audit.py` | the mod's anim variables reach OTHER players (else only the archer sees bow anims) |
-| `python tools/translation-audit.py` | non-EN languages against EN |
-| `python tools/item-tag-audit.py` | every item tag resolves, and no vanilla recipe eats an item for carrying one |
-| `python tools/recipe-consumption-audit.py` | no recipe row destroys a whole drainable (twine, floss) to spend one use of it |
-| `python tools/bulk-recipe-audit.py` | the 24 bulk arrow batches against the 8 singles they restate -- linear time/xp, gates, and a discount ladder that rises and stays under 15% |
-| `python tools/bow-repair-audit.py` | bow repair end to end -- one fixer per block (a merged block silently drops 14 of the 16 bows onto the engine's 10% rung), the compound matrix, skill names that resolve, and drainables priced in uses |
-| `python tools/skillbook-audit.py` | the Archery skill books -- the free-string join between item and `SkillBook` table, the multiplier ladder re-derived from the installed game, and the loot placement's wiring (the placement itself is the loot audit's) |
-| `python tools/icon-audit.py` | every `Icon =` resolves to an existing 32×32 PNG |
-| `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod, and that a skill book is reachable in every camping/fishing/hunting store and library |
+| `luajit tools/shot-ammo-sync-test.lua` | replays the two-host packet order behind that bug, with and without the fix |
+| `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` -- the nocked state itself |
 | `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance` |
 | `luajit tools/arrow-recovery-test.lua` | where the recovered arrow is created, in all three deployments |
-| `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` |
-| `luajit tools/shot-ammo-sync-test.lua` | replays the two-host packet order behind that bug, with and without the fix |
-| `luajit tools/quiver-prop-test.lua` | which arrow bundle shows at which arrow count |
-| `luajit tools/xp-award-test.lua` | the Archery award in all three deployments (SP / MP client / MP server) |
-| `luajit tools/offhand-test.lua` | who owns the off-hand slot — incl. recovering the two-hand grip from a slot another mod emptied |
-| `python tools/prone-audit.py` | prone-with-a-bow end to end (a direct `RET_LTS` call crashes every install WITHOUT Lethal Stealth) |
-| `luajit tools/prone-test.lua` | `RadArchery.isProne` — above all, that it is inert without Lethal Stealth |
-| `python tools/bow-strain-audit.py` | bow muscle strain is wired end to end (a missed bow strains nothing, silently) |
-| `luajit tools/bow-strain-test.lua` | the strain curve and its calibration -- ~15 shots to the Pain moodle at Archery 0 |
+| `python tools/muzzle-attachment-audit.py` | every bow's `muzzle` aims down the bore (else hits are culled before damage) |
+| `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod, and that a skill book is reachable in every camping/fishing/hunting store and library |
 | `python tools/parity-audit.py` | this mod has not drifted from its MP test twin (see below) |
-| `python tools/comment-audit.py` | shipped comments -- block and line length, bare doc names, and the `//` / unpaired `/*` that drop a whole script file at parse time. **Blocks a release on `scripts/*.txt` only**; Lua defects are advisory until the tree is clean, then `--all`. `/cleanup-comments` clears them |
 | `powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1` | stages the Workshop upload — run before every upload |
 
 **Risky bow, model-attachment and animation changes are developed in the sibling mod
@@ -180,7 +168,9 @@ Three things the pipeline is built around, all of them earned:
   the engine resolves through `ZomboidFileSystem.activeFileMap` is case-insensitive and safe, but
   paths the engine *builds* are not: `x_extends` / `x_include` in an AnimSet XML lowercases the
   whole path and `FileNotFound`s at server startup on ext4 while working perfectly here — both are
-  banned and `graph-audit.py` fails on them (`animation-nodes.md`). Directory names walked
+  banned (`animation-nodes.md`). **Nothing enforces this any more** — `graph-audit.py` used to
+  fail on them and was retired on 2026-09-01, so `grep -rn "x_extends\|x_include" 42/media/AnimSets/`
+  by hand whenever you touch an AnimSet XML; it must return nothing. Directory names walked
   literally must match vanilla's casing exactly: `media/AnimSets/player/<state>` is the only such
   path this mod ships (`AnimationSet.java:52`, `AnimState.java:75`).
 - Behaviour is data-driven from `lua/shared/RadArcheryRegistry.lua`. Set `RadArchery.Debug = true`
@@ -192,6 +182,16 @@ Three things the pipeline is built around, all of them earned:
 ## Detailed rules
 
 Topic rules live in `.claude/rules/` and load when you touch the matching files:
+
+**They stay here, and every page carries a `paths:` block.** A page without one loads on **every
+turn** — invisible, and how three pages came to cost 8.4k tokens a turn until 2026-09-01. Do not
+move them to the vault either: rule pages encode *traps* you would not know to search for, so
+injection-on-touch beats retrieval-on-query; subagents have no MCP tools; and the vault is not in
+git, so a page would stop versioning with the code it describes. The dividing line is that nothing
+in `.claude/rules/` is a document you would sit down and read — vault docs are. **If rule loading
+feels expensive, tighten the glob rather than moving the page**, and when you narrow one, check
+what the old glob covered by accident and leave a cross-link: narrowing
+`animation-variable-sync.md` off the AnimSet XML needed a pointer added in `animation-nodes.md`.
 
 | Rule | Covers |
 |---|---|

@@ -1,4 +1,15 @@
+---
+paths:
+  - "42/media/lua/shared/RadArcheryAnimVars.lua"
+  - "42/media/lua/client/RadArcheryBowAnim.lua"
+  - "42/media/lua/client/RadArcheryNockedArrow.lua"
+  - "42/media/lua/shared/RadArcheryProne.lua"
+  - "42/media/lua/shared/RadArcheryOffHand.lua"
+---
+
 # Anim variables across the network — why other players saw a rifle
+
+> **Retired audits.** `anim-var-sync-audit.py`, `prone-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 A bow node that selects perfectly in single player can show **everyone except the archer** a
 vanilla rifle. That shipped. Diagnosed and fixed 2026-08-18.

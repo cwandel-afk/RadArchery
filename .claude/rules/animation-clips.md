@@ -83,7 +83,7 @@ near 0.85 while sprinting and falls from there with injury, encumbrance and ther
 play, not just at extremes.
 
 The five `*Slow*_Bow` clips exist for exactly those corners. Each node's header comment lists which
-slot holds which clip; `planning/2026-08-24-movement-animation-fixes.md` has the measurements and
+slot holds which clip; the vault's `2026-08-24-movement-animation-fixes.md` has the measurements and
 the per-clip root-travel targets.
 
 **Two levers that look like they would fix a speed and do not:**

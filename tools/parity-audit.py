@@ -51,9 +51,11 @@ ALLOW = {
 }
 
 # Whole subtrees that are meant to differ, matched by path prefix. Same contract as
-# ALLOW -- keep the reason -- but for directories whose contents are not enumerable
-# in advance. Use sparingly: a prefix hides every file beneath it forever, so it is
-# only appropriate where NOTHING under the path can ever be mod content.
+# ALLOW -- keep the reason -- but for whole subtrees whose contents are not
+# enumerable in advance. Matched with str.startswith, so a prefix need not end at a
+# directory boundary: 'RELEASE-V' covers the root release notes. Use sparingly: a
+# prefix hides every file beneath it forever, so it is only appropriate where
+# NOTHING under the path can ever be mod content.
 ALLOW_PREFIXES = {
     '.superpowers/':
         "gitignored local working state -- .superpowers/sdd/.gitignore is `*`, so NEITHER "
@@ -61,15 +63,32 @@ ALLOW_PREFIXES = {
         "whichever twin did the work (the twin still holds its own arrow-selection ledger), "
         "and they were burying real drift 37 lines deep. Never parity-check untracked "
         "scratch.",
-    'docs/superpowers/specs/':
-        "design specs. Documentation of decisions, not shipped mod content -- the "
-        "twin is a disposable MP test harness and carries no design history. Note "
-        "this hides the whole subtree, so never put anything the game loads here.",
-    'docs/superpowers/plans/':
-        "implementation plans. Same contract as the specs prefix above -- an "
-        "argument from a design to the code, not shipped mod content, and the "
-        "twin carries no design history. The same warning applies: never put "
-        "anything the game loads under here.",
+    'docs/':
+        "documentation of decisions, not shipped mod content. RadArchery's moved to "
+        "the Obsidian vault on 2026-09-01 (see parity-allow-table.md), so this side "
+        "is empty and the twin still carries its stale copies -- a disposable MP "
+        "test harness needs no design history. Replaced the two narrower "
+        "docs/superpowers/{specs,plans}/ prefixes, which no longer described either "
+        "side. Note this hides the whole subtree: never put anything the game loads "
+        "under docs/.",
+    'planning/':
+        "per-feature design and plan docs. Same move, same contract as docs/ above. "
+        "New plans are written to the vault's `Planning/imp. plans/`, which is "
+        "outside both repos, so neither twin will grow this directory back. The same "
+        "warning applies: never put anything the game loads under here.",
+    'omcp/':
+        "a vendored copy of the Obsidian MCP server (tarball plus its unpacked dist), "
+        "added alongside the 2026-09-01 doc move. Third-party tooling for authoring "
+        "this repo's documentation, never loaded by the game and never ported: it was "
+        "adding ~150 lines of drift and burying the per-file entries this audit exists "
+        "to surface. Note the MCP is actually launched with `npx -y obsidian-mcp-server`, "
+        "so nothing reads this directory.",
+    'RELEASE-V':
+        "release notes -- a FILENAME prefix, not a directory, matching RELEASE-V1.md "
+        "and friends at the repo root. They record what shipped, which is history "
+        "rather than mod content, and they moved to the vault's `Releases/` in the "
+        "same commit. The twin keeps its stale copies and neither side is loaded by "
+        "the game.",
 }
 
 

@@ -1,8 +1,8 @@
 # Stage RadArchery into the Steam Workshop upload folder.
 #
 # WHY THIS EXISTS. The upload folder used to be one junction pointing at the whole mod
-# directory, which meant `planning/` and `tools/` shipped to subscribers. It is now a real
-# directory containing a junction to `42/` (all actual game content, so it is always live)
+# directory, which meant the then-existing `planning/` and `tools/` shipped to subscribers. It
+# is now a real directory containing a junction to `42/` (all game content, so it is always live)
 # plus COPIES of the root files in $rootFiles. Copies drift -- `preview.png` silently shipped
 # a stale 256x256 thumbnail twice because the Workshop copy is not part of any junction. Run
 # this before every upload and that cannot happen.
@@ -22,7 +22,7 @@ $repo     = Split-Path $PSScriptRoot -Parent
 $workshop = Join-Path $repo "..\..\Workshop\RadArchery"
 $dest     = Join-Path $workshop "Contents\mods\RadArchery"
 
-# Root files that ship. Everything not listed here (planning/, tools/, and anything an editor
+# Root files that ship. Everything not listed here (tools/, omcp/, and anything an editor
 # leaves behind such as preview.png~) is deliberately excluded from the upload.
 # CLAUDE.md is deliberately NOT shipped: it is the authoring guide for this repo, not player
 # documentation, and it is full of decompiled-engine notes and TODOs that mean nothing to a

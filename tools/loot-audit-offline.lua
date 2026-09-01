@@ -247,7 +247,7 @@ else
     print("RadGunMod not found at " .. GUNMOD_ROOT .. " — skipping combined crowding check.")
 end
 
--- Player-facing loot table dump. docs/loot-table.csv and docs/loot-table-discord.md quote
+-- Player-facing loot table dump. The vault's loot-table.csv and loot-table-discord.md quote
 -- per-container percentages, and hand-computing them is how those two files drift from
 -- what the mod actually ships. Uses the audit's own containerChance so there is exactly
 -- one copy of the formula.

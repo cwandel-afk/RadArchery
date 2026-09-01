@@ -3,7 +3,7 @@ description: Shrink shipped comments to one-line whys, migrating engine facts to
 ---
 
 Clean up comments in RadArchery's **shipped** source: `42/media/lua/**/*.lua` and
-`42/media/scripts/**/*.txt`. Nothing else — `tools/`, `planning/` and `docs/` are not shipped
+`42/media/scripts/**/*.txt`. Nothing else — `tools/` and the Obsidian vault are not shipped
 and are out of scope.
 
 Run this before every Steam Workshop upload. `tools/sync-workshop.ps1` refuses to stage while
@@ -23,7 +23,9 @@ code, restates a signature, or repeats what the identifier already says.
   (a `.txt` opens with `module Base` then `{`, so line 3 is its header). Purpose, then the rule
   pages that cover it.
 - **Reference docs by bare file name** — `muscle-strain.md`, never `.claude/rules/muscle-strain.md`
-  and never `planning/2026-08-11-arrow-crafting-design.md`. Paths rot; the name is unique.
+  and never `Planning/archive/2026-08-11-arrow-crafting-design.md`. Paths rot — that one rotted
+  twice, when the doc moved to `planning/` and again when it moved to the Obsidian vault. The
+  name is unique either way.
 - Prefer pointing at a rule page over restating it. One line plus a page name beats ten lines.
 
 ## Migrate before you delete — this is the part that matters

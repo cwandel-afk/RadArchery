@@ -200,7 +200,7 @@ def check_vanilla_still_skips_the_client(defects):
             "Project Zomboid install not found, so the check that vanilla still skips the "
             "client-side ammo decrement did NOT run. That check is the reason this audit "
             "exists -- a silently-passing run here is worth nothing. Add this box's path to "
-            "PZ_CANDIDATES (see docs/dev-setup.md section 4).")
+            "PZ_CANDIDATES (see dev-setup.md section 4, in the Obsidian vault).")
         return
 
     path = pz / VANILLA_ONSHOOT

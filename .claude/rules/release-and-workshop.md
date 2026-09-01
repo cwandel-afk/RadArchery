@@ -16,7 +16,8 @@ upload. **Run it before every upload.** The Workshop item lives at `Zomboid/Work
 - `Contents/mods/RadArchery/42` is a **junction** to this repo's `42/`, so all game content is
   always live and can never be stale.
 - `mod.info`, `preview.png` and `README.md` are **copies**, because the folder can no
-  longer be one junction to the repo root — that shipped `planning/` and `tools/` to subscribers.
+  longer be one junction to the repo root — that shipped the then-existing `planning/` and `tools/`
+  to subscribers.
 - `preview.png` also exists at the **Workshop root**, and that is the copy Steam uses for the
   listing thumbnail.
 - **`CLAUDE.md` is deliberately NOT shipped** (excluded 2026-08-13; it was a copy until then).

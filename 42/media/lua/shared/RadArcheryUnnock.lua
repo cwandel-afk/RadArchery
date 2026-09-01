@@ -2,7 +2,7 @@
 --
 -- Extracted from RadArcheryUnequip.lua on 2026-08-24, unchanged, because a second door now
 -- needs it: going prone with Lethal Stealth installed. See
--- planning/2026-08-24-prone-bow-design.md section 6.
+-- 2026-08-24-prone-bow-design.md section 6.
 --
 -- ============================ WHY THERE ARE TWO UN-NOCKS ============================
 -- RadArchery.unnock (lua/shared/RadArcheryRack.lua) QUEUES RadArcheryUnnockAction -- the

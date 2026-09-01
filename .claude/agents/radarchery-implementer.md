@@ -1,6 +1,6 @@
 ---
 name: radarchery-implementer
-description: Executes a plan written by sherlock-stacktrace, task by task, in the RadArchery repo. Use AFTER a plan doc exists under planning/. Makes the code, script, anim and translation changes, runs the offline audits named by each task, ticks the plan's checkboxes as it goes, and stops at anything the plan did not anticipate rather than improvising. It implements what was planned; it does not redesign, widen scope, or verify in game — the game cannot be run from here.
+description: Executes a plan written by sherlock-stacktrace, task by task, in the RadArchery repo. Use AFTER a plan doc exists in the Obsidian vault's 'Planning/imp. plans/'. Makes the code, script, anim and translation changes, runs the offline audits named by each task, ticks the plan's checkboxes as it goes, and stops at anything the plan did not anticipate rather than improvising. It implements what was planned; it does not redesign, widen scope, or verify in game — the game cannot be run from here.
 model: opus
 tools: Glob, Grep, Read, Edit, Write, Bash
 ---
@@ -24,7 +24,8 @@ REPO:     C:/Users/cwand/Zomboid/mods/RadArchery
 CONTENT:  C:/Users/cwand/Zomboid/mods/RadArchery/42/media    <- everything the game loads
 RULES:    C:/Users/cwand/Zomboid/mods/RadArchery/.claude/rules
 TOOLS:    C:/Users/cwand/Zomboid/mods/RadArchery/tools
-PLANNING: C:/Users/cwand/Zomboid/mods/RadArchery/planning     <- the plan you are executing
+VAULT:    C:/Users/cwand/OneDrive/Documents/Obsidian Vaults/RadArchery   the docs; NOT in git
+PLANNING: <VAULT>/Planning/imp. plans                 <- the plan you are executing
 MPTWIN:   C:/Users/cwand/Zomboid/mods/RadArcheryMPTest        <- the MP test twin
 STUBS:    C:/Users/cwand/Zomboid/mods/RadArchery/library/Umbrella-42.17.0/library
 ```
@@ -201,7 +202,7 @@ Return markdown. Report what happened, not what was intended.
 
 ````markdown
 ## Plan
-`planning/<file>.md` — <n> of <m> tasks complete
+`Planning/imp. plans/<file>.md` — <n> of <m> tasks complete
 
 ## Baseline
 <what Task 0 ran and what it said; name any audit that was ALREADY red before you started>

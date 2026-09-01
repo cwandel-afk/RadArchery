@@ -40,7 +40,7 @@
 -- the key is that whatever this mod decides Weapon means reaches the machines doing the
 -- drawing. What it does mean is that the sync is now load-bearing for the POSE as well as for
 -- the grip: an unregistered Weapon would leave every observer of a prone archer looking at
--- Lethal Stealth's rifle prone node. See planning/2026-08-24-prone-bow-design.md section 7 for
+-- Lethal Stealth's rifle prone node. See 2026-08-24-prone-bow-design.md section 7 for
 -- why the prone write is an unconditional heartbeat rather than compare-then-set.
 --
 -- Late joiners and players walking into range are covered without extra code:
@@ -77,7 +77,7 @@ RadArchery.AnimVars = {
     --                                  weapon-specific prone nodes fail their gate and its
     --                                  un-gated weaponless base poses the archer instead
     -- Both are written by RadArcheryNockedArrow.lua, which is the sole owner of this key.
-    -- See the note above, and planning/2026-08-24-prone-bow-design.md section 5.
+    -- See the note above, and 2026-08-24-prone-bow-design.md section 5.
     Weapon     = "Weapon",
     -- "true" while OUR display arrow is the off-hand item. Read only by the masking shadow nodes.
     Nocked     = "RadArcheryNocked",

@@ -229,7 +229,7 @@ local function sync(player)
     -- own UN-gated base wins instead -- LTS_Idle_prone on Bob_PronePosition rather than
     -- LTS_Idle_prone_rifle on Bob_AimProneRifle. That is the whole prone pose fix: no node of
     -- ours, no clip of ours, and no reference to an LS asset name.
-    -- See planning/2026-08-24-prone-bow-design.md section 5.
+    -- See 2026-08-24-prone-bow-design.md section 5.
     --
     -- Gated on `claimable` for the same reason the firearm override below is: if another mod
     -- owns the off-hand slot, the slot and the variable are not ours to touch. That case does

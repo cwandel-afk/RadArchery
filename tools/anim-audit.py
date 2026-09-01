@@ -10,7 +10,7 @@ it without launching the game.
 It also owns ROOT MOTION, because in PZ the clip's root travel IS the character's
 ground speed and a wrong one is silent: sprint, the four sneak gaits and the walk
 node all shipped at up to +60% of vanilla while animating perfectly. See the ROOT
-MOTION block below and section 7 of planning/2026-08-24-movement-animation-fixes.md.
+MOTION block below and section 7 of 2026-08-24-movement-animation-fixes.md (Obsidian vault).
 
 Usage:  python RadArchery/tools/anim-audit.py
         RADARCHERY_VANILLA_ANIMS=<path> python RadArchery/tools/anim-audit.py
@@ -111,7 +111,7 @@ DEFAULT_VANILLA_ANIMSETS = (
 # same character holding a rifle -- and it is invisible from every angle a developer
 # normally looks: the character animates correctly, nothing reaches console.txt, and
 # only a stopwatch against a vanilla firearm shows it. Fixed 2026-08-26. The checks
-# below are section 7 of planning/2026-08-24-movement-animation-fixes.md and exist
+# below are section 7 of 2026-08-24-movement-animation-fixes.md (Obsidian vault) and exist
 # so it cannot come back silently.
 #
 # THE PER-SLOT <m_SpeedScale> IS NOT A LEVER. AnimLayer.startLiveNodeTracks

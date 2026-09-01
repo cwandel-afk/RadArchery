@@ -3,7 +3,6 @@ paths:
   - "42/media/scripts/**/*.txt"
   - "42/media/models_x/**"
   - "42/media/textures/**"
-  - "planning/**"
 ---
 
 # Project history — what was removed, renamed or rebuilt

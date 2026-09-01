@@ -123,13 +123,21 @@ Two to reach for by default:
 
 ### Design history, when "why is it like this" is the question
 
+**The design history is NOT in this repo.** It lives in an Obsidian vault at
+`C:/Users/cwand/OneDrive/Documents/Obsidian Vaults/RadArchery`. You have no MCP tools — read it
+with `Read`/`Glob`/`Grep`/`Bash` against that absolute path, and quote paths containing spaces.
+
 | Source | What it holds |
 |---|---|
-| `planning/*.md` | per-feature design + plan docs, dated (`2026-08-24-prone-bow-design.md`, …) |
-| `docs/superpowers/specs/`, `docs/superpowers/plans/` | the spec-and-plan pairs for larger features |
-| `RELEASE-V*.md` | what shipped in each version |
+| `<VAULT>/Planning/archive/*.md` | per-feature design + plan docs, dated (`2026-08-24-prone-bow-design.md`, …) |
+| `<VAULT>/Planning/imp. plans/*.md` | plans currently in flight or awaiting in-game verification |
+| `<VAULT>/Releases/RELEASE-V*.md` | what shipped in each version |
 | `git log -S'<identifier>' --oneline -- <path>` | the commit that introduced a line, and its message |
-| `docs/dev-setup.md` | environment, paths, how the pieces fit |
+| `<VAULT>/Documentation/dev-setup.md` | environment, paths, how the pieces fit |
+
+An older corpus of specs and plans predates the vault and was never carried across; it survives in
+`git log` (deleted in `82af34d`) and in the MP twin's `docs/superpowers/`. Reach for it only when
+the vault comes up empty.
 
 ## The roster, so you can spot an incomplete answer
 
@@ -158,7 +166,7 @@ guards nock timing, `graph-audit.py` and `anim-audit.py` guard the anim graph an
 3. **Follow the data.** An identifier usually appears in three places: the registry table, the
    handler that reads it, and the script file or anim node it ultimately drives. Report all three.
 4. **Check the rule page** for the subsystem, and verify its citations still match the code.
-5. **Check `planning/` and `git log`** when the question is "why", not "where".
+5. **Check the vault's `Planning/` and `git log`** when the question is "why", not "where".
 
 ## Output contract
 

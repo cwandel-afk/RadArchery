@@ -7,15 +7,15 @@ Build the feature described in **$1** through this project's development lifecyc
 the user, find out what the engine already gives you, get a design and a plan from
 `sherlock-stacktrace`, then have `radarchery-implementer` execute it.
 
-**Read `docs/pipeline-stages.md` first.** It holds Stage 3, Stage 4, the verification record, the
+**Read the vault's `Documentation/pipeline-stages.md` first.** It holds Stage 3, Stage 4, the verification record, the
 `Checkpoint:` line and the hard rules — the half this command shares with `/fix-bug`. What is below
 is the feature-specific half.
 
 If `$1` is a path, read it. If it is prose, treat it as the request itself — and if the feature is
-big enough to need one, offer to write it up as `planning/<YYYY-MM-DD>-<name>-design.md` before
-planning, matching the design docs already in that folder.
-`planning/templates/feature-request.md` is the shape a good request takes. If nothing was given,
-ask.
+big enough to need one, offer to write it up as a design doc in the vault's
+`Planning/imp. plans/` (`<YYYY-MM-DD>-<name>-design.md`) before planning, matching the docs
+already in `Planning/archive/`. The vault's `Planning/templates/feature-request.md` is the shape a
+good request takes. If nothing was given, ask.
 
 **You run the pipeline; you are not a stage of it.** Your job between stages is to carry context
 forward (subagents start cold and their reports never reach the user), to hold the scope line, and
@@ -38,7 +38,7 @@ by assuming.
    the crossbow is gone and cannot come back by reverting a commit, and quivers were cut before v1
    (the Leather Quiver is a rebuild, not that code revived). A request that is really a
    resurrection has to be told apart from a new build **before** anyone plans it. Then check
-   `planning/` for prior art: several features here have a design doc that was never built, or was
+   the vault's `Planning/` for prior art: several features here have a design doc that was never built, or was
    built differently.
 3. **Draw the scope line explicitly.** Write down what is in and what is out, and say the out-list
    to the user. Feature work fails by growing, not by being wrong.
@@ -181,14 +181,15 @@ strike out what does not apply:
 
 ## Stage 3 — `radarchery-implementer`
 
-Per `docs/pipeline-stages.md`, plus two things to watch for in its report specifically: the **count**
+Per The vault's `Documentation/pipeline-stages.md`, plus two things to watch for in its report specifically: the **count**
 proving a per-item change reached all 19 bows, and whether any task was quietly narrowed.
 
 ---
 
 ## Stage 4 — hand back
 
-Per `docs/pipeline-stages.md` — including the `## Verification` record. Two additions for a feature:
+Per The vault's `Documentation/pipeline-stages.md` — including the `## Verification` record. Two
+additions for a feature:
 
 - **Still open** also covers the **release tail**: the version bump, the release notes and
   `tools/sync-workshop.ps1`. The verification record gates these too — none of it should run against
@@ -206,7 +207,8 @@ it rather than fix it.
 
 ## The checkpoint
 
-Write the `Checkpoint:` line at every stage boundary (see `docs/pipeline-stages.md`), and stop to
+Write the `Checkpoint:` line at every stage boundary (see the vault's
+`Documentation/pipeline-stages.md`), and stop to
 ask **immediately** on any of these:
 
 - the plan is growing new tasks during implementation;
@@ -232,7 +234,8 @@ Ask: **are we building this the right way? is there an easier or more effective 
 
 ## Hard rules
 
-`docs/pipeline-stages.md` holds them. One more that is specific to feature work:
+The vault's `Documentation/pipeline-stages.md` holds them. One more that is specific to feature
+work:
 
 - **Never widen the scope line without asking.** The out-list from Stage 0 is a commitment, and
   quietly satisfying it is how a two-file feature becomes a twelve-file one.

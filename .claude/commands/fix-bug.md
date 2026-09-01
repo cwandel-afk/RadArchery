@@ -7,12 +7,13 @@ Work the bug report at **$1** through this project's development lifecycle: anal
 gather context with the three locator agents, get a proven root cause and a plan from
 `sherlock-stacktrace`, then have `radarchery-implementer` execute it.
 
-**Read `docs/pipeline-stages.md` first.** It holds Stage 3, Stage 4, the verification record, the
+**Read the vault's `Documentation/pipeline-stages.md` first.** It holds Stage 3, Stage 4, the verification record, the
 `Checkpoint:` line and the hard rules — the half this command shares with `/new-feature`. What is
 below is the bug-specific half.
 
 If no path was given, ask for one before doing anything else — do not guess at a recent file.
-`planning/templates/bug-report.md` is the shape a good report takes, if the user wants one.
+The vault's `Planning/templates/bug-report.md` is the shape a good report takes, if the user
+wants one.
 
 **You run the pipeline; you are not a stage of it.** Your job between stages is to carry context
 forward (subagents start cold and their reports never reach the user), to ask the questions that
@@ -37,7 +38,7 @@ because the wrong answer sends the whole run down the wrong branch.
    dedicated server, no anim variable is implicitly networked, and an observer-only symptom cannot
    be reproduced by the person reporting it.
 3. **Check what is already known** before spending an agent on it: `.claude/rules/` (27 pages),
-   `MEMORY.md`, `planning/`, and `git log -S "<identifier>"`. Several of this project's bugs are
+   `MEMORY.md`, the vault's `Planning/`, and `git log -S "<identifier>"`. Several of this project's bugs are
    diagnosed and **closed** — reopening one as though it were new is worse than finding nothing.
    `memory-project-history.md` also records what was deliberately removed, so a "restore it" fix is
    never proposed by accident.
@@ -115,7 +116,7 @@ Relay the root cause and the plan shape to the user, and **get a go-ahead before
 
 ## Stage 3 — `radarchery-implementer`
 
-Per `docs/pipeline-stages.md`. Nothing bug-specific to add, except this: **check that the fix
+Per The vault's `Documentation/pipeline-stages.md`. Nothing bug-specific to add, except this: **check that the fix
 matches the proven cause.** A plan can be executed faithfully and still address the symptom rather
 than the mechanism, and that is invisible in the implementer's own report.
 
@@ -123,7 +124,8 @@ than the mechanism, and that is invisible in the implementer's own report.
 
 ## Stage 4 — hand back
 
-Per `docs/pipeline-stages.md` — including the `## Verification` record, which is what releases the
+Per The vault's `Documentation/pipeline-stages.md` — including the `## Verification` record, which
+releases the
 documentation task. For a bug, the *In game* line is what to do to **reproduce the original
 symptom**, so a pass means the exact steps from the report no longer produce it.
 
@@ -137,7 +139,8 @@ attached. A second pass at the same symptom also trips the checkpoint below.
 
 ## The checkpoint
 
-Write the `Checkpoint:` line at every stage boundary (see `docs/pipeline-stages.md`), and stop to
+Write the `Checkpoint:` line at every stage boundary (see the vault's
+`Documentation/pipeline-stages.md`), and stop to
 ask **immediately** on any of these:
 
 - `sherlock-stacktrace` could not close the chain twice;
@@ -163,5 +166,6 @@ Concretely, in this codebase:
 
 ## Hard rules
 
-`docs/pipeline-stages.md` holds them. The one that bites hardest here: **a fix is not finished until
+The vault's `Documentation/pipeline-stages.md` holds them. The one that bites hardest
+here: **a fix is not finished until
 the `## Verification` section exists in the plan doc**, however obviously correct the change looks.

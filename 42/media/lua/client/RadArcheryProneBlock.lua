@@ -6,7 +6,7 @@
 -- makes the POSE problem tractable: with aiming suppressed, LS's prone aim, aim-strafe, strafe
 -- and fire nodes are all structurally unreachable, so the only node left to solve is the idle
 -- one -- which RadArcheryNockedArrow.lua handles with a variable rather than a node.
--- See planning/2026-08-24-prone-bow-design.md.
+-- See 2026-08-24-prone-bow-design.md.
 --
 -- WHY TWO LEVERS, when either would nearly do:
 --

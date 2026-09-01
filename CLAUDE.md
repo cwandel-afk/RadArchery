@@ -19,16 +19,47 @@ code revived — see `memory-project-history.md`.
   models_x/ textures/ sound/
   perks.txt registries.lua sandbox-options.txt
 tools/             # offline audits — see below
-planning/          # design + plan docs per feature
-docs/archive/      # archived reference, not loaded automatically
 ```
+
+**There is no `docs/` or `planning/` in this repo.** Both moved to the Obsidian vault on
+2026-09-01 — see below.
+
+## Where the documentation lives
+
+Everything that is not a `.claude/rules/` page lives in an **Obsidian vault outside this repo**:
+
+```
+C:/Users/cwand/OneDrive/Documents/Obsidian Vaults/RadArchery
+```
+
+| Vault path | Was | Holds |
+|---|---|---|
+| `Documentation/` | `docs/` | `dev-setup.md`, `pipeline-stages.md`, `parity-allow-table.md`, `loot-table.csv`, `Discord/` |
+| `Documentation/archive/` | `docs/archive/` | `workspace-CLAUDE.md`, the old multi-mod workspace guide |
+| `Planning/imp. plans/` | — | **new plan and design docs go here** (`sherlock-stacktrace`'s only output) |
+| `Planning/archive/` | `planning/` | the 22 dated design + plan docs written before the move |
+| `Planning/templates/` | `planning/templates/` | `bug-report.md`, `feature-request.md` |
+| `Releases/` | root `RELEASE-V*.md` | what shipped in each version |
+
+**Two ways in, and they are not interchangeable.** The main session reads and writes it through
+the `obsidian` MCP server, addressing notes by vault-relative path (`Documentation/dev-setup.md`).
+**Subagents have no MCP tools** — they must use `Read`/`Bash` against the absolute path above.
+`Planning/imp. plans` contains a space and a period, so quote it in any shell command.
+
+The MCP route additionally needs Obsidian running with the Local REST API plugin; the filesystem
+route always works. Since the vault is not in git, it is **not** covered by this repo's history —
+it lives in OneDrive and is backed up by that alone.
+
+Rule pages stay in `.claude/rules/` and are **cited by bare name** (`loot.md`), never by path —
+`comment-audit.py` enforces that. The same convention applies to vault docs cited from shipped
+code: `2026-08-24-prone-bow-design.md`, not its folder.
 
 ## Essential commands
 
 **No build step.** Symlink/copy into `ProjectZomboid/mods/`, enable, spawn via the debug spawner
 (`` ` ``), check `%USERPROFILE%\Zomboid\console.txt` for parse/Lua errors.
 
-**Setting up a new box?** `docs/dev-setup.md` is the onboarding guide — prerequisites, why the
+**Setting up a new box?** The vault's `Documentation/dev-setup.md` is the onboarding guide — prerequisites, why the
 clone location is load-bearing, wiring the audits to a Project Zomboid install that is not on
 `D:\`, the decompile and the jar, and the MP twin.
 
@@ -98,7 +129,7 @@ their `print` output reaches `console.txt` only once you are in-game — deep in
 
 Two slash commands drive the same five agents through the same five stages —
 `/fix-bug <report.md>` and `/new-feature <request.md>`. Write the input from
-`planning/templates/bug-report.md` or `feature-request.md`; the templates exist because input
+the vault's `Planning/templates/bug-report.md` or `feature-request.md`; they exist because input
 quality decides whether Stage 0 is one question or five.
 
 | Stage | Agent | Does |
@@ -109,7 +140,7 @@ quality decides whether Stage 0 is one question or five.
 | 2 | `sherlock-stacktrace` | proves the cause / finds the lever, writes the plan doc |
 | 3 | `radarchery-implementer` | executes the plan, runs the audits, ticks the boxes |
 
-**`docs/pipeline-stages.md` holds the half the two commands share** — Stage 3, the hand-back, the
+**The vault's `Documentation/pipeline-stages.md` holds the half the two commands share** — Stage 3, the hand-back, the
 `## Verification` record and the hard rules. Each command keeps only what differs: how the work is
 scoped, which locator is asked what, and what `sherlock-stacktrace` must prove before it plans.
 
@@ -192,6 +223,7 @@ Topic rules live in `.claude/rules/` and load when you touch the matching files:
 | `skill-books.md` | the five Archery books -- the string join, the ladder, and why they ship no art |
 | `memory-project-history.md` | what was removed/renamed/rebuilt, and why |
 
-`docs/archive/workspace-CLAUDE.md` is the old shared multi-mod workspace guide, kept for its
+The vault's `Documentation/archive/workspace-CLAUDE.md` is the old shared multi-mod workspace
+guide, kept for its
 cross-mod notes. It describes `Zomboid/mods/`, not this repo — read it only when you need
 RadGunMod context.

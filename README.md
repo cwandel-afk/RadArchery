@@ -11,7 +11,7 @@ bone, 55% scrap-metal tipped, 90% carbon hunting — and every one of them is a 
 **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3775407541
 **Discord:** https://discord.gg/EgNPzTQzH7
 
-Version 1.5. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it
+Version 1.6. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it
 from the Workshop folder root, and `tools/sync-workshop.ps1` copies and verifies it there. Keep
 it in sync with the Contents section below when items change; it went stale for a whole release
 back when it existed only in the Workshop folder.
@@ -25,23 +25,32 @@ back when it existed only in the Workshop folder.
   - **Carved Arrow** — the shaft, and the only recipe with no skill requirement. Carve it from
     a plank (4 arrows), a large branch (4), a tree branch (3) or scrap wood (1).
   - **Fine Carved Arrow** — a carved arrow fletched with a chicken or turkey feather, a
-    credit card or any ID card — nine materials. Flies straighter and comes back far more
-    often. Carving 1.
+    credit card, any ID card, or an empty soda or water bottle — twelve materials. Flies
+    straighter and comes back far more often. Carving 1.
   - **Stone-Tipped** / **Bone-Tipped** / **Tipped Carved** — a fine carved arrow with a sharp
     flint flake, a sharp bone fragment, or scrap metal or an empty can, lashed on with twine,
     dental floss, sinew thread or thread. Stone and bone hit hardest; the metal head survives
     the shot most often. Carving 1.
-  - **Carbon Hunting Arrow** — loot only, and still the best arrow in the mod.
+  - **Carbon Hunting Arrow** — loot only, and still the best arrow in the mod. It also turns
+    up bundled: a **Pack of Carbon Hunting Arrows** holds 12, and a **Crate of Carbon Hunting
+    Arrows** holds 5 packs. Both unpack in the crafting menu.
 
   Cordage is priced by how much it actually holds, so no one of them is the obvious answer:
   twine and dental floss haft five arrowheads per roll, sinew thread ten, and a spool of thread
   ten. See `.claude/rules/arrow-crafting.md` for the `N:` ratio grammar that does it — it can
   only ever price an entry *down*, which is a silent trap.
 
+  **Every arrow recipe also comes in bulk** — batches of 5, 10 and 15 alongside each single,
+  24 batch recipes in all. They cost proportionally less time and give proportionally less XP
+  than crafting one at a time, with a small discount that grows with batch size.
+
   Arrows carry the item tag `radarchery:arrow`. Nothing in this mod reads it; it exists so a
   quiver or storage mod can match on a tag rather than hardcode six item IDs. See
   `.claude/rules/item-tags.md` — the tag they used to carry was `base:ammo`, copied off
   vanilla's loose bullets, which made every arrow an input to the Gather Gunpowder recipe.
+- **Archery skill books:** all five volumes — *Archery I* through *V*, covering levels 1–2, 3–4,
+  5–6, 7–8 and 9–10 the same way vanilla's skill books do. They are found in the places an
+  archer would look: camping, hunting and sporting-goods stock, and libraries and bookstores.
 
 Bows have their own animation set covering idle, walk, run, sprint, crouch and low-crouch
 movement, eight-way strafing aimed and unaimed, raising and lowering the bow, the aim hold, the
@@ -86,11 +95,23 @@ with one of seven arrow-bundle props chosen by the count it holds — 1, 2, 3, 4
   explicit `ltsproneposition` gates, and the hand masks are left alone for Fancy Handwork and
   Brutal Hands. The fourteen `femaleIdle_*_bow.xml` compat twins were deleted in the same pass.
   See `.claude/rules/animation-nodes.md` and `animation-masking.md` for how that is held.
+- **With Lethal Stealth installed, the bow gets its own prone and crawling poses** as of 1.6.
+  You cannot aim or fire while prone or crawling — the bow is lowered instead, which is what
+  makes the pose tractable at all. Without Lethal Stealth none of this code does anything. See
+  `.claude/rules/lethal-stealth.md`.
+- **Bows can be repaired.** Carved bows take wood glue, duct tape or cordage — twine, dental
+  floss, sinew thread or plain thread — at Carving or Woodwork 1 and Maintenance 1. Compound
+  bows are cannibalised: another compound bow of the same tier repairs one best, a bow of the
+  other tier less well, at Archery 3 and Maintenance 1. Cordage is priced in *uses*, so a roll
+  of twine is not destroyed to spend one. See `.claude/rules/bow-repair.md`.
 - A crossbow may follow as a separate update. It is not part of this release.
 - Item IDs live in `module Base` (e.g. `Base.CarvedArrow`).
 - Bows train **Archery**, a skill this mod adds, rather than Aiming. Archery has ten levels on
   the same XP curve as every other skill and improves bow hit chance, critical chance and
   range as it rises. Firearms are unaffected and still train Aiming as normal.
+- **Nocking speed scales with Archery**, not with the Reloading skill. A heavy compound bow at
+  Archery 0 takes about 1.55 seconds to draw; a crude bow at Archery 10 takes about 0.62. Skill
+  is the big lever and the bow's draw weight the trim. See `.claude/rules/reload-speed.md`.
 - **Bows tire your arms.** Each shot adds arm muscle strain, keyed to the bow's draw weight and
   eased by Archery rather than by Aiming — roughly 17 / 15 / 14 / 13 / 11 shots to the Pain
   moodle for crude carved / carved / fine carved / compound / heavy compound at Archery 0 and

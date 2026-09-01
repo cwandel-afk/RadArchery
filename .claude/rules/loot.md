@@ -212,5 +212,5 @@ for the injection stopping altogether, and one for this file's own room map comi
 which would otherwise blame the mod for a change in `Distributions.lua`.
 
 `RADARCHERY_LOOT_DUMP=1 luajit tools/loot-audit-offline.lua` prints the per-container
-probabilities `docs/loot-table.csv` and `docs/loot-table-discord.md` are built from, so those two
+probabilities the vault's `loot-table.csv` and `loot-table-discord.md` are built from, so those two
 files are regenerated rather than hand-computed.

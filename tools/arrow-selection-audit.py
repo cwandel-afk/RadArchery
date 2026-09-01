@@ -55,7 +55,7 @@ def _code(src):
     """Lua source with -- line comments stripped.
 
     The rack checks below are presence tests, and a presence test that reads comments passes on
-    a file that only TALKS about the call it is supposed to make. quiver-audit.py learned this
+    a file that only TALKS about the call it is supposed to make. The retired quiver audit learned this
     the same way (commit 09604be).
     """
     return "\n".join(line.split("--", 1)[0] for line in (src or "").splitlines())
@@ -374,7 +374,7 @@ def audit(mod):
     # three because the invariant is the same for all of them -- the arrow goes back through
     # RadArchery.stowArrow, the ammo count reaches exactly 0, and the owning client is told.
     # The prone door's own wiring (the predicate, the aim block, the sentinel) is
-    # tools/prone-audit.py's job; what belongs here is only that it is a door at all.
+    # was prone-audit.py's job (retired); what belongs here is only that it is a door at all.
     prone_block_path = lua_root / "client" / "RadArcheryProneBlock.lua"
     prone_cmd_path = lua_root / "server" / "RadArcheryProneCommand.lua"
     prone_block = _code(_read(prone_block_path))
@@ -742,7 +742,7 @@ CASES = [
      lambda root: _patch_rack(root, "    local arrow = RadArchery.loadedArrow(self.gun)",
                               "    -- local arrow = RadArchery.loadedArrow(self.gun)"),
      "never asks RadArchery.loadedArrow"),
-    # The prone door. Its own wiring is prone-audit.py's; these pin only that it IS a door.
+    # The prone door. Its own wiring is unaudited since 2026-09-01; these pin only that it IS a door.
     ("the prone command half is missing",
      lambda root: (root / "42/media/lua/server/RadArcheryProneCommand.lua").unlink(),
      "the prone un-nock door is missing a half"),

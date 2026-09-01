@@ -7,7 +7,7 @@
 -- checked by playing. This file is the only place they are checked at all.
 --
 -- BALANCE NUMBERS ARE READ FROM THE REGISTRY, NEVER HARDCODED HERE -- same rule as
--- tools/bow-strain-test.lua and tools/recover-chance-test.lua. What IS asserted literally are
+-- tools/recover-chance-test.lua. What IS asserted literally are
 -- the two CORNERS the feature was specified against (1550 ms and ~622 ms), because those are
 -- the design, not an implementation detail.
 --
@@ -27,7 +27,7 @@
 -- it prevents is a multiplayer-only timing drift nobody can see in single player.
 --
 -- THE FINAL SECTION drives the impure RadArchery.setBowNockSpeed against a stubbed character,
--- the way tools/xp-award-test.lua drives its listener against a stubbed player. Its whole
+-- the way the retired xp-award-test.lua drove its listener against a stubbed player. Its whole
 -- point is Perks.Archery possibly being nil -- 42/media/perks.txt is parsed at startup and a
 -- malformed block is DROPPED with only a debug-log warning (CustomPerks.java:98-123), and
 -- getPerkLevel(nil) errors. The stub's getPerkLevel raises if it is ever called with a nil

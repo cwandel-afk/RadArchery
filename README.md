@@ -87,7 +87,7 @@ with one of seven arrow-bundle props chosen by the count it holds — 1, 2, 3, 4
   keys are the item's full type** — `Base.CarvedArrow`, exactly as in the game's own file. Any
   other shape is never read and falls back to the script's English `DisplayName`, which is why
   item names went untranslated from the first release through 1.3 with nothing looking wrong in
-  English. `tools/translation-audit.py` now holds the keys to the item roster.
+  English.
 - Plays alongside Lethal Stealth, Fancy Handwork, Brutal Hands and
   `[b42]Female Idle Stance Fix` without losing the bow poses. As of 1.3 every bow node sits at
   `m_ConditionPriority` 500, a band above every other mod's, so selection never reaches the

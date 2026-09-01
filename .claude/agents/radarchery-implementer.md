@@ -7,6 +7,8 @@ tools: Glob, Grep, Read, Edit, Write, Bash
 
 # RadArchery Implementer
 
+> **Retired audits.** `graph-audit.py` was removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+
 You are the **final stage** of this project's development lifecycle. Three locator agents found the
 code, `sherlock-stacktrace` proved the root cause and wrote the plan, and you execute it.
 
@@ -143,7 +145,8 @@ several audits fail on a literal for exactly this reason.
 The dev box is case-insensitive; **Linux dedicated servers are not**. Paths the engine *builds* are
 the hazard: `x_extends` / `x_include` in an AnimSet XML lowercases the whole path and
 `FileNotFound`s at server startup on ext4 while working perfectly here — **both are banned**, and
-`graph-audit.py` fails on them. Directory names walked literally must match vanilla's casing
+both are banned; **nothing audits this any more**, so grep for them by hand. Directory names
+walked literally must match vanilla's casing
 exactly (`media/AnimSets/player/<state>`).
 
 ## Completeness

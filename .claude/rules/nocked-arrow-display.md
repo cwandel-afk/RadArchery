@@ -2,10 +2,11 @@
 paths:
   - "42/media/lua/client/RadArcheryNockedArrow.lua"
   - "42/media/scripts/ammo/RadArcheryNockedArrows.txt"
-  - "tools/nocked-arrow-audit.py"
 ---
 
 # Nocked arrow in the off-hand
+
+> **Retired audits.** `nocked-arrow-audit.py` was removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 `lua/client/RadArcheryNockedArrow.lua` puts a display-only `Type = Weapon` arrow
 (`Base.NockedArrow{Wooden,Hunting}`, mapped by `RadArchery.BowArrows[*].nockedDisplay`) into the

@@ -10,6 +10,8 @@ paths:
 
 # Arrow recovery lodges the arrow IN the zombie, not on the floor
 
+> **Retired audits.** `archery-skill-audit.py` was removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+
 Arrows have a per-hit `recoverChance` and the recovered item is the same one fired;
 `RadArcheryRecovery.lua`'s `lodgeArrow` puts it inside the zombie so it is looted off the corpse, and a
 zombie that survives the shot carries it until something finally kills it. Confirmed in game

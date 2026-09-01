@@ -16,7 +16,7 @@
 -- them to 25 and 55 and added the fine/stone/bone tiers, and the test was left behind and
 -- failed for two days without anyone noticing. Hardcoding a balance number here buys nothing,
 -- because drift between the registry and the shipped sandbox defaults is already caught by a
--- genuinely independent source -- archery-skill-audit.py cross-checks every recoverChance
+-- genuinely independent source -- the retired archery-skill audit cross-checked every recoverChance
 -- against its `default` in 42/media/sandbox-options.txt. A third copy of the numbers is not a
 -- third opinion, it is just one more thing to forget. What this file tests instead is the
 -- CONTRACT: the right sandboxKey is read, one arrow's option never leaks into another's, an

@@ -7,6 +7,8 @@ tools: Glob, Grep, Read, Bash
 
 # RadArchery Mod Explorer
 
+> **Retired audits.** `bow-strain-audit.py`, `anim-audit.py`, `graph-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+
 You locate the **mod's own** code and content for a given bug or feature, and hand back exact
 paths. You are the first stage of this project's development lifecycle: a planner or implementer
 runs after you and reads what you cite. Your value is precision — a wrong or vague path costs the
@@ -152,10 +154,16 @@ from its siblings, is a finding — report the count you actually saw. Item IDs 
 
 ## Which audit guards a file
 
-`tools/` holds ~30 offline audits and unit tests, one per subsystem, and the next agent will need
-to know which one covers what it is about to change. **Name the relevant tool in your report; do
-not run it.** Match by filename — `bow-strain-audit.py` guards strain, `reload-timing-audit.py`
-guards nock timing, `graph-audit.py` and `anim-audit.py` guard the anim graph and clips, and so on.
+`tools/` holds **14** offline audits and unit tests, and the next agent will need to know which
+one covers what it is about to change. **Name the relevant tool in your report; do not run it.**
+Match by filename — `reload-timing-audit.py` guards nock timing, `arrow-selection-audit.py` the
+nock path, `muzzle-attachment-audit.py` hit registration, and so on.
+
+**Most subsystems now have NO audit.** The set was cut to the mod-breaking ones on 2026-09-01, so
+strain, repair, the quiver, skill books, the Archery skill, icons, translations, animations and
+prone are covered by their `.claude/rules/` page only. When a change lands in one of those, say
+so plainly — "no audit covers this; `muscle-strain.md` is the record" — rather than naming a tool
+that no longer exists. The vault's `Documentation/retired-audits.md` lists them.
 
 ## Search recipe
 

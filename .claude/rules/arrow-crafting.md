@@ -6,6 +6,8 @@ paths:
 
 # Arrow and bow crafting
 
+> **Retired audits.** `recipe-consumption-audit.py`, `bulk-recipe-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+
 **Arrow crafting is an upgrade chain, rebuilt 2026-08-11** in response to near-unanimous v1.0
 feedback that twigs are not a plausible arrow shaft. **Twigs are no longer an arrow source at
 all — do not add them back.** Design: the vault's `2026-08-11-arrow-crafting-design.md`.

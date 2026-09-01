@@ -26,7 +26,7 @@
 --
 -- Net effect: the roll ran only where its result could not survive, and was skipped on the one
 -- host whose copy of the zombie becomes the corpse. That is the same shape as the Archery XP
--- bug fixed on 2026-08-17 (see tools/xp-award-test.lua), one layer further out -- and it is
+-- bug fixed on 2026-08-17 (see archery-skill-xp.md), one layer further out -- and it is
 -- unobservable by playing, because a lost roll and a discarded arrow look identical.
 --
 -- So this drives the listener directly with isClient()/isServer() stubbed to each of the three

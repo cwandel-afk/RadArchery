@@ -1,10 +1,11 @@
 ---
 paths:
   - "42/media/scripts/fixing/**/*.txt"
-  - "tools/bow-repair-audit.py"
 ---
 
 # Bow repair — the engine's `fixing` system, one fixer per block
+
+> **Retired audits.** `bow-repair-audit.py` was removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 Bows wear out and can now be repaired. Added 2026-08-27. **Pure script data — this feature
 ships no Lua at all**, and that is a design decision worth defending rather than an accident.

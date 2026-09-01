@@ -1,10 +1,11 @@
 ---
 paths:
   - "42/media/lua/shared/Translate/**"
-  - "tools/translation-audit.py"
 ---
 
 # Translations
+
+> **Retired audits.** `translation-audit.py` was removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 `42/media/lua/shared/Translate/<LANG>/<Category>.json`, five categories: `IG_UI`, `ItemName`,
 `Recipes`, `Sandbox`, `Tooltip`. **EN is the reference and every other language is checked

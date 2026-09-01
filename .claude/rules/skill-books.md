@@ -6,6 +6,8 @@ paths:
 
 # Archery skill books — two halves joined by a string
 
+> **Retired audits.** `skillbook-audit.py`, `icon-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+
 Five tiers, mirroring vanilla's Aiming and Reloading books exactly
 (`media/scripts/generated/items/literature.txt`). The item half is
 `scripts/literature/RadArcheryBooks.txt`; the Lua half is `lua/server/RadArcheryBooks.lua`.

@@ -4,11 +4,12 @@ paths:
   - "42/media/clothing/**"
   - "42/media/fileGuidTable.xml"
   - "42/media/textures/**"
-  - "tools/icon-audit.py"
   - "tools/resize-icons.ps1"
 ---
 
 # Model blocks
+
+> **Retired audits.** `quiver-audit.py`, `icon-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 **One shared arrow model block:** `model HuntingArrow` lives in
 `scripts/models/RadArcheryModels.txt` because two scripts reference it — `CarbonHuntingArrow`

@@ -79,7 +79,7 @@ def glb_animations(path):
     """Map internal animation name -> duration in seconds, for one .glb.
 
     Reads only the glTF JSON chunk. Durations come from each sampler's input accessor max,
-    which is the same field tools/anim-audit.py reads; kept as a local copy so the two
+    which is the same field the retired anim-audit.py read; kept as a local copy so the two
     audits stay independently runnable.
     """
     try:

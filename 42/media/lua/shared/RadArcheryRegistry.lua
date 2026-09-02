@@ -38,6 +38,8 @@ RadArchery.BowArrows = {
     bone    = { ammoType = "radarchery:bone_tipped_arrow",   item = "Base.BoneTippedArrow",    recoverChance = 50, sandboxKey = "BoneTippedArrowRecovery",   minBonus = 0.20, maxBonus = 0.30, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved" },
     tipped  = { ammoType = "radarchery:tipped_carved_arrow", item = "Base.TippedCarvedArrow",  recoverChance = 55, sandboxKey = "TippedCarvedArrowRecovery", minBonus = 0.15, maxBonus = 0.25, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved" },
     hunting = { ammoType = "radarchery:hunting_arrow",       item = "Base.CarbonHuntingArrow", recoverChance = 90, sandboxKey = "HuntingArrowRecovery",      minBonus = 0.30, maxBonus = 0.50, hitBonus = 5, nockedDisplay = "Base.NockedArrowHunting" },
+    bodkin    = { ammoType = "radarchery:bodkin_arrow",    item = "Base.BodkinArrow",    recoverChance = 75, sandboxKey = "BodkinArrowRecovery",    minBonus = 0.25, maxBonus = 0.35, hitBonus = 4, nockedDisplay = "Base.NockedArrowCarved" },
+    broadhead = { ammoType = "radarchery:broadhead_arrow", item = "Base.BroadheadArrow", recoverChance = 65, sandboxKey = "BroadheadArrowRecovery", minBonus = 0.28, maxBonus = 0.45, hitBonus = 4, nockedDisplay = "Base.NockedArrowCarved" },
 }
 
 -- Reverse index, ITEM KEY ("Base.CarvedArrow") -> entry, built once. RadArcheryAiming.lua needs
@@ -92,12 +94,20 @@ function RadArchery.loadedArrow(weapon)
     return RadArchery.BowArrows.carved
 end
 
--- The recovery ladder rises monotonically: 25 / 40 / 50 / 50 / 55 / 90. `tipped` moved from
+-- The recovery ladder rose monotonically through 25 / 40 / 50 / 50 / 55 / 90 until
+-- 2026-09-02, when bodkin (75) and broadhead (65) landed between `tipped` and `hunting` --
+-- and, deliberately, NOT in ascending order relative to each other. `tipped` moved from
 -- 35 to 55 on 2026-08-11 because it cannot sit below `fine`, and it lands above stone and
 -- bone because a metal shard survives an impact that chips flint or snaps bone. The
 -- counterweight is damage -- stone and bone out-damage it, a knapped point being sharper and
--- wider than a scrap shard. Urban players get durability, rural players get damage; the two
--- heads are a genuine choice, not a strict ordering. `carved` moved 15 -> 25 in the same pass.
+-- wider than a scrap shard. `carved` moved 15 -> 25 in the same pass.
+--
+-- bodkin/broadhead are the mod's first PAIR that trades recovery against damage for real,
+-- rather than tying (stone/bone) or simply outranking a cheaper tier on both axes (tipped
+-- over stone/bone). Bodkin punches through and comes back (75% recovery, the lower of the
+-- pair's damage); Broadhead cuts wider and shatters more (65% recovery, the higher damage,
+-- and the mod's best craftable damage short of the looted hunting arrow). See
+-- RadArchery.BowArrows above for the exact minBonus/maxBonus/hitBonus figures.
 -- EVERY ONE OF THESE MUST MATCH ITS sandbox-options.txt DEFAULT -- see getRecoverChance below.
 
 -- `carved` and `tipped` intentionally SHARE nockedDisplay: the two arrows use the same mesh
@@ -110,7 +120,7 @@ end
 
 -- Order the handler tries when auto-picking which arrow to bind while the bow is empty:
 -- first match found in the player's inventory wins. The LAST entry is also the fallback.
-RadArchery.BowArrowPreference = { "hunting", "stone", "bone", "tipped", "fine", "carved" }
+RadArchery.BowArrowPreference = { "hunting", "bodkin", "broadhead", "stone", "bone", "tipped", "fine", "carved" }
 
 -- Effective recovery chance for an arrow entry, as a percent in 0..100.
 --

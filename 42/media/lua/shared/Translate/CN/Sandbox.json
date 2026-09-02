@@ -16,5 +16,9 @@
     "Sandbox_HuntingArrowRecovery": "碳素狩猎箭回收概率",
     "Sandbox_HuntingArrowRecovery_tooltip": "碳素狩猎箭命中僵尸后留在尸体内，并可通过搜刮尸体取回的概率。",
     "Sandbox_BowStrainFactor": "弓箭肌肉劳损",
-    "Sandbox_BowStrainFactor_tooltip": "调整每次射箭给手臂造成的肌肉劳损程度。拉力更大的弓让手臂疲劳得更快，而弓术等级越高疲劳得越慢。设为 0 可完全取消弓造成的肌肉劳损。此项与游戏自身的「肌肉劳损系数」叠加生效。"
+    "Sandbox_BowStrainFactor_tooltip": "调整每次射箭给手臂造成的肌肉劳损程度。拉力更大的弓让手臂疲劳得更快，而弓术等级越高疲劳得越慢。设为 0 可完全取消弓造成的肌肉劳损。此项与游戏自身的「肌肉劳损系数」叠加生效。",
+    "Sandbox_BodkinArrowRecovery": "锥镞箭矢回收概率",
+    "Sandbox_BodkinArrowRecovery_tooltip": "锥镞箭矢命中僵尸后留在尸体内，并可通过搜刮尸体取回的概率。",
+    "Sandbox_BroadheadArrowRecovery": "宽刃镞箭矢回收概率",
+    "Sandbox_BroadheadArrowRecovery_tooltip": "宽刃镞箭矢命中僵尸后留在尸体内，并可通过搜刮尸体取回的概率。"
 }

@@ -123,6 +123,24 @@ option RadArchery.HuntingArrowRecovery
     page    = RadArchery,
 }
 
+option RadArchery.BodkinArrowRecovery
+{
+    type    = integer,
+    min     = 0,
+    max     = 100,
+    default = 75,
+    page    = RadArchery,
+}
+
+option RadArchery.BroadheadArrowRecovery
+{
+    type    = integer,
+    min     = 0,
+    max     = 100,
+    default = 65,
+    page    = RadArchery,
+}
+
 /* Bow muscle strain, as a percent of the mod's own baseline. Read by
    RadArchery.getBowStrainFactor in lua/shared/RadArcheryRegistry.lua and applied in
    lua/client/RadArcheryStrainShot.lua.

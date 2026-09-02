@@ -620,41 +620,56 @@ module Base
         }
     }
 
-    craftRecipe MakeArrowheadsMetal5
+    craftRecipe MakeArrowheadsScrap5
     {
         time = 500,
-        SkillRequired = MetalWelding:1,
         NeedToBeLearn = false,
-        Tags = InHandCraft;Welding,
-        timedAction = Welding,
-        xpAward = MetalWelding:25,
+        Tags = AnySurfaceCraft,
+        timedAction = SawSmallItemMetal,
+        xpAward = MetalWelding:15,
         category = Metalworking,
         inputs
         {
             item 5 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty] mode:destroy flags[IsEmpty;ItemCount],
-            item 10 [Base.BlowTorch],
-            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 1 tags[base:smallsaw;base:pliers;base:metalworkingpliers;base:lightmetalsnips] mode:keep flags[Prop1;MayDegradeHeavy],
         }
         outputs
         {
-            item 15 Base.MetalArrowhead,
+            item 10 Base.MetalArrowhead,
         }
     }
 
-    craftRecipe MakeArrowheadsMetal10
+    craftRecipe MakeArrowheadsScrap10
     {
         time = 1000,
-        SkillRequired = MetalWelding:1,
         NeedToBeLearn = false,
-        Tags = InHandCraft;Welding,
-        timedAction = Welding,
-        xpAward = MetalWelding:50,
+        Tags = AnySurfaceCraft,
+        timedAction = SawSmallItemMetal,
+        xpAward = MetalWelding:30,
         category = Metalworking,
         inputs
         {
             item 10 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty] mode:destroy flags[IsEmpty;ItemCount],
-            item 20 [Base.BlowTorch],
-            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 1 tags[base:smallsaw;base:pliers;base:metalworkingpliers;base:lightmetalsnips] mode:keep flags[Prop1;MayDegradeHeavy],
+        }
+        outputs
+        {
+            item 21 Base.MetalArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsScrap15
+    {
+        time = 1500,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SawSmallItemMetal,
+        xpAward = MetalWelding:45,
+        category = Metalworking,
+        inputs
+        {
+            item 15 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty] mode:destroy flags[IsEmpty;ItemCount],
+            item 1 tags[base:smallsaw;base:pliers;base:metalworkingpliers;base:lightmetalsnips] mode:keep flags[Prop1;MayDegradeHeavy],
         }
         outputs
         {
@@ -662,24 +677,327 @@ module Base
         }
     }
 
-    craftRecipe MakeArrowheadsMetal15
+    craftRecipe MakeArrowheadsWelded5
+    {
+        time = 750,
+        SkillRequired = MetalWelding:1,
+        NeedToBeLearn = false,
+        Tags = InHandCraft;Welding,
+        timedAction = Welding,
+        xpAward = MetalWelding:40,
+        category = Metalworking,
+        inputs
+        {
+            item 5 [Base.SmallSheetMetal] mode:destroy,
+            item 1 tags[base:weldingmask] mode:keep,
+            item 1 tags[base:file;base:smallfiles] mode:keep,
+            item 5 [Base.BlowTorch],
+        }
+        outputs
+        {
+            item 50 Base.MetalArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsWelded10
     {
         time = 1500,
         SkillRequired = MetalWelding:1,
         NeedToBeLearn = false,
         Tags = InHandCraft;Welding,
         timedAction = Welding,
-        xpAward = MetalWelding:75,
+        xpAward = MetalWelding:80,
         category = Metalworking,
         inputs
         {
-            item 15 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty] mode:destroy flags[IsEmpty;ItemCount],
-            item 30 [Base.BlowTorch],
-            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 10 [Base.SmallSheetMetal] mode:destroy,
+            item 1 tags[base:weldingmask] mode:keep,
+            item 1 tags[base:file;base:smallfiles] mode:keep,
+            item 10 [Base.BlowTorch],
         }
         outputs
         {
-            item 49 Base.MetalArrowhead,
+            item 105 Base.MetalArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsWelded15
+    {
+        time = 2250,
+        SkillRequired = MetalWelding:1,
+        NeedToBeLearn = false,
+        Tags = InHandCraft;Welding,
+        timedAction = Welding,
+        xpAward = MetalWelding:120,
+        category = Metalworking,
+        inputs
+        {
+            item 15 [Base.SmallSheetMetal] mode:destroy,
+            item 1 tags[base:weldingmask] mode:keep,
+            item 1 tags[base:file;base:smallfiles] mode:keep,
+            item 15 [Base.BlowTorch],
+        }
+        outputs
+        {
+            item 160 Base.MetalArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsBodkin5
+    {
+        time = 1000,
+        SkillRequired = Blacksmith:2,
+        NeedToBeLearn = false,
+        Tags = PrimitiveForge,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:50,
+        category = Blacksmithing,
+        inputs
+        {
+            item 5 tags[base:charcoal] mode:destroy,
+            item 5 [Base.IronPiece;Base.SteelPiece] mode:destroy,
+            item 1 tags[base:hammer;base:clubhammer] mode:keep flags[Prop1;MayDegradeHeavy],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeHeavy],
+        }
+        outputs
+        {
+            item 25 Base.BodkinArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsBodkin10
+    {
+        time = 2000,
+        SkillRequired = Blacksmith:2,
+        NeedToBeLearn = false,
+        Tags = PrimitiveForge,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:100,
+        category = Blacksmithing,
+        inputs
+        {
+            item 10 tags[base:charcoal] mode:destroy,
+            item 10 [Base.IronPiece;Base.SteelPiece] mode:destroy,
+            item 1 tags[base:hammer;base:clubhammer] mode:keep flags[Prop1;MayDegradeHeavy],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeHeavy],
+        }
+        outputs
+        {
+            item 53 Base.BodkinArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsBodkin15
+    {
+        time = 3000,
+        SkillRequired = Blacksmith:2,
+        NeedToBeLearn = false,
+        Tags = PrimitiveForge,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:150,
+        category = Blacksmithing,
+        inputs
+        {
+            item 15 tags[base:charcoal] mode:destroy,
+            item 15 [Base.IronPiece;Base.SteelPiece] mode:destroy,
+            item 1 tags[base:hammer;base:clubhammer] mode:keep flags[Prop1;MayDegradeHeavy],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeHeavy],
+        }
+        outputs
+        {
+            item 80 Base.BodkinArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsBroadhead5
+    {
+        time = 1100,
+        SkillRequired = Blacksmith:3,
+        NeedToBeLearn = false,
+        Tags = PrimitiveForge,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:60,
+        category = Blacksmithing,
+        inputs
+        {
+            item 5 tags[base:charcoal] mode:destroy,
+            item 5 [Base.IronPiece;Base.SteelPiece] mode:destroy,
+            item 1 tags[base:hammer;base:clubhammer] mode:keep flags[Prop1;MayDegradeHeavy],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeHeavy],
+        }
+        outputs
+        {
+            item 25 Base.BroadheadArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsBroadhead10
+    {
+        time = 2200,
+        SkillRequired = Blacksmith:3,
+        NeedToBeLearn = false,
+        Tags = PrimitiveForge,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:120,
+        category = Blacksmithing,
+        inputs
+        {
+            item 10 tags[base:charcoal] mode:destroy,
+            item 10 [Base.IronPiece;Base.SteelPiece] mode:destroy,
+            item 1 tags[base:hammer;base:clubhammer] mode:keep flags[Prop1;MayDegradeHeavy],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeHeavy],
+        }
+        outputs
+        {
+            item 53 Base.BroadheadArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadsBroadhead15
+    {
+        time = 3300,
+        SkillRequired = Blacksmith:3,
+        NeedToBeLearn = false,
+        Tags = PrimitiveForge,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:180,
+        category = Blacksmithing,
+        inputs
+        {
+            item 15 tags[base:charcoal] mode:destroy,
+            item 15 [Base.IronPiece;Base.SteelPiece] mode:destroy,
+            item 1 tags[base:hammer;base:clubhammer] mode:keep flags[Prop1;MayDegradeHeavy],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeHeavy],
+        }
+        outputs
+        {
+            item 80 Base.BroadheadArrowhead,
+        }
+    }
+
+    craftRecipe TipArrowsBodkin5
+    {
+        time = 200,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:5,
+        category = Carving,
+        inputs
+        {
+            item 5 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 5 [Base.BodkinArrowhead] mode:destroy,
+            item 10 [5:Base.Twine;5:Base.DentalFloss;5:Base.Thread_Sinew;10:Base.Thread;5:Base.Glue],
+        }
+        outputs
+        {
+            item 5 Base.BodkinArrow,
+        }
+    }
+
+    craftRecipe TipArrowsBodkin10
+    {
+        time = 400,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:10,
+        category = Carving,
+        inputs
+        {
+            item 10 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 10 [Base.BodkinArrowhead] mode:destroy,
+            item 18 [9:Base.Twine;9:Base.DentalFloss;9:Base.Thread_Sinew;18:Base.Thread;9:Base.Glue],
+        }
+        outputs
+        {
+            item 10 Base.BodkinArrow,
+        }
+    }
+
+    craftRecipe TipArrowsBodkin15
+    {
+        time = 600,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:15,
+        category = Carving,
+        inputs
+        {
+            item 15 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 15 [Base.BodkinArrowhead] mode:destroy,
+            item 26 [13:Base.Twine;13:Base.DentalFloss;13:Base.Thread_Sinew;26:Base.Thread;13:Base.Glue],
+        }
+        outputs
+        {
+            item 15 Base.BodkinArrow,
+        }
+    }
+
+    craftRecipe TipArrowsBroadhead5
+    {
+        time = 200,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:5,
+        category = Carving,
+        inputs
+        {
+            item 5 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 5 [Base.BroadheadArrowhead] mode:destroy,
+            item 10 [5:Base.Twine;5:Base.DentalFloss;5:Base.Thread_Sinew;10:Base.Thread;5:Base.Glue],
+        }
+        outputs
+        {
+            item 5 Base.BroadheadArrow,
+        }
+    }
+
+    craftRecipe TipArrowsBroadhead10
+    {
+        time = 400,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:10,
+        category = Carving,
+        inputs
+        {
+            item 10 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 10 [Base.BroadheadArrowhead] mode:destroy,
+            item 18 [9:Base.Twine;9:Base.DentalFloss;9:Base.Thread_Sinew;18:Base.Thread;9:Base.Glue],
+        }
+        outputs
+        {
+            item 10 Base.BroadheadArrow,
+        }
+    }
+
+    craftRecipe TipArrowsBroadhead15
+    {
+        time = 600,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:15,
+        category = Carving,
+        inputs
+        {
+            item 15 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 15 [Base.BroadheadArrowhead] mode:destroy,
+            item 26 [13:Base.Twine;13:Base.DentalFloss;13:Base.Thread_Sinew;26:Base.Thread;13:Base.Glue],
+        }
+        outputs
+        {
+            item 15 Base.BroadheadArrow,
         }
     }
 }

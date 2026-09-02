@@ -63,4 +63,24 @@ module Base
         Weight           = 0.0,
         AmmoType         = radarchery:bone_tipped_arrow,
     }
+
+    item RadArcheryTracerRegistrarBodkin
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Bodkin Arrow Tracer Registrar,
+        Weight           = 0.0,
+        AmmoType         = radarchery:bodkin_arrow,
+    }
+
+    item RadArcheryTracerRegistrarBroadhead
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Broadhead Arrow Tracer Registrar,
+        Weight           = 0.0,
+        AmmoType         = radarchery:broadhead_arrow,
+    }
 }

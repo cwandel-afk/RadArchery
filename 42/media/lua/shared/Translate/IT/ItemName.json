@@ -29,5 +29,9 @@
     "Base.BookArchery2": "Tiro con l'arco II: \"Leggere vento e distanza\"",
     "Base.BookArchery3": "Tiro con l'arco III: \"Tiro istintivo\"",
     "Base.BookArchery4": "Tiro con l'arco IV: \"La caccia silenziosa\"",
-    "Base.BookArchery5": "Tiro con l'arco V: \"I segreti dei maestri arcai\""
+    "Base.BookArchery5": "Tiro con l'arco V: \"I segreti dei maestri arcai\"",
+    "Base.BodkinArrowhead": "Punta bodkin forgiata",
+    "Base.BroadheadArrowhead": "Punta a lama larga forgiata",
+    "Base.BodkinArrow": "Freccia con punta bodkin",
+    "Base.BroadheadArrow": "Freccia con punta a lama larga"
 }

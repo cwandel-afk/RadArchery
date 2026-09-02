@@ -18,12 +18,14 @@ local NEVER_LOOTABLE = {
     "CrudeCarvedBow", "CarvedBow", "FineCarvedBow",
     "CarvedArrow", "FineCarvedArrow", "StoneTippedArrow", "BoneTippedArrow",
     "TippedCarvedArrow",
+    "BodkinArrow", "BroadheadArrow",
     -- Render-only off-hand items; they must never reach an inventory as loot.
     "NockedArrowCarved", "NockedArrowHunting",
     -- Parser-only tracer registrars -- no art, and meaningless in an inventory. ammo-types.md
     "RadArcheryTracerRegistrarCarved", "RadArcheryTracerRegistrarTipped",
     "RadArcheryTracerRegistrarHunting", "RadArcheryTracerRegistrarFineCarved",
     "RadArcheryTracerRegistrarStoneTipped", "RadArcheryTracerRegistrarBoneTipped",
+    "RadArcheryTracerRegistrarBodkin", "RadArcheryTracerRegistrarBroadhead",
 }
 
 -- Colours are mechanically identical, so none may be easier to find than another.

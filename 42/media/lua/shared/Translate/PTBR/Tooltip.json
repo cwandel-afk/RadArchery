@@ -9,5 +9,9 @@
     "Tooltip_FineCarvedArrow": "Uma haste entalhada, equipada com penas ou um cartão de crédito cortado em palhetas. Voa em linha reta e quebra com muito menos frequência. Pronta para ser equipada com uma ponta de flecha.",
     "Tooltip_StoneTippedArrow": "Uma haste com penas e uma ponta de sílex lascado amarrada à extremidade. Mais afiada e larga que uma sucata qualquer, mas a pedra pode quebrar com um impacto forte.",
     "Tooltip_BoneTippedArrow": "Uma haste com penas e uma ponta de osso afiado amarrada à extremidade. Penetra tão fundo quanto o sílex e é igualmente frágil, mas é mais fácil encontrar uma carcaça do que uma boa pedra.",
-    "Tooltip_TippedCarvedArrow": "Uma haste com penas e uma ponta de aço sucateado amarrada à extremidade. Penetra um pouco menos que pedra e osso, mas o metal é bem mais resistente ao impacto."
+    "Tooltip_TippedCarvedArrow": "Uma haste com penas e uma ponta de aço sucateado amarrada à extremidade. Penetra um pouco menos que pedra e osso, mas o metal é bem mais resistente ao impacto.",
+    "Tooltip_BodkinArrowhead": "Uma ponta forjada estreita e de quatro faces, feita para perfurar em vez de cortar. Ela aguenta a maioria dos impactos intacta.",
+    "Tooltip_BroadheadArrowhead": "Uma ponta forjada de lâmina larga, afiada para abrir um ferimento amplo em vez de perfurar de forma limpa. Morde mais fundo e se estilhaça com mais frequência.",
+    "Tooltip_BodkinArrow": "Uma haste com penas e uma ponta bodkin forjada. A melhor flecha fabricável para perfurar e recuperar a haste.",
+    "Tooltip_BroadheadArrow": "Uma haste com penas e uma ponta larga forjada. A flecha fabricável mais poderosa, ao custo de sobreviver ao tiro com menos frequência."
 }

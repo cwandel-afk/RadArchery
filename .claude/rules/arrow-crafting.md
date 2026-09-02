@@ -17,13 +17,19 @@ Plank/LargeBranch -> 4 \
 TreeBranch2       -> 3  >- CarvedArrow -+feather/card-> FineCarvedArrow
 UnusableWood      -> 1 /
 
-SharpedStone      -[FlintKnapping]-> StoneArrowhead (x2) \
-SharpBoneFragment -[Carving]------>  BoneArrowhead  (x2)  >-+head+cordage/glue-> Stone/Bone/TippedCarved
-Scrap/can         -[MetalWelding]->  MetalArrowhead (x3) /
+SharpedStone      -[FlintKnapping]->  StoneArrowhead     (x2) \
+SharpBoneFragment -[Carving]------->  BoneArrowhead      (x2)  >-+head+cordage/glue-> Stone/Bone/TippedCarved
+Scrap/can         -[cut, no gate]-->  MetalArrowhead     (x2)  |
+SmallSheetMetal   -[MetalWelding]-->  MetalArrowhead    (x10) /
+
+IronPiece/SteelPiece -[Blacksmith:2 @forge]-> BodkinArrowhead    (x5) -+head+cordage/glue-> BodkinArrow
+IronPiece/SteelPiece -[Blacksmith:3 @forge]-> BroadheadArrowhead (x5) -+head+cordage/glue-> BroadheadArrow
 ```
 
 **Tipping is two steps, not one, since 2026-09-01** -- shape a loose head from raw material at
-a real skill gate, then haft it onto the shaft. See *Arrowheads* below.
+a real skill gate, then haft it onto the shaft. **Since 2026-09-02 the metal branch is four
+recipes rather than one**, and the top two are forge-gated Blacksmithing feeding two new arrows
+of their own. See *Arrowheads* below.
 
 The **yield table is AUTHORED only in the four base recipes**; flattening the chain into a
 (wood × tier) matrix would restate it sixteen times with nothing to cross-check it. The
@@ -31,8 +37,9 @@ upgrade recipes are **1:1**, which makes the extras scale with the wood automati
 never strands an odd shaft. Base recipes carry **no `SkillRequired` at all**; everything above
 is `Carving:1`, because what gates a stone-tipped arrow is finding flint, not grinding.
 
-The **bulk recipes do restate it, thirty-three times** — twenty-four original plus nine more for
-the three arrowhead families added 2026-09-01 — with nothing left to cross-check it. Read *Bulk
+The **bulk recipes do restate it, forty-eight times** — twenty-four original, nine more for the
+three arrowhead families added 2026-09-01, and fifteen more for the forged line added
+2026-09-02 — with nothing left to cross-check it. Read *Bulk
 batches* below, in full, before touching a number in `RadArcheryBulkArrowRecipes.txt`: the rules
 `bulk-recipe-audit.py` used to re-derive live there now, and nothing will catch a mistake.
 
@@ -114,14 +121,19 @@ Wood", `Base.SharpedStone` is "Sharp Flint Flake" (there is no "flint stake").
   `Base.SharpedStone` carries the tag `base:sharpknife`, so a `tags[base:sharpknife] mode:keep`
   row could plausibly be satisfied by the same flake the recipe destroys as the head — which is
   why that recipe's tool row is `base:hammerstone;base:mallet;base:knappingtool` instead.
-  `MakeArrowheadBone` and `MakeArrowheadMetal` do carry a knife row and are safe:
-  `Base.SharpBoneFragment` carries `base:animalbone;base:spearhead`, not `base:sharpknife`, and
-  the metal recipe's material row lists item ids, not tags.
+  `MakeArrowheadBone` does carry a knife row and is safe: `Base.SharpBoneFragment` carries
+  `base:animalbone;base:spearhead`, not `base:sharpknife`. **Since 2026-09-02 neither metal head
+  recipe carries a knife row at all** -- `MakeArrowheadScrap` takes a cutting tool
+  (`base:smallsaw;base:pliers;base:metalworkingpliers;base:lightmetalsnips`) and
+  `MakeArrowheadWelded` a welding mask and a file -- and both material rows list item ids, not
+  tags, so neither can be satisfied by the stock it destroys.
 
 ## Arrowheads
 
-**Added 2026-09-01, verified in game on single player and a dedicated server the same day.**
-`Base.StoneArrowhead`, `Base.BoneArrowhead` and `Base.MetalArrowhead` are loose heads in
+**Added 2026-09-01, verified in game on single player and a dedicated server the same day;
+extended to five heads on 2026-09-02, verified on a dedicated server.** `Base.StoneArrowhead`,
+`Base.BoneArrowhead`, `Base.MetalArrowhead`, `Base.BodkinArrowhead` and
+`Base.BroadheadArrowhead` are loose heads in
 `42/media/scripts/materials/` -- one file each, a new folder, because they are crafting components
 and not ammo: never fired, never nocked, never in `RadArchery.BowArrows`. They took the
 raw-material half of the three `TipArrow*` recipes, which now consume a head instead.
@@ -130,7 +142,32 @@ raw-material half of the three `TipArrow*` recipes, which now consume a head ins
 |---|---|---|---|
 | `MakeArrowheadStone` | FlintKnapping 1, `category = Knapping` | 1 `Base.SharpedStone` | 2 heads |
 | `MakeArrowheadBone` | Carving 1, `category = Carving` | 1 `Base.SharpBoneFragment` | 2 heads |
-| `MakeArrowheadMetal` | MetalWelding 1, `category = Metalworking` | 1 scrap or empty can | 3 heads |
+| `MakeArrowheadScrap` | **no gate**, `category = Metalworking` | 1 scrap or empty can | 2 heads |
+| `MakeArrowheadWelded` | MetalWelding 1, `category = Metalworking` | 1 `Base.SmallSheetMetal` | 10 heads |
+| `MakeArrowheadBodkin` | Blacksmith 2, `category = Blacksmithing`, **forge only** | 1 charcoal + 1 iron/steel piece | 5 heads |
+| `MakeArrowheadBroadhead` | Blacksmith 3, `category = Blacksmithing`, **forge only** | 1 charcoal + 1 iron/steel piece | 5 heads |
+
+**`MakeArrowheadMetal` no longer exists under that name** -- 2026-09-02 split it into the
+un-gated `MakeArrowheadScrap` (yield 3 -> 2) and the new `MakeArrowheadWelded`. Only Bodkin and
+Broadhead haft into arrows of their own; Scrap and Welded heads both still feed the existing
+`TipArrowMetal` into `Base.TippedCarvedArrow`.
+
+**A forge recipe is gated by `Tags = PrimitiveForge` and NOTHING else, and the trap is silent.**
+`CraftRecipe.java:1599-1604` (jar-confirmed) returns `false` from `requiresSpecificWorkstation()`
+the moment the recipe also carries `AnySurfaceCraft`, `InHandCraft`, `EntityRecipe` or
+`Outdoors` -- the workstation requirement is **deleted with no error and no log line**, and the
+recipe becomes craftable standing in a field. Every other recipe in this mod's two crafting files
+carries `AnySurfaceCraft`, so copy-paste is exactly how this defect gets written. `PrimitiveForge`
+alone is also the widest gate, not the narrowest: `entity_forge_i.txt:13` accepts it and
+`entity_forge_ii`/`iii` stack `;Forge`/`;AdvancedForge` on top, so "or higher" falls out for free
+(`CraftBench.getRecipes()`, `CraftBench.java:50-62`) -- listing more tags would *narrow* it.
+Nothing audits this. Grep it by hand after touching either forge recipe:
+`grep -rn "PrimitiveForge" 42/media/scripts/ | grep AnySurfaceCraft` must return nothing.
+
+**`SkillRequired = Blacksmith` is the perk; `category = Blacksmithing` is the menu tab.** Both
+strings exist, they mean different things, and swapping them ships an ungated recipe -- an
+unknown perk name in `SkillRequired` resolves to nothing gating it, with no error
+(`PerkFactory.java:355` registers the perk as `Blacksmith`).
 
 **`category` is a free string, not an enum** -- `CraftRecipe.java:483-489` assigns it with no
 validation, which is what lets a mod recipe land in the Knapping and Metalworking tabs at all.
@@ -143,7 +180,7 @@ two-step shape is vanilla's own: `MakeLargeStoneAxeHead` then `MakeLargeStoneAxe
 Do not "compensate" for a low-skill crafter.
 
 **No `Tags =`, no `ConditionMax`, no `minorCondition` on any of the three.** `radarchery:arrow`
-covers exactly the six `BowArrows` items and an arrowhead is not one (`item-tags.md`); no vanilla
+covers exactly the eight `BowArrows` items and an arrowhead is not one (`item-tags.md`); no vanilla
 tag, because a tag is a promise to every recipe the player has installed; no
 `base:showcondition`, because nothing reads the condition. Vanilla's own `StoneAxeHead` ships both
 that tag and `RecipeCodeOnCreate.minorCondition`, but this mod's carved-arrow chain bans
@@ -201,8 +238,9 @@ because a single recipe serves eleven calibres, and each of these has exactly on
 ## Bulk batches
 
 **Added 2026-08-27, extended 2026-09-01.** `42/media/scripts/crafting/RadArcheryBulkArrowRecipes.txt`
-ships 33 batch recipes beside the 11 singles — every carve wood, fletching, all three tips and,
-since 2026-09-01, all three arrowhead families, at ×5 / ×10 / ×15. The singles are unchanged and
+ships 48 batch recipes beside the 16 singles — every carve wood, fletching, all five tips and,
+since 2026-09-01, every arrowhead family, at ×5 / ×10 / ×15. The 2026-09-02 forged line added
+five families: Scrap, Welded, Bodkin and Broadhead heads, plus the two new tips. The singles are unchanged and
 remain the authored source of every number.
 
 **The batch unit differs by stage, and that is not an inconsistency.** Fletching and tipping are
@@ -234,9 +272,10 @@ gap. Nothing in the grammar closes the rest; there is no "roll N times" flag. **
 the flag back to Light on the grounds that it does not match the single.**
 
 **`CraftRecipeGroup` is a hardcoded Java enum with one value, `OpenBox`.** Mods cannot add
-collapsible group headers to the crafting menu, so these 33 sit flat in the tab they name. That
-is no longer one tab: the three arrowhead families sit in Knapping, Carving and Metalworking
-respectively, and only the carve, fletch and tip families are all in Carving. If that
+collapsible group headers to the crafting menu, so these 48 sit flat in the tab they name. That
+is no longer one tab: the head families sit in Knapping, Carving, Metalworking (Scrap and Welded)
+and Blacksmithing (Bodkin and Broadhead), and only the carve, fletch and tip families are all in
+Carving. If that
 ever needs collapsing, the only lever is fewer recipes — for example three unified carve recipes
 using a priced wood row (`item 12 [3:Base.Plank;3:Base.LargeBranch;4:Base.TreeBranch2;
 12:Base.UnusableWood]`, decompile-verified to work at a uniform −7.7%), but the ratio arithmetic
@@ -267,8 +306,15 @@ derived by hand after it went and their ×5 yields confirmed in game the same da
 | CarveArrowsTreeBranch | 6.2% | 9.1% | 10.0% |
 | CarveArrowsScrapWood | 0.0% | 9.1% | 11.8% |
 | FletchArrow / TipArrowStone / TipArrowBone / TipArrowMetal | 0.0% | 10.0% | 13.3% |
-| MakeArrowheadStone / MakeArrowheadBone | 0.0% | 4.76% | 6.25% |
-| MakeArrowheadMetal | 0.0% | 6.25% | 8.16% |
+| MakeArrowheadStone / MakeArrowheadBone / MakeArrowheadScrap | 0.0% | 4.76% | 6.25% |
+| MakeArrowheadWelded | 0.0% | 4.76% | 6.25% |
+| MakeArrowheadBodkin / MakeArrowheadBroadhead | 0.0% | 5.66% | 6.25% |
+| TipArrowBodkin / TipArrowBroadhead | 0.0% | 10.0% | 13.3% |
+
+The `MakeArrowheadMetal` row is gone with the recipe (2026-09-02). The four forged rows scale
+Stone/Bone's **+1 head at ×10, +2 at ×15** by the ratio of their own yield to 2 -- Bodkin and
+Broadhead (yield 5) get +3/+5, Welded (yield 10) gets +5/+10. That ratio rule is a documented
+hand-picked constant, not a closed formula; there never was one.
 
 Any future edit to a single recipe's `time`, `xpAward` or a discountable row must be walked
 through rules 1–7 by hand and this table updated to match — there is nothing else that will

@@ -13,7 +13,8 @@ Every arrow in the mod could be disassembled into gunpowder. Shipped that way; f
 
 ## What shipped
 
-All six arrows carried `Tags = base:ammo`, copied off the vanilla loose-bullet item template.
+All six arrows then in the mod carried `Tags = base:ammo`, copied off the vanilla loose-bullet
+item template.
 That tag has **exactly one consumer in the entire game** — vanilla `craftRecipe GatherGunpowder`
 (`media/scripts/generated/recipes/recipes_ammunition.txt`):
 
@@ -80,11 +81,11 @@ is the same slot, and the same lifecycle, as the `AmmoType.register` calls alrea
 
 ## The rule
 
-`radarchery:arrow` sits on **exactly the six items in `RadArchery.BowArrows`**, and no vanilla tag
+`radarchery:arrow` sits on **exactly the eight items in `RadArchery.BowArrows`**, and no vanilla tag
 sits on any arrow. Nothing in the mod consumes the tag today — internal code addresses arrows by
 item ID (`RadArchery.BowArrows`, and `item 1 [Base.FineCarvedArrow]` in the upgrade recipes). It
 exists as the interop seam: a third-party quiver or storage mod can write `tags[radarchery:arrow]`
-and pick up all six, plus any arrow added later, without hardcoding our IDs.
+and pick up all eight, plus any arrow added later, without hardcoding our IDs.
 
 **The off-hand display arrows must never carry it.** `NockedArrowCarved` / `NockedArrowHunting` are
 engine-managed props created straight into the secondary hand slot; a tag would offer them to

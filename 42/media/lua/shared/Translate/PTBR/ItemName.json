@@ -29,5 +29,9 @@
     "Base.BookArchery2": "Arquearia II: \"Lendo o Vento e a Distância\"",
     "Base.BookArchery3": "Arquearia III: \"Tiro Instintivo\"",
     "Base.BookArchery4": "Arquearia IV: \"A Caçada Silenciosa\"",
-    "Base.BookArchery5": "Arquearia V: \"Segredos dos Mestres Arqueiros\""
+    "Base.BookArchery5": "Arquearia V: \"Segredos dos Mestres Arqueiros\"",
+    "Base.BodkinArrowhead": "Ponta Bodkin Forjada",
+    "Base.BroadheadArrowhead": "Ponta Larga Forjada",
+    "Base.BodkinArrow": "Flecha com Ponta Bodkin",
+    "Base.BroadheadArrow": "Flecha com Ponta Larga"
 }

@@ -10,7 +10,7 @@ paths:
 > **Retired audits.** `archery-skill-audit.py`, `nocked-arrow-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 **Nineteen bow items, but only five distinct bows** -- the two compound tiers each ship in eight
-colors. Plus **six arrows**.
+colors. Plus **eight arrows**.
 
 Three bows are the **carved line** -- Crude Carved Bow, Carved Bow, Fine Carved Bow -- crafted
 with the vanilla **Carving** skill at levels 1 / 4 / 9 and craft-only, in no loot table. The other
@@ -28,12 +28,16 @@ Data-driven by `RadArchery.Bows` / `RadArchery.BowArrows` / `RadArchery.BowArrow
 `RadArchery.BowReloadAnim` in `lua/shared/RadArcheryRegistry.lua`. AmmoTypes registered in
 `42/media/registries.lua` under the `radarchery:` namespace.
 
-**Three arrowhead crafting materials**, added 2026-09-01 -- Stone, Bone and Metal Arrowhead, in
+**Five arrowhead crafting materials** -- Stone, Bone and Metal Arrowhead (2026-09-01), plus
+Bodkin and Broadhead Arrowhead (2026-09-02), in
 `42/media/scripts/materials/`. They are components, not ammo: never fired, never nocked, absent
 from `RadArchery.BowArrows` and from every Lua table, and they carry **no `Tags` line** because
-`radarchery:arrow` means exactly the six arrows above. Each is shaped from raw material at its own
-skill gate (Flint Knapping / Carving / Metal Welding) and then hafted onto a Fine Carved Arrow by
-the `TipArrow*` recipes, which no longer take raw material. See `arrow-crafting.md`.
+`radarchery:arrow` means exactly the eight arrows above. Each is shaped from raw material at its
+own skill gate (Flint Knapping / Carving / none for Scrap / Metal Welding / Blacksmith 2 and 3 at
+a forge) and then hafted onto a Fine Carved Arrow by the `TipArrow*` recipes, which no longer take
+raw material. **Bodkin and Broadhead haft into arrows of their own** (`Base.BodkinArrow`,
+`Base.BroadheadArrow`); the other three all feed `Base.TippedCarvedArrow`. See
+`arrow-crafting.md`.
 
 **One quiver**, the Leather Quiver -- an arrows-only container worn on `base:satchel`, crafted at
 Tailoring 2 and lootable. It ships with **seven display-only arrow-bundle props** (`RadArcheryQuiverArrows_01`, `_02`,
@@ -113,9 +117,10 @@ animation.
   admits `radarchery:arrow` and nothing else, so a pack cannot be stuffed into a quiver -- open it
   first. Giving a pack the tag would also offer it to every installed mod's recipes. See
   `item-tags.md`.
-- **`TippedCarvedArrow` is the only carved-line arrow carrying a `MetalValue`** (0.2). Stone and
-  bone heads have none, and the two are parallel options gated on what the world gives you --
-  flint or carcasses -- not a progression. Damage and recovery live in `RadArchery.BowArrows`.
+- **The carved-line arrows carrying a `MetalValue` (0.2) are exactly the metal-headed ones** --
+  `TippedCarvedArrow`, and since 2026-09-02 `BodkinArrow` and `BroadheadArrow`, which are
+  literally forged from iron or steel. Stone and bone heads have none, and those two are parallel
+  options gated on what the world gives you -- flint or carcasses -- not a progression. Damage and recovery live in `RadArchery.BowArrows`.
 - Item IDs stay in `module Base`.
 - **Every item a player can hold declares an `Icon =`.** A missing icon *file* is a blank slot,
   but a missing `Icon` *field* throws when the item is dropped and destroys it -- the world
@@ -128,7 +133,7 @@ animation.
 - Every custom AmmoType needs a parser-only registrar item or firing it crashes the game. See
   `ammo-types.md`.
 - **A tag you cannot register is a null on the item, and a tag you can is a promise to every
-  recipe the player has installed.** The six arrows carry `radarchery:arrow`, registered in
+  recipe the player has installed.** The eight arrows carry `radarchery:arrow`, registered in
   `registries.lua`; they carried `base:ammo` until it turned out vanilla's GatherGunpowder eats
   it. See `item-tags.md`.
 - **`MaxHitCount = 1` is what makes an arrow hit ONE zombie, and the engine default is 1000**

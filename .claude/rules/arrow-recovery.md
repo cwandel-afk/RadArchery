@@ -146,8 +146,13 @@ option block and three translation keys — `tools/archery-skill-audit.py` fails
 missing, and on drift between an option default and its `recoverChance`. See
 `archery-skill-aiming.md` for that audit's full coverage.
 
-**The shipped defaults are 25 / 40 / 50 / 50 / 55 / 90** (carved, fine, stone, bone, tipped,
-hunting), set by the 2026-08-11 crafting rework. **Do not restate them anywhere a third time.**
+**The shipped defaults are 25 / 40 / 50 / 50 / 55 / 90 / 75 / 65** (carved, fine, stone, bone,
+tipped, hunting, bodkin, broadhead), set by the 2026-08-11 crafting rework and extended by the
+2026-09-02 forged line. **The last two are deliberately not monotonic with the rest of the
+ladder** -- bodkin at 75 recovers better than the tipped carved arrow it outclasses because a
+narrow four-sided head punches through and survives, and broadhead at 65 trades recovery for the
+biggest damage roll in the mod. That is a designed trade-off pair, not an ordering mistake: do
+not "fix" either number into rank order. **Do not restate them anywhere a third time.**
 They live in exactly two places that are cross-checked against each other — the registry and
 `sandbox-options.txt` — and `archery-skill-audit.py` fails on drift. `recover-chance-test.lua`
 deliberately reads its expectations out of the registry rather than hardcoding them: it used to

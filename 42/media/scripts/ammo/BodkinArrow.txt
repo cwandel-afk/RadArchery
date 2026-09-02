@@ -1,0 +1,33 @@
+module Base
+{
+    /* Bodkin-forged carved arrow -- best craftable arrow, high recovery. Art copied from
+       CarvedArrow/HuntingArrow pending real forged-arrow art. Stats live in
+       RadArchery.BowArrows. Rules: mod-inventory.md, models-and-icons.md, arrow-crafting.md */
+
+    item BodkinArrow
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Bodkin Arrow,
+        Icon             = BodkinArrow,
+        Tooltip          = Tooltip_BodkinArrow,
+        Weight           = 0.05,
+        count            = 1,
+        MetalValue       = 0.2,
+        WorldStaticModel = BodkinArrow,
+        Tags             = radarchery:arrow,
+    }
+    model BodkinArrow
+    {
+        mesh    = BodkinArrow,
+        texture = BodkinArrow,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0072,
+            rotate = 90.0000 0.0040 0.0000,
+        }
+    }
+}

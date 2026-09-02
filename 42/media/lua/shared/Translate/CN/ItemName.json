@@ -29,5 +29,9 @@
     "Base.BookArchery2": "弓术 II：《风向与距离》",
     "Base.BookArchery3": "弓术 III：《本能射击》",
     "Base.BookArchery4": "弓术 IV：《无声狩猎》",
-    "Base.BookArchery5": "弓术 V：《制弓大师的秘密》"
+    "Base.BookArchery5": "弓术 V：《制弓大师的秘密》",
+    "Base.BodkinArrowhead": "锥形箭镞",
+    "Base.BroadheadArrowhead": "宽刃箭镞",
+    "Base.BodkinArrow": "锥镞箭矢",
+    "Base.BroadheadArrow": "宽刃镞箭矢"
 }

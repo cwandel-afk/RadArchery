@@ -434,6 +434,32 @@ function RadArchery.nockWatchdogExpired(startMs, expectedMs, nowMs)
     return (now - startMs) > budget
 end
 
+-- BOW ANIMATION HEALTH CHECK. See 2026-09-04-bow-anim-health-check-plan.md for the full
+-- mechanism this guards against: on a first-launch race, ALL of this mod's Bob_Rad*_Bow clips
+-- (not just the reload one) can fail to register with the engine for the rest of the client
+-- process, and since movement in this engine is 100% animation-root-motion-driven, that leaves
+-- the archer's character unable to move at all -- not merely mis-animated. This is a SEPARATE
+-- failure from the reload-lock the watchdog plan fixes; see that plan for why the two do not
+-- overlap.
+--
+-- SettleMs: how long to wait after the FIRST bow equip this session before sampling at all,
+-- generous against every node's own blend time (LoadBow.xml's 200 ms m_BlendTime is the
+-- largest in the mod).
+RadArchery.AnimHealthCheckSettleMs = 1500
+
+-- Minimum real-time spacing between samples once settled, so five failures are five spaced
+-- observations rather than five reads of the same frame.
+RadArchery.AnimHealthCheckSampleIntervalMs = 250
+
+-- Consecutive spaced failures required before concluding the clips are unavailable. A single
+-- failed sample is not evidence -- a mid-transition frame or a guarded-out state can produce
+-- one by itself. Five, spaced 250 ms apart, is about 1.25 s of SUSTAINED absence.
+RadArchery.AnimHealthCheckRequiredFailures = 5
+
+-- Session-wide verdict, false (healthy, or not yet checked) until RadArcheryAnimHealthCheck.lua
+-- concludes otherwise. RadArcheryBowAnim.lua reads this every tick; nothing else may write it.
+RadArchery.animClipsUnavailable = false
+
 -- WHAT THE AMMO COUNT SHOULD BE ONE SHOT LATER, or nil for "do not touch it".
 --
 -- A MIRROR OF VANILLA'S GUARD BLOCK, and it exists because on a multiplayer CLIENT vanilla

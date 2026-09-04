@@ -439,10 +439,10 @@ RadArchery.UnnockReturnMs = 100
 -- weapon is spent by ISRackFirearm instead (:499-500), and decrementing it here would spend the
 -- round twice.
 --
--- PURE ON PURPOSE, like RadArchery.strainPerShot -- numbers in, number out, no engine objects --
--- because the failure this guards against is a silent off-by-one on a host the developer is not
--- sitting at. Garbage is inert rather than an error: the handler runs on every
--- OnWeaponSwingHitPoint the local player produces.
+-- PURE ON PURPOSE, like RadArchery.strainDrawImpulse -- numbers in, number out, no engine
+-- objects -- because the failure this guards against is a silent off-by-one on a host the
+-- developer is not sitting at. Garbage is inert rather than an error: the handler runs on
+-- every OnWeaponSwingHitPoint the local player produces.
 function RadArchery.ammoAfterShot(current, perShot, rackAfterShoot)
     if rackAfterShoot then return nil end
     if type(current) ~= "number" or type(perShot) ~= "number" then return nil end
@@ -526,7 +526,7 @@ RadArchery.BowArcheryScaling = {
 -- site is the melee branch at :17034, which additionally requires !weapon.isRanged() and is
 -- structurally unreachable for a bow. So zeroing it has no other effect anywhere.
 --
--- lua/client/RadArcheryStrainShot.lua then applies the numbers below on each shot. A previous
+-- lua/client/RadArcheryStrainDraw.lua then applies the numbers below on draw and hold. A previous
 -- note in RadArcheryAiming.lua concluded no value of StrainModifier could help "without also
 -- changing the base strain rate" -- true, and beside the point once we stopped trying to
 -- correct the engine number and started replacing it.
@@ -542,7 +542,10 @@ RadArchery.BowArcheryScaling = {
 -- Torso_Lower (:14760). Converting through the engine own constants -- stiffness/3.5
 -- (BodyPart.java:1110), the per-part pain modifiers (hand 0.5, forearm 0.6, upper arm 0.6) and
 -- the moodle level-1 threshold of 10 (MoodleStat.java:20) -- one shot at base B costs
--- B * 1.81/3.5 pain, so the moodle lands after 19.34 / B shots.
+-- B * 1.81/3.5 pain, so the moodle lands after 19.34 / B shots. The 1.81 is the three primary
+-- parts (1.70) plus the two off-hand ones (1.10) at StrainOffHandRatio -- see
+-- PainMoodleThresholdStiffness below for why that second term is only real when the off hand
+-- is decay-compensated.
 --
 -- CarvedBow 1.30 is therefore the ~15-shot reference the feature was specified against, at
 -- Archery 0 with Strength 5, firing continuously. Everything else is placed relative to it:
@@ -556,7 +559,15 @@ RadArchery.BowArcheryScaling = {
 -- continuous fire takes longer. The moodle also lags its own trigger -- pain rises toward its
 -- target at (target - current)/500 per tick but drops to it instantly (BodyDamage.java:2366-2370)
 -- -- so the shot that crosses the threshold sets the moodle up and it fades in over the next
--- few seconds. That is engine behaviour, not a bug in these numbers.
+-- few seconds. That is engine behaviour, not a bug in these numbers. MEASURED in game on
+-- 2026-09-03 over one unbroken 103-second hold: level 1 appeared 10.3 s after the crossing, at
+-- a reading of 12.6 rather than 10.0, and level 2 appeared 8.9 s after its own, at 22.2 against
+-- 20.0. Budget ~9-10 s on top of every seconds-to-Pain figure quoted anywhere in this file.
+--
+-- IT IS A TIME CONSTANT, SO IT DOES NOT SCALE WITH THE BOW. A 500th of the gap per update is a
+-- first-order lag of 500 updates; a target ramping at r settles 500*r BEHIND it, so the offset
+-- grows with the bow's rate but the delay in seconds does not -- 500 updates is about 8.3 s at
+-- 60fps, which is what the two measurements bracket. Expect it to stretch at lower framerates.
 --
 -- EVERY COLOUR OF A TIER MUST CARRY THE SAME NUMBER. The colours differ only by texture, so a
 -- single-colour retune is a bug. ADD EVERY NEW BOW -- a bow missing from this table strains
@@ -586,11 +597,99 @@ RadArchery.BowStrain = {
     CompoundBowHeavyPink   = 1.70,
 }
 
+-- AIM-HOLD RETUNE, 2026-09-02. The five values above are UNCHANGED and stay the single
+-- ladder; everything below derives from them, so there is one set of numbers to retune rather
+-- than two that can drift. What changed is the TRIGGER: strain is no longer a discrete charge
+-- on the release cue but a one-off DRAW IMPULSE on the rising edge of isAiming(), plus a
+-- per-second HOLD DRAIN for as long as the bead is held. Snap-shooting is cheap now; waiting
+-- is what tires the arms.
+
+-- Fraction of a BowStrain value charged once, when the draw starts. Calibrated so a CarvedBow
+-- draw costs 0.60 -- under half the 1.30 the old per-shot charge cost, which is exactly what
+-- makes snap-shooting cheap.
+RadArchery.StrainImpulseScale = 0.4615
+
+-- Fraction of a BowStrain value drained per SECOND of held aim, before the compound let-off.
+-- With the impulse above this puts a CarvedBow at the ~25 s to Pain this feature is specified
+-- against; the corners are asserted in tools/bow-strain-test.lua.
+RadArchery.StrainHoldScale = 0.6505
+
+-- A compound bow's mechanical let-off: past full draw the cams carry most of the weight, so
+-- holding one costs 30% of what its draw weight alone would imply. This is the whole point of
+-- the feature -- the compound is the bow you can afford to wait with.
+RadArchery.StrainCompoundLetOff = 0.30
+
+-- Which bow families get that let-off. Keyed by FAMILY STEM rather than by item type, so all
+-- sixteen compound colours are covered by two entries and a new colour needs no edit here.
+RadArchery.StrainLetOffFamilies = { CompoundBow = true, CompoundBowHeavy = true }
+
+-- Family stems, LONGEST FIRST, and that ordering is load-bearing: "CompoundBowHeavyRed" also
+-- has "CompoundBow" as a prefix, so testing the short stem first would file every heavy
+-- compound under the light tier and give it the wrong hold rate -- silently, because both
+-- tiers do get a let-off and only its magnitude would be wrong.
+RadArchery.StrainBowFamilyStems = {
+    "CompoundBowHeavy",
+    "CompoundBow",
+    "FineCarvedBow",
+    "CarvedBow",
+    "CrudeCarvedBow",
+}
+
+-- GameTime.getMultiplier() sums to 48 x multiplierBias per real second -- the method's own doc
+-- comment says "Also multiplied by 48 for some reason" (GameTime.java:1295-1312). Dividing by
+-- it is what turns a per-second rate into a per-frame one.
+RadArchery.StrainMultiplierPerSecond = 48
+
+-- How often an MP client reports held aim to the server, in ms. OnPlayerUpdate fires once per
+-- RENDER FRAME (IsoPlayer.java:2312), so an unthrottled report would be a packet per frame per
+-- aiming player -- a flood on a populated server. Only the report is throttled; the local
+-- drain still runs every frame.
+RadArchery.StrainHoldReportMs = 1000
+
+-- Ceiling the reported hold is clamped to, in ms. Three report windows, so a lagging client
+-- still pays in full; it is the upper half of the clamp that closes the self-heal exploit
+-- documented on RadArchery.strainHoldAmount below.
+RadArchery.StrainHoldMaxReportMs = 3000
+
+-- Cumulative per-part stiffness that raises the Pain moodle to level 1. Derived in the
+-- BowStrain header above from stiffness/3.5 (BodyPart.java:1110), the pain modifiers of the
+-- parts a bow strains, and the level-1 threshold of 10 (MoodleStat.java:20). Named here so
+-- tools/bow-strain-test.lua asserts the calibration against that derivation, not a magic
+-- number of its own.
+--
+-- THE SUM IS 1.81, AND IT IS ONLY VALID BECAUSE THE OFF HAND ACCUMULATES. The three primary
+-- parts sum to 1.70 -- hand 0.5 + forearm 0.6 + upper arm 0.6, read off the enum at
+-- BodyPartType.java:14-105 where painModifier is the 7th constructor argument (:214-231) --
+-- and the two off-hand parts add 1.10 more at StrainOffHandRatio. So 1.70 + 1.10 * 0.1 = 1.81,
+-- and 10 * 3.5 / 1.81 = 19.34.
+--
+-- THAT SECOND TERM WAS FICTION UNTIL 2026-09-03. A raw tenth of the hold rate sits under the
+-- engine's decay, so the off hand gained nothing at all and the real sum was 1.70. This
+-- constant briefly read 20.59 to match -- the correct number for a broken off hand, rather than
+-- a fix for it. Decay-compensating the off hand in strainHoldOffHandPerSecond made the original
+-- 1.81 true, so the figure came back. IF THE OFF-HAND SHARE IS EVER REMOVED, OR ITS RATIO
+-- CHANGED, THIS NUMBER MOVES WITH IT.
+RadArchery.PainMoodleThresholdStiffness = 19.34
+
+-- The engine's own stiffness decay, per real second: 0.002 a frame times the frame multiplier
+-- (BodyPart.java:467-474), times the 48 multiplier-per-second above (GameTime.java:1295-1312).
+-- Held aim only accumulates NET strain while the hold rate exceeds this, which is why the
+-- seconds-to-Pain corners subtract it. Named so the test never hardcodes it.
+RadArchery.EngineStiffnessDecayPerSecond = 0.096
+
 -- WHICH PARTS, AND WHY THESE EXACT ONES. Copied from the engine firearm branch
 -- (IsoGameCharacter.java:16998-17002): full strain to the right hand, forearm and upper arm,
 -- and a tenth of it to the left hand and forearm. The engine gates that off-hand share behind
 -- `getSecondaryHandItem() == weapon`, which is always TRUE for a bow -- every bow ships
 -- RequiresEquippedBothHands = TRUE and TwoHandWeapon = TRUE -- so it is unconditional here.
+--
+-- THE RATIO IS APPLIED ON TOP OF DECAY COMPENSATION, NOT RAW. Ten percent of any bow's rate
+-- is under EngineStiffnessDecayPerSecond, so a raw 0.1 share never accumulated at all -- the
+-- off hand read zero through every hold until 2026-09-03. RadArchery.strainHoldOffHandPerSecond
+-- adds the decay back so the off hand rises NET at a tenth of the primary rate, which is what
+-- this number was always meant to mean. See that function for the measurements. The ratio
+-- itself stays 0.1 -- the engine's own figure -- so retuning how fast the off hand aches means
+-- changing THIS, not the compensation.
 --
 -- Kept as STRINGS, resolved to BodyPartType at apply time. That is what lets the pure formula
 -- and tools/bow-strain-test.lua run outside the game at all; the engine enum does not exist in
@@ -636,32 +735,37 @@ function RadArchery.getBowStrainFactor()
     return RadArchery.BowStrainFactorDefault
 end
 
--- Stiffness one shot of `bowType` adds to each PRIMARY arm part, for a character at these
--- perk levels. The off-hand parts get this value times StrainOffHandRatio.
+-- Resolves an item type to its bow FAMILY stem, or nil for a non-string or unknown type.
 --
--- PURE ON PURPOSE -- numbers in, a number out, no engine objects. Arm stiffness is invisible
--- until it crosses the Pain moodle threshold about fifteen shots later, so a wrong coefficient
--- here is indistinguishable from a right one by playing; keeping it pure is what lets
--- tools/bow-strain-test.lua assert the whole curve offline. Callers pass
--- character:getPerkLevel(...) results in.
---
--- An unknown or nil bowType returns 0 rather than a default. The handlers gate on
--- RadArchery.Bows before calling, so arriving here with anything else means that gate broke,
--- and an inert 0 is a far better failure than straining the player arm on every axe swing.
+-- Iterates RadArchery.StrainBowFamilyStems in order, and that order is the whole reason this
+-- is a function rather than an inline pattern match: the stems are longest-first because
+-- "CompoundBowHeavyRed" starts with "CompoundBow" too, so a shortest-first scan would file
+-- every heavy compound under the light tier.
+function RadArchery.strainBowFamily(bowType)
+    if type(bowType) ~= "string" then return nil end
+
+    for _, stem in ipairs(RadArchery.StrainBowFamilyStems) do
+        if bowType:sub(1, #stem) == stem then return stem end
+    end
+
+    return nil
+end
+
+-- The skill, strength and sandbox scaling both formulas below share. FILE-LOCAL on purpose:
+-- the draw impulse and the hold drain must scale identically, and two copies of this
+-- arithmetic is precisely how they would come to disagree after one of them is retuned.
 --
 -- THE PERK LEVELS ARE CLAMPED, and that is not paranoia about getPerkLevel. Strength above 10
--- makes (15 - Strength)/10 negative, which is the healing-strain sign bug the factor clamp
--- above also guards; the debug menu, another mod, or a hand-edited save can all produce one.
+-- makes (15 - Strength)/10 negative, which is the healing-strain sign bug the factor clamp in
+-- getBowStrainFactor also guards; the debug menu, another mod, or a hand-edited save can all
+-- produce one.
 --
 -- VANILLA MuscleStrainFactor IS OBEYED, non-negotiably. Every strain site in the engine is
 -- gated on it (IsoGameCharacter.java:16996, :17057, :17067, :17084), so ignoring it would make
 -- bows the one weapon still straining on a server whose owner turned strain off. Note the
 -- fallback when it is unreadable is 1.0, NOT 0 -- a silent degrade to "no strain ever" would
 -- look exactly like the feature failing to install.
-function RadArchery.strainPerShot(bowType, archeryLevel, strengthLevel)
-    local base = bowType and RadArchery.BowStrain[bowType]
-    if type(base) ~= "number" then return 0 end
-
+local function strainScale(archeryLevel, strengthLevel)
     local function clampLevel(level)
         if type(level) ~= "number" then return 0 end
         if level < 0 then return 0 end
@@ -687,8 +791,155 @@ function RadArchery.strainPerShot(bowType, archeryLevel, strengthLevel)
         muscleStrainFactor = 0
     end
 
-    return base * skillScale * strengthScale * muscleStrainFactor
+    return skillScale * strengthScale * muscleStrainFactor
         * (RadArchery.getBowStrainFactor() / 100)
+end
+
+-- Stiffness the DRAW adds to each PRIMARY arm part, charged once on the rising edge of
+-- isAiming() with a bow in hand. The off-hand parts get this value times StrainOffHandRatio.
+--
+-- PURE ON PURPOSE -- numbers in, a number out, no engine objects. Arm stiffness is invisible
+-- until it crosses the Pain moodle threshold half a minute later, so a wrong coefficient here
+-- is indistinguishable from a right one by playing; keeping it pure is what lets
+-- tools/bow-strain-test.lua assert the whole curve offline. Callers pass
+-- character:getPerkLevel(...) results in.
+--
+-- An unknown or nil bowType returns 0 rather than a default. The handlers gate on
+-- RadArchery.Bows before calling, so arriving here with anything else means that gate broke,
+-- and an inert 0 is a far better failure than straining the player arm on every axe swing.
+--
+-- NO LET-OFF APPLIES HERE. The cams only carry the weight once the draw is COMPLETE, so
+-- pulling a compound back to full draw costs what its draw weight says it costs.
+function RadArchery.strainDrawImpulse(bowType, archeryLevel, strengthLevel)
+    local base = bowType and RadArchery.BowStrain[bowType]
+    if type(base) ~= "number" then return 0 end
+
+    return base * RadArchery.StrainImpulseScale * strainScale(archeryLevel, strengthLevel)
+end
+
+-- Stiffness each PRIMARY arm part accumulates per SECOND of held aim. Same purity and the same
+-- unknown-bow contract as the impulse above.
+--
+-- THE LET-OFF IS WHY THIS IS NOT MONOTONIC against the full bow ladder. A compound bow's hold
+-- rate is deliberately LOWER than a fine carved bow's despite the heavier draw weight, because
+-- that is the "bow you can wait with" this feature is designed around. It IS monotonic within
+-- the carved family and within the compound-tier family on their own. Do not "fix" the
+-- inversion into full monotonicity -- tools/bow-strain-test.lua asserts it on purpose.
+function RadArchery.strainHoldPerSecond(bowType, archeryLevel, strengthLevel)
+    local base = bowType and RadArchery.BowStrain[bowType]
+    if type(base) ~= "number" then return 0 end
+
+    local rate = base * RadArchery.StrainHoldScale
+
+    local family = RadArchery.strainBowFamily(bowType)
+    if family and RadArchery.StrainLetOffFamilies[family] then
+        rate = rate * RadArchery.StrainCompoundLetOff
+    end
+
+    return rate * strainScale(archeryLevel, strengthLevel)
+end
+
+-- Converts a per-second hold rate into the amount to apply on ONE frame.
+--
+-- OnPlayerUpdate fires once per RENDER FRAME (IsoPlayer.java:2312), so charging a flat amount
+-- per invocation would tire a 144fps player 2.4x faster than a 60fps one. GameTime
+-- getMultiplier() sums to 48 per real second -- its own doc comment says "Also multiplied by
+-- 48 for some reason" (GameTime.java:1295-1312) -- so scaling by it is framerate-independent
+-- by exactly the construction the engine relies on for its own decay, `stiffness -= 0.002 *
+-- multiplier` (BodyPart.java:467-474). Mirroring that shape is deliberate: it makes the two
+-- rates directly comparable when reasoning about net accumulation.
+function RadArchery.strainHoldFrameAmount(ratePerSecond, multiplier)
+    if type(ratePerSecond) ~= "number" or ratePerSecond <= 0 then return 0 end
+    if type(multiplier) ~= "number" or multiplier <= 0 then return 0 end
+
+    return ratePerSecond * multiplier / RadArchery.StrainMultiplierPerSecond
+end
+
+-- Per-second stiffness for the OFF HAND, given the primary hand's rate.
+--
+-- IT IS NOT SIMPLY rate * StrainOffHandRatio, AND THE DIFFERENCE IS THE WHOLE POINT. The
+-- engine bleeds every part at EngineStiffnessDecayPerSecond whether we are adding to it or
+-- not (BodyPart.java:467-474). A tenth of a bow's rate is UNDER that floor for the entire
+-- roster -- 0.085/s for a CarvedBow at Archery 0, Strength 5, against a 0.096/s drain -- so an
+-- uncompensated off-hand share is not merely small, it never accumulates at all. Probing on
+-- 2026-09-03 read Hand_L pinned at 0.00 through a 103-second hold, and again through a whole
+-- session of held aim: one frame applied, wiped before the next.
+--
+-- So the decay the off hand is about to lose is added back, leaving it to accumulate NET at
+-- exactly StrainOffHandRatio of what the PRIMARY hand actually gains.
+--
+-- A TENTH OF THE PRIMARY'S NET GAIN, NOT A TENTH OF THE GROSS RATE. The difference only shows
+-- at the bottom of the ladder, and there it is glaring. The primary keeps rate - decay; a tenth
+-- of the raw rate beats that outright once rate falls below about 0.107/s, which is where a
+-- compound sits at high Archery. Probing on 2026-09-03 caught exactly that: at rate 0.1025 the
+-- left arm reached 18.09 stiffness while the drawing arm was still on 11.64, and at 0.0512 the
+-- left climbed steadily while the right sat flat at 0.03. An archer whose OFF hand tires faster
+-- than the hand on the string reads as broken to anyone who opens the health panel.
+--
+-- Scaling off the net keeps the two arms at a clean 1:10 everywhere, and makes the off hand
+-- stop when the primary stops rather than inverting past it.
+--
+-- WHERE THE PRIMARY IS LOSING GROUND THIS RETURNS 0, WHICH IS NOT THE SAME AS RETURNING THE
+-- DECAY. Below the floor the primary does not merely stall, it actively sheds stiffness. Paying
+-- exactly the decay would PIN the off hand at whatever the draw impulse left there while the
+-- drawing arm sank past it -- the console read a frozen 0.08 against a falling 0.03 on
+-- 2026-09-03, the same inversion in miniature. Applying nothing lets both arms decay together,
+-- and since the off hand's impulse is a tenth of the primary's it stays underneath the whole
+-- way down.
+function RadArchery.strainHoldOffHandPerSecond(ratePerSecond)
+    if type(ratePerSecond) ~= "number" or ratePerSecond <= 0 then return 0 end
+
+    local net = ratePerSecond - RadArchery.EngineStiffnessDecayPerSecond
+    if net <= 0 then return 0 end
+
+    return net * RadArchery.StrainOffHandRatio + RadArchery.EngineStiffnessDecayPerSecond
+end
+
+-- The off-hand equivalent of strainHoldFrameAmount, for the client's own per-frame drain.
+function RadArchery.strainHoldOffHandFrameAmount(ratePerSecond, multiplier)
+    return RadArchery.strainHoldFrameAmount(
+        RadArchery.strainHoldOffHandPerSecond(ratePerSecond), multiplier)
+end
+
+-- Stiffness for a REPORTED hold of `elapsedMs` -- the form the server applies. A client's own
+-- per-frame drain uses strainHoldFrameAmount above and never comes through here.
+--
+-- THE elapsedMs CLAMP IS THIS FEATURE'S SECURITY BOUNDARY, and it lives here rather than in
+-- the command handler so no future caller can disagree about the bound. A dedicated server
+-- never runs lua/client (GameServer.java:1453), so it cannot observe aiming at all and is
+-- entirely dependent on the client reporting how long the bead was held. A client that
+-- UNDER-reports only cheats itself, since strain is a pure downside with nothing to gain by
+-- minimising it. A client reporting a NEGATIVE elapsed time is the real exploit: the amount
+-- below goes negative, addStiffness accepts a negative delta and SUBTRACTS it
+-- (BodyPart.java:1942-1944), and the archer grinds arm-pain relief on demand, faster than
+-- rest. Rejecting <= 0 closes that; the ceiling closes the mirror-image over-report.
+function RadArchery.strainHoldAmount(bowType, archeryLevel, strengthLevel, elapsedMs)
+    if type(elapsedMs) ~= "number" or elapsedMs <= 0 then return 0 end
+    if elapsedMs > RadArchery.StrainHoldMaxReportMs then
+        elapsedMs = RadArchery.StrainHoldMaxReportMs
+    end
+
+    local rate = RadArchery.strainHoldPerSecond(bowType, archeryLevel, strengthLevel)
+    if rate <= 0 then return 0 end
+
+    return rate * (elapsedMs / 1000)
+end
+
+-- The off-hand share of a REPORTED hold. Same decay compensation as
+-- strainHoldOffHandPerSecond above, in the elapsed-ms form the server applies.
+--
+-- DELEGATES TO strainHoldAmount RATHER THAN RE-CLAMPING. The elapsed bound is this feature's
+-- security boundary and lives in exactly one function; a second copy here is precisely how the
+-- two come to disagree after one is retuned. The clamped duration is recovered by dividing the
+-- amount back out by the rate that produced it, so this function never sees elapsedMs at all.
+function RadArchery.strainHoldOffHandAmount(bowType, archeryLevel, strengthLevel, elapsedMs)
+    local amount = RadArchery.strainHoldAmount(bowType, archeryLevel, strengthLevel, elapsedMs)
+    if amount <= 0 then return 0 end
+
+    local rate = RadArchery.strainHoldPerSecond(bowType, archeryLevel, strengthLevel)
+    if rate <= 0 then return 0 end
+
+    return RadArchery.strainHoldOffHandPerSecond(rate) * (amount / rate)
 end
 
 -- Quivers ------------------------------------------------------------------------------

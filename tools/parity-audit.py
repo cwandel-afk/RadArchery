@@ -48,6 +48,11 @@ ALLOW = {
         "twins would publish one mod over the other.",
     '.claude/settings.local.json':
         "per-machine Claude Code permissions, not mod content.",
+    'CLAUDE.md':
+        "the project guide Claude Code loads, not shipped mod content. It names this "
+        "mod, its layout and its rule-page table, so the twin's copy describes the "
+        "twin; mirroring it would make a disposable MP test harness claim to be the "
+        "real mod. Deliberate since 2026-09-04.",
 }
 
 # Whole subtrees that are meant to differ, matched by path prefix. Same contract as
@@ -83,6 +88,15 @@ ALLOW_PREFIXES = {
         "adding ~150 lines of drift and burying the per-file entries this audit exists "
         "to surface. Note the MCP is actually launched with `npx -y obsidian-mcp-server`, "
         "so nothing reads this directory.",
+    '.claude/rules/':
+        "topic rule pages -- Claude Code context injected when a matching file is "
+        "touched, never loaded by the game. They document how the ENGINE behaves and "
+        "what traps a change must avoid, which is authoring knowledge rather than mod "
+        "content, and they version with whichever twin the work was done in. Added "
+        "2026-09-04, when documenting the bow animation health check made the twin "
+        "diverge by three doc files that carry nothing the game reads. Narrow on "
+        "purpose: `.claude/` as a whole is NOT allowed, so a real settings or agent "
+        "difference still surfaces as drift.",
     'RELEASE-V':
         "release notes -- a FILENAME prefix, not a directory, matching RELEASE-V1.md "
         "and friends at the repo root. They record what shipped, which is history "

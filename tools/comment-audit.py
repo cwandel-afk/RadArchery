@@ -350,21 +350,21 @@ CASES = [
                         "item CarvedBow", "// a note\n    item CarvedBow", count=1)),
     ("a comment line over 100 characters",
      lambda root: _sub(root / "lua" / "shared" / "RadArcheryStrain.lua",
-                       "\n    return strain\nend",
-                       "\n-- " + "x" * 110 + "\n    return strain\nend", count=1)),
+                       "\n    return amount\nend",
+                       "\n-- " + "x" * 110 + "\n    return amount\nend", count=1)),
     ("a multi-line body comment",
      lambda root: _sub(root / "lua" / "shared" / "RadArcheryStrain.lua",
-                       "\n    return strain\nend",
-                       "\n-- one\n-- two\n    return strain\nend", count=1)),
+                       "\n    return amount\nend",
+                       "\n-- one\n-- two\n    return amount\nend", count=1)),
     ("a doc reference written as a path",
      lambda root: _sub(root / "lua" / "shared" / "RadArcheryStrain.lua",
-                       "\n    return strain\nend",
-                       "\n-- see .claude/rules/muscle-strain.md\n    return strain\nend",
+                       "\n    return amount\nend",
+                       "\n-- see .claude/rules/muscle-strain.md\n    return amount\nend",
                        count=1)),
     ("an engine citation with no rule-page home",
      lambda root: _sub(root / "lua" / "shared" / "RadArcheryStrain.lua",
-                       "\n    return strain\nend",
-                       "\n-- see ZomboidNoSuch.java:4242\n    return strain\nend", count=1)),
+                       "\n    return amount\nend",
+                       "\n-- see ZomboidNoSuch.java:4242\n    return amount\nend", count=1)),
 ]
 
 
@@ -445,8 +445,8 @@ def scope_tests():
                            "\titem CarvedBow", "// a note\n\titem CarvedBow", count=1)),
         ("a multi-line lua comment does not", "lua",
          lambda root: _sub(root / "lua" / "shared" / "RadArcheryStrain.lua",
-                           "\n    return strain\nend",
-                           "\n-- one\n-- two\n    return strain\nend", count=1)),
+                           "\n    return amount\nend",
+                           "\n-- one\n-- two\n    return amount\nend", count=1)),
     ]
     all_ok = True
     for case_label, want, break_it in cases:

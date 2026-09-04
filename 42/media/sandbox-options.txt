@@ -141,15 +141,17 @@ option RadArchery.BroadheadArrowRecovery
     page    = RadArchery,
 }
 
-/* Bow muscle strain, as a percent of the mod's own baseline. Read by
-   RadArchery.getBowStrainFactor in lua/shared/RadArcheryRegistry.lua and applied in
-   lua/client/RadArcheryStrainShot.lua.
+/* Bow muscle strain, as a percent of the mod's own baseline: how much arm muscle strain
+   drawing and holding a bow causes -- a one-off cost when the draw starts, plus a drain for
+   every second the aim is held. Read by RadArchery.getBowStrainFactor in
+   lua/shared/RadArcheryRegistry.lua and applied in lua/client/RadArcheryStrainDraw.lua.
 
    This is a SECOND multiplier, not a replacement for vanilla's MuscleStrainFactor. That
    option gates every strain site in the engine (IsoGameCharacter.java:16996, :17057, :17067,
    :17084), so a server that sets it to 0 has turned muscle strain off game-wide and bows must
-   obey it too -- strainPerShot multiplies by both. This option exists so a player can dial
-   bows alone up or down without touching how tiring axes and rifles are.
+   obey it too -- strainDrawImpulse and strainHoldPerSecond both multiply by both. This option
+   exists so a player can dial bows alone up or down without touching how tiring axes and
+   rifles are.
 
    The range is 0..1000 to mirror vanilla's own MuscleStrainFactor, which is a double from 0 to
    10 (SandboxOptions.java:241); expressed as a percent here because CustomIntegerSandboxOption

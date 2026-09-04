@@ -225,6 +225,7 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `archery-skill-xp.md` | the perk and XP interception |
 | `archery-skill-aiming.md` | the per-weapon Aiming replacement |
 | `muscle-strain.md` | bows tiring the arms -- and why `StrainModifier = 0` is the whole lever |
+| `bow-anim-health-check.md` | detecting that our own clips never loaded -- and falling back before the archer freezes |
 | `reload-speed.md` | how long a nock takes -- and why the table is in milliseconds rather than multipliers |
 | `lethal-stealth.md` | the Lethal Stealth integration surface — prone, and what its API does not reach |
 | `loot.md` | distribution injection |

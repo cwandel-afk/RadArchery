@@ -11,6 +11,7 @@
 
 require "RadArcheryRegistry"
 require "RadArcheryAnimVars"
+require "RadArcheryAnimHealthCheck"
 
 -- Debug: set true to trace variable changes in console.txt; false for release.
 local DEBUG = false
@@ -28,7 +29,8 @@ local lastSet = {}
 -- "bow" when the player's primary-hand item is one of the mod's bows, else "none".
 local function wantedValue(player)
     local item = player and player:getPrimaryHandItem()
-    if item and item.getType and RadArchery.Bows[item:getType()] then
+    if item and item.getType and RadArchery.Bows[item:getType()]
+            and not RadArchery.animClipsUnavailable then
         return "bow"
     end
     return "none"

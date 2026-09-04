@@ -204,7 +204,10 @@ and deleting a clip is the cheapest way to reproduce this whole class of bug.**
 The **downstream chain is Proven**; the **upstream trigger is not** — why a clip goes missing on a
 real first launch was simulated, never caught in the wild. See
 `2026-09-04-bow-nock-freeze-watchdog-plan.md`. The equip-only *locomotion* freeze is a separate
-bug, still unverified, and is `2026-09-04-bow-anim-health-check-plan.md`'s subject.
+bug with the same upstream cause, and it is now handled and verified — see
+`bow-anim-health-check.md`, which detects that this mod's own clips never registered and falls
+back to vanilla rifle animations. **The watchdog cannot reach that case**: a locomotion clip never
+plays inside any action, so there is no timed action to time-bound. Both ship.
 
 ## Audits
 

@@ -165,11 +165,15 @@ def strip_lua_comments(text):
     return re.sub("--[^" + chr(10) + "]*", "", text)
 
 
+# The vanilla base each action derives from is carried here because the watchdog's update()
+# override has to hand the tick back to it FIRST -- the two bases are not symmetric
+# (ISReloadWeaponAction.lua:12-15 and ISUnloadBulletsFromFirearm.lua:23 define different
+# bodies), and skipping either one silently disables the real reload's own progress.
 ACTIONS = (
     ("RadArcheryNockAction.lua", "nock", "RadArcheryNockAction", "isLoading",
-     "1000 ms", "ISReloadWeaponAction.lua:180"),
+     "1000 ms", "ISReloadWeaponAction.lua:180", "ISReloadWeaponAction"),
     ("RadArcheryUnnockAction.lua", "un-nock", "RadArcheryUnnockAction", "isUnloading",
-     "2300 ms", "ISUnloadBulletsFromFirearm.lua:40"),
+     "2300 ms", "ISUnloadBulletsFromFirearm.lua:40", "ISUnloadBulletsFromFirearm"),
 )
 
 
@@ -277,7 +281,7 @@ def audit(node_paths, anims_dir, registry_path, action_paths):
             "can produce ({:.0f} ms) -- the arrow has to be returned before unloadFinished is "
             "emulated, at every skill level".format(ret, floor))
 
-    for filename, what, cls, variable, vanilla_ms, vanilla_ref in ACTIONS:
+    for filename, what, cls, variable, vanilla_ms, vanilla_ref, base in ACTIONS:
         try:
             text = action_paths[filename].read_text(encoding="utf-8")
         except (OSError, KeyError):
@@ -336,6 +340,75 @@ def audit(node_paths, anims_dir, registry_path, action_paths):
                 "{}: animEvent does not clear {} on the client, so the node can be re-entered "
                 "and the {} plays twice on a server".format(filename, variable, what))
 
+        # THE WATCHDOG. Without it, a nock whose clip never registered leaves the character in
+        # characterActions[0] forever: getDuration() is -1, so BaseAction.finished() can never
+        # become true on its own and only the loadFinished/unloadFinished event -- which needs
+        # an AnimationTrack that was never created -- would have ended it. Nothing in the engine
+        # time-bounds a single-player client for that, and the MP ceiling is 30 minutes
+        # (AnimEventEmulator.getDurationMax). See
+        # 2026-09-04-bow-nock-freeze-watchdog-plan.md.
+        #
+        # Read from COMMENT-STRIPPED source for the same reason serverStart is above: this
+        # file's own explanation of the watchdog names every symbol the checks look for, so an
+        # override that was deleted but still described would pass.
+        stripped = strip_lua_comments(text)
+        if not re.search(r"function\s+%s:update\b\s*\(" % cls, stripped):
+            defects.append(
+                "{}: no update() override, so nothing bounds a {} whose {} event never "
+                "arrives -- the character stays stuck in the action for the session."
+                .format(filename, what, variable))
+        else:
+            # Scoped to update()'s OWN BODY. MULTILINE ^end anchors the function's unindented
+            # closing end, exactly as the serverStart check above does.
+            body = re.search("function %s:update(.*?)^end" % cls, stripped, re.S | re.M)
+            body = body.group(0) if body else ""
+
+            if "%s.update(self)" % base not in body:
+                defects.append(
+                    "{}: update() does not hand the tick to {}.update(self) first. The "
+                    "watchdog is an ADDITION to the vanilla update, not a replacement for it."
+                    .format(filename, base))
+
+            if "RadArchery.nockWatchdogExpired(" not in body:
+                defects.append(
+                    "{}: update() does not call RadArchery.nockWatchdogExpired -- the expiry "
+                    "arithmetic lives once, in the registry, so bow-reload-test.lua can assert "
+                    "its corners offline.".format(filename))
+
+            if "RadArchery.NockWatchdogMarginMs" not in body:
+                defects.append(
+                    "{}: update() does not reference RadArchery.NockWatchdogMarginMs"
+                    .format(filename))
+
+            # A re-spelled literal is the failure this pair of checks exists for: the margin
+            # would then be tuned in the registry and silently ignored here.
+            margin = lua_number_text(registry_text, "NockWatchdogMarginMs")
+            if margin is None:
+                defects.append(
+                    "RadArcheryRegistry.lua: RadArchery.NockWatchdogMarginMs is not declared, "
+                    "so {}'s watchdog budget evaluates to nil".format(filename))
+            elif re.search(r"(?<![\w.]){:.0f}(?![\d.])".format(margin), body):
+                defects.append(
+                    "{}: update() spells the watchdog margin as the literal {:.0f} instead of "
+                    "RadArchery.NockWatchdogMarginMs. Retuning the registry constant would "
+                    "then not reach this file.".format(filename, margin))
+
+            # forceStop, never forceComplete: the nock FAILED, and forceComplete would read to
+            # the player as a successful load that consumed nothing.
+            if "self:forceStop()" not in body:
+                defects.append(
+                    "{}: update()'s watchdog does not call self:forceStop()".format(filename))
+            if "self:forceComplete()" in body:
+                defects.append(
+                    "{}: update()'s watchdog calls self:forceComplete(). The action did not "
+                    "succeed -- forceStop is the honest ending.".format(filename))
+
+        start_body = re.search("function %s:start(.*?)^end" % cls, stripped, re.S | re.M)
+        if "self._radArcheryWatchdogStart" not in (start_body.group(0) if start_body else ""):
+            defects.append(
+                "{}: start() does not record self._radArcheryWatchdogStart, so update()'s "
+                "watchdog has no origin timestamp and can never fire.".format(filename))
+
     return defects
 
 
@@ -387,12 +460,37 @@ CASES = [
     ("client-side isUnloading clear removed",
      lambda root: _set_lua(root, 'clearVariable("isUnloading")', 'clearVariable("isNotUnloading")',
                            action="RadArcheryUnnockAction.lua")),
+    ("nock watchdog update() override deleted",
+     lambda root: _set_lua(root, "function RadArcheryNockAction:update",
+                           "function RadArcheryNockAction:updateDISABLED",
+                           action="RadArcheryNockAction.lua")),
+    ("nock watchdog no longer chains vanilla's update",
+     lambda root: _set_lua(root, "ISReloadWeaponAction.update(self)", "local _skipped = self",
+                           action="RadArcheryNockAction.lua")),
+    ("nock start() no longer records the watchdog origin",
+     lambda root: _set_lua(root, "self._radArcheryWatchdogStart = getTimestampMs()",
+                           "local watchdogStart = getTimestampMs()",
+                           action="RadArcheryNockAction.lua")),
+    ("nock watchdog force-COMPLETES instead of force-stopping",
+     lambda root: _set_lua(root, "self:forceStop()", "self:forceComplete()",
+                           action="RadArcheryNockAction.lua")),
+    ("the watchdog margin re-spelled as a literal",
+     lambda root: _set_lua(root, "RadArchery.NockWatchdogMarginMs", "3000",
+                           action="RadArcheryNockAction.lua")),
+    ("un-nock watchdog update() override deleted",
+     lambda root: _set_lua(root, "function RadArcheryUnnockAction:update",
+                           "function RadArcheryUnnockAction:updateDISABLED",
+                           action="RadArcheryUnnockAction.lua")),
+    ("un-nock watchdog no longer chains vanilla's update",
+     lambda root: _set_lua(root, "ISUnloadBulletsFromFirearm.update(self)",
+                           "local _skipped = self",
+                           action="RadArcheryUnnockAction.lua")),
 ]
 
 
 def _paths(root):
     nodes = tuple((label, root / label) for label, _ in NODES)
-    actions = {filename: root / filename for filename, _, _, _, _, _ in ACTIONS}
+    actions = {filename: root / filename for filename, _, _, _, _, _, _ in ACTIONS}
     return (nodes, root / "anims", root / "registry.lua", actions)
 
 

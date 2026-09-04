@@ -212,6 +212,25 @@ print("\nsetBowNockSpeed -- a nil or malformed character is inert, not a crash")
 check("nil character", RadArchery.setBowNockSpeed(nil, GUN), nil)
 check("character missing getPerkLevel", RadArchery.setBowNockSpeed({}, GUN), nil)
 
+print("\nnockWatchdogExpired -- the bound on a nock that never hears loadFinished")
+-- The watchdog itself lives in the two action classes' update() overrides, which need a real
+-- IsoGameCharacter and cannot run here. This function is the whole of its arithmetic, and the
+-- nowMs third argument exists so these corners can be driven without the real clock.
+local MARGIN = RadArchery.NockWatchdogMarginMs
+check("exactly at budget is NOT expired -- the check is a strict >",
+      RadArchery.nockWatchdogExpired(0, 1000, 1000 + MARGIN), false)
+check("one millisecond past budget is expired",
+      RadArchery.nockWatchdogExpired(0, 1000, 1000 + MARGIN + 1), true)
+-- A bow absent from BowNockMs leaves self.nockMs nil; the 1000 ms floor is what keeps such a
+-- weapon bounded rather than un-watched.
+check("a nil expectedMs falls back to the 1000 ms floor",
+      RadArchery.nockWatchdogExpired(0, nil, 1000 + MARGIN + 1), true)
+-- Read at the instant the slowest real bow's own nock would normally finish: the margin must
+-- still have the whole of itself left, or ordinary play would trip the watchdog.
+check("the slowest bow, read as its nock completes, has not expired",
+      RadArchery.nockWatchdogExpired(0, RadArchery.BowNockMs[SLOW], RadArchery.BowNockMs[SLOW]),
+      false)
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d check(s)", failures))

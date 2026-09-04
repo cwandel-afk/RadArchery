@@ -56,11 +56,31 @@ function RadArcheryUnnockAction:initVars()
     self.nockMs = nockMs
 end
 
+-- WATCHDOG. Twin of RadArcheryNockAction's -- see that file's comment and
+-- 2026-09-04-bow-nock-freeze-watchdog-plan.md for the mechanism. Keyed on isUnloading /
+-- unloadFinished instead of isLoading / loadFinished, since UnloadBow.xml plays the same clip
+-- reversed and schedules its own event under a different variable name.
+function RadArcheryUnnockAction:update()
+    ISUnloadBulletsFromFirearm.update(self)
+    if self._radArcheryWatchdogStart
+            and self.character:getVariableBoolean("isUnloading")
+            and RadArchery.nockWatchdogExpired(self._radArcheryWatchdogStart, self.nockMs) then
+        print("[RadArchery] WARNING: un-nock watchdog fired for "
+            .. tostring(self.gun and self.gun:getType())
+            .. " -- unloadFinished never arrived within "
+            .. tostring((self.nockMs or 2300) + RadArchery.NockWatchdogMarginMs)
+            .. " ms, aborting the un-nock instead of leaving the character stuck in it")
+        self._radArcheryWatchdogStart = nil
+        self:forceStop()
+    end
+end
+
 -- Redirects the unload CLIP to UnloadBow.xml, which is LoadBow.xml's twin discriminated on
 -- isUnloading and played reversed. Absorbs lua/client/RadArcheryBowUnload.lua, exactly as
 -- RadArcheryNockAction:start absorbs RadArcheryBowReload.lua.
 function RadArcheryUnnockAction:start()
     ISUnloadBulletsFromFirearm.start(self)
+    self._radArcheryWatchdogStart = getTimestampMs()
     local anim = RadArchery.BowReloadAnim[self.gun:getType()]
     if anim then
         self:setAnimVariable("WeaponReloadType", anim)

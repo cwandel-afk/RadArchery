@@ -154,6 +154,58 @@ original split, chosen deliberately after seeing the original in motion. Holding
 while pulling the slow end in comes out of the spread between them; that is what shrank the bow
 ladder, and it is the lever to reach for if bow choice should matter more.
 
+## The watchdog — bounding a missing-clip freeze
+
+**Nothing in the engine time-bounds a nock on a single-player client, so this mod bounds its
+own.** `RadArcheryNockAction` and `RadArcheryUnnockAction` each record `getTimestampMs()` in
+`start()` and override `update()` to `forceStop()` themselves once
+`(self.nockMs or 1000) + RadArchery.NockWatchdogMarginMs` has elapsed with `isLoading` /
+`isUnloading` still set.
+
+**What it guards against.** `AnimationPlayer.play()` returns null for a clip absent from
+`skinningData.animationClips` (`AnimationPlayer.java:427,430-432`), so no `AnimationTrack` is
+created, so `LiveAnimNode` never delivers `onAnimStarted` / `onNonLoopedAnimFinished`
+(`LiveAnimNode.java:519`), so the `loadFinished` event `LoadBow.xml` schedules at `m_Time = End`
+never fires. `ISReloadWeaponAction:animEvent` acts on nothing else and `getDuration()` is
+permanently `-1`, so `BaseAction.finished()` can never become true on its own — the action sits in
+`characterActions[0]` for the rest of the session and the character cannot act. `LoadBow.xml`'s own
+header has documented this chain since the node was written; the watchdog is what stops it being
+permanent. A mod's clips register **once per client process and are never retried**
+(`ModelManager.java:1696-1698`), which is why a clip that misses its first load stays missing.
+
+**It is deliberately cause-agnostic.** It does not know *why* `loadFinished` did not arrive, and
+must not be narrowed to one cause — it is a backstop against a documented engine failure mode, not
+a patch for one trigger of it. On MP it also tightens the engine's own ceiling, which is
+`AnimEventEmulator.getDurationMax()` — hardcoded to 1,800,000 ms, or **30 minutes**
+(`AnimEventEmulator.java:20-22`, reached via `ActionManager.java:115-125`). Thirty minutes reads as
+permanent to any real player.
+
+**`forceStop`, never `forceComplete`.** Both routes reach `BaseAction.stopTimedActionAnim()` and
+both clear `WeaponReloadType` / `isLoading` correctly, so this is a semantics choice, not a safety
+one: the nock **failed**, and no arrow should appear to have been spent.
+
+**`RadArchery.NockWatchdogMarginMs = 3000`**, in `RadArcheryRegistry.lua` — never re-spelled as a
+literal in either action class; `reload-timing-audit.py` fails the build if it is. 3000 ms on top
+of the slowest bow in `RadArchery.BowNockMs` (`CompoundBowHeavy*`, 1550 ms) leaves room for an MP
+client waiting on the server's real completion. **Do not lower it without re-checking that entry.**
+
+**Accepted MP timing difference.** The watchdog ends only the client's local action bookkeeping. If
+the server's `emulateAnimEvent` completes normally a moment later, the ammo still arrives through
+`syncHandWeaponFields`. That is harmless and is not something to reach across the network to fix.
+
+**Verified 2026-09-04, both halves.** On a real dedicated server, all five bow tiers, nock/fire/
+un-nock via the radial and unequip: no misfire. Then, in single player with
+`Bob_RadReload_Bow.glb` deliberately renamed away, the whole chain was observed in one
+`console.txt` — `Failed to load asset: bob/bob_radreload_bow.glb` at frame 0, then
+`Anim Clip not found: Bob_RadReload_Bow`, then `nock watchdog fired for CarvedBow ... within
+4420 ms` (= 1420 + 3000, exactly). **That is the watchdog recovering a genuinely frozen character,
+and deleting a clip is the cheapest way to reproduce this whole class of bug.**
+
+The **downstream chain is Proven**; the **upstream trigger is not** — why a clip goes missing on a
+real first launch was simulated, never caught in the wild. See
+`2026-09-04-bow-nock-freeze-watchdog-plan.md`. The equip-only *locomotion* freeze is a separate
+bug, still unverified, and is `2026-09-04-bow-anim-health-check-plan.md`'s subject.
+
 ## Audits
 
 | Audit | Owns |

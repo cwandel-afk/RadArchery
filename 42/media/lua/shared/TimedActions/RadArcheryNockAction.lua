@@ -108,6 +108,34 @@ function RadArcheryNockAction:loadAmmo()
     ISReloadWeaponAction.loadAmmo(self)
 end
 
+-- WATCHDOG. See 2026-09-04-bow-nock-freeze-watchdog-plan.md for the full chain this guards
+-- against: a missing/unregistered Bob_RadReload_Bow clip means loadFinished never arrives, and
+-- nothing else in the engine time-bounds a single-player client for that at all (getDuration()
+-- is permanently -1, so BaseAction.finished() can never become true on its own). This converts
+-- that permanent freeze into a failed nock a few seconds later, on every deployment, using
+-- nothing but a wall-clock timestamp -- it does not know or care WHY loadFinished didn't
+-- arrive, which is deliberate: it is a backstop against this documented engine failure mode,
+-- not a fix for one specific cause of it.
+--
+-- isLoading is the same guard the animEvent handlers key on: once loadAmmo() (or a real
+-- forceComplete/forceStop) has run, isLoading is already false and this has nothing to do.
+-- Checked every tick rather than once, so a watchdog that already fired cannot fire twice for
+-- the same action.
+function RadArcheryNockAction:update()
+    ISReloadWeaponAction.update(self)
+    if self._radArcheryWatchdogStart
+            and self.character:getVariableBoolean("isLoading")
+            and RadArchery.nockWatchdogExpired(self._radArcheryWatchdogStart, self.nockMs) then
+        print("[RadArchery] WARNING: nock watchdog fired for "
+            .. tostring(self.gun and self.gun:getType())
+            .. " -- loadFinished never arrived within "
+            .. tostring((self.nockMs or 1000) + RadArchery.NockWatchdogMarginMs)
+            .. " ms, aborting the reload instead of leaving the character stuck in it")
+        self._radArcheryWatchdogStart = nil
+        self:forceStop()
+    end
+end
+
 -- Bows keep WeaponReloadType = handgun on the item script so the reload LOGIC stays vanilla;
 -- only the anim variable is redirected, which is what selects
 -- AnimSets/player/actions/LoadBow.xml. This absorbs what lua/client/RadArcheryBowReload.lua did
@@ -115,6 +143,7 @@ end
 -- and better here, where it cannot affect a firearm.
 function RadArcheryNockAction:start()
     ISReloadWeaponAction.start(self)
+    self._radArcheryWatchdogStart = getTimestampMs()
     local anim = RadArchery.BowReloadAnim[self.gun:getType()]
     if anim then
         self:setAnimVariable("WeaponReloadType", anim)

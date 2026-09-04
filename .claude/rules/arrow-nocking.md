@@ -98,6 +98,13 @@ delivering it sets that node's `transitioningOut` (`LiveAnimNode.java:531-538`, 
   the arrow has to be back before `unloadFinished` is emulated, at every skill level, or the
   count guard refuses to complete.
 - Every branch added for this is gated on `isClient()`, so single-player behaviour is unchanged.
+- **And if the clip never plays at all, neither `loadFinished` nor `unloadFinished` ever
+  arrives** — not late, never. A clip missing from `skinningData.animationClips` yields no
+  `AnimationTrack` (`AnimationPlayer.java:427`) and so no node callbacks (`LiveAnimNode.java:519`),
+  which on a single-player client leaves the action stuck in `characterActions[0]` for the session.
+  Both action classes carry a wall-clock watchdog that `forceStop()`s themselves rather than wait
+  forever. **See [[reload-speed]]** for the constant, why it is `forceStop` and not
+  `forceComplete`, and the 30-minute engine ceiling it tightens on MP.
 
 ## The rack door — `x` is a second way out of the bow
 

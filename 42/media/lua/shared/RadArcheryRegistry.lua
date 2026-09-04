@@ -402,6 +402,38 @@ end
 -- it every server tick.
 RadArchery.UnnockReturnMs = 100
 
+-- How long, in milliseconds PAST an action's own expected duration, a nock or un-nock is
+-- allowed to run before the client gives up waiting for loadFinished/unloadFinished and aborts
+-- the action itself instead of leaving the character stuck in it forever.
+--
+-- WHY THIS EXISTS. AnimationPlayer.play() returns null for a clip absent from
+-- skinningData.animationClips, with no AnimationTrack created and no loadFinished/unloadFinished
+-- ever delivered (LoadBow.xml's own header spells out the chain, citing
+-- AnimationPlayer.java:427 and LiveAnimNode.java:519). ISReloadWeaponAction's getDuration() is
+-- permanently -1 (BaseAction.finished() can never become true on its own), so nothing else in
+-- the engine time-bounds a single-player client for this failure at all. See
+-- 2026-09-04-bow-nock-freeze-watchdog-plan.md for the full chain.
+--
+-- 3000 ms clears the slowest bow in the roster (CompoundBowHeavy*, 1550 ms) with a wide margin,
+-- so ordinary play -- including an MP client waiting on the server's real ~nockMs completion --
+-- cannot trip it. Do not lower this without re-checking RadArchery.BowNockMs's slowest entry.
+RadArchery.NockWatchdogMarginMs = 3000
+
+-- True once more than (expectedMs + NockWatchdogMarginMs) has elapsed since startMs.
+--
+-- PURE: no engine objects, so tools/bow-reload-test.lua can assert its corners offline. Callers
+-- pass getTimestampMs() readings; this function only does arithmetic on them.
+--
+-- expectedMs may be nil -- self.nockMs is nil for a bow absent from RadArchery.BowNockMs, which
+-- falls back to vanilla's hardcoded duration (1000 ms nock / 2300 ms un-nock, see each action's
+-- serverStart). 1000 is used here as the floor for a nil expectedMs so an unlisted weapon still
+-- gets a bounded watchdog rather than none.
+function RadArchery.nockWatchdogExpired(startMs, expectedMs, nowMs)
+    local budget = (expectedMs or 1000) + RadArchery.NockWatchdogMarginMs
+    local now = nowMs or getTimestampMs()
+    return (now - startMs) > budget
+end
+
 -- WHAT THE AMMO COUNT SHOULD BE ONE SHOT LATER, or nil for "do not touch it".
 --
 -- A MIRROR OF VANILLA'S GUARD BLOCK, and it exists because on a multiplayer CLIENT vanilla

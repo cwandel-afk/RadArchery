@@ -49,6 +49,20 @@ zombie that survives the shot carries it until something finally kills it. Confi
   nothing in `console.txt` at all. Lodging shipped broken on 2026-08-07 for exactly this reason
   and cost a full debugging session, because the non-nil return also made the ground-drop
   fallback unreachable, so the arrow disappeared with no trace anywhere.
+- **`ZombRand(100)` yields 0..99**, so `chance = 0` never recovers and `chance = 100` always does.
+  Both extremes mean exactly what a player expects; no special-casing is needed.
+- **`OnHitZombie` passes `(zombie, wielder, bodyPart, weapon)` — the ZOMBIE FIRST.** Transcribing
+  another event's order onto it fails silently: `isBow(bodyPart)` returns false, nothing ever
+  recovers, and nothing appears in `console.txt`.
+- **Listener removal is by stored reference** (`RadArchery._recoveryHook`), never a boolean guard,
+  so a `/reloadlua` replaces the listener instead of registering a second one that would double
+  every recovery. `Remove` on an unregistered listener is a no-op.
+- **`DEBUG` reports WHICH chance source won.** "Recovery feels wrong" is unanswerable otherwise: a
+  dropped sandbox option and a deliberately low setting look identical from the roll alone. Same
+  reason the lodge trace prints the container count before and after — it is the only practical way
+  to tell "the roll lost" from "the roll won and the arrow vanished", since recovery is rare enough
+  that eyeballing it in game proves nothing. On a dedicated server that output lands in the
+  *server's* `console.txt`, and only once a world is loaded.
 - **Confirm the add by COUNTING `inv:getItems():size()` before and after, not by testing
   AddItem's return value.** That is what caught the bug above and it is why the fallback is
   now reachable. This rule generalises to any engine call whose success we cannot otherwise

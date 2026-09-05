@@ -16,17 +16,68 @@ non-weapon there only under `overrideHandModels` (`:746`). `overrideSecondaryHan
 reached from Lua — public field, no setter, and every reflection global is `Core.debug`-gated
 (`LuaManager.java:6588`).
 
+**This file is the sole owner of the off-hand slot and of the `Weapon` variable.** Nothing else in
+the mod touches either. It is mesh-agnostic and data-driven by `RadArchery.BowArrows[*].nockedDisplay`,
+so a third arrow needs no change here.
+
 **Occupying the off-hand breaks `WeaponType`'s `inv1 == inv2` identity check and demotes the bow
-to `HANDGUN` (`WeaponType.java:105-109`), which fails the `Weapon == firearm` gate on all 16 bow
+to `HANDGUN` (`WeaponType.java:105-109`), which fails the `Weapon == firearm` gate on all 19 bow
 nodes**, so the handler compares and, only when it has drifted, sets `Weapon` back to `firearm`
 (never an unconditional per-tick write); that holds because the variable is backed by the stored
 field `weaponT` and is recomputed only on hand-item changes, `BaseAction` start/stop, save load
-and teleport (`IsoPlayer.java:3812`). Accepted side effects: melee `calculateCombatSpeed()` ×0.77
-and retained vehicle steering while aiming.
+and teleport (`IsoPlayer.java:3812-3818`). **Accepted, known:** direct `WeaponType.getWeaponType()`
+callers still see `HANDGUN`. Only two matter — melee `calculateCombatSpeed()` ×0.77
+(`IsoGameCharacter.java:10340`, melee path only, so it applies solely if you melee with the bow)
+and retained vehicle steering while aiming (`IsoPlayer.java:4372`).
 
-The arrow hides on the `RadArcheryBowShot` release cue, not on ammo count, so it leaves the hand
-on the frame the projectile spawns. `Events.onItemFall` deletes the display item if
-`dropHandItems()` ever throws it on the ground.
+The arrow hides on the `RadArcheryBowShot` release cue, not on ammo count, so it leaves the hand on
+the frame the projectile spawns. `isMidRelease` reads `RadArcheryFiring` + `RadArcheryBowShot`, the
+same pair `RadArcheryBowFireSound.lua` keys on: the fire node sets `RadArcheryBowShot` at
+`TimePc 0.15`, the same frame as its `AttackCollisionCheck`. **Retuning the shot frame moves the
+arrow and the thwip together**, because it is one node.
+
+## The order inside `sync()` is load-bearing
+
+1. Resolve the off-hand to one of four kinds and ask `RadArchery.offHandPlan`
+   (`lethal-stealth.md`). Anything not ours, not the bow and not empty is **foreign** — another
+   mod, or a path we did not foresee — and that slot is left completely alone, **including the
+   `Weapon` override**, which would be both meaningless and rude there.
+2. `prone` is gated on the same `claimable`, for the same reason. A foreign off-hand does not
+   produce the reported bug anyway: it already makes `getWeaponType` report `handgun`, so Lethal
+   Stealth poses the player with its *handgun* prone node, not its rifle one.
+3. **The `"restore"` branch does not force `Weapon`.** `setSecondaryHandItem` recomputes it
+   correctly on its own, and it also calls `resetEquippedHandsModels()`
+   (`IsoGameCharacter.java:4154`) — which is why this handler never calls that itself.
+4. The prone sentinel and its falling edge come **after** the branches, so they see the settled
+   off-hand state and get the last word on `Weapon`.
+5. `RadArcheryNocked` is published **last**, read back off the character rather than inferred from
+   `wantType` / `claimable`, so it states what is actually in the slot and cannot drift from it if
+   `instanceItem()` returned nil.
+
+### `RadArcheryNocked` is not `RadArcheryRangedType == bow`
+
+`RadArcheryNocked` means "**our** display arrow is in the off-hand this tick", and is read only by
+the two masking-layer shadow nodes (`animation-masking.md`). `RadArcheryRangedType == bow` means "a
+bow is in the primary hand", which is also true when the player has put something else entirely in
+the off-hand — Fancy Handwork's Ctrl+hotbar does exactly that. In that case `sync()` leaves the slot
+alone and the other mod's grip is its own business, so the shadow nodes must not fire.
+
+**A string, not a bool.** `setVariable` is overloaded on `(String,String)`, `(String,boolean)` and
+`(String,float)` at the same arity, and the string form is the one proven in this codebase; this mod
+has been bitten twice by Kahlua picking the wrong overload silently.
+
+`getTimestampMs` is `System.currentTimeMillis` (`LuaManager.java:7870-7873`) — elapsed milliseconds,
+never a frame count, or the heartbeat's packet rate would track the player's framerate.
+
+## The leak guard
+
+`dropHandItems()` (`IsoGameCharacter.java:12003`) force-drops **both** hand items into the world and
+would strand a display arrow on the ground as a pickup-able fake item. It is reachable from a fall
+above a light one (`IsoGameCharacter.java:2508`), tripping over a fence (`:14522`), a botched
+sprint-vault landing (`ClimbOverFenceState.java:359`) and death (`IsoPlayer.java:6607`). Every
+dropped item fires `onItemFall`, so the handler catches ours there and deletes the world item. The
+next `sync()` re-creates one if the bow is somehow still nocked — after a fence trip it will not be,
+because the bow was dropped too.
 
 ## `Type = Weapon` items need `WeaponSprite`, not just `StaticModel`
 

@@ -23,10 +23,24 @@ with no save code (`IsoGameCharacter.java:18316`).
 `lua/server/RadArcheryXP.lua` removes vanilla's `xpUpdate.onWeaponHitXp` listener and registers a
 wrapper: bows award Archery, everything else is delegated to the original function untouched.
 Vanilla awards ranged XP from **Lua**, not Java — `XP.AddXP(HandWeapon, int)` is `@Deprecated` and
-empty (`IsoGameCharacter.java:18309`) — which is the only reason this is interceptable. Do not
-"simplify" it to subtracting the Aiming XP back: vanilla's award can cross a level threshold and
-fire `LevelPerk` plus the level-up sound (`:18239-18250`), so a compensating negative award
-produces a phantom Aiming level-up on every bow hit near a threshold.
+empty (`IsoGameCharacter.java:18309`) — which is the only reason this is interceptable. The live
+path is `CombatManager.java:1110` firing `OnWeaponHitXp`, listened to by `xpUpdate.onWeaponHitXp`
+(vanilla `media/lua/server/XpSystem/XpUpdate.lua:48`), whose ranged branch (`:78-84`) keys off
+`weapon:isRanged()` — true for every bow.
+
+Do not "simplify" this to subtracting the Aiming XP back: vanilla's award can cross a level
+threshold and fire `LevelPerk` plus the level-up sound (`:18239-18250`), so a compensating negative
+award produces a phantom Aiming level-up on every bow hit near a threshold. It would also need a
+special case at Aiming 10, where the `newXP > maxXP` clamp (`:18223-18226`) means vanilla awarded
+nothing but the subtraction would still bite.
+
+**Known limitation: if another mod performs the same Remove-and-wrap on `OnWeaponHitXp`, both
+wrappers delegate to vanilla and non-bow weapons receive DOUBLED XP.** The Lua event API cannot
+enumerate registered listeners, so this is undetectable in code — the install line printed at load
+is what makes it diagnosable from `console.txt`. There is also a **degraded path**: if
+`xpUpdate.onWeaponHitXp` is not found (a game patch renaming it), vanilla's Aiming award cannot be
+removed and bows train **both** skills. That case prints its own loud line rather than failing
+quietly.
 
 **The wrapper no longer awards anything** — it only suppresses vanilla's Aiming award for bows and
 keeps the favourite-weapon counter.
@@ -34,9 +48,15 @@ keeps the favourite-weapon counter.
 ### The favourite-weapon counter is stale-until-relog in MP, and that is vanilla's behaviour
 
 Traced 2026-08-17. **Do not "fix" this and do not call `transmitModData()` from the XP path.**
-`updateFavouriteWeapon` is byte-for-byte faithful to `XpUpdate.lua:60-68` — same key, same table,
-same host — so a bow is exactly as able to become the favourite weapon as a shotgun is, and no
-less. The whole chain:
+`updateFavouriteWeapon` is byte-for-byte faithful to `XpUpdate.lua:60-68` — same key
+(`"Fav:" .. displayName`), same table, same host — so a bow is exactly as able to become the
+favourite weapon as a shotgun is, and no less. It is mirrored explicitly because the bow branch
+returns before ever reaching vanilla's delegated call. Vanilla's `isShove` gate
+(`XpUpdate.lua:52-55`, true only when a BareHands hit connects with something off the floor) is
+**intentionally not reproduced rather than silently dropped** — a bow's `getType()` is never
+`"BareHands"`, so that branch is structurally unreachable here. Note the counter rides the
+`OnWeaponHitXp` wrapper — rolled hits only, vanilla's own basis — which is a *different* set of
+events from the award, which fires on every arrow that connects. The whole chain:
 
 - **Written on the server.** In MP `OnWeaponHitXp` fires only from `WeaponHit.process`
   (`WeaponHit.java:99-101`), so the write lands in the *server's* `IsoPlayer` modData.
@@ -128,6 +148,28 @@ Removal is by stored reference (`RadArchery._xpWrapper` / `_xpDamageHook`), neve
 because reloading vanilla's `XpUpdate.lua` re-adds its listener — a guard that made us skip would
 leave both registered and double every gun's Aiming XP. (Reloading it takes
 `/reloadlua "XpUpdate.lua"`; a bare `/reloadlua` cannot do this.)
+
+## Two traps in the `OnHitZombie` listener
+
+**Argument order.** `OnHitZombie` passes `(zombie, wielder, bodyPart, weapon)` — the **zombie
+first** — not `OnWeaponHitCharacter`'s `(wielder, victim, weapon, damage)`. Transcribing the old
+order onto this event fails **silently**: `isBow(bodyPart)` simply returns false, the award never
+fires, and nothing appears in `console.txt`. Do not "tidy" those parameter names.
+
+**`isDoShove` is the fourth guard and is load-bearing.** Shoving with a bow in hand still routes
+through `Hit()` with the bow as the weapon (`CombatManager.java:1179-1181`), and a shove is not
+archery.
+
+`RadArchery._xpDamageHook` is removed on every install as **dev-loop insurance only**: a
+`/reloadlua` in a session that had already loaded the pre-2026-08-11 version of this file leaves
+that version's `OnWeaponHitCharacter` listener registered, and both would fire. Harmless on a fresh
+game.
+
+**Watching the award live:** log `owner:getXp():getXP(Perks.Archery)` either side of the `addXp`
+call *and* surface it with `HaloTextHelper.addText` — `console.txt` is buffered and may not flush
+until the game exits, which is what made this hard to observe the first time. A landed value of
+`ARCHERY_XP_PER_HIT` per connecting hit below Archery 5 is correct; the value *passed* to `addXp`
+is four times that.
 
 ## The rate
 

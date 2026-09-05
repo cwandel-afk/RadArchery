@@ -30,8 +30,112 @@ install without LS** — and is invisible on a dev box that has it subscribed. `
 fails on `RET_LTS` appearing in any file but that one.
 
 The guard tests **both** `RET_LTS == nil` and `RET_LTS.isPronePosition == nil`. Those are not
-redundant: LS builds `RET_LTS` incrementally across many files, so the table can exist while the
-function does not.
+redundant: LS builds `RET_LTS` incrementally across many files (`RET_LTS = RET_LTS or {}` at the
+top of each), so the table can exist while the function does not - during load order, or if LS ever
+splits the file. The result is normalised to a real boolean because LS returns
+`((md.ret_lts_acostado or player:getVariableBoolean("ltsproneposition")) or false)`, a truthiness
+expression, and callers here compare against booleans.
+
+**The command module and name live once**, in `lua/shared/RadArcheryProne.lua` - same discipline as
+`RadArcheryStrain.lua` (`muscle-strain.md`). A client sending `proneUnnock` to a server listening
+for `proneunnock` fails on every server forever with nothing in `console.txt`, and the player's
+arrow is simply stuck in a bow they cannot fire. Neither handler may spell the string out.
+
+## Blocking the shot takes two levers
+
+With LS installed a prone archer could aim and fire a bow exactly as if standing - LS's own
+`CheckAllowAttack` permits it, because it asks `item:isAimedFirearm()` and every bow in this mod
+declares `IsAimedFirearm = TRUE`. Taking that back is also what makes the **pose** problem
+tractable: with aiming suppressed, LS's prone aim, aim-strafe, strafe and fire nodes are all
+structurally unreachable, so the only node left to solve is the idle one - which
+`RadArcheryNockedArrow.lua` handles with a variable rather than a node
+(`2026-08-24-prone-bow-design.md`).
+
+- **`setIgnoreAimingInput`** - `isAiming()` returns false outright whenever this is set
+  (`IsoGameCharacter.java:14454`), and the ranged attack branch is gated on
+  `this.isAiming() && this.CanAttack()` (`IsoPlayer.java:2558`). This is the lever **Lethal Stealth
+  itself** uses to stop prone melee (`LTSProneMovementAimingBehavior.lua`), so it is not a new
+  mechanism.
+- **`setBannedAttacking`** - the same branch is additionally gated on `!this.bannedAttacking`
+  (`IsoPlayer.java:2559`). It is needed because LS writes `setIgnoreAimingInput(false)` from its own
+  event handlers every time a prone player stops moving (`CheckAimingMoving`), leaving a one-frame
+  window between LS's write and our next tick. `bannedAttacking` is not in that fight.
+
+**Accepted side effect:** `bannedAttacking` also gates the melee and shove branches
+(`IsoPlayer.java:2516`, `:2532`), so a prone archer cannot shove while holding a bow, which LS
+otherwise permits for aimed firearms. Judged consistent with "you cannot fight with a bow lying
+down" and accepted deliberately - **do not "fix" it without revisiting the spec.**
+
+`setIsAiming(true)` at `IsoPlayer.java:2407` is **not** a hole: pressing aim+attack does set the
+field, but `isAiming()` is the gate and it consults `isIgnoringAimingInput()` unconditionally.
+
+**The block is re-asserted every tick** for the LS-fight reason above; it is cleared on the
+**falling edge only**, because writing false unconditionally would fight LS, which legitimately
+sets both while prone with any other weapon. **The un-nock is rising-edge only**, because it is a
+mutation.
+
+## The `Weapon` sentinel's entire job is to match nothing
+
+`RadArchery.ProneWeaponValue` is `"radarcheryprone"`. Every weapon-specific LS prone node gates on
+`Weapon == firearm` (`LTS_Idle_prone_rifle`, `LTS_aim_acostado_rifle`, `LTS_aim_rifle_Prone`,
+`LTS_strafeRifle_Prone`, `LTS_ProneFirearm*`), and each is an `x_extends` child of an **un-gated**
+base (`LTS_Idle_prone` on `Bob_PronePosition`, `LTS_strafeDefault_Prone`, `LTS_Bite_Prone`).
+Failing the gate hands the pose to the base, which is the neutral prone this feature wants -
+exactly the state a player holding a knife is already in.
+
+**Not `"bow"`**, which another mod could plausibly gate on, and **not `""`** - an empty value is a
+*live* gate in LS (`aim/LTS_aim_acostado.xml` gates `Weapon` on an empty `m_Value`), not a null.
+
+`RadArchery.ProneResyncMs` (1000) is how often the sentinel is re-sent while prone, in **elapsed
+wall-clock milliseconds, never a frame count**: `OnPlayerUpdate` fires per frame, so a tick counter
+would make the packet rate track the observer's framerate instead of the guarantee.
+
+## The un-nock's deployment split
+
+| | what it does |
+|---|---|
+| Single player | **mutate directly, send nothing** - a send would loop back through `SinglePlayerServer.java:198` and the server handler would un-nock a bow already empty |
+| MP client | **send only** - see below |
+| MP server | `lua/client` never runs here (`GameServer.java:1453`); `lua/server/RadArcheryProneCommand.lua` is its half |
+
+**Unlike muscle strain, the MP client must not also apply locally "for responsiveness."** The
+difference is that an arrow is an **item** rather than a stat: `RadArchery.unnockNow` reaches
+`RadArchery.stowArrow`, which `instanceItem()`s a *real* arrow, and doing that on a client would
+conjure one the server has no record of. The visual correction arrives for free - the server's
+`syncHandWeaponFields` drops the client's copy of the bow to zero and `RadArcheryNockedArrow.sync()`
+releases the off-hand display arrow on its next tick.
+
+**Four arguments to `sendClientCommand`** selects the player-aware overload
+(`LuaManager.java:7592` vs `:7613`); the three-argument form associates the command with no player
+and the server would have nobody to un-nock.
+
+State (`blocked`, `wasProne`) is keyed **per player**: two local split-screen players can be in
+different postures on the same tick.
+
+### The server handler trusts nothing, and reports what actually happened
+
+`isServer()` is the **second lock** on a door the client half already holds - `sendClientCommand`
+loops back in single player (`SinglePlayerServer.java:198`), where one bow would be un-nocked twice
+and the player handed a second arrow out of nothing. Do not remove it on the grounds that the client
+"already checks"; that reasoning is how the two halves drift apart.
+
+Four validations, in order: the named bow is in `RadArchery.Bows`; the player is holding it; it is
+actually nocked; and **the server's own view of the posture agrees**. LS keeps
+`md.ret_lts_acostado` up to date server-side through its own sync commands and `RadArchery.isProne`
+reads it there - if LS is not installed on the server this is false and the command is refused,
+which is correct, because without LS nobody can be prone. What a forged command would buy an
+attacker is having their own arrow taken off their own bow, so the earlier checks are consistency
+rather than security; they also drop the genuine case of a command arriving a tick after the player
+swapped or fired.
+
+`unnockNow` returns **false** when the arrow could not be placed anywhere, and in that case it
+deliberately leaves the bow loaded rather than deleting the arrow to tidy up. The trace reports
+which happened, not that the call was made: a log line saying "un-nocked" when nothing moved is the
+failure mode this codebase is built against, `DEBUG`-gated or not.
+
+Listener removal is by **stored reference**, never a boolean "already installed" guard: `/reloadlua`
+re-runs the file, and a guard that made us skip would leave both closures registered - every prone
+would return **two** arrows, on the server only, which survives single-player testing.
 
 ## What LS's API does not reach
 
@@ -103,6 +207,23 @@ This mod's standing shadow could not stop it, because the prone sentinel fails i
 `maskingright/pronehandmask_bow.xml` covers the prone case; see [[animation-masking]] for the full
 account. **Two independent defects, both downstream of the same empty slot** — worth remembering
 before "simplifying" the off-hand handling.
+
+`offHandPlan` is a truth table over four resolved kinds — `"ours"` (one of our display arrows),
+`"bow"` (the same object as the primary hand item: the vanilla two-hand grip), `"empty"`, and
+`"foreign"` (somebody else's item) — so every comparison below the caller is a string and the whole
+decision is testable outside the game. It lives in `lua/shared` for that reason: pure logic, no
+engine objects, nothing client-specific. `RadArchery.offHandClaimable` is its own function because
+`sync()` gates the `Weapon` override on the same question and the two must never disagree.
+
+Two rows are easy to get wrong:
+
+- **`"ours"` restores even when the primary hand is empty** — especially then, or the display arrow
+  is stranded in the off-hand of whatever is picked up next.
+- **`"claim"` is gated on `bowInPrimary` even though `wantType` is only ever non-nil for a bow.** If
+  that ever stops being true, claiming the off-hand for a non-bow must not be the failure mode.
+
+`kind == "bow"` is already the resting state, and an empty slot under a non-bow is none of this
+mod's business; writing either every tick would be a pointless model reset.
 
 The recovery row is deliberately **not** applied while prone. Grabbing the slot back mid-prone
 would make `setSecondaryHandItem` rewrite `Weapon` from `getWeaponType`

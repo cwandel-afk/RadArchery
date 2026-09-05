@@ -21,6 +21,24 @@ nothing in Java ever resolves it to a perk. The resolution is one Lua table look
 It also errors the inventory context menu on right-click — `ISInventoryPaneContextMenu.lua:1061`
 indexes the missing entry with no nil check.
 
+## Registration is conditional, and the failure case is LOUD
+
+If `42/media/perks.txt` did not parse, `Perks.Archery` is nil and there is no safe entry to write.
+**Both choices are bad and they break in different places**, so `registerSkillBook` picks
+deliberately rather than by oversight:
+
+- **Registering with `perk = nil`** keeps the inventory context menu safe — it guards with
+  `SkillBook[...].perk and ...` (`ISInventoryPaneContextMenu.lua:1061`) and short-circuits — but
+  `ISReadABook.lua:39` does **not** guard, and calls `getPerkLevel(nil)`, which throws the moment
+  the book is read.
+- **Not registering** throws in the context menu instead (`:1061` indexes the nil entry), on
+  right-click, before anything is read.
+
+The mod takes the second: a missing `perks.txt` is a hard-broken install that `RadArcheryXP.lua`
+already reports twice, and a book that cannot be read at all beats one that appears readable and
+errors mid-action. **What matters is that it prints.** Do not convert that branch into a silent
+`if ... then return`.
+
 ## A table entry is the whole mechanic
 
 Everything else — the reading action, the timed progress, the "already read" greying, the

@@ -1,6 +1,6 @@
 ---
 paths:
-  - "42/media/lua/client/RadArcheryStrainShot.lua"
+  - "42/media/lua/client/RadArcheryStrainDraw.lua"
   - "42/media/lua/server/RadArcheryStrainCommand.lua"
   - "42/media/lua/shared/RadArcheryStrain.lua"
   - "42/media/lua/shared/RadArcheryRegistry.lua"
@@ -168,6 +168,175 @@ made the primary unit — add the ~9.5 s moodle lag for what a stopwatch sees:
 | CompoundBow* | 94.8 |
 | CompoundBowHeavy* | 78.7 |
 
+## The draw impulse and the hold drain
+
+**Retuned 2026-09-02.** `RadArcheryStrainShot.lua` charged a discrete amount on the release cue,
+which made snap-shooting the expensive thing and holding a bead free. `RadArcheryStrainDraw.lua`
+replaced it — same `OnPlayerUpdate` handler slot, not a ninth handler — and charges:
+
+- a one-off **draw impulse** on the rising edge of `isAiming()` with a bow in hand, and
+- a per-second **hold drain** for as long as the aim is held.
+
+So waiting is what tires the arms, and a compound bow's mechanical let-off makes it the bow you can
+afford to wait with. `RadArchery.applyBowStrain`'s signature and return contract were left unchanged
+by the retune so the server command handler did not have to change with it.
+
+**The gate is `isAiming()` with a bow in hand, regardless of nocked state.** This reads as an
+omission next to every other handler in this mod, all of which check `RadArchery.loadedArrow`
+first — it is not one. Aiming an empty bow costs strain on purpose: the arms hold the bow up either
+way, and gating on the arrow would let a player park an un-nocked bow at full aim indefinitely for
+free.
+
+**Prone archers are exempt for free.** `isAiming()` returns false whenever `isIgnoringAimingInput()`
+is set (`IsoGameCharacter.java:14441-14449`), which is exactly the lever `RadArcheryProneBlock.lua`
+already pulls — both the impulse and the drain switch themselves off with no special-casing
+(`lethal-stealth.md`).
+
+### The hold drain is framerate-independent by construction
+
+`localHoldTick` uses `GameTime.getMultiplier()` directly rather than any elapsed-ms figure, because
+`OnPlayerUpdate` fires **once per render frame** (`IsoPlayer.java:2312`) — counting invocations
+would tire a 144fps player 2.4× faster than a 60fps one. Nothing in the local tick needs throttling;
+only the network report costs a packet.
+
+### Two commands, and only the hold carries a duration
+
+`RadArchery.StrainHoldCommandName` (`bowStrainHold`) is the only command in this mod that carries a
+client-supplied duration. It has to: a dedicated server never runs `lua/client`
+(`GameServer.java:1453`), so it has no clock on when this player's aim started, and unlike a
+discrete shot there is no single moment for it to react to. Wire shape is
+`{ bow = <type>, elapsedMs = <clamped server-side> }`.
+
+**The clamp lives once, inside `RadArchery.strainHoldAmount`** — not in the client, not in the
+server handler, not in `applyBowStrainHold`. An unclamped **negative** elapsed time is a *self-heal*
+exploit rather than merely self-harm, so the two bounds must not be able to disagree. Read that
+function before touching either branch.
+
+**Flush the remainder before clearing the edge.** Without it a hold shorter than
+`StrainHoldReportMs` is never reported at all, so a player who only taps aim pays the hold drain
+locally and nothing on the server — a visible-versus-persisted inconsistency rather than a security
+issue, but still a bug.
+
+### State is keyed per player
+
+`aimingBow`, `holdReportedAt` and the probe's own tables are keyed **per player**, not held as bare
+values: two local split-screen players can be aiming on the same tick, and shared state would have
+one player's edge suppress the other's. `aimingBow` holds the bow type while aiming and nil
+otherwise, so it doubles as the edge flag.
+
+**Accepted limitation, not an oversight:** a player who swaps to a *different* bow mid-aim without
+the aim ever dropping keeps the old bow's rate for the remainder of the current report window.
+Equipping a new primary-hand item cancels aiming, so ordinary play cannot reach it, and engineering
+around it would cost a per-frame type comparison for a case that does not occur.
+
+### The server trusts nothing from the wire
+
+`validatedBow` is on **both** command branches and neither may skip it. It checks the named bow
+against `RadArchery.Bows` — `strainDrawImpulse` would return 0 for an unknown type anyway, but
+validating makes a modified or out-of-date client *visible in the log* instead of silently
+strain-free — and then checks the player is actually holding it. What the second check buys is
+consistency rather than security (lying would earn the attacker *more* fatigue); it also drops the
+genuine case of a command arriving a tick after a weapon swap.
+
+**Perk levels are never sent.** They are read off the character passed in, so the server scores the
+draw with its own authoritative view of Archery and Strength. The commands carry only which bow,
+and for the hold, how long.
+
+### Listener removal is by stored reference
+
+`RadArchery._strainCommandHook`, never a boolean "already installed" guard. `/reloadlua` re-runs the
+file, and a guard that made us skip would leave the previous closure registered alongside the new
+one — every report would then strain twice, **on the server only**, which is precisely the kind of
+defect that survives single-player testing. `Remove` on an unregistered listener is a no-op, so it
+is safe on first load. `/reloadlua` takes a filename (`CLAUDE.md`), and the server's install line
+reaches `console.txt` only once a world is loaded — look for it among the `WorldGen` warnings.
+
+## The temporary calibration probe — remove before release
+
+`RadArcheryStrainDraw.lua` still ships the diagnostic probe added 2026-09-03, and `DEBUG = true`
+with it. **Its question is settled** — the findings are folded into this page above (god mode was
+pinning the readings; the off-hand share sat under the decay floor; the modifier sum was 1.81, not
+1.70) — so it is scaffolding awaiting deletion, not live instrumentation.
+
+**To remove:** delete the probe block, the `probeStartedAt` / `probedAt` state, `localHoldTick`'s
+`return` statement, the four probe calls in `onPlayerUpdate`, and set `DEBUG` back to `false`.
+
+`PROBE_PARTS` duplicates each part's `painModifier` from `BodyPartType.java`'s enum table (field 7
+of the constructor) rather than reading it from the engine, deliberately: a probe that derives its
+expectation from the same call it is checking proves nothing. The pain arithmetic it reproduces is
+`getAdditionalPain(true)` adding `stiffness / 3.5` (`BodyPart.java:1110`), weighted per part by
+`painModifier` before summing (`BodyDamage.java:2362-2363`).
+
+## The constants, and what each one is for
+
+All in `RadArcheryRegistry.lua`, never re-spelled as literals. `RadArchery.BowStrain` is the single
+ladder; **everything below derives from it**, so there is one set of numbers to retune rather than
+two that can drift.
+
+| Constant | Value | Why |
+|---|---|---|
+| `StrainImpulseScale` | 0.4615 | Fraction of a `BowStrain` value charged once when the draw starts. Calibrated so a CarvedBow draw costs 0.60 — under half the 1.30 the old per-shot charge cost, which is exactly what makes snap-shooting cheap. |
+| `StrainHoldScale` | 0.6505 | Fraction drained per second of held aim, before the let-off. With the impulse this puts a CarvedBow at the ~25 s to Pain the feature is specified against. |
+| `StrainCompoundLetOff` | 0.30 | Past full draw a compound's cams carry most of the weight, so holding one costs 30% of what its draw weight alone implies. **This is the whole point of the feature.** |
+| `StrainMultiplierPerSecond` | 48 | `GameTime.getMultiplier()` sums to 48 × `multiplierBias` per real second — the method's own doc comment says "Also multiplied by 48 for some reason" (`GameTime.java:1295-1312`). Dividing by it turns a per-second rate into a per-frame one. |
+| `StrainHoldReportMs` | 1000 | How often an MP client reports held aim. `OnPlayerUpdate` is per render frame, so an unthrottled report is a packet per frame per aiming player — a flood on a populated server. **Only the report is throttled; the local drain still runs every frame.** |
+| `StrainHoldMaxReportMs` | 3000 | Three report windows, so a lagging client still pays in full. It is the *upper* half of the clamp; the lower half is the security boundary below. |
+| `PainMoodleThresholdStiffness` | 19.34 | Named so the test asserts the calibration against its derivation rather than a magic number of its own. |
+| `EngineStiffnessDecayPerSecond` | 0.096 | 0.002 a frame × the frame multiplier (`BodyPart.java:467-474`) × the 48 above. Named so the test never hardcodes it. |
+| `StrainArcheryPerLevel` | 0.05 | Ten levels halve the cost — the "subtle, nothing crazy" the feature was asked for. Vanilla's own term is steeper (`1 − skill × 0.075`) *and* stacks a second reduction through `getRecoilDelay`. |
+| `BowStrainFactorDefault` | 100 | Mirrors the `default` in `sandbox-options.txt`; same drift contract as `BowArrows[*].recoverChance`. |
+
+### The family stems are longest-first, and that ordering is load-bearing
+
+`StrainLetOffFamilies` is keyed by **family stem** rather than item type, so all sixteen compound
+colours are covered by two entries and a new colour needs no edit. `RadArchery.strainBowFamily`
+walks `StrainBowFamilyStems` in order, and that order is why it is a function rather than an inline
+match: **`"CompoundBowHeavyRed"` also has `"CompoundBow"` as a prefix**, so a shortest-first scan
+would file every heavy compound under the light tier and give it the wrong hold rate — *silently*,
+because both tiers do get a let-off and only its magnitude would be wrong.
+
+### The three formulas, and what each deliberately does not do
+
+- **`strainDrawImpulse` applies no let-off.** The cams only carry the weight once the draw is
+  *complete*, so pulling a compound back to full draw costs what its draw weight says.
+- **`strainHoldPerSecond` is deliberately NOT monotonic** against the full bow ladder: a compound's
+  hold rate is *lower* than a fine carved bow's despite the heavier draw weight, because that is the
+  "bow you can wait with". It is monotonic within the carved family and within the compound tiers on
+  their own. **Do not "fix" the inversion** — the test asserts it on purpose.
+- **`strainHoldOffHandPerSecond` returns 0 below the floor, which is not the same as returning the
+  decay.** Below it the primary does not merely stall, it actively *sheds* stiffness. Paying exactly
+  the decay would **pin** the off hand at whatever the draw impulse left there while the drawing arm
+  sank past it — the console read a frozen 0.08 against a falling 0.03 on 2026-09-03, the same
+  inversion in miniature. Applying nothing lets both arms decay together, and since the off hand's
+  impulse is a tenth of the primary's it stays underneath the whole way down.
+- **`strainHoldOffHandAmount` delegates to `strainHoldAmount` rather than re-clamping.** The
+  clamped duration is recovered by dividing the amount back out by the rate that produced it, so
+  that function never sees `elapsedMs` at all.
+- **`strainScale` is file-local on purpose.** The draw impulse and the hold drain must scale
+  identically, and two copies of that arithmetic is precisely how they come to disagree after one
+  is retuned.
+
+### The clamps are sign guards, not paranoia
+
+Every one of them exists because a **negative** value makes `addStiffness` *subtract*
+(`BodyPart.java:1942-1944` clamps the part to 0..100 but happily accepts a negative delta), turning
+the bow into something that cures fatigue from every other source.
+
+- **Perk levels are clamped 0..10.** Strength above 10 makes `(15 − Strength)/10` negative. The
+  debug menu, another mod, or a hand-edited save can all produce one.
+- **`getBowStrainFactor` clamps to 0..1000**, and the *type check* is load-bearing rather than
+  defensive noise: a non-numeric value compared with `<` against a number is a hard error in Lua,
+  and this runs on every shot. The settings UI cannot produce an out-of-range value —
+  `IntegerConfigOption.setValue` logs and keeps the previous one, and `initSandboxVars` normalises
+  at load — but a hand-edited `<server>_SandboxVars.lua` or another mod writing the table can.
+- **`strainHoldAmount`'s `elapsedMs` clamp is this feature's security boundary**, and it lives there
+  rather than in the command handler so no future caller can disagree about the bound. A dedicated
+  server never runs `lua/client` (`GameServer.java:1453`), so it cannot observe aiming and depends
+  entirely on the client's report. **Under-reporting only cheats the client** — strain is a pure
+  downside with nothing to gain by minimising it. A **negative** report is the real exploit: the
+  amount goes negative and the archer grinds arm-pain relief on demand, faster than rest. Rejecting
+  `<= 0` closes that; the ceiling closes the mirror-image over-report.
+
 ## Deployment split — read before touching either half
 
 | | applies locally | sends command | notes |
@@ -176,8 +345,8 @@ made the primary unit — add the ~9.5 s moodle lag for what a stopwatch sees:
 | MP client | ✔ | ✔ | local copy drives the moodle the player sees |
 | MP server | — | — | `lua/client` never executes here |
 
-- **`lua/client/RadArcheryStrainShot.lua`** detects the shot and applies the local copy. It gates
-  the send on `isClient()`.
+- **`lua/client/RadArcheryStrainDraw.lua`** detects the draw and the hold and applies the local
+  copy. It gates the send on `isClient()`.
 - **`lua/server/RadArcheryStrainCommand.lua`** applies the server's copy. `lua/server` runs in all
   three deployments (`GameLoadingState.java:150`, `GameServer.java:1454`), hence its
   `if not isServer() then return end` guard.
@@ -214,10 +383,27 @@ made the primary unit — add the ~9.5 s moodle lag for what a stopwatch sees:
   nothing in `console.txt`. Neither handler may spell the string out; the audit fails on a literal.
 - **Strain does NOT feed back into bow performance** — no accuracy or damage penalty. That was
   considered and deliberately left out; it is a separate change, not an oversight.
-- **Shot detection is the anim-variable rising edge**, borrowed from `RadArcheryBowFireSound.lua`
-  (`RadArcheryFiring` + `RadArcheryBowShot`), **not `OnHitZombie`** — a miss must cost the same as
-  a hit. No `isDoShove` guard is needed here, unlike the XP and recovery handlers: a shove never
-  plays the release clip, so the edge never arms.
+- **A shove is not a draw, and needs no `isDoShove` guard** — for a reason that changed with the
+  retune. The old shot-based file was safe because shoving never plays the release clip; this one
+  is safe because shoving never sets `isAiming()`. Both are worth stating, because the absence of
+  that guard next to two sibling handlers that carry one otherwise reads as an omission.
+- **`Perks.Archery` may be nil.** `42/media/perks.txt` parses at startup and a malformed block is
+  **dropped with only a debug-log warning** (`CustomPerks.java:98-123`). `strainPerkLevels` treats
+  that as Archery 0 rather than bailing: the bow should still tire the arms on a game where the
+  skill failed to register, just without the skill relief. `getPerkLevel(nil)` would error.
+  `Perks.Strength` is read unguarded — a vanilla perk is always present.
+- **`addStiffness(BodyPartType, float)` is declared exactly once** (`IsoGameCharacter.java:17108`),
+  so there is no same-arity overload for Kahlua to pick wrongly between. Worth stating only because
+  that dispatch has cost this mod two releases elsewhere.
+- **`addStiffness` is never probed for existence.** A missing engine method has to fail loudly
+  rather than degrade into a strain-free bow nobody notices. The `type(amount) ~= "number"` check
+  above it is a bug tripwire on the registry formulas, not a guard on an engine call.
+- **Zero is a legitimate, player-chosen outcome.** `MuscleStrainFactor 0` and `BowStrainFactor 0`
+  both mean "no bow strain", so returning early on `amount <= 0` is correct rather than suspicious.
+- **God mode pins every stiffness reading at one frame's worth.** It calls `RestoreToFullHealth()`
+  on *every* `BodyDamage.Update` (`BodyDamage.java:2126-2128`) and that zeroes stiffness
+  (`BodyPart.java:627`) — the only thing in the engine that wipes it every tick in single player.
+  A strain test taken with god mode on reads as a dead formula. Turn it off before measuring.
 
 ## Audits
 

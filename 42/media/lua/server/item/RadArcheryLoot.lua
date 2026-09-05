@@ -275,19 +275,7 @@ local function addOutfitFlat(itemType, outfits)
     end
 end
 
--- Skill books. Placed where an archer would look, not where vanilla puts BookAiming.
---
--- The first cut mirrored BookAiming's own 23 lists. It injected correctly -- the weights
--- landed and the odds were fine -- but the weight sat where a FIREARM manual belongs: army
--- surplus, gun-store literature, the university military-history shelf, and living-room
--- shelves at 0.007%. Camping, fishing and hunting stores got nothing at all from it, and
--- there is no general library list in vanilla's set. Archery is a woodcraft skill and the
--- placement now says so. loot.md
---
--- Every number below is the TIER 1 weight; the rest of the ladder is scaled from it. 10 is
--- vanilla's own storefront skill-book weight -- BookTrapping in CampingStoreBooks and
--- BookFishing in FishingStoreGear both ship 10/8/6/4/2 -- so a list at 10 reads as a shelf
--- the base game would have stocked.
+-- Skill books, placed where an ARCHER looks, not where vanilla puts BookAiming. Tier 1 weights.
 
 local BOOK_PREFIX = "BookArchery"
 
@@ -295,9 +283,7 @@ local BOOK_PREFIX = "BookArchery"
 local BOOK_TIER_SCALE = { 1, 0.8, 0.6, 0.4, 0.2 }
 
 local BOOK_LISTS = {
-    -- CAMPING STORES. CampingStoreBooks is the store's own book shelf and is the single
-    -- best placement in the mod -- the `camping`, `fishingstorage` and `hunting` rooms all
-    -- draw from it, so one entry serves all three of the shops named for this feature.
+    -- CAMPING STORES. CampingStoreBooks is the single best entry -- three rooms draw from it.
     CampingStoreBooks = 10,
 
     -- The rest of the camping floor, thinner: these are gear shelves, not book shelves.
@@ -309,15 +295,13 @@ local BOOK_LISTS = {
     -- FISHING STORES. Gear shelf and the staff lockers behind the counter.
     FishingStoreGear = 4, FishingLockers = 2,
 
-    -- HUNTING STORES. GunStoreMagazineRack is the hunting store's magazine rack; it is also
-    -- reached from `gunstore`, which is the only gun-store placement kept from the mirror.
+    -- HUNTING STORES. Also reached from `gunstore`, the one gun-store placement kept.
     GunStoreMagazineRack = 6,
 
     -- Hunting stockrooms and the cabin caches that share their theme.
     HuntingLockers = 3, Hunter = 4, Trapper = 3,
 
-    -- LIBRARIES. LibraryOutdoors is the hunting/fishing/nature section and gets the full
-    -- storefront weight; a public library is the other place this book is meant to be found.
+    -- LIBRARIES. LibraryOutdoors is the hunting/fishing/nature section; it gets full weight.
     LibraryOutdoors = 10, LibrarySports = 8, LibraryBooks = 4,
 
     -- The university has no outdoors section, so its sports shelf carries the weight.

@@ -33,20 +33,35 @@ not just how far it can fire once aiming. **Do not route the range bonus back th
 
 ## Aiming effects that still apply to bows
 
-Unreachable from Lua for the same reason as above:
+All of these read the perk off the **character**, with no weapon field in between, so none is
+reachable from Lua. A rifle-trained character therefore holds a bow marginally steadier than a pure
+archer, and kills animals with it faster too. Known and accepted.
 
-- `muscleStrainMod` still reduces arm strain from bow use (`HandWeapon.java:820`, consumed at
-  `IsoGameCharacter.java:16990` inside the `isAimedFirearm()` branch every bow sets true — there
-  is no per-weapon lever, the perk comes from `weaponCategories`).
-- `updateAimingDelay` reads Aiming twice, not once — the sway reduction already covered above plus
-  a second, distinct term earlier in the same function (`IsoGameCharacter.java:11784`) that scales
-  the recoil-delay threshold aiming has to clear before the delay starts counting down.
-- Animals shot with a bow bleed out faster (`IsoAnimal.java:1166`).
+- Recoil variance (`IsoGameCharacter.java:1246`) and recoil delay (`HandWeapon.java:1576`).
+- Aim sway (`IsoGameCharacter.java:11792`) — and `updateAimingDelay` reads Aiming **twice**, the
+  sway term plus a second, distinct one earlier in the same function
+  (`IsoGameCharacter.java:11784`) scaling the recoil-delay threshold aiming must clear before the
+  delay starts counting down.
+- Effective sight range (`HandWeapon.java:1887`, `:1902`).
+- The wind penalty (`CombatManager.java:2592`) and the `(aiming + nimble) / 40` hit-chance penalty
+  scale (`CombatManager.java:2536`).
 - A PvP ranged critical-hit term (`CombatManager.java:3312`).
+- Animals shot with a bow bleed out faster (`IsoAnimal.java:1166` —
+  `dropDeadTimer /= 1 + perkLevel(Aiming) / 10`).
+
+**`muscleStrainMod` is no longer on this list — it was resolved on 2026-08-18** by shipping
+`StrainModifier = 0` on every bow and replacing the engine's contribution outright
+(`muscle-strain.md`). Strain is not one of the three per-weapon fields this file writes, so **do
+not add it here**. The old entry recorded it as an accepted limitation on the reasoning that
+`StrainModifier` scales the whole term and so cannot cancel just the skill factor — true, and the
+wrong thing to want.
 
 `AimingPerkMinAngleModifier` is zeroed but is cosmetic either way: only
 `IsoGameCharacter.java:8643-8644` reads it, to draw the aim outline, while real target selection
-uses raw `getMinAngle()` (`CombatManager.java:1407`).
+uses raw `getMinAngle()` (`CombatManager.java:1407`, `:1585`; `IsoLivingCharacter.java:107`).
+Zeroing it just stops the drawn cone widening with a skill that no longer applies to bows.
+**`MinAngle` itself stays at its script value** — changing that would be a real targeting buff
+vanilla never grants.
 
 ## Why `BowArcheryScaling` duplicates the bow scripts' numbers
 
@@ -67,10 +82,35 @@ rows *and* every one of its scripts.
 
 ## Hit chance caps at 95
 
-`CombatManager.java:2651` clamps `min(getHitChance(), 95)` *before* adding the perk modifier, so a
-base-folded bonus saturates where vanilla's would not; CompoundBowRed reaches it at Archery 9 and
-CompoundBowHeavyRed reaches it at Archery 8. `getHitChance()` still reads the raw `105`
-(`HandWeapon.java:1543`) for a maxed CompoundBowHeavyRed, which is expected, not a bug to fix.
+`CombatManager.java:2651` clamps `min(getHitChance(), 95)` — `MAXIMUM_START_TO_HIT_CHANCE`,
+`combat/CombatConfigKey.java:28` — *before* adding the perk modifier, so a base-folded bonus
+saturates where vanilla's would not; CompoundBowRed reaches it at Archery 9 and CompoundBowHeavyRed
+reaches it at Archery 8. Each stops improving there while crit and range keep climbing.
+`getHitChance()` still reads the raw `105` (`HandWeapon.java:1543`) for a maxed CompoundBowHeavyRed,
+which is expected, not a bug to fix.
+
+## Writing the three fields
+
+**Reset-then-apply every tick.** `scaleBow` recomputes from the registry base rather than
+accumulating, so unequipping, de-levelling or a debug level change always restores cleanly.
+
+`setHitChance` takes an **int** (`HandWeapon.java:1547`), hence the `math.floor`.
+
+**The nocked arrow's flat `hitBonus` is applied here and nowhere else.** It is read fresh every
+tick rather than cached, because the player can nock a different arrow at any time. Adding it to
+the *base* rather than to a perk modifier puts it under the 95 clamp above, so on a bow already at
+the cap it does nothing — expected: it is meant to matter early and on the carved bows. An accuracy
+term in `RadArcheryBow.lua` instead would have the two handlers fighting over `HitChance` on
+alternating ticks.
+
+### Scaled values persist on the item — known, accepted, cosmetic
+
+`HandWeapon` serialises `maxRange` and `hitChance`, so a bow scaled at Archery 10 keeps e.g. 105 /
+31 across save/load and in the inventory until the next `OnEquipPrimary`/`Secondary` or
+`OnPlayerUpdate` tick recomputes it. A stashed bow's tooltip can therefore show already-scaled
+values, and a nil `Perks.Archery` does **not** leave an already-scaled bow at its base stats — it
+freezes at whatever was last applied. This self-corrects the moment the bow is next equipped; no
+restore-on-unequip path is planned.
 
 ## Interaction with the nocked arrow, checked
 

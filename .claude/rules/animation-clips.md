@@ -121,6 +121,22 @@ would also fire `SwingSound` at the animation's start rather than a chosen frame
 
 `distanceMax` is deliberately short -- a bow is quiet. What attracts zombies is the bow item's
 own `SoundRadius`, not these clips, so shortening one does not make the weapon stealthier.
+`playSoundLocal` is local player feedback and does not itself draw zombies.
+
+**The cue frame is shared, and moving it moves two things.** `FirearmSingle_Bow.xml` sets
+`RadArcheryFiring = true` for the whole clip (Start..End) and `RadArcheryBowShot` false at Start,
+true at `TimePc 0.15` — and that 0.15 is **the same frame as the node's `AttackCollisionCheck`**, so
+the thwip and the arrow leaving the hand are one event. Retune the shot frame and both move
+together; `RadArcheryNockedArrow.lua` hides the display arrow on the same pair. Firing on frame 1
+was tried and read as slightly early. Expect about one extra tick of latency on top, since both
+handlers poll from `OnPlayerUpdate` rather than being driven by the event.
+
+**Gating on `RadArcheryFiring` is what makes the edge safe.** A stale `RadArcheryBowShot == true`
+left over between shots (or on re-equip) can never spuriously replay, and the `= false` at Start is
+what re-arms the edge so rapid fire keeps making noise. The played-this-shot flag is keyed **per
+player**, not a bare boolean: two local split-screen players can both be mid-shot on the same tick,
+and a shared flag would have one player's rising edge suppress the other's (a missed thwip) or one
+player's falling edge re-arm the other's already-played shot (a doubled one).
 
 ## The exporter's scene must hold exactly one rig
 

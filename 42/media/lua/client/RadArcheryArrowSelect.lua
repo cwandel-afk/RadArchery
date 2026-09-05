@@ -1,12 +1,6 @@
 -- Arrow selection: the reload radial, the tap-R quick reload, and the inventory context menu.
---
--- Vanilla's reload UI assumes one weapon has one ammo type, and reads it straight off the weapon
--- everywhere: the radial's load slice (ISFirearmRadialMenu.lua:136), the reload action
--- (ISReloadWeaponAction.lua:123) and the quick reload (:362). A bow has six arrows, so all three
--- entry points are redirected here to a chosen item key.
---
--- Non-bows are handed back to vanilla untouched in every wrapper. Nothing in this file may
--- change how a firearm reloads.
+-- Vanilla reads one ammo type off the weapon at all three, so all three are redirected to a
+-- chosen item key. Non-bows are handed straight back untouched. See arrow-nocking.md.
 
 require "ISUI/ISFirearmRadialMenu"
 require "TimedActions/ISReloadWeaponAction"
@@ -26,10 +20,7 @@ local function displayName(itemKey)
     return script and script:getDisplayName() or itemKey
 end
 
--- Arrows the character is carrying, best first. Ordered by RadArchery.BowArrowPreference rather
--- than by count so the radial's slice order never jitters as arrows are spent.
--- getItemCountRecurse searches bags too, so an arrow in a backpack is offered; nock() is what
--- brings it to hand.
+-- Ordered by preference, not by count, so the slice order never jitters as arrows are spent.
 function RadArcherySelect.carried(character)
     local out = {}
     local inv = character and character:getInventory()
@@ -46,13 +37,7 @@ function RadArcherySelect.carried(character)
     return out
 end
 
--- What a bare tap of R should nock: the arrow the player last chose, if they still have any,
--- otherwise the best they are carrying.
---
--- RadArchery.BowArrowPreference used to BE the rule -- the bow picked and the player had no say.
--- Since 2026-08-13 it is only the fallback for a player who has not stated a choice. The stated
--- choice is RadArchery_loadedArrow, read here while the bow is empty, which is the second of the
--- two readings that key carries (see RadArchery.loadedArrow).
+-- What a bare tap of R nocks: the last choice if still carried, else the best (arrow-nocking.md).
 function RadArcherySelect.autoPick(character, bow)
     local carried = RadArcherySelect.carried(character)
     if #carried == 0 then return nil end
@@ -68,9 +53,7 @@ function RadArcherySelect.autoPick(character, bow)
     return carried[1].entry.item
 end
 
--- Bring the arrow to the main inventory (it may be in a bag) and queue the nock. Mirrors what
--- CLoadRounds:invoke does for a firearm (ISFirearmRadialMenu.lua:152-161), except the item key
--- is the player's choice instead of the weapon's AmmoType.
+-- Mirrors CLoadRounds:invoke, except the item key is the player's choice, not the AmmoType.
 function RadArcherySelect.nock(character, bow, itemKey)
     if not (character and bow and itemKey) then return end
     if bow:getCurrentAmmoCount() >= bow:getMaxAmmo() then return end
@@ -80,20 +63,12 @@ function RadArcherySelect.nock(character, bow, itemKey)
     ISTimedActionQueue.add(RadArcheryNockAction:new(character, bow, itemKey))
 end
 
--- Delegates rather than queueing the action itself, because the radial slice is no longer the
--- only door: the rack button ('x') reaches the same un-nock through RadArcheryRack.lua. Both go
--- through RadArchery.unnock so the two can never drift apart.
+-- Delegates, because the rack key reaches the same un-nock -- neither door may drift.
 function RadArcherySelect.unnock(character, bow)
     RadArchery.unnock(character, bow)
 end
 
--- ---------------------------------------------------------------------------
--- Hold R: one slice per arrow type carried, plus un-nock.
---
--- The menu is rebuilt from scratch for a bow rather than filtered, because vanilla's command
--- classes (CLoadRounds at :75, CUnloadRounds at :127) are file-locals -- there is nothing to
--- subclass and no way to reach them. Firearms fall through to the original untouched.
--- ---------------------------------------------------------------------------
+-- Hold R: a slice per arrow carried, plus un-nock. Rebuilt -- vanilla's classes are file-locals.
 local original_fillMenu = ISFirearmRadialMenu.fillMenu
 
 function ISFirearmRadialMenu:fillMenu()
@@ -124,16 +99,13 @@ function ISFirearmRadialMenu:fillMenu()
             function() RadArcherySelect.unnock(character, weapon) end)
     end
 
-    -- A radial with no slices renders as an empty ring rather than nothing at all, which is what
-    -- vanilla does for a weapon with no available action (:270).
+    -- An empty ring is what vanilla renders for a weapon with no available action.
     if #menu.slices == 0 then
         menu:addSlice(nil, nil, nil)
     end
 end
 
--- ---------------------------------------------------------------------------
--- Tap R, and the gamepad reload button, which routes through the same function (:365).
--- ---------------------------------------------------------------------------
+-- Tap R, and the gamepad reload button, which routes through the same function.
 local original_BeginAutomaticReload = ISReloadWeaponAction.BeginAutomaticReload
 
 ISReloadWeaponAction.BeginAutomaticReload = function(playerObj, gun)
@@ -147,12 +119,7 @@ ISReloadWeaponAction.BeginAutomaticReload = function(playerObj, gun)
     end
 end
 
--- ---------------------------------------------------------------------------
--- Right-click an arrow: "Nock in <bow>".
---
--- Deliberately requires the bow to be in the primary hand. "Whatever bow you have equipped" is
--- the requested behaviour, and it keeps the option off the menu when it would do nothing.
--- ---------------------------------------------------------------------------
+-- Right-click an arrow: "Nock in <bow>". Requires the bow in the PRIMARY hand, deliberately.
 local function onFillInventoryObjectContextMenu(playerNum, context, items)
     local character = getSpecificPlayer(playerNum)
     if not character then return end
@@ -161,8 +128,7 @@ local function onFillInventoryObjectContextMenu(playerNum, context, items)
     if not isBow(bow) then return end
     if bow:getCurrentAmmoCount() >= bow:getMaxAmmo() then return end
 
-    -- `items` is mixed: an InventoryItem for a single selection, or a table carrying .items for
-    -- a stack. Both forms appear in the same list.
+    -- `items` is mixed: an InventoryItem for one, or a table carrying .items for a stack.
     local seen = {}
     for _, selected in ipairs(items) do
         local item = selected

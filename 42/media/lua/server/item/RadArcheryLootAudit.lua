@@ -5,8 +5,7 @@
 require 'Items/ProceduralDistributions'
 require 'Items/Distributions'
 require 'Vehicles/VehicleDistributions'
--- Read by bagRolls and listFor. RadArcheryLoot.lua stopped requiring it when the skill
--- books left the bag root, and this file reads the global directly. loot.md
+-- Read by bagRolls and listFor, as a global -- RadArcheryLoot.lua no longer requires it. loot.md
 require 'Items/Distribution_BagsAndContainers'
 
 RadArchery = RadArchery or {}
@@ -55,9 +54,7 @@ local SERVED_ROOMS = {
     "pawnshopoffice",
     -- Ranger stations and the camp worker dorms.
     "rangerlocker", "rangeroffice", "rangerstorage", "garage_ranger", "campworkerdorm",
-    -- Fishing stores and the two library types -- served by the skill books alone, which is
-    -- why they are listed: nothing else in the mod reaches them, so a book list quietly
-    -- renamed would leave these three rooms with a mathematically zero yield and no error.
+    -- Fishing and the two libraries are served by the SKILL BOOKS alone -- see loot.md.
     "fishingstorage", "library", "universitylibrary",
 }
 

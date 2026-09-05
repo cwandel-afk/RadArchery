@@ -78,7 +78,7 @@ removed, where each one's knowledge went, and the three checks that are now manu
 | Command | Checks |
 |---|---|
 | `python tools/tracer-config-audit.py` | every AmmoType is script-declared (else firing crashes) |
-| `python tools/comment-audit.py` | shipped comments -- the `//` / unpaired `/*` that drop a whole script file at parse time, plus block/line length and bare doc names. **Blocks a release on `scripts/*.txt` only**; Lua defects are advisory until the tree is clean, then `--all`. `/cleanup-comments` clears them |
+| `python tools/comment-audit.py` | shipped comments -- the `//` / unpaired `/*` that drop a whole script file at parse time, plus block/line length and bare doc names. **Blocks a release on both** since 2026-09-04, when the Lua backlog was cleared and `sync-workshop.ps1` moved to `--all`. `/cleanup-comments` clears them |
 | `python tools/arrow-selection-audit.py` | the nock path, and the rack door `x` opens into it (catches MP-only silent failures) |
 | `python tools/bow-reload-audit.py` | the nock-speed table -- roster, colour tiers, agreement with the `BowStrain` ladder, and that the derived clip speed stays watchable |
 | `luajit tools/bow-reload-test.lua` | the nock curve and its corners -- 1.55 s at Archery 0 with a heavy compound, 0.62 s at Archery 10 with a crude bow |
@@ -228,6 +228,7 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `bow-anim-health-check.md` | detecting that our own clips never loaded -- and falling back before the archer freezes |
 | `reload-speed.md` | how long a nock takes -- and why the table is in milliseconds rather than multipliers |
 | `lethal-stealth.md` | the Lethal Stealth integration surface — prone, and what its API does not reach |
+| `quiver.md` | the Leather Quiver -- the accept function, stowing, and the worn arrow bundle |
 | `loot.md` | distribution injection |
 | `translations.md` | the JSON translation files |
 | `release-and-workshop.md` | Workshop staging and git facts |

@@ -106,6 +106,83 @@ delivering it sets that node's `transitioningOut` (`LiveAnimNode.java:531-538`, 
   forever. **See [[reload-speed]]** for the constant, why it is `forceStop` and not
   `forceComplete`, and the 30-minute engine ceiling it tightens on MP.
 
+## `RadArcheryNockAction:complete()` is defined to keep other mods' firearm cosmetics off the bow
+
+Added 2026-08-22, shipped in 1.5.1. **`arrow-selection-audit.py` fails if the override is removed.**
+
+**The bug.** With Gunworks Framework (SWMG) + Guns of Marz installed, pressing `R` nocked an arrow
+and then instantly un-nocked it: the animation played, no arrow reached the off-hand, and the bow
+read empty and could not be fired. Reported after 1.5 and **reproduced in single player**. A probe
+logging ammo either side of every method:
+
+```
+loadAmmo AFTER   ammo=1/1        <- our nock succeeded
+complete ENTER   ammo=1/1
+EQUIP new=nil       secondary=NockedArrowHunting
+EQUIP new=CarvedBow secondary=nil
+complete EXIT    ammo=0/1        <- something emptied the bow inside complete()
+```
+
+**The chain.** Gunworks wraps `ISReloadWeaponAction:complete` (`AnimationsHooks.lua:24-31`) and
+calls `Animations.CallAnimate` unconditionally. `CallAnimate` has two halves
+(`Animations.lua:106-109`) and only the **first** is guarded: `CallAnimationFunction` returns early
+for a weapon it has not registered, but `CallSyncHandWeaponFields` has no guard at all and runs for
+every ranged weapon in the game. It does
+`setPrimaryHandItem(nil)` → `setSecondaryHandItem(nil)` → `setPrimaryHandItem(weapon)` →
+`setSecondaryHandItem(weapon)` to force a model refresh. `setPrimaryHandItem` fires
+`OnEquipPrimary` (`IsoGameCharacter.java:3689-3720`), and this mod rightly treats a bow leaving the
+hand as reason to return its arrow — the unequip doors above. **Those doors cannot tell a synthetic
+hand swap from a real one**, so the mod un-nocked the arrow one line after nocking it.
+
+**Why override rather than guard the unequip doors.** The doors are correct; a reload finishing is
+simply not a hand change, and our action has no business on a firearm-cosmetics hook. Vanilla
+`ISReloadWeaponAction:complete` is exactly `return true` (`:188-190`), so the override is
+byte-faithful and loses nothing.
+
+**Why it must be a definition on this class, not a captured original.** `RadArcheryNockAction` is a
+`derive()` of `ISReloadWeaponAction`, so an undefined method resolves through the metatable **at
+call time** and reaches whatever the last-loading mod left on the base table. That is why the bug is
+**load-order independent** and reordering the mods does not fix it: whichever loads first, the
+lookup still lands on Gunworks' wrapper. Capturing the original into a file-scope local would
+"work" only while RadArchery loads first and would silently re-break the moment it did not.
+Defining the method here ends the lookup at this table for every load order and every wrapping mod,
+present or future.
+
+Gunworks is not doing anything unreasonable; it simply cannot know a bow is on its hook. Its own
+equip listener is protected from the same swap by a `GW_SkipEquipRestoreCount` marker it sets in
+`MarkSkipEquipRestore` — proof the synthetic events are known to be disruptive.
+
+**`RadArcheryUnnockAction:complete()` closes the same door.** Gunworks wraps
+`ISUnloadBulletsFromFirearm:complete` with the same unguarded `Animations.CallAnimate`
+(`AnimationsHooks.lua:101-105`). No arrow is lost there the way it is on the nock — by then the bow
+is already empty, so the unequip doors find nothing to return — but the swap still rips the off-hand
+out from under `RadArcheryNockedArrow.lua` and fires two bogus equip events per un-nock. Vanilla's
+is likewise exactly `return true` (`:47-49`).
+
+### Other details of the two action classes
+
+- **`RadArcheryNockAction` requires `RadArcheryQuiverStow` explicitly**, because `setBowNockSpeed`
+  reads the worn quiver and `RadArcheryQuiverStow` requires the registry — so the registry cannot
+  require it back. The dependency is named rather than left to load order.
+- **`serverStart` is faithful to vanilla (`:163-182`) apart from the duration.** The
+  `ejectSpentRounds` call and the `not self.bullets -> forceComplete` guard are what make an MP nock
+  *terminate* when the chosen arrow cannot be found server-side; dropping either hangs the action.
+- **`initVars` must run before `setActionAnim` (`:56-57`)**, because
+  `AnimLayer.startLiveNodeTracks` samples `ReloadSpeed` when the track starts (`:913`), not
+  continuously.
+- **The un-nock's `animEvent` copies vanilla's body (`:60-87`) rather than delegating and
+  correcting**, because delegating would add the *wrong* item first and there is no clean way to
+  take it back. Its `count` logic is kept faithful to vanilla even though every bow is
+  `MaxAmmo = 1` / `InsertAllBulletsReload = FALSE` and it always resolves to a single pass —
+  divergence would be a trap for whoever adds a multi-shot bow.
+- **The ammo count drops whether or not the arrow came back.** A destination that refuses it is not
+  a reason to leave the bow nocked with the clip already played: that re-arms the `animEvent` count
+  guard at `:89` and hangs the action.
+- **`start()` redirects only the anim variable.** Bows keep `WeaponReloadType = handgun` on the item
+  script so the reload *logic* stays vanilla; the variable is what selects
+  `AnimSets/player/actions/LoadBow.xml`. This absorbed what `RadArcheryBowReload.lua` used to do by
+  wrapping the vanilla action, and here it cannot affect a firearm.
+
 ## The rack door — `x` is a second way out of the bow
 
 **Un-nocking has two entry points, and only one of them is the radial slice.** `x` is bound to
@@ -170,6 +247,54 @@ whatever was nocked, in every deployment including single player. Same defect, s
   `arrow-selection-audit.py` fails if the branch is removed — it reads as deletable, which is
   exactly the problem.
 
+### Details of the rack interception that read as optional and are not
+
+- **`RadArchery._vanillaRemoveBullet` is captured ONCE, with `or`.** `/reloadalllua` re-runs
+  vanilla's `ISRackFirearm.lua` before this file, restoring the original, and
+  `/reloadlua "RadArcheryRack.lua"` re-runs this file while our wrapper is installed. Keeping the
+  first capture in both cases is what stops the wrapper wrapping *itself*, which would recurse
+  until the stack blew — on a keypress.
+- **If `OnPressRackButton` cannot be found, install NOTHING rather than half of it.** Adding our
+  listener without being able to remove vanilla's leaves both registered, and a bow would un-nock
+  *and* rack on one press. The `removeBullet` correction is unaffected, so that degrades to "the
+  animation is wrong", not to the bug — and it prints a loud line saying so.
+- **`canRack` rather than a bare ammo test**, to stay on vanilla's footing. Past the jam branch it
+  reduces to "an arrow is nocked": `HaveChamber = FALSE` removes all three chamber branches, and
+  `ManuallyRemoveSpentRounds = FALSE` means spent rounds never accumulate.
+- **Pressing `x` mid-nock cancels the nock**, reproducing vanilla's `:402-404` (whose
+  `not gun:isRoundChambered()` half is constantly true for a chamberless bow). The queue is
+  cleared, and `RadArchery.unnock` then finds the bow still empty and queues nothing. **The arrow
+  is not lost** — `RadArcherySelect.nock` only moves it to the main inventory, and it does not
+  enter the bow until `loadAmmo`.
+- **`RadArchery.unnock`'s ammo guard is not decoration.** `RadArcheryUnnockAction` inherits
+  vanilla's `animEvent` count check (`ISUnloadBulletsFromFirearm.lua:60-64`), so queueing on an
+  empty bow leaves an action that returns nothing while the character plays the whole clip.
+
+## Two un-nocks, four letters apart
+
+`RadArchery.unnock` (`RadArcheryRack.lua`) **queues** `RadArcheryUnnockAction` — the player-facing
+un-nock, with its clip and its timer. That is the right door for the radial slice and the rack key.
+
+`RadArchery.unnockNow` (`RadArcheryUnnock.lua`, extracted from `RadArcheryUnequip.lua` on
+2026-08-24) **mutates immediately**. It is the right door when there is no animation to play and no
+player intent to honour: a bow leaving the hand, a bow arriving already nocked from a previous
+session, and a player lying down. For prone the queued door is not merely wrong but **blocked**
+(`lethal-stealth.md`). The near-identical names are a hazard; each file's header points at the
+other.
+
+`lua/shared`, not `lua/client`: both callers run on the authoritative host, which in MP is the
+server.
+
+- **`RadArchery.isNocked` guards the method as well as the value.** A non-weapon reaching it would
+  be a hard error, and it runs on the server for every hand change every player makes.
+- **The ammo count is zeroed only if the arrow actually landed somewhere.** `stowArrow` returns the
+  container it used, or nil when `instanceItem` could not build the arrow at all. Zeroing regardless
+  would delete the arrow to tidy up a state the player cannot see; the rule is that a failure leaves
+  the loud symptom rather than a quiet loss.
+- **`syncHandWeaponFields` is a no-op unless `GameServer.server`**
+  (`LuaManager.java:10252-10256`), so single player pays nothing — and without it an MP client keeps
+  its own copy at 1 and goes on drawing the off-hand arrow for a bow the server has already emptied.
+
 ## The unequip door — a bow out of the hand holds no arrow
 
 **Taking a nocked bow out of the primary hand returns the arrow and empties the bow**
@@ -203,8 +328,71 @@ animation for a bow that arrives in the hand already drawn, because the nock cli
 - **The ammo count is zeroed only if the arrow actually landed somewhere.** `stowArrow` returns
   the container or nil; zeroing regardless would delete the arrow to tidy up a state the player
   cannot see.
+- **`lastBow` is bounded, not a cache.** An entry exists only while that character's primary hand
+  holds a bow, and the handler's first line clears it the moment anything else is equipped. The
+  residual case is a player who disconnects mid-draw, stranding one entry — one dead `IsoPlayer`,
+  one dead bow — until the server restarts. Deliberate: the alternatives are a logout event that
+  does not exist in all three deployments, or storing the marker in the bow's modData, which would
+  persist the state into the save file and defeat the whole point of the file.
+
+### DOOR 2 — a bow ARRIVING in the hand already nocked
+
+Added the same day as door 1, after door 1 alone was shown on a real server to fix every case
+**except the first bow equipped after a restart**.
+
+`InventoryItem.save` writes `currentAmmoCount` whenever it is non-zero (`:1774-1776`) and `load`
+restores it (`:2102`), so nocked-ness **persists across a save, a relog and a server restart**.
+Door 1 can only prevent a bow *entering* that state during a session; it is powerless against a bow
+that was already in it when the session began, because the mutation happened in a session that is
+over. That is exactly the reported symptom — broken the first time after a restart, flawless every
+time after — and what the server log showed:
+
+```
+OnEquipPrimary new=CompoundBowGreen(ammo=1) remembered-previous=nil
+```
+
+**A bow can never legitimately arrive here with ammo on it.** The nock action only loads a bow
+already in the hand, and putting it there does not call `setPrimaryHandItem`, so no equip event
+fires across a nock. Ammo present on arrival therefore always means stale. Un-nocking rather than
+honouring it is the same judgement door 1 makes: there is no correct animation for a nocked bow
+that was just equipped, because the nock clip never played for it. The arrow is not lost — it goes
+back through `stowArrow` like the other three doors.
+
+An arrow held on the string by a bow in a backpack is also not a thing: it was invisible to the
+player while it was there — it did not show in the quiver, could not be counted, and could not be
+crafted with.
 
 `tools/arrow-selection-audit.py` owns all six failure modes, and each was confirmed to fire.
+
+## The selection UI
+
+Vanilla's reload UI assumes one weapon has one ammo type and reads it straight off the weapon
+everywhere: the radial's load slice (`ISFirearmRadialMenu.lua:136`), the reload action
+(`ISReloadWeaponAction.lua:123`) and the quick reload (`:362`). A bow has six arrows, so all three
+entry points are redirected to a chosen item key. **Non-bows are handed back to vanilla untouched
+in every wrapper** — nothing in `RadArcheryArrowSelect.lua` may change how a firearm reloads.
+
+- **The radial is rebuilt from scratch for a bow rather than filtered**, because vanilla's command
+  classes (`CLoadRounds` at `:75`, `CUnloadRounds` at `:127`) are **file-locals** — there is nothing
+  to subclass and no way to reach them. A radial with no slices gets one empty slice, which is what
+  vanilla does for a weapon with no available action (`:270`); otherwise it renders as nothing at
+  all.
+- **`RadArcherySelect.carried` orders by `RadArchery.BowArrowPreference`, not by count**, so the
+  slice order never jitters as arrows are spent. `getItemCountRecurse` searches bags, so an arrow in
+  a backpack is offered; `nock()` is what brings it to hand.
+- **`autoPick` reads `RadArchery_loadedArrow` while the bow is empty** — the *second* of that key's
+  two readings — so a bare tap of `R` nocks what the player last chose, if they still have any, and
+  otherwise the best they are carrying.
+- **`nock` mirrors `CLoadRounds:invoke`** (`ISFirearmRadialMenu.lua:152-161`) except that the item
+  key is the player's choice rather than the weapon's AmmoType.
+- **`RadArcherySelect.unnock` delegates to `RadArchery.unnock`** rather than queueing the action
+  itself, because the radial slice is no longer the only door.
+- **The gamepad reload button routes through `BeginAutomaticReload` too** (`:365`), so wrapping that
+  one function covers both.
+- **`items` in the context-menu callback is mixed**: an `InventoryItem` for a single selection, or a
+  table carrying `.items` for a stack, and both forms appear in the same list. The option
+  deliberately requires the bow in the **primary hand** — "whatever bow you have equipped" is the
+  requested behaviour, and it keeps the option off the menu when it would do nothing.
 
 ## The prone door — lying down returns the arrow
 
@@ -364,6 +552,17 @@ hook, so the staleness is the only reachable layer.
 - **Bows only.** Every firearm has the same divergence and survives it; only `MaxAmmo = 1` makes
   it fatal. `shot-ammo-sync-audit.py` fails if a bow ever ships a larger magazine, because the
   symptom would soften into a slow leak of capacity that reads as something else entirely.
+- **The write costs no traffic and cannot fight the server.** `setCurrentAmmoCount` sends nothing
+  (`InventoryItem.java:4208-4210`), and the next `syncHandWeaponFields` sets the count *absolutely*
+  rather than relatively, so a lost shot packet still settles correctly.
+- **The debug unlimited-ammo cheat is exempted**, because vanilla exempts it before it ever reaches
+  the subtraction (`:489-491`) — the server will not have decremented, so neither may the mirror.
+- **Ours is registered later than vanilla's**, so on the shared `OnWeaponSwingHitPoint` cue it runs
+  second, after vanilla has taken its `if not isClient()` branch. One cue, one ordering to reason
+  about.
+- **`lua/client`, not `lua/shared`.** The guard is `isClient()`, so the file has nothing to do on
+  the two hosts that would load a shared file — and a dedicated server never executes `lua/client`
+  anyway, which is exactly right here.
 - **`tools/shot-ammo-sync-audit.py` re-derives vanilla's `if not isClient()` guard from the
   installed game.** If a patch ever makes vanilla decrement on the client too, the mirror would
   spend the arrow twice and must be *deleted*, not adjusted — so that check fails loudly rather

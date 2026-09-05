@@ -154,6 +154,52 @@ original split, chosen deliberately after seeing the original in motion. Holding
 while pulling the slow end in comes out of the spread between them; that is what shrank the bow
 ladder, and it is the lever to reach for if bow choice should matter more.
 
+## The composite factor, term by term
+
+`bowNockMs` is `base / factor`, where the factor is built from three terms and then floored:
+
+- **`NockArcheryPerLevel` = 0.12** — Archery's payoff, +12% speed per level, so 2.2x at level 10.
+- **`NockPanicPerLevel` = 0.05, and it is MULTIPLICATIVE**, unlike vanilla's flat subtraction
+  (`:82`). Our speed band is narrower than vanilla's 0.8..1.8, so a flat −0.20 would cost the
+  slowest bow 26% and the fastest 15% — an asymmetry with no design behind it. Panic levels run
+  0..4 (`Moodle.MoodleLevel`, `MinMoodleLevel..MaxMoodleLevel`).
+- **`NockQuiverBonus` = 1.15** — a worn quiver, filling the slot vanilla's ammo strap occupies.
+  That strap check keys off `RELOAD_FAST_BULLETS` / `RELOAD_FAST_SHELLS` and a magazine-or-shell
+  test (`:88-105`) that **no arrow can satisfy**, so for bows vanilla's own bonus is dead code.
+- **`NockFactorFloor` = 0.25** — unreachable through clamped inputs, **which is not a reason to
+  drop it**. A zero factor makes the duration infinite and a negative one makes it negative, and
+  `emulateAnimEvent` with a non-positive duration fires **every server tick** rather than once
+  (`AnimEventEmulator.update`; `LuaManager.java:10173-10178` passes `isOnce = false`). Another mod
+  writing these coefficients can produce one.
+
+`bowNockMs` returns **nil** for an unknown bow rather than a default — the callers fall back to
+vanilla's `setReloadSpeed`, which is inert-and-wrong rather than confidently-wrong. It is pure
+(numbers in, number out, no engine objects) so `bow-reload-test.lua` can assert the whole curve
+offline; a nock that takes 2.2 s instead of 2.5 plays identically to the eye.
+
+`setBowNockSpeed` resolves `RadArchery.wornQuiver` **at call time** rather than requiring it at
+file scope, because `RadArcheryQuiverStow.lua` requires the registry — a require there would be a
+cycle. Both files assign into the same `RadArchery` global, so by the time an action runs it is
+there. `MoodleType.PANIC` is read unguarded: it is vanilla and always present, exactly as
+`setReloadSpeed`'s own moodle read is (`:82`). Only the `Perks.Archery` read needs the nil guard.
+
+## `UnnockReturnMs` = 100
+
+`UnloadBow.xml` puts its `playReloadSound` event at `m_Time = Start`, so single player returns the
+arrow as the animation *begins*; this constant is the server's stand-in for that. It only has to
+beat the **shortest** nock the curve can produce, because `ISUnloadBulletsFromFirearm:animEvent`
+sets `unloadFinished` only once the count has reached zero (`:88-94`) — fire them in the wrong
+order and the un-nock waits a whole extra cycle.
+
+Emulated events **repeat** every duration until the action ends (`AnimEventEmulator.update`,
+`isOnce = false`), which is how vanilla empties a shotgun one shell per fire. Harmless at
+`MaxAmmo = 1`: the second fire finds the bow already empty and returns at the un-nock action's own
+count guard. **Do not set this to 0** — that fires it every server tick.
+
+`RadArchery.nockWatchdogExpired` is likewise pure, so its corners are asserted offline. Its
+`expectedMs` may be **nil** — `self.nockMs` is nil for a bow absent from `BowNockMs` — and 1000 is
+used as the floor there, so an unlisted weapon still gets a bounded watchdog rather than none.
+
 ## The watchdog — bounding a missing-clip freeze
 
 **Nothing in the engine time-bounds a nock on a single-player client, so this mod bounds its

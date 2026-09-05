@@ -72,6 +72,15 @@
      rather than widening this one, and extend the maskingleft scenario in
      tools/node-selection-audit.py, which is what catches it offline.
 
+     2026-09-04 UPDATE: that "sibling" advice was about a per-mod narrow node - one more
+     file naming one more third party's own mask string, the same shape as this one. A
+     DIFFERENT kind of sibling now exists for a mod whose trigger is the OPPOSITE identity
+     from Fancy Handwork's: gripguard_bow.xml (this same folder) wins the RESTING two-hand
+     grip (primary == secondary) against ANY mod posing hands there, without naming any of
+     them. This node stays exactly as narrow as it already was - do not widen it to cover
+     that case too. See .claude/rules/animation-masking.md and
+     gripguard_bow.xml's own header for the full account.
+
      To revert: delete this file. -->
 <animNode>
 	<m_Name>FHholdingitemleft</m_Name>

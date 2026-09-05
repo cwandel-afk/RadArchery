@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RadArchery: universal grip-guard shadow for the RESTING (un-nocked) two-hand bow grip.
+     Left-hand twin of maskingright/gripguard_bow.xml, which claims the right side and carries
+     only a short cross-reference back to this file.
+
+     WHAT THIS FIXES. Reported 2026-09-04 with Tactical hold Complete (workshop 3693258802,
+     mod id TacHold) installed: equipping ANY RadArchery bow posed the archer in that mod's own
+     rifle grip - both arms, both hands and the bow prop - every time, before an arrow was
+     ever nocked.
+
+     THE MECHANISM. Equipping a two-handed weapon makes vanilla's own
+     ISEquipWeaponAction.lua:224-229 set BOTH setPrimaryHandItem(item) AND
+     setSecondaryHandItem(item) to the SAME object - the two-hand resting grip every bow
+     starts in (RadArcheryOffHand.lua's kind == "bow", secondary == primary). TacHold's own
+     gate, `if primary and primary == secondary then` (TacHold.lua:119-122), fires on EXACTLY
+     that identity, and its node (maskingright/THholdinggun.xml) carries no
+     m_ConditionPriority (defaults to 0, AnimNode.java:32) and a single condition. Nothing in
+     this mod used to contest that state: the two existing FH-shadow nodes
+     (offhandmask_bow.xml in this same folder, and maskingright/primaryhandmask_bow.xml) both
+     require RadArcheryNocked == "true" - true ONLY once our own display arrow occupies the
+     off-hand, i.e. ONLY once primary ~= secondary. Fancy Handwork's own masking write fires on
+     that exact OPPOSITE identity (aFancyHandwork.lua:227, its two-hand early return is for
+     primary == secondary) - so the existing pair was built to counter a mod whose trigger is
+     the mirror image of TacHold's, and was structurally blind to the opposite polarity.
+
+     WHY A BLANKET GATE RATHER THAN A THIRD PER-MOD SIBLING naming TacHold's own
+     RightHandMask/pose string: any THIRD mod posing hands on the resting identity would
+     reopen the identical hole. Gating on THIS MOD'S OWN already-synced variables instead -
+     Weapon == "firearm" and RadArcheryRangedType == "bow" - requires nothing about who else
+     is installed. Weapon is vanilla's own two-hand identity check
+     (WeaponType.java:107-109, `inv1 == inv2 && inv1.isTwoHandWeapon()`) computed for us, and
+     RadArcheryRangedType is written only for one of RadArchery.Bows
+     (RadArcheryBowAnim.lua). Neither is a value any third party would set by accident.
+
+     RadArcheryNocked == "false" is a THIRD, explicit condition - not merely implied by the
+     tie-break below. It states outright that this node's whole job is the resting state.
+     (Without it the node would still stay inert whenever nocked, because
+     AnimNode.compareSelectionConditions, AnimNode.java:280-292, ranks by
+     m_ConditionPriority THEN by condition count: this node's 3 conditions lose the tie-break
+     to the FH-shadow's 4 at the same cp 500, so AnimState.getAnimNodes, AnimState.java:46-56,
+     sets bestNode to the FH-shadow FIRST and breaks before this node is ever tested. Both
+     mechanisms agree; the explicit gate is kept for clarity, not because the tie-break alone
+     would be unsafe.)
+
+     HOW IT WINS. At m_ConditionPriority 500 this node outranks TacHold's cp 0 (and vanilla's
+     cp <=10, and Lethal Stealth's cp <=100) on the FIRST comparator term, before condition
+     count is ever read. AnimState.getAnimNodes walks the descending-sorted node list and
+     BREAKS as soon as an already-passing node strictly outranks the next candidate, so once
+     this node passes nothing lower is even evaluated.
+
+     BLAST RADIUS. RadArcheryRangedType == "bow" is written only while one of RadArchery.Bows
+     is the primary-hand item, and Weapon == "firearm" additionally fails for: a bow while
+     prone (RadArcheryNockedArrow.lua's RadArchery.ProneWeaponValue sentinel overwrites
+     Weapon, leaving pronehandmask_bow.xml's own cp-500 win over anything ungated on that
+     sentinel untouched), and a bow sharing the off-hand with a genuinely FOREIGN item
+     (WeaponType.java's own inv1 == inv2 test then returns HANDGUN, never FIREARM - so
+     RadArcheryOffHand.lua's "a foreign off-hand is another mod's business" rule stays
+     intact). This node can only ever become active in exactly one state: a RadArchery bow,
+     resting two-handed, standing, un-nocked.
+
+     WHY MASKINGLEFT TOO, WHEN TacHold ONLY EVER WRITES RightHandMask (confirmed by reading
+     the whole of TacHold.lua - no LeftHandMask write anywhere). This side is not needed for
+     TacHold specifically, but the bug report explicitly asked for a safeguard against OTHER
+     mods, and a LeftHandMask-driven mod could still pose Bip01_L_Hand/Bip01_L_Forearm
+     oddly in the resting state even though no separate off-hand prop renders there
+     (ModelManager.java:707 skips Bip01_Prop2 entirely when secondary == primary). Symmetric,
+     cheap, and exercises the identical proven technique.
+
+     BONE WEIGHTS: same technique as every masking shadow in this mod. A single Bip01 @ 0.00
+     binding zeroes the WHOLE skeleton for this node's contribution
+     (AnimationTrack.initBoneWeights, :569-606, merges by Math.max with includeDescendants
+     defaulting true, :614), handing every bone back to the base full-body Bob_Rad*_Bow clip
+     that already poses it correctly. NEVER ship an empty m_SubStateBoneWeights: AnimNode.Parse
+     (:167-173) substitutes a default set that CLAIMS Bip01_Prop1 and Bip01_Prop2 at 1.0 - the
+     exact opposite of this node's job.
+
+     m_AnimName is deliberately irrelevant: with every bone at weight 0 no clip content can
+     reach the skeleton, but the engine still needs a real, non-zero-duration clip name or the
+     "Anim Clip not found" warning fires. Bob_RadIdle_Bow is already shipped.
+
+     NODE NAME. This node does NOT shadow any third party's m_Name, unlike its FH-shadow
+     cousins - it is deliberately not tied to any one mod's vocabulary, so there is no single
+     name to preserve transition compatibility with. Nothing observed names a transition INTO
+     this state's contested nodes, so a raw crossfade at this node's own m_BlendTime (0.20s,
+     identical to its siblings') is what happens either way.
+
+     See offhandmask_bow.xml's header in THIS SAME FOLDER for why its own "add a sibling
+     rather than widening this one" note is about a DIFFERENT kind of sibling than this file -
+     that one is a per-mod narrow node; this one is a blanket node naming no third party at
+     all. See .claude/rules/animation-masking.md for the full account.
+
+     To revert: delete this file. -->
+<animNode>
+	<m_Name>RadArcheryGripGuardLeft</m_Name>
+	<m_Priority>10</m_Priority>
+	<m_ConditionPriority>500</m_ConditionPriority>
+	<m_AnimName>Bob_RadIdle_Bow</m_AnimName>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions>
+		<m_Name>Weapon</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>firearm</m_Value>
+	</m_Conditions>
+	<m_Conditions>
+		<m_Name>RadArcheryRangedType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>bow</m_Value>
+	</m_Conditions>
+	<m_Conditions>
+		<m_Name>RadArcheryNocked</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01</boneName>
+		<weight>0.00</weight>
+	</m_SubStateBoneWeights>
+</animNode>

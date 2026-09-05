@@ -31,6 +31,12 @@
      no bow can reach that, since every bow script sets Ranged = TRUE. If that ever changes,
      add a sibling node rather than widening this one.
 
+     2026-09-04: gripguard_bow.xml (this same folder) is a SEPARATE node covering the
+     opposite identity (primary == secondary, the resting grip) against Tactical hold
+     Complete and any similarly-behaved mod. See that file's header and
+     maskingleft/offhandmask_bow.xml's 2026-09-04 update for why this is a different kind of
+     sibling than the one this file's own comments warn against widening into.
+
      To revert: delete this file. -->
 <animNode>
 	<m_Name>FHholdinggunright</m_Name>

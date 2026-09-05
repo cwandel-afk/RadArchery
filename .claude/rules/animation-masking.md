@@ -31,14 +31,20 @@ bug when it is not.
   (`:167-173`) substitutes a default set that *claims* `Bip01_Prop1` and `Bip01_Prop2` at 1.0 —
   the exact opposite. `graph-audit.py` fails on both mistakes.
 - **These are the only nodes in the mod that shadow a THIRD-PARTY name** rather than a vanilla
-  one (`FHholdingitemleft` / `FHholdinggunright`; vanilla ships nothing in those states our gates
-  could reach). `graph-audit.py` knows them by its `THIRD_PARTY_SHADOW` table, which is also
-  where a future sibling gets registered.
+  one — the two grip-guards added 2026-09-04 deliberately shadow none at all, which is the whole
+  point of them; see the next section. Of the pair that do, the names are `FHholdingitemleft` /
+  `FHholdinggunright` (vanilla ships nothing in those states our gates could reach).
+  `graph-audit.py` knew them by its `THIRD_PARTY_SHADOW` table, which is also where a future
+  per-mod sibling would have been registered.
 - **They gate on `RadArcheryNocked`, not on `RadArcheryRangedType == bow` alone, and that is not
   redundancy.** A bow in the primary hand is *also* true when the player has deliberately put
   something else in the off-hand — Fancy Handwork's Ctrl+hotbar does exactly that, and
   `RadArcheryNockedArrow.lua`'s `claimable` test leaves the slot alone. Posing that item is the
   other mod's business. The two guard scenarios in the audit assert the shadows stay out of it.
+  **The two grip-guard nodes below are scoped out of the same case by a different gate**, and need
+  no `kind == "foreign"` test of their own: a genuinely foreign off-hand item fails
+  `inv1 == inv2` at `WeaponType.java:105-109`, so `Weapon` resolves to `handgun`, not `firearm`,
+  and their first condition never passes.
 - **Do NOT "fix" this with `PrimaryAnimMask`/`SecondaryAnimMask`, however neat it looks.** Those
   script fields build an `ItemReplacement` (`Item.java:1938-1950`) that FH honours as a skip
   (`:270`, `:281`), and `ModelManager.addEquippedModelInstance` short-circuits for a `HandWeapon`
@@ -49,12 +55,71 @@ bug when it is not.
   is survivable but only ever fixes the off-hand.
 - Fancy Handwork's `FancyHands.nomask` table looks like an opt-out and is **dead** — defined at
   `aFancyHandwork.lua:15` and read nowhere. Injecting into it does nothing.
-- **All three masking shadows sit in the mod's `m_ConditionPriority 500` band and deliberately
+- **All five masking shadows sit in the mod's `m_ConditionPriority 500` band and deliberately
   take no `ltsproneposition` carve-out**, unlike the fourteen full-body bow nodes. The same
   compositing argument that lets the two masked fire nodes win unconditionally applies here: a
   masking node owns only a few bones via `m_SubStateBoneWeights` and composites over whatever the
   base layer is playing, so winning outright — even while prone — never overrides posture, only
   the grip. See `animation-nodes.md` for how the 500 band and its carve-outs work generally.
+
+## A second polarity: mods that trigger on the RESTING grip
+
+**A masking defence gated on one polarity is blind to a mod that uses the other.** Everything above
+this line defends the state where `primary ~= secondary` — our display arrow in the off-hand, or
+the off-hand emptied by prone. That is the state Fancy Handwork keys on, so gating the shadows on
+`RadArcheryNocked == "true"` countered it exactly. **It also made them structurally unable to reach
+a mod that keys on the opposite identity**, and on 2026-09-04 one did.
+
+**Tactical hold Complete** (workshop `3693258802`, id `TacHold`) posed the archer in its own rifle
+grip the instant *any* bow was equipped, before an arrow was ever nocked. Its gate is
+`if primary and primary == secondary then` (`TacHold.lua:119-122`) — an **identity** test, not a
+value comparison — and `primary == secondary` is precisely vanilla's own two-hand resting grip:
+`ISEquipWeaponAction.lua:224-229` sets *both* `setPrimaryHandItem(item)` and
+`setSecondaryHandItem(item)` to the same object for any `TwoHandWeapon`, which every bow is. Its
+node `maskingright/THholdinggun.xml` carries no `m_ConditionPriority` (int default `0`,
+`AnimNode.java:32`) and a single condition, so it won by default: both existing shadows fail their
+own `RadArcheryNocked == "true"` gate in that state and are never added to the candidate list
+(`AnimState.java:52`), leaving nothing above `0` contesting it.
+
+The tell that this is a polarity gap rather than a bug in the existing pair: **the symptom
+disappears the moment an arrow is nocked**, purely from TacHold's own control flow — nocking breaks
+`primary == secondary`, so `tacHold()` falls through to `clearTacMask(player)`. Nothing in this mod
+had to be wrong for the grip to break.
+
+**The fix is two blanket nodes, `maskingleft/gripguard_bow.xml` and
+`maskingright/gripguard_bow.xml`**, and the design choice that matters is what they *do not* name:
+
+- **They name no third party at all.** A per-mod sibling shadowing TacHold's own mask string would
+  fix exactly one mod and reopen the identical hole the next time something poses hands on the
+  resting identity. These gate only on this mod's own already-synced variables —
+  `Weapon == "firearm"`, `RadArcheryRangedType == "bow"`, `RadArcheryNocked == "false"` — which
+  requires nothing about who else is installed. `Weapon` is vanilla's own two-hand identity check
+  computed for us (`WeaponType.java:107-109`, `inv1 == inv2 && inv1.isTwoHandWeapon()`), and
+  `RadArcheryRangedType` is written only for one of `RadArchery.Bows`.
+- **This is a different kind of sibling from the one `offhandmask_bow.xml`'s header warns about.**
+  That warning — "add a sibling rather than widening this one" — is about Fancy Handwork changing
+  *its own* string, and it still stands: **do not widen either FH shadow to cover the resting
+  case.** The grip-guards are additive, not a replacement.
+- **They cannot fight the existing pair**, by two independent mechanisms.
+  `AnimNode.compareSelectionConditions` (`AnimNode.java:280-292`) ranks by `m_ConditionPriority`
+  first, then by **condition count**: at the same band of 500, the FH shadows' 4 conditions sort
+  above the grip-guards' 3, so `AnimState.getAnimNodes` (`AnimState.java:46-56`) tests an FH
+  shadow first whenever its gate passes and **breaks** before the grip-guard is evaluated. The
+  explicit `RadArcheryNocked == "false"` condition then makes the same thing true by construction.
+  Both agree; the explicit gate is kept so a future reader need not re-derive the tie-break.
+- **Blast radius is one state.** `RadArcheryRangedType == "bow"` needs one of `RadArchery.Bows` in
+  the primary hand, and `Weapon == "firearm"` additionally fails while prone (the
+  `RadArchery.ProneWeaponValue` sentinel has overwritten `Weapon`, so `pronehandmask_bow.xml` is
+  untouched) and with a foreign off-hand item (`WeaponType.java:105-109` returns `HANDGUN`). They
+  can only ever be active for *a RadArchery bow, resting two-handed, standing, un-nocked*.
+- **`maskingleft` is not needed for TacHold specifically** — it writes only `RightHandMask`,
+  confirmed across the whole file — and ships anyway as the safeguard the bug report asked for
+  against mods nobody has seen yet.
+
+**The general lesson, for the next masking bug from a mod nobody has heard of:** before writing a
+shadow, ask which *identity* the other mod tests, not just which bones it claims. There are two
+states worth defending and they are mutually exclusive; a node gated on one of them is not a
+partial defence of the other, it is no defence at all.
 
 ## The prone variant, and why "no carve-out" was not enough
 
@@ -85,8 +150,8 @@ in `maskingright/LTS_proneHoldingBinocularsRight.xml`.
 Since 2026-08-25 the base layer is `idle/prone_bow.xml` playing this mod's own
 `Bob_RadIdleProne_Bow`, which poses `Bip01_Prop1` as part of a pose the archer was authored in. So
 there is once again something correct to defer to, and the node reverts to what its two siblings
-do: a single `Bip01 @ 0.00` binding, contributing nothing. **All three masking shadows now release
-both prop bones**, and `graph-audit.py` enforces that uniformly.
+do: a single `Bip01 @ 0.00` binding, contributing nothing. **All five masking shadows now release
+both prop bones**, and `graph-audit.py` enforced that uniformly until it was retired.
 
 **Deleting the file is still not equivalent to that.** Its job is to *lose in our name*: with the
 shadow gone, `FHholdinggunright` wins the `maskingright` contest uncontested and composites its

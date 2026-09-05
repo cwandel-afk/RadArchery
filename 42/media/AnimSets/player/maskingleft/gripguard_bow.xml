@@ -87,7 +87,7 @@
      See offhandmask_bow.xml's header in THIS SAME FOLDER for why its own "add a sibling
      rather than widening this one" note is about a DIFFERENT kind of sibling than this file -
      that one is a per-mod narrow node; this one is a blanket node naming no third party at
-     all. See .claude/rules/animation-masking.md for the full account.
+     all. See animation-masking.md for the full account.
 
      To revert: delete this file. -->
 <animNode>

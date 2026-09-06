@@ -183,6 +183,54 @@ is likewise exactly `return true` (`:47-49`).
   `AnimSets/player/actions/LoadBow.xml`. This absorbed what `RadArcheryBowReload.lua` used to do by
   wrapping the vanilla action, and here it cannot affect a firearm.
 
+## Tap R is a plain table field, so the last mod to load owns it
+
+Added 2026-09-06. **`arrow-selection-audit.py` fails if the installer stops being named, stops
+reassigning the field, or stops running on `Events.OnGameStart`.**
+
+**The bug.** With the Workshop 3633421539 pack (`ModernFirearmsSystem`) enabled alongside this mod,
+tapping `R` with a bow equipped did nothing at all — no animation, no arrow, no console line,
+**no error**. Holding `R` still worked. That asymmetry is the whole fingerprint: hold-R goes through
+`ISFirearmRadialMenu.fillMenu`, which nothing else touches, while tap-R goes through
+`ISReloadWeaponAction.BeginAutomaticReload` (`ISFirearmRadialMenu.lua:460`, a live table lookup made
+at the moment of the key release).
+
+**The chain.** `BeginAutomaticReload` is a plain field on a shared vanilla table. It is not resolved
+through a metatable, so there is no dispatch to win — **assignment is the entire mechanism, and
+whichever mod's file parses last owns the field for the rest of the session.** The pack's
+`ReloadAmmoInBox.lua` reimplements it from scratch with no captured original and no call-through of
+any kind, so once it parses, our wrapper is simply gone. An empty bow then routes to vanilla
+`ISReloadWeaponAction:new` instead of `RadArcheryNockAction`; nothing throws, because from the
+engine's side an ordinary reload ran to completion and merely used the wrong item. The reporter's
+own load order put RadArchery before the pack, which is why it reproduced for them and not for
+everyone.
+
+**The fix is re-assertion, not a better capture.** The wrapper and its installer are both named, so
+the installer can ask *by identity* whether it already owns the field, and it runs twice: once at
+parse time, and again on `Events.OnGameStart`. `OnGameStart` fires from `IngameState.enter()`
+(`IngameState.java:763`), which cannot run until a world is entered — necessarily after every
+enabled mod's client Lua has parsed. So by the time our handler runs, every other mod's parse-time
+overwrite has already landed and is captured as the delegate, **in either load order**. The identity
+check is what makes a second firing (a same-session save reload) a no-op instead of nesting our
+wrapper inside itself.
+
+**Do not try to fix this the way `complete()` was fixed.** The Gunworks collision two sections up
+was closed by *defining* `complete()` on our own `derive()`d class, which ends the metatable lookup
+at our table for every load order. **That technique does not transfer here** — there is no derived
+class and no dynamic lookup, only one shared field and a race to assign it last. The transferable
+lesson is the general one: a file-scope capture is only correct while we happen to load in a
+particular position, and nothing guarantees that position.
+
+**Known limitation, accepted.** A third mod that also defers an unconditional, call-through-free
+overwrite to an event firing after our `OnGameStart` handler would still win. None is known; the
+pack's own `MFSReloadGuard.lua` accepts the same limitation for the same reason. If one is ever
+reported, the discriminating question is where its assignment happens: **at parse time this fix
+wins; from a later event it needs re-evaluating.**
+
+**Two things not to touch.** Never edit the other mod's files, and note that the audit's installer
+check binds on the file's only zero-argument `local function` — adding a second one *above*
+`installBeginAutomaticReload` would make it bind the wrong name.
+
 ## The rack door — `x` is a second way out of the bow
 
 **Un-nocking has two entry points, and only one of them is the radial slice.** `x` is bound to
@@ -594,7 +642,10 @@ must exist, the `removeBullet` correction must sit in `lua/shared` and must ask
 reassigned, and the checks read comment-stripped source so a file that only *describes* the fix
 cannot pass. It owns the **unequip door** on the same terms: the handler must exist, sit in
 `lua/shared`, keep its `isClient()` guard, route through `RadArchery.stowArrow`, call
-`syncHandWeaponFields`, and zero the ammo count to exactly 0.
+`syncHandWeaponFields`, and zero the ammo count to exactly 0. It owns the **tap-R installer** last:
+the hook may not be a bare file-scope assignment, it must live in a named function registered on
+`Events.OnGameStart`, and that function must compare the field against its own wrapper before
+reassigning.
 
 `python tools/reload-timing-audit.py` re-derives `RadArchery.NockClipMs` and `NockBlendOutMs`
 from the clip file and the two node files rather than trusting the constants, so re-exporting a

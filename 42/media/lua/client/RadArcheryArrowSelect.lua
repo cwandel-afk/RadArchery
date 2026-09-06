@@ -106,11 +106,11 @@ function ISFirearmRadialMenu:fillMenu()
 end
 
 -- Tap R, and the gamepad reload button, which routes through the same function.
-local original_BeginAutomaticReload = ISReloadWeaponAction.BeginAutomaticReload
+local originalBeginAutomaticReload
 
-ISReloadWeaponAction.BeginAutomaticReload = function(playerObj, gun)
+local function radArcheryBeginAutomaticReload(playerObj, gun)
     if not isBow(gun) then
-        return original_BeginAutomaticReload(playerObj, gun)
+        return originalBeginAutomaticReload(playerObj, gun)
     end
     if gun:getCurrentAmmoCount() >= gun:getMaxAmmo() then return end
     local itemKey = RadArcherySelect.autoPick(playerObj, gun)
@@ -118,6 +118,19 @@ ISReloadWeaponAction.BeginAutomaticReload = function(playerObj, gun)
         RadArcherySelect.nock(playerObj, gun, itemKey)
     end
 end
+
+-- A plain field is not dispatched like a derive()d method (gunworks-reload-conflict): last wins.
+local function installBeginAutomaticReload()
+    local current = ISReloadWeaponAction.BeginAutomaticReload
+    -- Identity, not a boolean sentinel: a mod re-clobbering between firings is caught too.
+    if current == radArcheryBeginAutomaticReload then return end
+    originalBeginAutomaticReload = current
+    ISReloadWeaponAction.BeginAutomaticReload = radArcheryBeginAutomaticReload
+end
+
+installBeginAutomaticReload()
+-- OnGameStart: every mod's parse-time overwrite has already landed by then (IngameState.java:763).
+Events.OnGameStart.Add(installBeginAutomaticReload)
 
 -- Right-click an arrow: "Nock in <bow>". Requires the bow in the PRIMARY hand, deliberately.
 local function onFillInventoryObjectContextMenu(playerNum, context, items)

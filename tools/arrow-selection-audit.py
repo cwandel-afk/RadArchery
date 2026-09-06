@@ -31,6 +31,15 @@ Checks:
     vanilla's callback rather than merely reassign the function -- Events.Add captured the
     original value at load, so reassignment is a silent no-op.
   * Every getText key the selection module uses exists in EN/IG_UI.json.
+  * TAP-R STAYS OURS. ISReloadWeaponAction.BeginAutomaticReload is a plain field on a shared
+    vanilla table, not a method resolved through a metatable, so a file-scope capture only wins
+    while RadArchery happens to parse LAST. ModernFirearmsSystem's ReloadAmmoInBox.lua reassigns
+    the same field with no call-through of any kind, so the mod that loads later silently owns
+    tap-R for every bow -- and nothing is logged, because vanilla's own reload machinery ran to
+    completion on the wrong item. The audit requires a NAMED installer that reassigns the field,
+    is registered on Events.OnGameStart (the earliest point every mod's parse-time overwrite has
+    already landed), and compares the field against its own wrapper before reassigning, so a
+    second firing cannot nest the wrapper around itself.
 
 Usage:  python tools/arrow-selection-audit.py
 Exit code 0 = clean, 1 = problems found.
@@ -419,6 +428,40 @@ def audit(mod):
                 "RadArcheryArrowSelect.lua asks for %s but EN/IG_UI.json has no such key -- "
                 "getText returns the raw key in game, with no error" % key)
 
+    # --- tap-R ownership -------------------------------------------------------
+    # BeginAutomaticReload is a plain table field, not a derive()d method resolved at call time,
+    # so assignment IS the whole mechanism and the last mod to assign owns tap-R for every bow.
+    # A frozen file-scope capture wins only while RadArchery happens to parse last; re-running a
+    # named installer on Events.OnGameStart wins in either load order, because every mod's
+    # parse-time overwrite has already happened by the time IngameState.enter() fires it.
+    select_code = _code(select)
+
+    installer = re.search(
+        r"local function (\w+)\(\)\s*\n(.*?ISReloadWeaponAction\.BeginAutomaticReload\s*=\s*"
+        r"\w+.*?)\nend", select_code, re.S)
+    if not installer:
+        problems.append(
+            "RadArcheryArrowSelect.lua has no named installer function that reassigns "
+            "ISReloadWeaponAction.BeginAutomaticReload -- a bare file-scope assignment is a "
+            "frozen capture that only wins while RadArchery happens to load last, and a mod "
+            "loading after it (e.g. ModernFirearmsSystem's ReloadAmmoInBox.lua) silently owns "
+            "tap-R for every bow with no error anywhere")
+    else:
+        installer_name = installer.group(1)
+        if not re.search(r"Events\.OnGameStart\.Add\(\s*%s\s*\)" % re.escape(installer_name),
+                         select_code):
+            problems.append(
+                "RadArcheryArrowSelect.lua's %s never runs on Events.OnGameStart -- it only "
+                "wins the field while RadArchery's own file happens to parse after every other "
+                "mod's, which is not guaranteed and was exactly the reported defect"
+                % installer_name)
+        if "current ==" not in installer.group(2) and "current==" not in installer.group(2):
+            problems.append(
+                "RadArcheryArrowSelect.lua's %s does not compare the current field value "
+                "against its own wrapper before reassigning -- without that identity check a "
+                "second OnGameStart firing (a same-session save reload) nests another layer "
+                "of the wrapper around itself" % installer_name)
+
     return problems
 
 
@@ -504,6 +547,30 @@ Events.OnClientCommand.Remove(RadArchery._proneCommandHook)
 Events.OnClientCommand.Add(RadArchery._proneCommandHook)
 """
 
+# The smallest tap-R installer the audit accepts. Held apart from the rest of the selection
+# fixture so one negative case can swap the WHOLE installer for the bare file-scope assignment
+# this check exists to reject -- the shape that shipped and lost tap-R to the later-loading mod.
+SELECT_INSTALLER = """local function installBeginAutomaticReload()
+    local current = ISReloadWeaponAction.BeginAutomaticReload
+    if current == radArcheryBeginAutomaticReload then return end
+    originalBeginAutomaticReload = current
+    ISReloadWeaponAction.BeginAutomaticReload = radArcheryBeginAutomaticReload
+end
+
+installBeginAutomaticReload()
+Events.OnGameStart.Add(installBeginAutomaticReload)
+"""
+
+SELECT_FIXTURE = """local t = getText("IGUI_RadArchery_Nock", "x")
+
+local originalBeginAutomaticReload
+
+local function radArcheryBeginAutomaticReload(playerObj, gun)
+    return originalBeginAutomaticReload(playerObj, gun)
+end
+
+""" + SELECT_INSTALLER
+
 
 def _fixture():
     """A minimal tree that passes cleanly, for the negative tests to break."""
@@ -538,8 +605,7 @@ def _fixture():
         "end\n", encoding="utf-8")
     (shared / "RadArcheryRegistry.lua").write_text(
         'RadArchery.BowArrows = { carved = { item = "Base.CarvedArrow" } }\n', encoding="utf-8")
-    (client / "RadArcheryArrowSelect.lua").write_text(
-        'local t = getText("IGUI_RadArchery_Nock", "x")\n', encoding="utf-8")
+    (client / "RadArcheryArrowSelect.lua").write_text(SELECT_FIXTURE, encoding="utf-8")
     (ammo / "CarvedArrow.txt").write_text("module Base { item CarvedArrow { } }\n", encoding="utf-8")
     (bows / "CompoundBowRed.txt").write_text(
         "module Base { item CompoundBowRed { AmmoType = radarchery:carved_arrow, } }\n",
@@ -615,6 +681,11 @@ def _move_unequip_to_client(root):
 # extraction checks caught the same mutations first and nothing compared WHICH defect appeared.
 def _patch_prone_block(root, old, new):
     f = root / "42/media/lua/client/RadArcheryProneBlock.lua"
+    f.write_text(f.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+
+
+def _patch_select(root, old, new):
+    f = root / "42/media/lua/client/RadArcheryArrowSelect.lua"
     f.write_text(f.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
 
 
@@ -757,6 +828,21 @@ CASES = [
      lambda root: _patch_prone_block(root, "    if isClient() then",
                                      "    RadArchery.unnockNow(player, bow)\n    if false then"),
      "no isClient() split"),
+    # Tap-R ownership. The first row is the shape that actually shipped: a bare file-scope
+    # assignment, correct in every load order except the one the reporter happened to run.
+    ("the tap-R hook is a bare file-scope assignment",
+     lambda root: _patch_select(root, SELECT_INSTALLER,
+                                "ISReloadWeaponAction.BeginAutomaticReload = "
+                                "radArcheryBeginAutomaticReload\n"),
+     "no named installer function that reassigns"),
+    ("the tap-R installer never runs on Events.OnGameStart",
+     lambda root: _patch_select(root, "Events.OnGameStart.Add(installBeginAutomaticReload)", ""),
+     "never runs on Events.OnGameStart"),
+    ("the tap-R installer drops its identity check",
+     lambda root: _patch_select(root,
+                                "    if current == radArcheryBeginAutomaticReload "
+                                "then return end\n", ""),
+     "does not compare the current field value"),
 ]
 
 

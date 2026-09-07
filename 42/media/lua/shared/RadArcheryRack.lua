@@ -6,6 +6,7 @@ require "TimedActions/ISReloadWeaponAction"
 require "TimedActions/ISRackFirearm"
 require "TimedActions/RadArcheryUnnockAction"
 require "RadArcheryRegistry"
+require "RadArcheryHookGuard"
 -- Owns WHERE the returned arrow goes, shared so this door and the action cannot disagree.
 require "RadArcheryQuiverStow"
 
@@ -20,18 +21,17 @@ function RadArchery.unnock(character, bow)
     ISTimedActionQueue.add(RadArcheryUnnockAction:new(character, bow))
 end
 
--- 2. THE ITEM SOURCE. Captured ONCE, so a reload cannot make the wrapper wrap itself.
-RadArchery._vanillaRemoveBullet = RadArchery._vanillaRemoveBullet or ISRackFirearm.removeBullet
-
--- Firearms go back to vanilla; the bow branch swaps the key and the destination only.
-function ISRackFirearm:removeBullet()
+-- 2. THE ITEM SOURCE. Routed through the shared installer -- see arrow-nocking.md.
+local function removeBulletBow(callThrough, self)
     if not isBow(self.gun) then
-        return RadArchery._vanillaRemoveBullet(self)
+        return callThrough(self)
     end
 
     local arrow = RadArchery.loadedArrow(self.gun)
     RadArchery.stowArrow(self.character, arrow and arrow.item or "Base.CarvedArrow")
 end
+
+RadArchery.installTableHook("removeBullet", ISRackFirearm, "removeBullet", removeBulletBow)
 
 -- 1. THE ROUTING. REASSIGNING OnPressRackButton IS A SILENT NO-OP -- Events.Add stored the VALUE.
 local function installRackHook()
@@ -48,6 +48,8 @@ local function installRackHook()
             .. "not found, so vanilla's listener could not be removed. 'x' still returns the "
             .. "nocked arrow, but un-nocks using the handgun clip. A game patch probably renamed "
             .. "that function.")
+        RadArchery.recordHookStatus("OnPressRackButton",
+            "NOT installed: ISReloadWeaponAction.OnPressRackButton was not found.")
         return
     end
 
@@ -78,6 +80,7 @@ local function installRackHook()
     end
 
     Events.OnPressRackButton.Add(RadArchery._rackHook)
+    RadArchery.recordHookStatus("OnPressRackButton", "installed.")
 end
 
 installRackHook()

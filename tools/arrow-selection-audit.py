@@ -31,15 +31,16 @@ Checks:
     vanilla's callback rather than merely reassign the function -- Events.Add captured the
     original value at load, so reassignment is a silent no-op.
   * Every getText key the selection module uses exists in EN/IG_UI.json.
-  * TAP-R STAYS OURS. ISReloadWeaponAction.BeginAutomaticReload is a plain field on a shared
-    vanilla table, not a method resolved through a metatable, so a file-scope capture only wins
-    while RadArchery happens to parse LAST. ModernFirearmsSystem's ReloadAmmoInBox.lua reassigns
-    the same field with no call-through of any kind, so the mod that loads later silently owns
-    tap-R for every bow -- and nothing is logged, because vanilla's own reload machinery ran to
-    completion on the wrong item. The audit requires a NAMED installer that reassigns the field,
-    is registered on Events.OnGameStart (the earliest point every mod's parse-time overwrite has
-    already landed), and compares the field against its own wrapper before reassigning, so a
-    second firing cannot nest the wrapper around itself.
+  * THE THREE FIELD HOOKS STAY OURS, AND CANNOT CYCLE. BeginAutomaticReload, fillMenu and
+    removeBullet are plain fields on shared vanilla tables, not methods resolved through a
+    metatable, so a file-scope capture only wins while RadArchery happens to parse LAST.
+    ModernFirearmsSystem's ReloadAmmoInBox.lua reassigns one of them with no call-through of any
+    kind, so the mod that loads later silently owns tap-R for every bow -- and nothing is logged,
+    because vanilla's own reload machinery ran to completion on the wrong item. All three must
+    route through RadArchery.installTableHook (RadArcheryHookGuard.lua), which re-asserts on
+    Events.OnGameBoot as well as Events.OnGameStart -- OnGameStart/OnLoad never fire on a
+    dedicated server and removeBullet runs there -- and whose re-entrancy flag is what stops a
+    foreign mod's capture of OUR wrapper, plus our own reassert, from trampolining forever.
 
 Usage:  python tools/arrow-selection-audit.py
 Exit code 0 = clean, 1 = problems found.
@@ -68,6 +69,23 @@ def _code(src):
     the same way (commit 09604be).
     """
     return "\n".join(line.split("--", 1)[0] for line in (src or "").splitlines())
+
+
+def _hook_call(code, field, table):
+    """(handler name, handler body) for a field routed through RadArchery.installTableHook.
+
+    Returns (None, None) when the file does not route that field at all, and (name, None) when it
+    names a handler that is not a `local function name(callThrough, ...)` the installer can call.
+    """
+    call = re.search(
+        r'RadArchery\.installTableHook\(\s*"%s"\s*,\s*%s\s*,\s*"%s"\s*,\s*(\w+)\s*\)'
+        % (re.escape(field), re.escape(table), re.escape(field)), code)
+    if not call:
+        return None, None
+    handler = call.group(1)
+    body = re.search(
+        r"local function %s\(callThrough[^)]*\)(.*?)\nend" % re.escape(handler), code, re.S)
+    return handler, (body.group(1) if body else None)
 
 
 def audit(mod):
@@ -209,10 +227,11 @@ def audit(mod):
     for path in lua_root.rglob("*.lua"):
         code = _code(_read(path))
         rel = path.relative_to(mod).as_posix()
-        m = re.search(r"function\s+ISRackFirearm:removeBullet\((.*?)\)(.*?)\nend",
-                      code, re.S)
-        if m:
-            rack_overrides.append((rel, m.group(2)))
+        # removeBullet is installed indirectly now, so the body these checks read is the bow
+        # handler RadArchery.installTableHook was handed -- see the harness section below.
+        handler, body = _hook_call(code, "removeBullet", "ISRackFirearm")
+        if handler:
+            rack_overrides.append((rel, body or ""))
         if "Events.OnPressRackButton.Add(" in code:
             rack_add.append(rel)
             rack_code[rel] = code
@@ -263,6 +282,11 @@ def audit(mod):
             problems.append(
                 "%s intercepts Events.OnPressRackButton but never names RadArcheryUnnockAction "
                 "-- the interception has to route the bow somewhere or 'x' does nothing" % rel)
+        if 'RadArchery.recordHookStatus("OnPressRackButton"' not in rack_code.get(rel, ""):
+            problems.append(
+                "%s installs the rack listener but never calls "
+                'RadArchery.recordHookStatus("OnPressRackButton", ...) -- its outcome would be '
+                "invisible in the unified startup report" % rel)
         if "isJammed" not in rack_code.get(rel, ""):
             problems.append(
                 "%s intercepts Events.OnPressRackButton without a jammed-bow branch -- a bow "
@@ -428,55 +452,148 @@ def audit(mod):
                 "RadArcheryArrowSelect.lua asks for %s but EN/IG_UI.json has no such key -- "
                 "getText returns the raw key in game, with no error" % key)
 
-    # --- tap-R ownership -------------------------------------------------------
-    # BeginAutomaticReload is a plain table field, not a derive()d method resolved at call time,
-    # so assignment IS the whole mechanism and the last mod to assign owns tap-R for every bow.
-    # A frozen file-scope capture wins only while RadArchery happens to parse last; re-running a
-    # named installer on Events.OnGameStart wins in either load order, because every mod's
-    # parse-time overwrite has already happened by the time IngameState.enter() fires it.
-    select_code = _code(select)
-
-    installer = re.search(
-        r"local function (\w+)\(\)\s*\n(.*?ISReloadWeaponAction\.BeginAutomaticReload\s*=\s*"
-        r"\w+.*?)\nend", select_code, re.S)
-    if not installer:
+    # --- the shared hook-install harness ---------------------------------------
+    # Hooks 1-3 are plain vanilla table fields; assignment IS the whole mechanism, so the last
+    # mod to assign owns the field for the session. A frozen file-scope capture (what shipped for
+    # fillMenu and removeBullet, and what BeginAutomaticReload shipped as before 2026-09-06) only
+    # wins while RadArchery happens to load last. Naively generalising the OLD tap-R re-assert
+    # shape onto all three opens a delegate CYCLE if a later mod captures OUR wrapper as ITS
+    # "original" and we then reassert over IT -- see arrow-nocking.md.
+    guard_path = mod / "42/media/lua/shared/RadArcheryHookGuard.lua"
+    guard_src = _read(guard_path)
+    if guard_src is None:
         problems.append(
-            "RadArcheryArrowSelect.lua has no named installer function that reassigns "
-            "ISReloadWeaponAction.BeginAutomaticReload -- a bare file-scope assignment is a "
-            "frozen capture that only wins while RadArchery happens to load last, and a mod "
-            "loading after it (e.g. ModernFirearmsSystem's ReloadAmmoInBox.lua) silently owns "
-            "tap-R for every bow with no error anywhere")
+            "42/media/lua/shared/RadArcheryHookGuard.lua is missing -- without it, every field "
+            "hook is back to a frozen capture with no re-entrancy guard and no reassert")
     else:
-        installer_name = installer.group(1)
-        if not re.search(r"Events\.OnGameStart\.Add\(\s*%s\s*\)" % re.escape(installer_name),
-                         select_code):
+        guard_code = _code(guard_src)
+        for needed, why in (
+            ("function RadArchery.installTableHook",
+             "the shared installer is not exported, so nothing can route through it"),
+            ("state.inFlight",
+             "no re-entrancy flag -- a foreign mod that captures OUR wrapper as its own "
+             "\"original\", combined with our own reassert, cycles forever on the first "
+             "non-bow call and nothing in console.txt names RadArchery"),
+            ("pcall(state.delegate",
+             "the call-through is not pcall-guarded, so one throwing foreign mod leaves the "
+             "re-entrancy flag stuck true and silently disables every later mod's own feature "
+             "for the rest of the session"),
+            ("Events.OnGameBoot.Add(install)",
+             "OnGameStart/OnLoad never fire on a dedicated server (IngameState.enter() is never "
+             "called there) -- OnGameBoot is the one point proven to fire, once, after every "
+             "mod's Lua has parsed, on all three deployments, and it is required for "
+             "removeBullet (shared, runs server-side)"),
+            ("Events.OnGameStart.Add(install)",
+             "a mod that reasserts on OnGameStart after OnGameBoot (GaelGunStore does, on both) "
+             "gets no second chance to be caught on SP/MP client"),
+            ("function RadArchery.recordHookStatus",
+             "hook 4's install-or-refuse outcome has nowhere to report through"),
+        ):
+            if needed not in guard_code:
+                problems.append("RadArcheryHookGuard.lua does not contain %r: %s." % (needed, why))
+
+    field_hooks = (
+        ("BeginAutomaticReload", "ISReloadWeaponAction",
+         mod / "42/media/lua/client/RadArcheryArrowSelect.lua"),
+        ("fillMenu", "ISFirearmRadialMenu",
+         mod / "42/media/lua/client/RadArcheryArrowSelect.lua"),
+        ("removeBullet", "ISRackFirearm",
+         mod / "42/media/lua/shared/RadArcheryRack.lua"),
+    )
+    for field, table, path in field_hooks:
+        src = _code(_read(path) or "")
+        rel = path.relative_to(mod).as_posix()
+        handler, body = _hook_call(src, field, table)
+        if not handler:
             problems.append(
-                "RadArcheryArrowSelect.lua's %s never runs on Events.OnGameStart -- it only "
-                "wins the field while RadArchery's own file happens to parse after every other "
-                "mod's, which is not guaranteed and was exactly the reported defect"
-                % installer_name)
-        if "current ==" not in installer.group(2) and "current==" not in installer.group(2):
+                "%s does not route %s.%s through RadArchery.installTableHook -- a bare or "
+                "hand-rolled assignment has no re-entrancy guard and, for removeBullet "
+                "specifically, no working reassert on a dedicated server at all"
+                % (rel, table, field))
+        elif body is None:
             problems.append(
-                "RadArcheryArrowSelect.lua's %s does not compare the current field value "
-                "against its own wrapper before reassigning -- without that identity check a "
-                "second OnGameStart firing (a same-session save reload) nests another layer "
-                "of the wrapper around itself" % installer_name)
+                "%s's %s handler for %s is not a local function taking callThrough as its "
+                "first parameter -- RadArchery.installTableHook cannot call through correctly"
+                % (rel, handler, field))
+        elif "callThrough(" not in body:
+            problems.append(
+                "%s's %s handler for %s never calls callThrough -- a non-bow weapon reaching "
+                "this hook would get no vanilla behaviour at all instead of being delegated"
+                % (rel, handler, field))
 
     return problems
 
 
 # The smallest rack interception the audit accepts, kept as one string so the negative cases can
 # break exactly one line of it at a time.
-RACK_FIXTURE = """local vanilla = ISReloadWeaponAction.OnPressRackButton
-Events.OnPressRackButton.Remove(vanilla)
-RadArchery._rackHook = function(player, gun, shift)
-    if gun:isJammed() then return vanilla(player, gun, shift) end
-    ISTimedActionQueue.add(RadArcheryUnnockAction:new(player, gun))
-end
-Events.OnPressRackButton.Add(RadArchery._rackHook)
+RACK_FIXTURE = """require "RadArcheryHookGuard"
 
-function ISRackFirearm:removeBullet()
+local function installRackHook()
+    local vanilla = ISReloadWeaponAction.OnPressRackButton
+    if not vanilla then
+        RadArchery.recordHookStatus("OnPressRackButton",
+            "NOT installed: ISReloadWeaponAction.OnPressRackButton was not found.")
+        return
+    end
+    Events.OnPressRackButton.Remove(vanilla)
+    RadArchery._rackHook = function(player, gun, shift)
+        if gun:isJammed() then return vanilla(player, gun, shift) end
+        ISTimedActionQueue.add(RadArcheryUnnockAction:new(player, gun))
+    end
+    Events.OnPressRackButton.Add(RadArchery._rackHook)
+    RadArchery.recordHookStatus("OnPressRackButton", "installed.")
+end
+
+installRackHook()
+
+local function removeBulletBow(callThrough, self)
+    if not isBow(self.gun) then
+        return callThrough(self)
+    end
     local arrow = RadArchery.loadedArrow(self.gun)
+end
+
+RadArchery.installTableHook("removeBullet", ISRackFirearm, "removeBullet", removeBulletBow)
+"""
+
+
+# The smallest shared installer the audit accepts, holding all six strings the harness check
+# requires -- so one negative case can break exactly one of them at a time.
+GUARD_FIXTURE = """function RadArchery.installTableHook(name, obj, field, handleBow)
+    local state = { obj = obj, field = field, inFlight = false }
+    local ours
+
+    local function callThrough(...)
+        if state.inFlight then
+            return state.trueOriginal(...)
+        end
+        state.inFlight = true
+        local ok, result = pcall(state.delegate, ...)
+        state.inFlight = false
+        if not ok then error(result, 0) end
+        return result
+    end
+
+    ours = function(...)
+        return handleBow(callThrough, ...)
+    end
+
+    local function install()
+        local current = obj[field]
+        if current == ours then return end
+        if state.trueOriginal == nil then state.trueOriginal = current end
+        state.delegate = current
+        obj[field] = ours
+    end
+
+    install()
+    Events.OnGameBoot.Add(install)
+    Events.OnGameStart.Add(install)
+    return install
+end
+
+function RadArchery.recordHookStatus(name, status)
+    RadArchery._hookStatus[name] = status
 end
 """
 
@@ -547,29 +664,31 @@ Events.OnClientCommand.Remove(RadArchery._proneCommandHook)
 Events.OnClientCommand.Add(RadArchery._proneCommandHook)
 """
 
-# The smallest tap-R installer the audit accepts. Held apart from the rest of the selection
-# fixture so one negative case can swap the WHOLE installer for the bare file-scope assignment
-# this check exists to reject -- the shape that shipped and lost tap-R to the later-loading mod.
-SELECT_INSTALLER = """local function installBeginAutomaticReload()
-    local current = ISReloadWeaponAction.BeginAutomaticReload
-    if current == radArcheryBeginAutomaticReload then return end
-    originalBeginAutomaticReload = current
-    ISReloadWeaponAction.BeginAutomaticReload = radArcheryBeginAutomaticReload
+# The two client field hooks at the smallest shape the audit accepts. Each routing is one
+# literal string, so a negative case can swap a WHOLE routing for the bare field assignment this
+# check exists to reject -- the shape that shipped and lost tap-R to the later-loading mod.
+SELECT_FIXTURE = """require "RadArcheryHookGuard"
+
+local function fillMenuBow(callThrough, self)
+    local weapon = self:getWeapon()
+    if not isBow(weapon) then
+        return callThrough(self)
+    end
+    local t = getText("IGUI_RadArchery_Nock", "x")
 end
 
-installBeginAutomaticReload()
-Events.OnGameStart.Add(installBeginAutomaticReload)
+RadArchery.installTableHook("fillMenu", ISFirearmRadialMenu, "fillMenu", fillMenuBow)
+
+local function beginAutomaticReloadBow(callThrough, playerObj, gun)
+    if not isBow(gun) then
+        return callThrough(playerObj, gun)
+    end
+    RadArcherySelect.nock(playerObj, gun, RadArcherySelect.autoPick(playerObj, gun))
+end
+
+RadArchery.installTableHook("BeginAutomaticReload", ISReloadWeaponAction,
+    "BeginAutomaticReload", beginAutomaticReloadBow)
 """
-
-SELECT_FIXTURE = """local t = getText("IGUI_RadArchery_Nock", "x")
-
-local originalBeginAutomaticReload
-
-local function radArcheryBeginAutomaticReload(playerObj, gun)
-    return originalBeginAutomaticReload(playerObj, gun)
-end
-
-""" + SELECT_INSTALLER
 
 
 def _fixture():
@@ -612,6 +731,7 @@ def _fixture():
         encoding="utf-8")
     (en / "IG_UI.json").write_text('{"IGUI_RadArchery_Nock": "Nock %1"}', encoding="utf-8")
     (shared / "RadArcheryRack.lua").write_text(RACK_FIXTURE, encoding="utf-8")
+    (shared / "RadArcheryHookGuard.lua").write_text(GUARD_FIXTURE, encoding="utf-8")
     (shared / "RadArcheryUnnock.lua").write_text(UNNOCK_FIXTURE, encoding="utf-8")
     (shared / "RadArcheryUnequip.lua").write_text(UNEQUIP_FIXTURE, encoding="utf-8")
     (client / "RadArcheryProneBlock.lua").write_text(PRONE_BLOCK_FIXTURE, encoding="utf-8")
@@ -681,6 +801,14 @@ def _move_unequip_to_client(root):
 # extraction checks caught the same mutations first and nothing compared WHICH defect appeared.
 def _patch_prone_block(root, old, new):
     f = root / "42/media/lua/client/RadArcheryProneBlock.lua"
+    f.write_text(f.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+
+
+GUARD = "42/media/lua/shared/RadArcheryHookGuard.lua"
+
+
+def _patch_guard(root, old, new):
+    f = root / GUARD
     f.write_text(f.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
 
 
@@ -828,21 +956,63 @@ CASES = [
      lambda root: _patch_prone_block(root, "    if isClient() then",
                                      "    RadArchery.unnockNow(player, bow)\n    if false then"),
      "no isClient() split"),
-    # Tap-R ownership. The first row is the shape that actually shipped: a bare file-scope
-    # assignment, correct in every load order except the one the reporter happened to run.
-    ("the tap-R hook is a bare file-scope assignment",
-     lambda root: _patch_select(root, SELECT_INSTALLER,
-                                "ISReloadWeaponAction.BeginAutomaticReload = "
-                                "radArcheryBeginAutomaticReload\n"),
-     "no named installer function that reassigns"),
-    ("the tap-R installer never runs on Events.OnGameStart",
-     lambda root: _patch_select(root, "Events.OnGameStart.Add(installBeginAutomaticReload)", ""),
-     "never runs on Events.OnGameStart"),
-    ("the tap-R installer drops its identity check",
-     lambda root: _patch_select(root,
-                                "    if current == radArcheryBeginAutomaticReload "
-                                "then return end\n", ""),
-     "does not compare the current field value"),
+    # The shared hook-install harness. A bare field assignment is the shape that actually
+    # shipped for two of these three fields -- correct in every load order except the one the
+    # reporter happened to run, and, once re-asserted, the precondition for the delegate cycle.
+    ("RadArcheryHookGuard.lua is missing",
+     lambda root: (root / GUARD).unlink(),
+     "RadArcheryHookGuard.lua is missing"),
+    ("the shared installer is no longer exported",
+     lambda root: _patch_guard(root, "function RadArchery.installTableHook",
+                               "function RadArchery.installHook"),
+     "does not contain 'function RadArchery.installTableHook'"),
+    ("the installer drops its re-entrancy flag",
+     lambda root: _patch_guard(root, "state.inFlight", "state.busy"),
+     "does not contain 'state.inFlight'"),
+    ("the call-through is no longer pcall-guarded",
+     lambda root: _patch_guard(root, "pcall(state.delegate, ...)", "true, state.delegate(...)"),
+     "does not contain 'pcall(state.delegate'"),
+    ("the installer never re-asserts on Events.OnGameBoot",
+     lambda root: _patch_guard(root, "    Events.OnGameBoot.Add(install)\n", ""),
+     "does not contain 'Events.OnGameBoot.Add(install)'"),
+    ("the installer never re-asserts on Events.OnGameStart",
+     lambda root: _patch_guard(root, "    Events.OnGameStart.Add(install)\n", ""),
+     "does not contain 'Events.OnGameStart.Add(install)'"),
+    ("hook 4 has nowhere to record its outcome",
+     lambda root: _patch_guard(root, "function RadArchery.recordHookStatus",
+                               "function RadArchery.setHookStatus"),
+     "does not contain 'function RadArchery.recordHookStatus'"),
+    ("tap-R is a bare field assignment again",
+     lambda root: _patch_select(
+         root,
+         'RadArchery.installTableHook("BeginAutomaticReload", ISReloadWeaponAction,\n'
+         '    "BeginAutomaticReload", beginAutomaticReloadBow)',
+         "ISReloadWeaponAction.BeginAutomaticReload = beginAutomaticReloadBow"),
+     "does not route ISReloadWeaponAction.BeginAutomaticReload through"),
+    ("the hold-R radial is a bare field assignment again",
+     lambda root: _patch_select(
+         root,
+         'RadArchery.installTableHook("fillMenu", ISFirearmRadialMenu, "fillMenu", fillMenuBow)',
+         "ISFirearmRadialMenu.fillMenu = fillMenuBow"),
+     "does not route ISFirearmRadialMenu.fillMenu through"),
+    ("removeBullet is a bare field assignment again",
+     lambda root: _patch_rack(
+         root,
+         'RadArchery.installTableHook("removeBullet", ISRackFirearm, "removeBullet", '
+         "removeBulletBow)",
+         "ISRackFirearm.removeBullet = removeBulletBow"),
+     "does not route ISRackFirearm.removeBullet through"),
+    ("a bow handler no longer takes callThrough first",
+     lambda root: _patch_select(root, "local function fillMenuBow(callThrough, self)",
+                                "local function fillMenuBow(self)"),
+     "is not a local function taking callThrough as its first parameter"),
+    ("a bow handler never calls callThrough",
+     lambda root: _patch_rack(root, "        return callThrough(self)", "        return nil"),
+     "never calls callThrough"),
+    ("the rack listener is installed without recording its outcome",
+     lambda root: _patch_rack(root, 'RadArchery.recordHookStatus("OnPressRackButton"',
+                              'RadArchery.noteHookStatus("OnPressRackButton"'),
+     "never calls RadArchery.recordHookStatus"),
 ]
 
 

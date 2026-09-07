@@ -8,11 +8,13 @@ paths:
   - "42/media/lua/shared/RadArcheryUnnock.lua"
   - "42/media/lua/shared/RadArcheryUnequip.lua"
   - "42/media/lua/shared/RadArcheryRack.lua"
+  - "42/media/lua/shared/RadArcheryHookGuard.lua"
   - "42/media/lua/shared/RadArcheryQuiverStow.lua"
   - "42/media/lua/shared/RadArcheryProne.lua"
   - "42/media/lua/shared/TimedActions/**/*.lua"
   - "42/media/lua/server/RadArcheryQuiver.lua"
   - "tools/arrow-selection-audit.py"
+  - "tools/mod-compat-hook-test.lua"
   - "tools/loaded-arrow-test.lua"
   - "tools/shot-ammo-sync-audit.py"
   - "tools/shot-ammo-sync-test.lua"
@@ -186,7 +188,9 @@ is likewise exactly `return true` (`:47-49`).
 ## Tap R is a plain table field, so the last mod to load owns it
 
 Added 2026-09-06. **`arrow-selection-audit.py` fails if the installer stops being named, stops
-reassigning the field, or stops running on `Events.OnGameStart`.**
+reassigning the field, or stops re-asserting on `Events.OnGameBoot` and `Events.OnGameStart`.**
+**The `OnGameStart`-only shape described below was superseded the next day** — read this section
+for the collision it explains, then the harness section after it for what actually ships.
 
 **The bug.** With the Workshop 3633421539 pack (`ModernFirearmsSystem`) enabled alongside this mod,
 tapping `R` with a bow equipped did nothing at all — no animation, no arrow, no console line,
@@ -227,9 +231,95 @@ pack's own `MFSReloadGuard.lua` accepts the same limitation for the same reason.
 reported, the discriminating question is where its assignment happens: **at parse time this fix
 wins; from a later event it needs re-evaluating.**
 
-**Two things not to touch.** Never edit the other mod's files, and note that the audit's installer
-check binds on the file's only zero-argument `local function` — adding a second one *above*
-`installBeginAutomaticReload` would make it bind the wrong name.
+**Two things not to touch.** Never edit the other mod's files, and never go back to a file-scope
+capture. `installBeginAutomaticReload` no longer exists — the named-local installer this section
+describes was replaced on 2026-09-06 by the shared harness below, and the audit now binds on
+`RadArchery.installTableHook` instead.
+
+## The shared hook-install harness — generalising tap-R without opening a cycle
+
+Added 2026-09-06; the report's ordering corrected 2026-09-07. **`arrow-selection-audit.py` owns the
+wiring and `luajit tools/mod-compat-hook-test.lua` owns the delegate arithmetic.**
+
+**Three plain vanilla table fields, one installer.**
+`lua/shared/RadArcheryHookGuard.lua` exports `RadArchery.installTableHook(name, obj, field,
+handleBow)`, and all three contested fields go through it: `ISFirearmRadialMenu.fillMenu` and
+`ISReloadWeaponAction.BeginAutomaticReload` (both `RadArcheryArrowSelect.lua`, `lua/client`) and
+`ISRackFirearm.removeBullet` (`RadArcheryRack.lua`, `lua/shared`). The bow logic stays in its own
+file as a `handleBow(callThrough, ...)` function; the harness owns only the install and the
+call-through, so `callThrough` replaces what used to be a captured `original_x`.
+
+**Hook 4 is deliberately not one of them.** `OnPressRackButton` is an `Events` listener swapped by
+reference, and listeners coexist rather than displace each other — there is no field to lose and no
+delegate chain to close. It keeps its own install-or-refuse path and only *records* its outcome,
+through `RadArchery.recordHookStatus(name, status)`, so one report names all four.
+
+**Generalising the tap-R re-assert naively opens a delegate CYCLE, and it was live before this.**
+We install at parse time; a mod parsing after us captures **our** wrapper as its "original"; our own
+re-assert then captures **their** wrapper as our delegate. Ours calls theirs, theirs calls ours,
+forever. Both are proper tail calls, so it does not blow the stack and produces no traceback — the
+game simply **hangs**, with nothing in `console.txt` ever naming RadArchery. Part 1 of
+`mod-compat-hook-test.lua` reproduces it from the pre-feature source, bounded at 50 hops.
+
+**The re-entrancy guard is what closes it.** `state.inFlight` is set around the call-through; being
+re-entered while already dispatching *means* the cycle, so that path falls to `state.trueOriginal` —
+captured once, on the first install, and never re-captured. The identity check (`current == ours`)
+is separate and does a different job: it stops a second firing nesting the wrapper inside itself.
+
+**`pcall`, not a bare call, and the reason is the failure it prevents.** One throwing mod inside the
+delegate chain would leave `inFlight` stuck true for the rest of the session, permanently routing
+every later call to true vanilla — a silent, total loss of the hook from one unrelated error. The
+result is re-raised with `error(result, 0)` so the throwing mod's own bug still surfaces unchanged.
+Part 3 proves the flag resets on that path. Both `pcall` and `error` were jar-verified in Kahlua
+before use and have since been driven in a real session by a non-bow firearm reload.
+
+**`Events.OnGameStart` and `Events.OnLoad` NEVER fire on a dedicated server.** This corrects the
+tap-R section above, whose fix relied on `OnGameStart` alone. `OnGameStart`'s only trigger site is
+`IngameState.enter()` (`IngameState.java:763-764`), and a dedicated server never calls it —
+`GameServer` instantiates the state and then only ever calls `update()`. **`Events.OnGameBoot` is
+the one event that fires in all three deployments after every enabled mod's Lua has parsed**
+(`GameServer.java:1484`, `Core.java:3972-3985`), which is the whole precondition the re-assert
+needs.
+
+- **Every hook registers on both events, not just hook 3.** Hooks 1 and 2 live in `lua/client`,
+  which a dedicated server loads checksum-only (`GameServer.java:1454-1460`,
+  `LoadDirBase("client", true)`), so on that host they never install at all and their `OnGameBoot`
+  registration is unreachable rather than wrong. A uniform rule is cheaper to keep correct than a
+  per-hook one, and the report names only the hooks that actually registered — so a server's report
+  lists two entries and a client's lists four, which is how you tell the deployments apart in a log.
+
+**The report must be the LAST `OnGameBoot` listener, and this is load-bearing.** `reportHooks` is
+registered when the guard file parses, which is necessarily **before** any caller has called
+`installTableHook` — so it starts out ahead of every installer on the same event. `Event.callbacks`
+is an `ArrayList` (`Event.java:22`); `Add` appends (`Event.java:104`), `Remove` drops the first
+identity match and shifts the rest left (`Event.java:129`), and `trigger` walks it front to back by
+index (`Event.java:54-66`). So every `installTableHook` call does a `Remove` then an `Add` on
+`reportHooks`, which moves it to the tail. `OnGameStart` holds only installers and `OnLoad` only the
+report, so `OnGameBoot` is the sole list that needs it.
+
+- **Without it the report reads the field one dispatch too early**, before the re-assert it exists
+  to report on. On a client this is masked — `OnLoad` fires later and that burst is accurate — so it
+  survived client testing. On a **dedicated server** `OnLoad` never fires, so the inaccurate report
+  is the *only* one, and that is where it was caught: a real server logged
+  `removeBullet hook DEGRADED` while the hook was demonstrably live, the arrow coming back correct.
+- **A wrong self-check is worse than none**, because the report is what a bug reporter pastes.
+  Part 5 of `mod-compat-hook-test.lua` pins the order by modelling those `ArrayList` semantics, and
+  asserts the pre-fix ordering still mis-reports — a test that only agreed with the fix would not
+  catch a regression.
+
+**`DEGRADED` is an honest observation, not an alarm, and must not be read as one.** It says exactly
+one thing: the field was not ours at report time. A well-behaved mod that wrapped us **and calls
+through** produces it too, and nocking, racking and un-nocking all still work. The discriminating
+test is behavioural, never the line: rack a non-carved arrow with `x` and see what comes back, since
+a genuinely lost `removeBullet` returns a **Carved Arrow** from the bow's permanent `AmmoType`.
+
+**The `derive()` technique from the Gunworks collision still does not transfer here.** That one was
+closed by *defining* `complete()` on our own `derive()`d class, which ends the metatable lookup at
+our table in every load order. There is no derived class and no dynamic lookup in any of these three
+fields — only a shared table, a plain assignment, and a race to write it last. Re-assertion plus a
+re-entrancy guard is the answer for this shape; the `derive()` lesson is for the other one. The
+transferable half is the general rule both share: **a file-scope capture is only correct while we
+happen to load in a particular position, and nothing guarantees that position.**
 
 ## The rack door — `x` is a second way out of the bow
 
@@ -297,11 +387,12 @@ whatever was nocked, in every deployment including single player. Same defect, s
 
 ### Details of the rack interception that read as optional and are not
 
-- **`RadArchery._vanillaRemoveBullet` is captured ONCE, with `or`.** `/reloadalllua` re-runs
-  vanilla's `ISRackFirearm.lua` before this file, restoring the original, and
-  `/reloadlua "RadArcheryRack.lua"` re-runs this file while our wrapper is installed. Keeping the
-  first capture in both cases is what stops the wrapper wrapping *itself*, which would recurse
-  until the stack blew — on a keypress.
+- **The original is captured ONCE, and that is now the harness's job.**
+  `RadArchery._vanillaRemoveBullet` is gone; `installTableHook` holds `state.trueOriginal` and
+  captures it on the first install only. The hazard it guards is unchanged: `/reloadalllua` re-runs
+  vanilla's `ISRackFirearm.lua` before this file, restoring the original, while
+  `/reloadlua "RadArcheryRack.lua"` re-runs this file with our wrapper already installed. Keeping
+  the first capture is what stops the wrapper wrapping *itself* and recursing on a keypress.
 - **If `OnPressRackButton` cannot be found, install NOTHING rather than half of it.** Adding our
   listener without being able to remove vanilla's leaves both registered, and a bow would un-nock
   *and* rack on one press. The `removeBullet` correction is unaffected, so that degrades to "the
@@ -642,10 +733,12 @@ must exist, the `removeBullet` correction must sit in `lua/shared` and must ask
 reassigned, and the checks read comment-stripped source so a file that only *describes* the fix
 cannot pass. It owns the **unequip door** on the same terms: the handler must exist, sit in
 `lua/shared`, keep its `isClient()` guard, route through `RadArchery.stowArrow`, call
-`syncHandWeaponFields`, and zero the ammo count to exactly 0. It owns the **tap-R installer** last:
-the hook may not be a bare file-scope assignment, it must live in a named function registered on
-`Events.OnGameStart`, and that function must compare the field against its own wrapper before
-reassigning.
+`syncHandWeaponFields`, and zero the ammo count to exactly 0. It owns the **shared hook harness** last: none of the
+three fields may be a bare file-scope assignment, `RadArchery.installTableHook` must exist and be
+exported, it must keep its re-entrancy flag and its `pcall`-guarded call-through, it must re-assert
+on both `Events.OnGameBoot` and `Events.OnGameStart`, every bow handler must take `callThrough`
+first and actually call it, and hook 4 must record its outcome through
+`RadArchery.recordHookStatus`.
 
 `python tools/reload-timing-audit.py` re-derives `RadArchery.NockClipMs` and `NockBlendOutMs`
 from the clip file and the two node files rather than trusting the constants, so re-exporting a

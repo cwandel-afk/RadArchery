@@ -8,6 +8,7 @@ require "TimedActions/RadArcheryNockAction"
 require "TimedActions/RadArcheryUnnockAction"
 require "RadArcheryRack"
 require "RadArcheryRegistry"
+require "RadArcheryHookGuard"
 
 RadArcherySelect = RadArcherySelect or {}
 
@@ -69,12 +70,10 @@ function RadArcherySelect.unnock(character, bow)
 end
 
 -- Hold R: a slice per arrow carried, plus un-nock. Rebuilt -- vanilla's classes are file-locals.
-local original_fillMenu = ISFirearmRadialMenu.fillMenu
-
-function ISFirearmRadialMenu:fillMenu()
+local function fillMenuBow(callThrough, self)
     local weapon = self:getWeapon()
     if not isBow(weapon) then
-        return original_fillMenu(self)
+        return callThrough(self)
     end
 
     local menu = getPlayerRadialMenu(self.playerNum)
@@ -105,12 +104,12 @@ function ISFirearmRadialMenu:fillMenu()
     end
 end
 
--- Tap R, and the gamepad reload button, which routes through the same function.
-local originalBeginAutomaticReload
+RadArchery.installTableHook("fillMenu", ISFirearmRadialMenu, "fillMenu", fillMenuBow)
 
-local function radArcheryBeginAutomaticReload(playerObj, gun)
+-- Tap R, and the gamepad reload button, which routes through the same function.
+local function beginAutomaticReloadBow(callThrough, playerObj, gun)
     if not isBow(gun) then
-        return originalBeginAutomaticReload(playerObj, gun)
+        return callThrough(playerObj, gun)
     end
     if gun:getCurrentAmmoCount() >= gun:getMaxAmmo() then return end
     local itemKey = RadArcherySelect.autoPick(playerObj, gun)
@@ -119,18 +118,8 @@ local function radArcheryBeginAutomaticReload(playerObj, gun)
     end
 end
 
--- A plain field is not dispatched like a derive()d method (gunworks-reload-conflict): last wins.
-local function installBeginAutomaticReload()
-    local current = ISReloadWeaponAction.BeginAutomaticReload
-    -- Identity, not a boolean sentinel: a mod re-clobbering between firings is caught too.
-    if current == radArcheryBeginAutomaticReload then return end
-    originalBeginAutomaticReload = current
-    ISReloadWeaponAction.BeginAutomaticReload = radArcheryBeginAutomaticReload
-end
-
-installBeginAutomaticReload()
--- OnGameStart: every mod's parse-time overwrite has already landed by then (IngameState.java:763).
-Events.OnGameStart.Add(installBeginAutomaticReload)
+RadArchery.installTableHook("BeginAutomaticReload", ISReloadWeaponAction,
+    "BeginAutomaticReload", beginAutomaticReloadBow)
 
 -- Right-click an arrow: "Nock in <bow>". Requires the bow in the PRIMARY hand, deliberately.
 local function onFillInventoryObjectContextMenu(playerNum, context, items)

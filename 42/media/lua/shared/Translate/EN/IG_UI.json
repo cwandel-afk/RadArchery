@@ -5,5 +5,6 @@
     "IGUI_RadArchery_Nock": "Nock %1",
     "IGUI_RadArchery_Unnock": "Remove %1",
     "IGUI_RadArchery_NockInBow": "Nock in %1",
+    "IGUI_RadArchery_NoNockInVehicle": "Can't nock an arrow while in a vehicle.",
     "IGUI_RadArchery_AnimClipsMissing": "RadArchery's bow animations did not load correctly this session, probably because Steam had not finished installing/updating the mod when the game started. Your bow(s) will animate as a rifle for the rest of this session so your character stays playable -- restart the game when it is convenient to fix this permanently."
 }

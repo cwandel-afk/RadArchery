@@ -229,6 +229,15 @@ function RadArchery.nockWatchdogExpired(startMs, expectedMs, nowMs)
     return (now - startMs) > budget
 end
 
+-- Seated bound. 8000 ms clears vanilla's worst legitimate seated reload (5208 ms); never lower it.
+RadArchery.VehicleActionWatchdogMs = 8000
+
+-- PURE, like nockWatchdogExpired -- bow-reload-test.lua asserts its corners with no engine clock.
+function RadArchery.vehicleActionExpired(startMs, nowMs)
+    local now = nowMs or getTimestampMs()
+    return (now - startMs) > RadArchery.VehicleActionWatchdogMs
+end
+
 -- HEALTH CHECK: unregistered clips leave the archer unable to MOVE (bow-anim-health-check.md).
 RadArchery.AnimHealthCheckSettleMs = 1500
 

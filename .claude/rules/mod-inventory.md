@@ -80,7 +80,7 @@ current quiver is a fresh build, not that code revived.
 | field | meaning |
 |---|---|
 | `ammoType` | the registered AmmoType id (see `registries.lua`) |
-| `item` | full item key lodged in the zombie on recovery, and counted in inventory |
+| `item` | full item key attached to the zombie on recovery -- visibly stuck in it, then looted off the corpse -- and counted in inventory |
 | `recoverChance` | DEFAULT % the fired arrow survives and lodges. Players override it per arrow in sandbox; this is the option's default **and** the fallback when it cannot be read |
 | `sandboxKey` | shortName of that option — the key under `SandboxVars.RadArchery`. Must match an `option RadArchery.<key>` block in `sandbox-options.txt` |
 | `minBonus` / `maxBonus` | flat damage added to the bow's Min/MaxDamage while this arrow is bound |
@@ -128,6 +128,13 @@ animation.
   parser-only registrars and the display-only quiver bundles may go without, because neither
   ever reaches an inventory. See `models-and-icons.md`, whose `paths:` glob does **not** cover
   the item scripts this rule is about.
+- **Every arrow declares `StaticModel` AND `WorldStaticModel`, at the same value.** An item stuck
+  to a character renders from `StaticModel` -- `WorldStaticModel` alone makes it **invisible when
+  attached** while still looking perfect on the ground, with no error anywhere. All 8 arrows were
+  in exactly that state until 2026-09-08. Nothing audits it. Same cross-link caveat as the icon
+  rule above: `models-and-icons.md` carries the mechanism and the vanilla precedent, but its
+  `paths:` glob does not cover these files, and `arrow-recovery.md` explains why the attach
+  needed it.
 - Every bow declares `AmmoType = radarchery:carved_arrow`; per-arrow binding happens at runtime
   through modData, never `setAmmoType`. See `arrow-nocking.md`.
 - Every custom AmmoType needs a parser-only registrar item or firing it crashes the game. See

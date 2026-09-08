@@ -87,7 +87,7 @@ removed, where each one's knowledge went, and the three checks that are now manu
 | `luajit tools/shot-ammo-sync-test.lua` | replays the two-host packet order behind that bug, with and without the fix |
 | `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` -- the nocked state itself |
 | `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance` |
-| `luajit tools/arrow-recovery-test.lua` | where the recovered arrow is created, in all three deployments |
+| `luajit tools/arrow-recovery-test.lua` | where the recovered arrow ends up, in all three deployments -- the attach location chosen, the occupied-slot fallback, and the ground drop's `[0,1]` offset and object-not-string overload contract |
 | `python tools/muzzle-attachment-audit.py` | every bow's `muzzle` aims down the bore (else hits are culled before damage) |
 | `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod, and that a skill book is reachable in every camping/fishing/hunting store and library |
 | `python tools/parity-audit.py` | this mod has not drifted from its MP test twin (see below) |

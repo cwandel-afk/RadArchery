@@ -10,6 +10,7 @@ module Base
         Tooltip          = Tooltip_CarvedArrow,
         Weight           = 0.05,
         count            = 1,
+        StaticModel      = CarvedArrow,
         WorldStaticModel = CarvedArrow,
         Tags             = radarchery:arrow,
     }

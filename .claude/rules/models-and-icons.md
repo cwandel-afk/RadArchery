@@ -82,6 +82,46 @@ assume it left the rest of the file alone. Tuning ground placement in the editor
 right method -- `Debug menu -> Dev -> Attachment` -- because no offline audit can judge how a
 prop sits on the floor; the recovery step is what is easy to forget.
 
+## An ATTACHED item renders from `StaticModel`, not `WorldStaticModel`
+
+An item stuck to a character — an arrow lodged in a zombie, a blade snapped off in a body — goes
+through a **different resolution path** from the same item lying on the ground, and an item that
+renders perfectly on the floor can be completely invisible when attached.
+
+`AttachedModelNames.initFrom` is the sole gate (`AttachedModelNames.java:39-40`). It reads
+`getStaticModelException()` and, when that is null or whitespace, skips the item with **no error
+and no log line** — so no render entry is ever built and the live-character
+(`AnimatedModel.java:634-654`) and corpse (`DeadBodyAtlas.java:768/825`,
+`FBORenderCorpses.java:206`) draws have nothing to work with. `getStaticModelException()`
+(`InventoryItem.java:4075`) returns `getWorldStaticModel()` **only** under the
+`USE_WORLD_STATIC_MODEL` tag, and otherwise `getStaticModel()` (`:4057-4065`), which ends at the
+script's own `StaticModel =` field.
+
+**Choosing between them:**
+
+- **Same value in both fields** when the item should look identical everywhere — on the ground, in
+  a preview, and stuck in a body. This is the common case and it needs no tag. Vanilla's forged
+  blade materials are the precedent: `KitchenKnifeBlade`, `MeatCleaverBlade`, `HuntingKnifeBlade`
+  and `MacheteBlade` each set `StaticModel` and `WorldStaticModel` to the same name and carry no
+  tag at all. **All 8 of this mod's arrows follow this pattern** (`arrow-recovery.md`).
+- **The `USE_WORLD_STATIC_MODEL` tag** only when the hand and world models must genuinely
+  **differ**. It is a real engine tag (`ItemTag.java:450`), so none of the closed-registry hazard
+  in `item-tags.md` applies to it — it is simply the wrong tool unless there are two models.
+  Vanilla uses it for exactly that: `KnifeButterfly` carries an open-blade `WeaponSpritesByIndex`
+  for the hand and a closed-blade `WorldStaticModelsByIndex` for the world, and the tag is what
+  makes the attached/world view prefer the closed one.
+
+**Nothing audits this**, and nothing can — attached-item rendering is pure engine Java with no Lua
+surface any of the 14 tools reach. It is verified by attaching one and looking.
+
+**A missing item-side `attachment <location>` block does NOT cull the render.** There is no such
+secondary gate anywhere in `initFrom` or its consumers; the item renders at identity transform
+relative to the bone instead, which rarely looks right by chance. So bad *placement* and absent
+*model* are different failures with different fixes — check which one you have before tuning
+offsets. `AttachedModelNames` composes `bone x characterAttachment x itemAttachment`
+(`AnimatedModel.java:1461-1487`), the same composition `bow-back-attachment.md` documents for
+`rifle_back`.
+
 # Worn models are a different world from `model` blocks
 
 A `model` block and a `ClothingItem` share nothing but the mesh file. The ground item resolves

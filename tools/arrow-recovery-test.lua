@@ -15,19 +15,30 @@
 --   * On the MP CLIENT the handler does run -- CombatManager calls hitObject.Hit(...) locally
 --     when the owner is the local player (CombatManager.java:1099-1101), and IsoZombie.Hit
 --     triggers OnHitZombie at its first statement (IsoZombie.java:1363) -- but everything it
---     does to the zombie is local. onKilled() runs DoZombieInventory() only under
---     `!GameClient.client` (IsoZombie.java:5466-5468), so the client's itemsToSpawnAtDeath is
---     never even consumed.
---   * The corpse the player actually loots comes from the SERVER, and it does not merge: the
---     DeadZombiePacket the server sends on death carries the server's inventory, and
---     DeadCharacterPacket.parseCharacterInventory clears the character's container, inventory,
---     worn items and attached items before reading it in. Anything the client lodged is
---     destroyed on the way to the corpse.
+--     does to the zombie is local, to a copy that never becomes the corpse.
+--   * The corpse the player actually loots comes from the SERVER, and it does not merge:
+--     DeadCharacterPacket.parseCharacterInventory (DeadCharacterPacket.java:190-212) clears
+--     the character's container, worn items AND attached items before reading the server's
+--     list in. Anything the client created is destroyed on the way to the corpse.
 --
 -- Net effect: the roll ran only where its result could not survive, and was skipped on the one
 -- host whose copy of the zombie becomes the corpse. That is the same shape as the Archery XP
 -- bug fixed on 2026-08-17 (see archery-skill-xp.md), one layer further out -- and it is
 -- unobservable by playing, because a lost roll and a discarded arrow look identical.
+--
+-- WHAT A WON ROLL DOES NOW. Since 2026-09-07 the listener never touches the zombie's live
+-- ItemContainer. It calls setAttachedItem -- the mechanism vanilla's own OnBreak.lua uses to
+-- leave a snapped blade stuck in a live zombie -- and two engine paths carry it from there,
+-- neither of them ours:
+--
+--   * The corpse handoff. IsoZombie.DoZombieInventory (IsoZombie.java:3860-3900) folds every
+--     attachedItems entry into the corpse's container at death, and runs from onKilled() only
+--     under !GameClient.client -- exactly the `not isClient()` gate the listener already had.
+--     No addItemToSpawnAtDeath staging is needed, or done.
+--   * The MP visual after death. IsoDeadBody.writeInventory (IsoDeadBody.java:2528-2561)
+--     serializes attachedItems into the death packet, which every client parses back onto its
+--     live zombie (DeadCharacterPacket.java:190-212) before building the corpse from it. Only
+--     the LIVE, pre-death attach needs a packet of ours: sendAttachedItem, server-side only.
 --
 -- So this drives the listener directly with isClient()/isServer() stubbed to each of the three
 -- real deployments, and asserts WHERE the arrow is created, not just that the roll happened.
@@ -71,29 +82,44 @@ function ZombRand(_) return nextRoll end
 
 function instanceItem(key) return { itemKey = key } end
 
+-- Mirrors the real BodyPartType enum's :toString() -- see IsoZombie.java:5760-5761.
+local function bodyPart(name)
+    return { toString = function() return name end }
+end
+local TORSO_UPPER = bodyPart("Torso_Upper")
+local TORSO_LOWER = bodyPart("Torso_Lower")
+local HEAD        = bodyPart("Head")
+
+-- Tracks every broadcast so a test can assert it fires on the server and nowhere else.
+local sentAttach = {}
+function sendAttachedItem(zombie, location, item)
+    table.insert(sentAttach, { location = location, item = item })
+end
+
 -- ---------------------------------------------------------------------------------------
 -- Actors
 -- ---------------------------------------------------------------------------------------
 
--- Records every way an arrow could come into existence, so a test can tell "lodged in the
--- zombie" from "dropped on the floor" from "nothing happened at all". The distinction is the
--- entire point of the file: the pre-fix MP client did lodge, into a copy that was thrown away.
+-- Captures the ground-drop call's full argument list, so a test can assert the offset
+-- contract directly rather than merely that SOME drop happened.
+local lastGround = nil
+
+-- Models attachedItems as a plain table keyed by location, plus the ground-drop fallback.
+-- getAttachedItem/setAttachedItem mirror IsoGameCharacter's real semantics: one slot per
+-- location, last write wins, no capacity check.
 local function zombie()
-    local z = { items = {}, stagedAtDeath = {}, ground = {} }
-    local container = {
-        getItems    = function() return { size = function() return #z.items end } end,
-        AddItem     = function(_, item) table.insert(z.items, item) end,
-        getType     = function() return "none" end,
-        getCapacity = function() return 50 end,
-    }
-    z.getInventory = function() return container end
-    z.addItemToSpawnAtDeath = function(_, item) table.insert(z.stagedAtDeath, item) end
+    local z = { attached = {}, ground = {} }
+    z.getAttachedItem = function(_, location) return z.attached[location] end
+    z.setAttachedItem = function(_, location, item) z.attached[location] = item end
     z.getSquare = function()
         return {
             getX = function() return 1 end,
             getY = function() return 2 end,
             getZ = function() return 0 end,
-            AddWorldInventoryItem = function(_, key) table.insert(z.ground, key) end,
+            AddWorldInventoryItem = function(_, item, x, y, zh)
+                lastGround = { item = item, x = x, y = y, z = zh }
+                table.insert(z.ground, item)
+            end,
         }
     end
     return z
@@ -154,24 +180,38 @@ bowType = next(RadArchery.Bows)
 
 local HUNTING = RadArchery.BowArrows.hunting.item
 local CARVED  = RadArchery.BowArrows.carved.item
-local PART    = "Torso_Upper"
+local PART    = TORSO_UPPER
 
--- Fires one hit and reports what came into existence, as a single comparable string:
---   "lodged:<item>"  -- in the zombie's container AND staged in itemsToSpawnAtDeath
---   "ground:<item>"  -- the no-container fallback
---   "none"           -- the roll lost, or a guard rejected the hit
-local function fire(wielder, weapon, roll)
+-- Fires one hit and reports what came into existence:
+--   "attached:<location>:<item>"  -- a NEW location key appeared in attachedItems
+--   "ground:<item>"               -- the all-occupied fallback
+--   "none"                        -- the roll lost, or a guard rejected the hit
+local function fire(wielder, weapon, roll, part, occupied)
     local z = zombie()
-    nextRoll = roll or 0
-    hook(z, wielder, PART, weapon)
-
-    if #z.items > 0 then
-        if #z.stagedAtDeath == 0 then return "lodged-but-not-staged:" .. tostring(z.items[1].itemKey) end
-        return "lodged:" .. tostring(z.items[1].itemKey)
+    for _, location in ipairs(occupied or {}) do
+        z.attached[location] = { itemKey = "placeholder" }
     end
-    if #z.ground > 0 then return "ground:" .. tostring(z.ground[1]) end
+    local before = {}
+    for location in pairs(z.attached) do before[location] = true end
+
+    sentAttach = {}
+    lastGround = nil
+    nextRoll = roll or 0
+    hook(z, wielder, part or TORSO_UPPER, weapon)
+
+    for location, item in pairs(z.attached) do
+        if not before[location] then
+            return "attached:" .. location .. ":" .. tostring(item.itemKey)
+        end
+    end
+    if #z.ground > 0 then
+        return "ground:" .. tostring(z.ground[1] and z.ground[1].itemKey)
+    end
     return "none"
 end
+
+-- The slot a Torso_Upper hit takes first, and so what every default-part assertion expects.
+local FIRST = "attached:Knife Shoulder:"
 
 -- ---------------------------------------------------------------------------------------
 -- Single player -- the deployment that has always worked. Guards against a regression, since
@@ -180,13 +220,51 @@ end
 -- ---------------------------------------------------------------------------------------
 print("Single player (isClient false, isServer false):")
 asSinglePlayer()
-check("winning roll lodges the nocked arrow",   fire(player{ localPlayer = true }, bow(HUNTING), 0),  "lodged:" .. HUNTING)
-check("the arrow lodged is the one nocked",     fire(player{ localPlayer = true }, bow(CARVED), 0),   "lodged:" .. CARVED)
+check("winning roll lodges the nocked arrow",   fire(player{ localPlayer = true }, bow(HUNTING), 0),  FIRST .. HUNTING)
+check("the arrow lodged is the one nocked",     fire(player{ localPlayer = true }, bow(CARVED), 0),   FIRST .. CARVED)
 check("losing roll recovers nothing",           fire(player{ localPlayer = true }, bow(HUNTING), 99), "none")
 check("melee weapon recovers nothing",          fire(player{ localPlayer = true }, HAMMER, 0),        "none")
 check("nil weapon recovers nothing",            fire(player{ localPlayer = true }, nil, 0),           "none")
 check("a non-player wielder recovers nothing",  fire(NOT_A_PLAYER, bow(HUNTING), 0),                  "none")
 check("a shove with a bow recovers nothing",    fire(player{ localPlayer = true, shove = true }, bow(HUNTING), 0), "none")
+
+-- ---------------------------------------------------------------------------------------
+-- The try-order, and what happens when a slot is already taken. setAttachedItem is an
+-- unconditional overwrite that evicts whatever was there (IsoGameCharacter.java:3903-3908), and
+-- a bow can land many hits on one zombie -- so each candidate is tested before it is written,
+-- and a fourth arrow lands on the ground rather than clobbering a stuck one.
+-- ---------------------------------------------------------------------------------------
+print("Location try-order and the occupied-location fallback (single player):")
+asSinglePlayer()
+check("Torso_Upper picks Knife Shoulder first",
+    fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER),
+    "attached:Knife Shoulder:" .. HUNTING)
+-- MUST follow a SUCCESSFUL attach. fire() clears sentAttach on entry, so placing this after
+-- a lost roll or the ground-drop would pass on every deployment -- including the server --
+-- and prove nothing about the isServer() gate.
+check("single player never broadcasts, even on a successful attach",
+    #sentAttach, 0)
+check("Torso_Lower picks Knife Stomach first",
+    fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_LOWER),
+    "attached:Knife Stomach:" .. HUNTING)
+check("Head (no dedicated location) uses the default order's first slot",
+    fire(player{ localPlayer = true }, bow(HUNTING), 0, HEAD),
+    "attached:Stomach:" .. HUNTING)
+check("Knife Shoulder occupied falls to Stomach",
+    fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER, { "Knife Shoulder" }),
+    "attached:Stomach:" .. HUNTING)
+check("all three Torso_Upper candidates occupied falls to the ground",
+    fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER,
+        { "Knife Shoulder", "Stomach", "Knife Stomach" }),
+    "ground:" .. HUNTING)
+check("ground-drop passes the INSTANCE, not a re-created string item",
+    lastGround and type(lastGround.item) == "table" and lastGround.item.itemKey, HUNTING)
+check("ground-drop x offset is sub-tile [0.0, 1.0], not the square's world X",
+    lastGround and lastGround.x ~= nil and lastGround.x >= 0.0 and lastGround.x <= 1.0, true)
+check("ground-drop y offset is sub-tile [0.0, 1.0], not the square's world Y",
+    lastGround and lastGround.y ~= nil and lastGround.y >= 0.0 and lastGround.y <= 1.0, true)
+check("ground-drop z offset is 0.0 (ground level), matching OnBreak.lua",
+    lastGround and lastGround.z, 0.0)
 
 -- ---------------------------------------------------------------------------------------
 -- Multiplayer server -- THE REGRESSION. This is the only host whose zombie becomes the corpse
@@ -202,7 +280,7 @@ check("a shove with a bow recovers nothing",    fire(player{ localPlayer = true,
 -- ---------------------------------------------------------------------------------------
 print("Multiplayer server (isServer true, isLocalPlayer always false):")
 asMpServer()
-check("remote player's winning roll lodges",    fire(player{ localPlayer = false }, bow(HUNTING), 0),  "lodged:" .. HUNTING)
+check("remote player's winning roll lodges",    fire(player{ localPlayer = false }, bow(HUNTING), 0),  FIRST .. HUNTING)
 check("losing roll recovers nothing",           fire(player{ localPlayer = false }, bow(HUNTING), 99), "none")
 check("melee weapon recovers nothing",          fire(player{ localPlayer = false }, HAMMER, 0),        "none")
 check("a non-player wielder recovers nothing",  fire(NOT_A_PLAYER, bow(HUNTING), 0),                   "none")
@@ -212,6 +290,16 @@ check("a shove with a bow recovers nothing",    fire(player{ localPlayer = false
 -- weapon (CombatManager.java:1179-1181), so this event fires for an arrow that was never fired.
 -- Without the isDoShove guard recovery mints an arrow out of nothing, repeatable at will --
 -- server-authoritative once recovery moved here, which is what made it worth closing.
+
+-- setAttachedItem's own broadcast guard only covers a PLAYER attaching to THEMSELVES
+-- (IsoGameCharacter.java:3921-3923), so a server attaching to a zombie reaches nobody without
+-- this packet -- which is why OnBreak.lua issues the identical call in the identical spot.
+print("sendAttachedItem fires on the server, and only on the server:")
+asMpServer()
+fire(player{ localPlayer = false }, bow(HUNTING), 0)
+check("MP server broadcasts exactly once per successful attach", #sentAttach, 1)
+check("the broadcast names the location actually used", sentAttach[1] and sentAttach[1].location,
+    "Knife Shoulder")
 
 -- ---------------------------------------------------------------------------------------
 -- Multiplayer client -- creating the arrow here is worse than useless. DoZombieInventory never
@@ -224,6 +312,8 @@ print("Multiplayer client (isClient true -- this copy of the zombie is discarded
 asMpClient()
 check("local player's winning roll defers",     fire(player{ localPlayer = true }, bow(HUNTING), 0), "none")
 check("remote player's hit is not ours either", fire(player{ localPlayer = false }, bow(HUNTING), 0), "none")
+check("MP client never broadcasts either (recoveryRunsHere blocks it first)",
+    #sentAttach, 0)
 
 -- ---------------------------------------------------------------------------------------
 -- The chance actually used is the sandbox option when there is one, and the registry default
@@ -235,9 +325,9 @@ asMpServer()
 SandboxVars = { RadArchery = { HuntingArrowRecovery = 0 } }
 check("sandbox 0% never recovers",              fire(player{ localPlayer = false }, bow(HUNTING), 0), "none")
 SandboxVars = { RadArchery = { HuntingArrowRecovery = 100 } }
-check("sandbox 100% always recovers",           fire(player{ localPlayer = false }, bow(HUNTING), 99), "lodged:" .. HUNTING)
+check("sandbox 100% always recovers",           fire(player{ localPlayer = false }, bow(HUNTING), 99), FIRST .. HUNTING)
 SandboxVars = nil
-check("no SandboxVars falls back to registry",  fire(player{ localPlayer = false }, bow(HUNTING), 89), "lodged:" .. HUNTING)
+check("no SandboxVars falls back to registry",  fire(player{ localPlayer = false }, bow(HUNTING), 89), FIRST .. HUNTING)
 
 print("")
 if failures > 0 then

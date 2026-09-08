@@ -10,6 +10,7 @@ module Base
         Weight           = 0.05,
         count            = 1,
         MetalValue       = 0.3,
+        StaticModel      = HuntingArrow,
         WorldStaticModel = HuntingArrow,
         Tags             = radarchery:arrow,
     }

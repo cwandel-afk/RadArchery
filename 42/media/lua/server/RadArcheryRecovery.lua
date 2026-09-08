@@ -1,6 +1,6 @@
--- Arrow recovery: roll recoverChance on a zombie hit and lodge the arrow IN the zombie, so it is
--- found on the corpse. lua/server since 2026-08-17 -- in lua/client it was 0% on every server,
--- because only that host's zombie becomes the corpse. See arrow-recovery.md.
+-- Arrow recovery: roll recoverChance on a zombie hit and ATTACH the arrow to the zombie via
+-- the engine's own stuck-weapon mechanism, so it is visibly stuck and the engine owns the
+-- corpse handoff. lua/server since 2026-08-17 -- see arrow-recovery.md.
 
 require "RadArcheryRegistry"
 
@@ -23,44 +23,49 @@ local function recoverableWielder(wielder)
     return wielder:isLocalPlayer()
 end
 
--- Lodges the arrow IN the zombie. Its live inventory is a SCRATCH BUFFER (arrow-recovery.md).
-local function lodgeArrow(zombie, arrow)
-    local inv = zombie and zombie:getInventory()
-    if inv then
-        local item = instanceItem(arrow.item)
-        if item then
-            local items = inv:getItems()
-            local before = items and items:size() or 0
-            inv:AddItem(item)
-            items = inv:getItems()
-            local after = items and items:size() or 0
+-- Try-order per BodyPartType, mirroring OnBreak.HeadHandler on a live zombie (arrow-recovery.md).
+local ATTACH_LOCATIONS = {
+    Torso_Upper = { "Knife Shoulder", "Stomach", "Knife Stomach" },
+    Torso_Lower = { "Knife Stomach", "Stomach", "Knife Shoulder" },
+}
+-- OnHitZombie only ever passes Torso_Upper / Torso_Lower / Head (IsoZombie.java:1364-1369).
+local DEFAULT_ATTACH_LOCATIONS = { "Stomach", "Knife Shoulder", "Knife Stomach" }
 
-            -- Survives the removeAllItems() DoZombieInventory does at death.
-            local staged = false
-            if zombie.addItemToSpawnAtDeath then
-                zombie:addItemToSpawnAtDeath(item)
-                staged = true
-            end
+local function attachLocationsFor(bodyPart)
+    local part = bodyPart and bodyPart.toString and bodyPart:toString()
+    return (part and ATTACH_LOCATIONS[part]) or DEFAULT_ATTACH_LOCATIONS
+end
 
-            if DEBUG then
-                print(("[RadArchery] lodge: container=%s cap=%s items %d -> %d, spawnAtDeath=%s")
-                    :format(tostring(inv:getType()), tostring(inv:getCapacity()),
-                            before, after, tostring(staged)))
-            end
-            if after > before then
-                return "lodged in the zombie"
-            end
-        elseif DEBUG then
+-- Attaches the arrow so the engine renders it stuck and merges it into the corpse at death.
+local function lodgeArrow(zombie, arrow, bodyPart)
+    if not (zombie and zombie.setAttachedItem and zombie.getAttachedItem) then return nil end
+    local item = instanceItem(arrow.item)
+    if not item then
+        if DEBUG then
             print("[RadArchery] lodge: instanceItem returned nil for " .. tostring(arrow.item))
         end
-    elseif DEBUG then
-        print("[RadArchery] lodge: zombie has no inventory container")
+        return nil
     end
 
-    -- A zombie with no container still drops the arrow rather than losing it silently.
-    local square = zombie and zombie:getSquare()
+    for _, location in ipairs(attachLocationsFor(bodyPart)) do
+        if not zombie:getAttachedItem(location) then
+            zombie:setAttachedItem(location, item)
+            -- Broadcasts the LIVE attach; the corpse handoff itself needs no packet of ours.
+            if isServer() then
+                sendAttachedItem(zombie, location, item)
+            end
+            if DEBUG then
+                print(("[RadArchery] lodge: attached %s at %s"):format(arrow.item, location))
+            end
+            return "attached:" .. location
+        end
+    end
+
+    -- All candidates occupied -- drop rather than clobber, as OnBreak.lua does in this spot.
+    local square = zombie:getSquare()
     if not square then return nil end
-    square:AddWorldInventoryItem(arrow.item, square:getX(), square:getY(), square:getZ())
+    -- INSTANCE + fractional offsets, matching OnBreak.lua's own drop call (arrow-recovery.md).
+    square:AddWorldInventoryItem(item, ZombRand(100) / 100, ZombRand(100) / 100, 0.0)
     return "dropped on the ground"
 end
 
@@ -84,7 +89,6 @@ local function onHitZombie(zombie, wielder, bodyPart, weapon)
     -- Player-configurable per arrow, and on a server this reads the SERVER's SandboxVars.
     local chance = RadArchery.getRecoverChance(arrow)
     if DEBUG then
-        -- Report WHICH source won: a dropped option and a low setting look identical.
         local vars = SandboxVars and SandboxVars.RadArchery
         local raw = vars and arrow.sandboxKey and vars[arrow.sandboxKey]
         print(("[RadArchery] bow hit: %s recovery chance %d%% (from %s)")
@@ -102,9 +106,10 @@ local function onHitZombie(zombie, wielder, bodyPart, weapon)
         return
     end
 
-    local where = lodgeArrow(zombie, arrow)
+    local where = lodgeArrow(zombie, arrow, bodyPart)
     if DEBUG then
-        print("[RadArchery] bow hit: " .. arrow.item .. " " .. (where or "lost -- no container and no square"))
+        print("[RadArchery] bow hit: " .. arrow.item .. " " ..
+            (where or "lost -- no valid attach location and no square"))
     end
 end
 

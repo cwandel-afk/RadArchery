@@ -8,6 +8,7 @@ require "TimedActions/RadArcheryNockAction"
 require "TimedActions/RadArcheryUnnockAction"
 require "RadArcheryRack"
 require "RadArcheryRegistry"
+require "RadArcheryVehicle"
 require "RadArcheryHookGuard"
 
 RadArcherySelect = RadArcherySelect or {}
@@ -57,6 +58,11 @@ end
 -- Mirrors CLoadRounds:invoke, except the item key is the player's choice, not the AmmoType.
 function RadArcherySelect.nock(character, bow, itemKey)
     if not (character and bow and itemKey) then return end
+    -- The SOLE door to RadArcheryNockAction: seated, its clip has no node and isLoading sticks.
+    if RadArchery.inVehicle(character) then
+        HaloTextHelper.addBadText(character, getText("IGUI_RadArchery_NoNockInVehicle"))
+        return
+    end
     if bow:getCurrentAmmoCount() >= bow:getMaxAmmo() then return end
     local moved = ISInventoryPaneContextMenu.transferBullets(
         character, itemKey, bow:getCurrentAmmoCount(), bow:getMaxAmmo())
@@ -81,7 +87,10 @@ local function fillMenuBow(callThrough, self)
 
     local character = self.character
 
-    if weapon:getCurrentAmmoCount() < weapon:getMaxAmmo() then
+    -- Offer nothing seated rather than a slice RadArcherySelect.nock would only refuse.
+    local inVehicle = RadArchery.inVehicle(character)
+
+    if not inVehicle and weapon:getCurrentAmmoCount() < weapon:getMaxAmmo() then
         for _, row in ipairs(RadArcherySelect.carried(character)) do
             local itemKey = row.entry.item
             local text = getText("IGUI_RadArchery_Nock", displayName(itemKey))
@@ -129,6 +138,8 @@ local function onFillInventoryObjectContextMenu(playerNum, context, items)
     local bow = character:getPrimaryHandItem()
     if not isBow(bow) then return end
     if bow:getCurrentAmmoCount() >= bow:getMaxAmmo() then return end
+    -- Same reason as the radial: never offer an option RadArcherySelect.nock would refuse.
+    if RadArchery.inVehicle(character) then return end
 
     -- `items` is mixed: an InventoryItem for one, or a table carrying .items for a stack.
     local seen = {}

@@ -9,6 +9,8 @@ require "RadArcheryRegistry"
 require "RadArcheryHookGuard"
 -- Owns WHERE the returned arrow goes, shared so this door and the action cannot disagree.
 require "RadArcheryQuiverStow"
+-- No cycle: RadArcheryVehicle reaches only Registry, Unnock and QuiverStow, none of which is this.
+require "RadArcheryVehicle"
 
 local function isBow(item)
     return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
@@ -18,6 +20,11 @@ end
 function RadArchery.unnock(character, bow)
     if not (character and bow) then return end
     if bow:getCurrentAmmoCount() <= 0 then return end
+    -- Seated, the queued action would hang on isUnloading the way the nock hangs on isLoading.
+    if RadArchery.inVehicle(character) then
+        RadArchery.vehicleUnnockNow(character, bow)
+        return
+    end
     ISTimedActionQueue.add(RadArcheryUnnockAction:new(character, bow))
 end
 

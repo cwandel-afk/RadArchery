@@ -170,6 +170,12 @@ of which is in the table, and both fall to default-deny.
 un-nock cannot serve prone: the action would be silently swallowed by LS's override, with a
 `Say`-bubble to the player and nothing in `console.txt`. See [[arrow-nocking]] for the four doors.
 
+**The vehicle door reaches the same conclusion by a different route** — there, a queued
+`RadArcheryUnnockAction` is not swallowed but *hangs*, because the `player-vehicle` animation tree
+has no node to fire the event that clears `isUnloading`. Two unrelated causes, one shared rule: any
+door that must return an arrow outside normal standing play calls the direct un-nock, never the
+queue. See [[arrow-nocking]], "The vehicle door".
+
 ## LS empties both hands across its prone transition, and will not put our arrow back
 
 `LTSProneTimedAction:start()` calls `removeFromHands()` on **both** hand items (`:44-45`), and

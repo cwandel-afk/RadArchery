@@ -13,6 +13,10 @@ paths:
   - "42/media/lua/shared/RadArcheryProne.lua"
   - "42/media/lua/shared/TimedActions/**/*.lua"
   - "42/media/lua/server/RadArcheryQuiver.lua"
+  - "42/media/lua/shared/RadArcheryVehicle.lua"
+  - "42/media/lua/client/RadArcheryVehicleBlock.lua"
+  - "42/media/lua/client/RadArcheryVehicleWatchdog.lua"
+  - "42/media/lua/server/RadArcheryVehicleCommand.lua"
   - "tools/arrow-selection-audit.py"
   - "tools/mod-compat-hook-test.lua"
   - "tools/loaded-arrow-test.lua"
@@ -562,6 +566,60 @@ conjures an item the server never issued. It sends only, and its display arrow c
 the server's `syncHandWeaponFields` lands. `lua/server/RadArcheryProneCommand.lua` re-validates
 everything it was told: that the named type is a known bow, that the player is holding it, that it
 is nocked, and that **the server's own** `RadArchery.isProne` agrees.
+
+## The vehicle door — no bow in a moving-parts zone
+
+**Nocking while seated in a vehicle used to kill the vehicle outright** (fixed 2026-09-08). The
+chain is worth knowing because nothing in it is our code failing:
+
+1. The nock action sets the anim variable `isLoading` true, as every reload does.
+2. Seated, the engine is running the **`player-vehicle` animation tree**, not `player` —
+   `IsoPlayer.java:4255` switches on exactly that.
+3. This mod ships `AnimSets/player/` and no `AnimSets/player-vehicle/`, so there is no node for a
+   bow reload in that tree. Selection falls through to vanilla's `default-fallback.xml`, which
+   carries zero conditions and **zero events**.
+4. No node means no `loadFinished` event, so `ISReloadWeaponAction.lua:248`'s
+   `clearVariable("isLoading")` never runs. `isLoading` stays true forever.
+5. `IsoPlayer.java:4405-4436 updateWhileInVehicle()` reads `isLoading` and sets `haveControl` false,
+   so `updateControls()` is never called. Steering, throttle and brake are all dead.
+
+Pressing Escape recovered it, which is what made this look like a UI bug rather than an animation
+one: Escape reaches `StopAllActionQueue()` (`IsoGameCharacter.java:6135-6149`), which stops the
+action and clears the variable on the way out.
+
+**The fix is to keep the nock from ever starting, not to add a `player-vehicle` node.** A node
+would mean shipping a second animation tree to be kept in step with the first, for a pose nobody
+wants; a bow drawn inside a car is not a feature that was lost. Full derivation:
+`2026-09-08-vehicle-nock-lockup-plan.md`.
+
+**`getVehicle() ~= nil` is the predicate, never `isSeatedInVehicle()`.** `RadArchery.inVehicle`
+(`lua/shared/RadArcheryVehicle.lua`) tests the same thing `IsoPlayer.java:4255` switches the
+animation tree on, so the guard and the engine change state on the identical tick. The seated
+variant can disagree during entry and exit animations, which is precisely the window this bug
+opens in.
+
+**Four ways in, one door out.** `RadArcherySelect.nock` is the sole caller of
+`ISTimedActionQueue.add(RadArcheryNockAction:new(...))`, so guarding it closes tap-R, the radial
+and the context menu at once; the radial and the menu additionally offer no nock slices while
+seated, so the refusal is never the first the player hears of it. The fourth way in is entering a
+vehicle already nocked, which `lua/client/RadArcheryVehicleBlock.lua` catches on the rising edge.
+
+**Un-nocking while seated hangs the same way**, on `isUnloading` instead of `isLoading`, so the
+rack door and the radial's un-nock slice route through `RadArchery.vehicleUnnockNow` rather than
+queueing `RadArcheryUnnockAction`. It splits the way the prone door does — single player mutates
+locally, an MP client sends only, because `unnockNow` reaches `stowArrow` and `instanceItem()`s a
+real arrow no client has the right to conjure. `lua/server/RadArcheryVehicleCommand.lua`
+re-validates all four facts it is told. **The command takes four arguments to `sendClientCommand`**
+so Kahlua selects the player-aware overload at `LuaManager.java:7592`; three arguments reach
+`:7613` and the server never learns who sent it.
+
+**A cause-agnostic watchdog backs all of it up.** `lua/client/RadArcheryVehicleWatchdog.lua` polls
+`OnPlayerUpdate` and force-stops the queue of any local player whose `isLoading` or `isUnloading`
+has been true while seated for longer than `RadArchery.VehicleActionWatchdogMs` (8000 ms, in the
+registry). It is deliberately separate from `RadArcheryNockAction`'s own per-action watchdog
+(`reload-speed.md`), which only guards a missing clip on foot: this one guards a stuck vehicle
+control lock from **any** cause, including a third-party weapon with the same missing node. It is
+a backstop, not the fix — if it ever fires, a door is missing.
 
 ## A returned arrow goes to the quiver, through one shared decision
 

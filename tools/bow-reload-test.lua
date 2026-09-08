@@ -231,6 +231,16 @@ check("the slowest bow, read as its nock completes, has not expired",
       RadArchery.nockWatchdogExpired(0, RadArchery.BowNockMs[SLOW], RadArchery.BowNockMs[SLOW]),
       false)
 
+print("\nvehicleActionExpired -- the bound on isLoading/isUnloading stuck while seated")
+-- Same shape and the same strict '>' as nockWatchdogExpired, but cause-agnostic and with no
+-- per-bow expectation to add: the whole budget is the one constant. The watchdog it drives needs
+-- a real IsoPlayer and StopAllActionQueue(), so this arithmetic is all of it that runs offline.
+local VEHICLE_BUDGET = RadArchery.VehicleActionWatchdogMs
+check("exactly at budget is NOT expired -- the check is a strict >",
+      RadArchery.vehicleActionExpired(0, VEHICLE_BUDGET), false)
+check("one millisecond past budget is expired",
+      RadArchery.vehicleActionExpired(0, VEHICLE_BUDGET + 1), true)
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d check(s)", failures))

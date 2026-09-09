@@ -178,3 +178,73 @@ option RadArchery.BowStrainFactor
     default = 100,
     page    = RadArchery,
 }
+
+/* Loot percent settings -- how often this mod's own items spawn, independent of vanilla's own
+   loot sliders. Read by RadArchery.scaledLootWeight in lua/shared/RadArcheryRegistry.lua and
+   applied in lua/server/item/RadArcheryLoot.lua's addItem/addOutfit/addVehicle -- SERVER side,
+   since loot injection happens once at world init and is never player-visible as a setting.
+
+   EFFECTIVE WEIGHT = BASE WEIGHT x LootGeneral% x <category>%. Multiplicative, and either
+   factor at 0 means the item is not injected at all (not injected at weight 0 -- see loot.md
+   for why that distinction is load-bearing, not cosmetic).
+
+   'min', 'max' AND 'default' are all mandatory -- CustomIntegerSandboxOption.parse returns
+   null unless all three are present, and the option is then dropped with only a debug-log
+   warning, indistinguishable in game from a slider that does nothing. The range mirrors
+   RadArchery.BowStrainFactor's 0..1000, expressed as a percent for the same reason: a cleaner
+   slider than a 0..10 double, and consistent with every other RadArchery-page option.
+
+   Each default mirrors RadArchery.LootCategories in the registry, which is also the fallback
+   used whenever the option cannot be read. NOTHING CHECKS THAT PAIRING AUTOMATICALLY --
+   tools/loot-sandbox-scaling-test.lua exercises the registry side only, so a default changed
+   here must be changed there by hand.
+
+   Row labels and tooltips come from Translator.getText("Sandbox_<shortName>") and
+   "..._tooltip" (SandboxOptions.java:1341-1342, :1367), supplied by
+   lua/shared/Translate/EN/Sandbox.json. Tooltips must NOT restate the range -- getTooltip()
+   already appends Sandbox_MinMaxDefault with min, max and default filled in. */
+
+option RadArchery.LootGeneral
+{
+    type    = integer,
+    min     = 0,
+    max     = 1000,
+    default = 100,
+    page    = RadArchery,
+}
+
+option RadArchery.LootBows
+{
+    type    = integer,
+    min     = 0,
+    max     = 1000,
+    default = 100,
+    page    = RadArchery,
+}
+
+option RadArchery.LootArrows
+{
+    type    = integer,
+    min     = 0,
+    max     = 1000,
+    default = 100,
+    page    = RadArchery,
+}
+
+option RadArchery.LootQuiver
+{
+    type    = integer,
+    min     = 0,
+    max     = 1000,
+    default = 100,
+    page    = RadArchery,
+}
+
+option RadArchery.LootBooks
+{
+    type    = integer,
+    min     = 0,
+    max     = 1000,
+    default = 100,
+    page    = RadArchery,
+}

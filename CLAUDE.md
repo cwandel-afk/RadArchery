@@ -90,6 +90,7 @@ removed, where each one's knowledge went, and the three checks that are now manu
 | `luajit tools/arrow-recovery-test.lua` | where the recovered arrow ends up, in all three deployments -- the attach location chosen, the occupied-slot fallback, and the ground drop's `[0,1]` offset and object-not-string overload contract |
 | `python tools/muzzle-attachment-audit.py` | every bow's `muzzle` aims down the bore (else hits are culled before damage) |
 | `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod, and that a skill book is reachable in every camping/fishing/hunting store and library |
+| `luajit tools/loot-sandbox-scaling-test.lua` | the five sandbox loot percent sliders — the multiplicative math and that every category reaches all four injection roots (container, vehicle, outfit, books) |
 | `python tools/parity-audit.py` | this mod has not drifted from its MP test twin (see below) |
 | `powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1` | stages the Workshop upload — run before every upload |
 

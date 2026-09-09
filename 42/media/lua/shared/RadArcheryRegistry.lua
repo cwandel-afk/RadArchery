@@ -372,6 +372,50 @@ function RadArchery.getBowStrainFactor()
     return RadArchery.BowStrainFactorDefault
 end
 
+-- Sandbox loot percents: one overall dial plus one per category, 0..1000, read as a percent.
+
+-- shortName is the key under SandboxVars.RadArchery, kept ONCE so no handler spells it twice.
+RadArchery.LootCategories = {
+    general = { shortName = "LootGeneral", default = 100 },
+    bows    = { shortName = "LootBows",    default = 100 },
+    arrows  = { shortName = "LootArrows",  default = 100 },
+    quiver  = { shortName = "LootQuiver",  default = 100 },
+    books   = { shortName = "LootBooks",   default = 100 },
+}
+
+-- getBowStrainFactor's shape: absent or non-numeric falls back to the default, NEVER to 0.
+local function getLootPercent(shortName, default)
+    local vars = SandboxVars and SandboxVars.RadArchery
+    local value = vars and vars[shortName]
+    if type(value) == "number" then
+        if value < 0 then return 0 end
+        if value > 1000 then return 1000 end
+        return value
+    end
+    return default
+end
+
+-- A typo'd category is THIS MOD'S bug, not a player choice, so it fails on the first inject.
+function RadArchery.getLootCategoryPercent(category)
+    local def = RadArchery.LootCategories[category]
+    if not def then
+        error("RadArchery.getLootCategoryPercent: unknown loot category '"
+            .. tostring(category) .. "'")
+    end
+    return getLootPercent(def.shortName, def.default)
+end
+
+-- Pure: base weight in, scaled weight out, or nil meaning "do not insert this at all". loot.md
+
+-- NIL, NEVER 0 -- a 0-weight insert still spawns on zombie density (ItemPickerJava.java:2119).
+function RadArchery.scaledLootWeight(baseWeight, category)
+    if type(baseWeight) ~= "number" then return nil end
+    local general = RadArchery.getLootCategoryPercent("general")
+    local cat = RadArchery.getLootCategoryPercent(category)
+    if general <= 0 or cat <= 0 then return nil end
+    return baseWeight * general / 100 * cat / 100
+end
+
 -- A function, not a pattern, because the stems are longest-first (muscle-strain.md).
 function RadArchery.strainBowFamily(bowType)
     if type(bowType) ~= "string" then return nil end

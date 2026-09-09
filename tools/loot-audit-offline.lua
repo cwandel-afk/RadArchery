@@ -97,6 +97,11 @@ Events = setmetatable({}, { __index = function(t, k)
     rawset(t, k, e); return e
 end })
 
+-- Stubs for RadArcheryLoot.lua's OnPreDistributionMerge handler; this tool cannot exercise
+-- the real SandboxOptions.load(), only confirm the handler runs.
+function isServer() return false end
+function getSandboxOptions() return { load = function() end } end
+
 function getScriptManager()
     return { getItem = function(_, name) return registered[name] or nil end }
 end

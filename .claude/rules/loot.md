@@ -117,8 +117,10 @@ the hunting lodge; the manual was in the army surplus two towns over.
 that distinction cost an investigation. Rule out the two cheaper explanations first: container
 loot rolls **once, when the container is first generated**, so a mod added to an existing save
 puts nothing into any building already visited; and `ItemPickerJava.Parse()` runs *after*
-`OnInitWorld` (`IsoWorld.java:1787-1803`), so the injection timing is sound and is not the
-suspect it looks like.
+`OnInitWorld` — `OnInitWorld` at `IsoWorld.java:1892`, `SandboxOptions.load()` at `:1895`,
+`Parse()` at `:1900` — so the injection timing is sound and is not the suspect it looks like.
+(That `SandboxOptions.load()` sitting *between* the two is not incidental; it is the whole
+subject of "The five sandbox loot sliders" below.)
 
 - **One number per list, thinned across tiers by vanilla's own ratio.** Every vanilla list
   carrying a full set thins the same way — `CampingStoreBooks` gives `BookTrapping` 10/8/6/4/2,
@@ -143,6 +145,64 @@ suspect it looks like.
   which still reads the global for its roll-count map.
 
 Related: [[skill-books]].
+
+## The five sandbox loot sliders
+
+`sandbox-options.txt` ships five integer options on the `RadArchery` page — `LootGeneral`,
+`LootBows`, `LootArrows`, `LootQuiver`, `LootBooks` — each `0..1000`, default `100`, read as a
+percent. `RadArchery.LootCategories` in `lua/shared/RadArcheryRegistry.lua` maps a category string
+to its shortName and default in ONE place; no handler spells `"LootBows"` twice.
+
+**Effective weight = base × `LootGeneral`% × `<category>`%.** Multiplicative, not additive.
+`RadArchery.scaledLootWeight(baseWeight, category)` is the only function that computes it, and
+the three chokepoints (`addItem`, `addOutfit`, `addVehicle`) each call it before inserting.
+
+- **`nil`, never `0`, is the contract.** At either factor 0, `scaledLootWeight` returns `nil` and
+  the chokepoint skips the `table.insert` *and* the `record` call entirely. It must not insert a
+  weight of 0: `ItemPickerJava.getActualSpawnChance` (`ItemPickerJava.java:2119-2139`) computes
+  `(baseChance * 100 * lootModifier + zombieDensity) * overTimeModifier`, so a 0-weight entry
+  still spawns wherever zombie density is nonzero — a "0%" that occasionally spawns is exactly
+  the silent no-op this project is built against.
+- **An unknown category errors loudly.** `getLootCategoryPercent` calls `error()` on a category
+  not in the table. A typo'd category is this mod's bug, not a player choice, and must fail on the
+  first `injectLoot()` rather than silently behave as some percentage nobody chose.
+- **Absent or non-numeric falls back to the registry default (100), never to 0.** Same shape as
+  `getBowStrainFactor`. This is what lets `RadArcheryLootAudit.lua` and `tools/loot-audit-offline.lua`
+  keep asserting the unscaled base table with no `SandboxVars` set at all — do NOT make either
+  sandbox-aware.
+- **The defaults are duplicated** between `RadArchery.LootCategories` and the option blocks in
+  `sandbox-options.txt`, and **nothing checks that they agree.**
+  `tools/loot-sandbox-scaling-test.lua` exercises the registry side only. Change one, change both.
+- **Zeroing a category makes the self-audit report failures.** It asserts the 100% base table, so
+  the zeroed items read as "appears in no list at all", and zeroing `LootBooks` additionally trips
+  the library reachability check (every library list this mod injects into is a book list). That
+  is the audit working, not a regression.
+
+### Why the injection needs `OnPreDistributionMerge`
+
+`RadArcheryLoot.lua` registers a second handler that calls `getSandboxOptions():load()`, guarded
+`if isServer() then return end`. Without it, **the sliders silently read back as 100% on every
+continued single-player save after the character's first spawn.**
+
+`MainScreen:setDefaultSandboxVars()` (`MainScreen.lua:938-941`) calls `resetToDefault()` +
+`toLua()`, and the "Continue" flow (`MainScreen.lua:1292-1298`) calls it **unconditionally** for
+every Sandbox save before checking whether a character exists. The true per-save values only
+arrive via `SandboxOptions.load()` at `IsoWorld.java:1895` — one event *after* `OnInitWorld`
+(`:1892`), where `injectLoot()` runs, and `ItemPickerJava.Parse()` (`:1900`) snapshots the tables
+once and never re-reads them (`ItemPickerJava.java:302-312`). So the injection would read
+defaults. Front-running the engine's own call at `OnPreDistributionMerge` (`:1885`) closes it;
+`applySettings()` (`SandboxOptions.java:456-473`) is pure deterministic setters, so calling it
+twice is idempotent, and a brand-new save's `FileNotFoundException` is swallowed at `:988`.
+
+**The `isServer()` guard is load-bearing, not defensive.** `GameServer.doMinimumInit()` already
+reads `<servername>_SandboxVars.lua` into `SandboxVars` before `IsoWorld.instance.init()` is
+called (`GameServer.java:1467-1481` from `:768`, versus `:782`). Running the fix unconditionally
+would make a dedicated-server **restart** pick up the frozen `map_sand.bin` snapshot from world
+creation instead of the operator's current config — a regression from what already shipped. Both
+halves were verified on a real Linux server: see `2026-09-08-sandbox-loot-settings-plan.md` for
+the four-deployment verification record and the derivation.
+
+Related: [[skill-books]], [[quiver]].
 
 ## The in-game self-audit
 

@@ -5,6 +5,23 @@ require 'Vehicles/VehicleDistributions'
 if _G.__RADARCHERY_LOOT_DONE then return end
 _G.__RADARCHERY_LOOT_DONE = true
 
+-- A continued SP save has SandboxVars reset to DEFAULTS before world init (MainScreen.lua:938).
+
+-- The chosen values only land one event later, at SandboxOptions.load (IsoWorld.java:1895).
+
+-- OnInitWorld (:1892) injects before that, so the sliders would read 100% every later session.
+
+-- Front-running it with the engine's own idempotent call closes that (SandboxOptions.java:968).
+
+-- A dedicated server is skipped: doMinimumInit already loaded the live config (GameServer:1467).
+
+-- Why each deployment differs, checkpoint by checkpoint: 2026-09-08-sandbox-loot-settings-plan.md
+local function refreshSandboxVarsForContinuedSave()
+    if isServer() then return end
+    getSandboxOptions():load()
+end
+Events.OnPreDistributionMerge.Add(refreshSandboxVarsForContinuedSave)
+
 -- The log is what RadArcheryLootAudit.lua replays; a misspelled list is otherwise silent.
 _G.__RADARCHERY_LOOT_LOG = {}
 
@@ -16,33 +33,39 @@ local function record(scope, listName, itemName, weight, listExists)
 end
 
 -- Container loot: ProceduralDistributions.list[<name>].items
-local function addItem(listName, itemName, weight)
+local function addItem(listName, itemName, weight, category)
+    local scaled = RadArchery.scaledLootWeight(weight, category)
+    if scaled == nil then return end
     local pd = ProceduralDistributions and ProceduralDistributions.list
     local list = pd and pd[listName]
-    record("container", listName, itemName, weight, list and true or false)
+    record("container", listName, itemName, scaled, list and true or false)
     if not list then return end
     table.insert(list.items, itemName)
-    table.insert(list.items, weight)
+    table.insert(list.items, scaled)
 end
 
 -- Zombie loot -- a different root, so its own accessor and its own log scope. loot.md
-local function addOutfit(outfitName, itemName, weight)
+local function addOutfit(outfitName, itemName, weight, category)
+    local scaled = RadArchery.scaledLootWeight(weight, category)
+    if scaled == nil then return end
     local all = Distributions and Distributions[1] and Distributions[1].all
     local outfit = all and all[outfitName]
-    record("outfit", outfitName, itemName, weight, (outfit and outfit.items) and true or false)
+    record("outfit", outfitName, itemName, scaled, (outfit and outfit.items) and true or false)
     if not (outfit and outfit.items) then return end
     table.insert(outfit.items, itemName)
-    table.insert(outfit.items, weight)
+    table.insert(outfit.items, scaled)
 end
 
 -- Vehicle loot -- a third root, invisible to the room-reachability check. loot.md
-local function addVehicle(partName, itemName, weight)
+local function addVehicle(partName, itemName, weight, category)
+    local scaled = RadArchery.scaledLootWeight(weight, category)
+    if scaled == nil then return end
     local vd = VehicleDistributions
     local part = vd and vd[partName]
-    record("vehicle", partName, itemName, weight, (part and part.items) and true or false)
+    record("vehicle", partName, itemName, scaled, (part and part.items) and true or false)
     if not (part and part.items) then return end
     table.insert(part.items, itemName)
-    table.insert(part.items, weight)
+    table.insert(part.items, scaled)
 end
 
 -- Weights are fractional per-roll percents; reachability and crowding rule this file. loot.md
@@ -60,15 +83,15 @@ local function addBows(lists)
         for tier, scale in pairs(TIER_SCALE) do
             local perColor = baseWeight * scale / #COLORS
             for _, color in ipairs(COLORS) do
-                addItem(listName, "Base." .. TIER_PREFIX[tier] .. color, perColor)
+                addItem(listName, "Base." .. TIER_PREFIX[tier] .. color, perColor, "bows")
             end
         end
     end
 end
 
-local function addFlat(itemType, lists)
+local function addFlat(itemType, lists, category)
     for listName, weight in pairs(lists) do
-        addItem(listName, "Base." .. itemType, weight)
+        addItem(listName, "Base." .. itemType, weight, category)
     end
 end
 
@@ -222,15 +245,15 @@ local function addVehicleBows(parts)
         for tier, scale in pairs(TIER_SCALE) do
             local perColor = baseWeight * scale / #COLORS
             for _, color in ipairs(COLORS) do
-                addVehicle(partName, "Base." .. TIER_PREFIX[tier] .. color, perColor)
+                addVehicle(partName, "Base." .. TIER_PREFIX[tier] .. color, perColor, "bows")
             end
         end
     end
 end
 
-local function addVehicleFlat(itemType, parts)
+local function addVehicleFlat(itemType, parts, category)
     for partName, weight in pairs(parts) do
-        addVehicle(partName, "Base." .. itemType, weight)
+        addVehicle(partName, "Base." .. itemType, weight, category)
     end
 end
 
@@ -263,15 +286,15 @@ local function addOutfitBows(outfits)
         for tier, scale in pairs(TIER_SCALE) do
             local perColor = baseWeight * scale / #COLORS
             for _, color in ipairs(COLORS) do
-                addOutfit(outfitName, "Base." .. TIER_PREFIX[tier] .. color, perColor)
+                addOutfit(outfitName, "Base." .. TIER_PREFIX[tier] .. color, perColor, "bows")
             end
         end
     end
 end
 
-local function addOutfitFlat(itemType, outfits)
+local function addOutfitFlat(itemType, outfits, category)
     for outfitName, weight in pairs(outfits) do
-        addOutfit(outfitName, "Base." .. itemType, weight)
+        addOutfit(outfitName, "Base." .. itemType, weight, category)
     end
 end
 
@@ -312,7 +335,7 @@ local function injectBooks()
     for listName, baseWeight in pairs(BOOK_LISTS) do
         for tier = 1, 5 do
             addItem(listName, "Base." .. BOOK_PREFIX .. tier,
-                baseWeight * BOOK_TIER_SCALE[tier])
+                baseWeight * BOOK_TIER_SCALE[tier], "books")
         end
     end
 end
@@ -321,19 +344,19 @@ end
 
 local function injectLoot()
     addBows(BOW_LISTS)
-    addFlat("CarbonHuntingArrow", ARROW_LISTS)
-    addFlat("CarbonArrowPack", PACK_LISTS)
-    addFlat("CarbonArrowCrate", CRATE_LISTS)
-    addFlat("LeatherQuiver", QUIVER_LISTS)
+    addFlat("CarbonHuntingArrow", ARROW_LISTS, "arrows")
+    addFlat("CarbonArrowPack", PACK_LISTS, "arrows")
+    addFlat("CarbonArrowCrate", CRATE_LISTS, "arrows")
+    addFlat("LeatherQuiver", QUIVER_LISTS, "quiver")
 
     addVehicleBows(VEHICLE_BOWS)
-    addVehicleFlat("CarbonHuntingArrow", VEHICLE_ARROWS)
-    addVehicleFlat("CarbonArrowPack", VEHICLE_PACKS)
-    addVehicleFlat("CarbonArrowCrate", VEHICLE_CRATES)
-    addVehicleFlat("LeatherQuiver", VEHICLE_QUIVERS)
+    addVehicleFlat("CarbonHuntingArrow", VEHICLE_ARROWS, "arrows")
+    addVehicleFlat("CarbonArrowPack", VEHICLE_PACKS, "arrows")
+    addVehicleFlat("CarbonArrowCrate", VEHICLE_CRATES, "arrows")
+    addVehicleFlat("LeatherQuiver", VEHICLE_QUIVERS, "quiver")
 
     addOutfitBows(OUTFIT_BOWS)
-    addOutfitFlat("CarbonHuntingArrow", OUTFIT_ARROWS)
+    addOutfitFlat("CarbonHuntingArrow", OUTFIT_ARROWS, "arrows")
 
     injectBooks()
 end

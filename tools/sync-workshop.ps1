@@ -95,6 +95,47 @@ if ($submitted.Length -gt 8000) {
     exit 1
 }
 
+# Refuse to stage a preview.png the game's uploader will reject. PZ validates the image BEFORE
+# it submits anything: SteamWorkshopItem.validatePreviewImage requires a PNG that is square and
+# exactly 256x256 or 512x512, at most 1024000 bytes, and validateContents returns that error
+# ahead of the upload -- so an oversized preview does not "fail to update", it refuses the whole
+# item with "PreviewDimensions".
+#
+# This is checked here because the byte-for-byte verify at the end of this script only proves the
+# staged copy matches the source; it cannot tell you the source itself is unusable. On 2026-09-09
+# both mods' art was replaced with a 1024x1024 export and the listing thumbnails simply stopped
+# changing -- the staged copies were still the Aug 7 512x512 image, and the `42` junction kept
+# content current, so every upload looked like it worked.
+#
+# Dimensions are read straight out of the PNG IHDR chunk (bytes 16-23, big-endian) rather than
+# through System.Drawing, which keeps this script dependency-free.
+$previewSrc = Join-Path $repo "preview.png"
+if (-not (Test-Path $previewSrc)) { throw "missing preview: $previewSrc" }
+$previewLen = (Get-Item $previewSrc).Length
+$hdr = New-Object byte[] 24
+$fs = [System.IO.File]::OpenRead($previewSrc)
+try { $null = $fs.Read($hdr, 0, 24) } finally { $fs.Close() }
+$isPng = ($hdr[0] -eq 0x89) -and ($hdr[1] -eq 0x50) -and ($hdr[2] -eq 0x4E) -and ($hdr[3] -eq 0x47) -and
+         ($hdr[12] -eq 0x49) -and ($hdr[13] -eq 0x48) -and ($hdr[14] -eq 0x44) -and ($hdr[15] -eq 0x52)
+if (-not $isPng) {
+    Write-Output "preview.png is not a PNG -- the upload would fail with PreviewFormat."
+    exit 1
+}
+$pw = [BitConverter]::ToUInt32($hdr[19..16], 0)
+$ph = [BitConverter]::ToUInt32($hdr[23..20], 0)
+if ($previewLen -gt 1024000) {
+    Write-Output "preview.png is too large for Steam -- the upload would fail with PreviewFileSize:"
+    Write-Output "  file  : $previewLen bytes"
+    Write-Output "  limit : 1024000 bytes"
+    exit 1
+}
+if ($pw -ne $ph -or ($pw -ne 256 -and $pw -ne 512)) {
+    Write-Output "preview.png is the wrong size -- the upload would fail with PreviewDimensions:"
+    Write-Output "  file  : ${pw}x${ph}"
+    Write-Output "  allowed: 256x256 or 512x512 (square only)"
+    exit 1
+}
+
 if (-not (Test-Path $dest)) {
     New-Item -ItemType Directory -Path $dest -Force | Out-Null
     Write-Output "created $dest"

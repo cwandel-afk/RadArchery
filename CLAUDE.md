@@ -92,7 +92,7 @@ removed, where each one's knowledge went, and the three checks that are now manu
 | `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod, and that a skill book is reachable in every camping/fishing/hunting store and library |
 | `luajit tools/loot-sandbox-scaling-test.lua` | the five sandbox loot percent sliders — the multiplicative math and that every category reaches all four injection roots (container, vehicle, outfit, books) |
 | `python tools/parity-audit.py` | this mod has not drifted from its MP test twin (see below) |
-| `powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1` | stages the Workshop upload — run before every upload |
+| `powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1` | stages the Workshop upload — run before every upload. Gates on the comment audit, the description length and **`preview.png` being a square 256 or 512 PNG under 1000KB**, which is all the game's uploader accepts (`release-and-workshop.md`) |
 
 **Risky bow, model-attachment and animation changes are developed in the sibling mod
 `RadArcheryMPTest`, tested on a real MP server, and only then ported here** — those bugs only

@@ -146,7 +146,9 @@ for name, l in pairs(ProceduralDistributions.list) do vanillaTotal[name] = total
 -- match vanilla" but "can a player who walks into one of these four kinds of building find
 -- one". That question is answered against Distributions.lua, not against a weight table.
 -- ---------------------------------------------------------------------------
-local BOOK_MINE = "BookArchery"
+-- Every book family injectBooks() ships. Fletching added 2026-09-09, sharing BOOK_LISTS/
+-- BOOK_TIER_SCALE at a reduced share -- loot.md.
+local BOOK_PREFIXES = { "BookArchery", "BookFletching" }
 
 -- Vanilla's own thinning curve across the five tiers; BOOK_LISTS holds tier 1 and scales.
 -- Every vanilla list carrying a full set uses this shape: GunStoreLiterature 10/8/6/4/2,
@@ -306,50 +308,61 @@ local function checkBooks()
         print("  ! " .. msg)
     end
 
-    -- What the mod actually injected, read back out of its own log.
+    -- What the mod actually injected, read back out of its own log. Keyed by FAMILY first:
+    -- a Fletching-only defect must not hide behind a correct Archery ladder, or vice versa.
     local mine, reached = {}, {}
+    for _, prefix in ipairs(BOOK_PREFIXES) do
+        mine[prefix], reached[prefix] = {}, {}
+    end
+
     for _, entry in ipairs(_G.__RADARCHERY_LOOT_LOG) do
-        local tier = entry.item:match("^Base%." .. BOOK_MINE .. "([1-5])$")
-        if tier then
-            if entry.scope ~= "container" then
-                bookFail(entry.item .. " landed in the '" .. entry.scope .. "' scope; the"
-                    .. " books are container-only")
-            elseif not entry.listExists then
-                bookFail(entry.item .. " was injected into list '" .. entry.list
-                    .. "', which does not exist")
-            else
-                mine[entry.list] = mine[entry.list] or {}
-                if mine[entry.list][tonumber(tier)] then
-                    bookFail(entry.item .. " injected TWICE into '" .. entry.list .. "'")
+        for _, prefix in ipairs(BOOK_PREFIXES) do
+            local tier = entry.item:match("^Base%." .. prefix .. "([1-5])$")
+            if tier then
+                if entry.scope ~= "container" then
+                    bookFail(entry.item .. " landed in the '" .. entry.scope .. "' scope; the"
+                        .. " books are container-only")
+                elseif not entry.listExists then
+                    bookFail(entry.item .. " was injected into list '" .. entry.list
+                        .. "', which does not exist")
+                else
+                    mine[prefix][entry.list] = mine[prefix][entry.list] or {}
+                    if mine[prefix][entry.list][tonumber(tier)] then
+                        bookFail(entry.item .. " injected TWICE into '" .. entry.list .. "'")
+                    end
+                    mine[prefix][entry.list][tonumber(tier)] = entry.weight
+                    for roomName in pairs(roomsByList[entry.list] or {}) do
+                        reached[prefix][roomName] = true
+                    end
                 end
-                mine[entry.list][tonumber(tier)] = entry.weight
-                for roomName in pairs(roomsByList[entry.list] or {}) do
-                    reached[roomName] = true
-                end
+                break
             end
         end
     end
 
     -- The ladder, per list. Tier 1 is the authored number; the rest must be vanilla's curve.
     local listCount = 0
-    for listName, tiers in pairs(mine) do
-        listCount = listCount + 1
-        if not roomsByList[listName] then
-            bookFail("'" .. listName .. "' is drawn by no room's procList -- books injected"
-                .. " into it can never spawn")
-        end
-        local base = tiers[1]
-        if not base then
-            bookFail("'" .. listName .. "' has no tier 1 -- the whole ladder scales from it")
-        else
-            for tier, ratio in ipairs(BOOK_TIER_SCALE) do
-                local w = tiers[tier]
-                if w == nil then
-                    bookFail(string.format("'%s' is missing tier %d", listName, tier))
-                elseif math.abs(w - base * ratio) > 1e-9 then
-                    bookFail(string.format("'%s' tier %d is %s, expected %s (%s x %s)",
-                        listName, tier, tostring(w), tostring(base * ratio),
-                        tostring(base), tostring(ratio)))
+    for _, prefix in ipairs(BOOK_PREFIXES) do
+        for listName, tiers in pairs(mine[prefix]) do
+            listCount = listCount + 1
+            if not roomsByList[listName] then
+                bookFail("'" .. listName .. "' is drawn by no room's procList -- " .. prefix
+                    .. " books injected into it can never spawn")
+            end
+            local base = tiers[1]
+            if not base then
+                bookFail("'" .. listName .. "' has no " .. prefix .. " tier 1 -- the whole"
+                    .. " ladder scales from it")
+            else
+                for tier, ratio in ipairs(BOOK_TIER_SCALE) do
+                    local w = tiers[tier]
+                    if w == nil then
+                        bookFail(string.format("'%s' is missing %s tier %d", listName, prefix, tier))
+                    elseif math.abs(w - base * ratio) > 1e-9 then
+                        bookFail(string.format("'%s' %s tier %d is %s, expected %s (%s x %s)",
+                            listName, prefix, tier, tostring(w), tostring(base * ratio),
+                            tostring(base), tostring(ratio)))
+                    end
                 end
             end
         end
@@ -360,22 +373,24 @@ local function checkBooks()
     local roomNames = {}
     for roomName in pairs(BOOK_ROOMS) do roomNames[#roomNames + 1] = roomName end
     table.sort(roomNames)
-    for _, roomName in ipairs(roomNames) do
-        local ok = reached[roomName]
-        print(string.format("  %-24s %-26s %s", roomName, BOOK_ROOMS[roomName],
-            ok and "reachable" or "*** NO BOOK CAN SPAWN HERE ***"))
-        if not ok then
-            bookFail(BOOK_ROOMS[roomName] .. " ('" .. roomName .. "') is drawn by no list"
-                .. " this mod puts a book in")
+    for _, prefix in ipairs(BOOK_PREFIXES) do
+        for _, roomName in ipairs(roomNames) do
+            local ok = reached[prefix][roomName]
+            print(string.format("  %-12s %-24s %-26s %s", prefix, roomName, BOOK_ROOMS[roomName],
+                ok and "reachable" or "*** NO BOOK CAN SPAWN HERE ***"))
+            if not ok then
+                bookFail(prefix .. ": " .. BOOK_ROOMS[roomName] .. " ('" .. roomName
+                    .. "') is drawn by no list this mod puts a " .. prefix .. " book in")
+            end
         end
     end
-    print(string.format("  %d list(s) carry Archery books", listCount))
+    print(string.format("  %d list-family pair(s) carry a RadArchery book", listCount))
 
     -- Vacuity guard. Every check above is driven by what the LOG holds, so an injection that
     -- stopped running entirely would pass the ladder checks having examined nothing -- and
     -- the room report would be the only thing that noticed. Say it outright.
     if listCount == 0 then
-        bookFail("no Archery book was injected anywhere -- this check compared nothing")
+        bookFail("no RadArchery book was injected anywhere -- this check compared nothing")
     end
 
     -- The room map is the other half that can be silently empty: if Distributions.lua ever

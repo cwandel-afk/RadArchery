@@ -78,4 +78,79 @@ module Base
         StaticModel      = Book13,
         WorldStaticModel = BookClosed13_Ground,
     }
+
+    item BookFletching1
+    {
+        DisplayCategory  = SkillBook,
+        ItemType         = base:literature,
+        DisplayName      = Fletching I,
+        Icon             = Book13,
+        Weight           = 1.0,
+        LvlSkillTrained  = 1,
+        NumLevelsTrained = 2,
+        NumberOfPages    = 220,
+        SkillTrained     = Fletching,
+        StaticModel      = Book13,
+        WorldStaticModel = Book13_Ground,
+    }
+
+    item BookFletching2
+    {
+        DisplayCategory  = SkillBook,
+        ItemType         = base:literature,
+        DisplayName      = Fletching II,
+        Icon             = Book13,
+        Weight           = 1.0,
+        LvlSkillTrained  = 3,
+        NumLevelsTrained = 2,
+        NumberOfPages    = 260,
+        SkillTrained     = Fletching,
+        StaticModel      = Book13,
+        WorldStaticModel = Book13_Ground,
+    }
+
+    item BookFletching3
+    {
+        DisplayCategory  = SkillBook,
+        ItemType         = base:literature,
+        DisplayName      = Fletching III,
+        Icon             = Book13,
+        Weight           = 1.0,
+        LvlSkillTrained  = 5,
+        NumLevelsTrained = 2,
+        NumberOfPages    = 300,
+        SkillTrained     = Fletching,
+        StaticModel      = Book13,
+        WorldStaticModel = Book13_Ground,
+    }
+
+    item BookFletching4
+    {
+        DisplayCategory  = SkillBook,
+        ItemType         = base:literature,
+        DisplayName      = Fletching IV,
+        Icon             = Book13,
+        Weight           = 1.0,
+        LvlSkillTrained  = 7,
+        NumLevelsTrained = 2,
+        NumberOfPages    = 340,
+        SkillTrained     = Fletching,
+        StaticModel      = Book13,
+        WorldStaticModel = BookClosed13_Ground,
+    }
+
+    item BookFletching5
+    {
+        DisplayCategory  = SkillBook,
+        ItemType         = base:literature,
+        DisplayName      = Fletching V,
+        Icon             = Book13,
+        Weight           = 1.0,
+        LvlSkillTrained  = 9,
+        NumLevelsTrained = 2,
+        NumberOfPages    = 380,
+        SkillTrained     = Fletching,
+        StaticModel      = Book13,
+        WorldStaticModel = BookClosed13_Ground,
+    }
 }

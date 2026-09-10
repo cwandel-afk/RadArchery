@@ -1,0 +1,17 @@
+module Base
+{
+    /* Cut vanes -- feathers, cards or bottle plastic. Never fired, never nocked, never
+       tagged radarchery:arrow. See arrow-crafting.md, item-tags.md. */
+
+    item Fletching
+    {
+        DisplayCategory  = Material,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Fletching,
+        Icon             = Sword_Crude_Tip,
+        Tooltip          = Tooltip_Fletching,
+        Weight           = 0.05,
+        WorldStaticModel = Sword_Scrap_Shard,
+    }
+}

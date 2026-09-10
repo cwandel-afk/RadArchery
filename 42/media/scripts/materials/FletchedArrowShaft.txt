@@ -1,0 +1,18 @@
+module Base
+{
+    /* Shaft plus three Fletching plus a binder -- not yet an arrow. Sharpen it or tip it.
+       Reuses Base.CarvedArrow's own art byte for byte. arrow-crafting.md, item-tags.md. */
+
+    item FletchedArrowShaft
+    {
+        DisplayCategory  = Material,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Fletched Arrow Shaft,
+        Icon             = HuntingArrow,
+        Tooltip          = Tooltip_FletchedArrowShaft,
+        Weight           = 0.05,
+        StaticModel      = CarvedArrow,
+        WorldStaticModel = CarvedArrow,
+    }
+}

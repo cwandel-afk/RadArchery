@@ -80,7 +80,7 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:4,
-        category = Carving,
+        category = Fletching,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
@@ -88,7 +88,7 @@ module Base
         }
         outputs
         {
-            item 4 Base.CarvedArrow,
+            item 4 Base.ArrowShaft,
         }
     }
 
@@ -99,7 +99,7 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:4,
-        category = Carving,
+        category = Fletching,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
@@ -107,7 +107,7 @@ module Base
         }
         outputs
         {
-            item 4 Base.CarvedArrow,
+            item 4 Base.ArrowShaft,
         }
     }
 
@@ -119,7 +119,7 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:3,
-        category = Carving,
+        category = Fletching,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
@@ -127,7 +127,7 @@ module Base
         }
         outputs
         {
-            item 3 Base.CarvedArrow,
+            item 3 Base.ArrowShaft,
         }
     }
 
@@ -139,7 +139,7 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:1,
-        category = Carving,
+        category = Fletching,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
@@ -147,29 +147,7 @@ module Base
         }
         outputs
         {
-            item 1 Base.CarvedArrow,
-        }
-    }
-
-    /* Explicit item list; flags[IsEmpty;ItemCount] are load-bearing. arrow-crafting.md */
-    craftRecipe FletchArrow
-    {
-        time = 60,
-        SkillRequired = Carving:1,
-        NeedToBeLearn = false,
-        Tags = AnySurfaceCraft,
-        timedAction = SharpenStakeWood,
-        xpAward = Carving:1,
-        category = Carving,
-        inputs
-        {
-            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
-            item 1 [Base.CarvedArrow] mode:destroy flags[Prop2],
-            item 1 [Base.ChickenFeather;Base.TurkeyFeather;Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male;Base.PopBottle;Base.PopBottleRare;Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount],
-        }
-        outputs
-        {
-            item 1 Base.FineCarvedArrow,
+            item 1 Base.ArrowShaft,
         }
     }
 
@@ -178,15 +156,15 @@ module Base
     craftRecipe TipArrowStone
     {
         time = 40,
-        SkillRequired = Carving:1,
+        SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Carving:1,
-        category = Carving,
+        xpAward = Fletching:8,
+        category = Fletching,
         inputs
         {
-            item 1 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
             item 1 [Base.StoneArrowhead] mode:destroy,
             item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
         }
@@ -199,15 +177,15 @@ module Base
     craftRecipe TipArrowBone
     {
         time = 40,
-        SkillRequired = Carving:1,
+        SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Carving:1,
-        category = Carving,
+        xpAward = Fletching:8,
+        category = Fletching,
         inputs
         {
-            item 1 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
             item 1 [Base.BoneArrowhead] mode:destroy,
             item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
         }
@@ -220,15 +198,15 @@ module Base
     craftRecipe TipArrowMetal
     {
         time = 40,
-        SkillRequired = Carving:1,
+        SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Carving:1,
-        category = Carving,
+        xpAward = Fletching:8,
+        category = Fletching,
         inputs
         {
-            item 1 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
             item 1 [Base.MetalArrowhead] mode:destroy,
             item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
         }
@@ -369,15 +347,15 @@ module Base
     craftRecipe TipArrowBodkin
     {
         time = 40,
-        SkillRequired = Carving:1,
+        SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Carving:1,
-        category = Carving,
+        xpAward = Fletching:8,
+        category = Fletching,
         inputs
         {
-            item 1 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
             item 1 [Base.BodkinArrowhead] mode:destroy,
             item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
         }
@@ -390,15 +368,15 @@ module Base
     craftRecipe TipArrowBroadhead
     {
         time = 40,
-        SkillRequired = Carving:1,
+        SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Carving:1,
-        category = Carving,
+        xpAward = Fletching:8,
+        category = Fletching,
         inputs
         {
-            item 1 [Base.FineCarvedArrow] mode:destroy flags[Prop2],
+            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
             item 1 [Base.BroadheadArrowhead] mode:destroy,
             item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
         }

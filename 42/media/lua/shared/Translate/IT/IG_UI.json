@@ -2,6 +2,9 @@
     "HEADER_IG_UI_IT_RadArchery": "RadArchery",
     "IGUI_perks_Archery": "Tiro con l'Arco",
     "IGUI_perks_Archery_Description": "Aumenta la tua possibilità di colpire un bersaglio con archi e balestre, di infliggere danni extra e estende la loro portata efficace.",
+    "IGUI_CraftingCategories_Fletching": "Impennaggio",
+    "IGUI_perks_Fletching": "Impennaggio",
+    "IGUI_perks_Fletching_Description": "Tagliare le penne, intagliare le aste delle frecce e legare le due cose insieme — la metà più meccanica della costruzione di una freccia, distinta dal forgiare una punta.",
     "IGUI_RadArchery_Nock": "",
     "IGUI_RadArchery_Unnock": "",
     "IGUI_RadArchery_NockInBow": ""

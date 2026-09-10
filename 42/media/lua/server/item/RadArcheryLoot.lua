@@ -300,7 +300,15 @@ end
 
 -- Skill books, placed where an ARCHER looks, not where vanilla puts BookAiming. Tier 1 weights.
 
-local BOOK_PREFIX = "BookArchery"
+-- Fletching books share BOOK_LISTS/BOOK_TIER_SCALE rather than restating the curve. loot.md.
+
+-- 0.40 not 0.5: RadArcheryLootAudit.lua:334 caps this at 0.42 via CampingStoreBooks. loot.md.
+local FLETCHING_BOOK_SHARE = 0.40
+
+local BOOK_FAMILIES = {
+    { prefix = "BookArchery",   share = 1.0 },
+    { prefix = "BookFletching", share = FLETCHING_BOOK_SHARE },
+}
 
 -- Vanilla's thinning curve, verbatim: every base list carrying a full set uses this shape.
 local BOOK_TIER_SCALE = { 1, 0.8, 0.6, 0.4, 0.2 }
@@ -332,10 +340,12 @@ local BOOK_LISTS = {
 }
 
 local function injectBooks()
-    for listName, baseWeight in pairs(BOOK_LISTS) do
-        for tier = 1, 5 do
-            addItem(listName, "Base." .. BOOK_PREFIX .. tier,
-                baseWeight * BOOK_TIER_SCALE[tier], "books")
+    for _, family in ipairs(BOOK_FAMILIES) do
+        for listName, baseWeight in pairs(BOOK_LISTS) do
+            for tier = 1, 5 do
+                addItem(listName, "Base." .. family.prefix .. tier,
+                    baseWeight * family.share * BOOK_TIER_SCALE[tier], "books")
+            end
         end
     end
 end

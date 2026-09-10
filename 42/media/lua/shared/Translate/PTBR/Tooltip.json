@@ -6,12 +6,15 @@
     "Tooltip_CompoundBow": "Um moderno arco composto de caça. Polias e cabos concentram uma grande potência em cada flecha, com uma puxada rápida e pegada firme. Silencioso, com flechas recuperáveis.",
     "Tooltip_CompoundBowHeavy": "Um arco composto com braços reforçados, feito para disparos de longa distância. Atinge com mais força e alcance que qualquer outro, mas seus braços exigem uma puxada lenta e deliberada. Silencioso, com flechas recuperáveis.",
     "Tooltip_CarvedArrow": "Uma haste reta entalhada de qualquer madeira que estivesse à mão, com a ponta endurecida no fogo. Não custa nada além de paciência, mas sua ponta sem acabamento penetra pouco e a flecha voa para onde bem entende.",
-    "Tooltip_FineCarvedArrow": "Uma haste entalhada, equipada com penas ou um cartão de crédito cortado em palhetas. Voa em linha reta e quebra com muito menos frequência. Pronta para ser equipada com uma ponta de flecha.",
+    "Tooltip_FineCarvedArrow": "Uma haste empenada entalhada ate uma ponta simples com uma faca -- sem metal, sem silex, so uma extremidade afiada e tres palhetas para voar reto. Volta para voce com muito mais frequencia do que uma haste nua jamais voltaria.",
     "Tooltip_StoneTippedArrow": "Uma haste com penas e uma ponta de sílex lascado amarrada à extremidade. Mais afiada e larga que uma sucata qualquer, mas a pedra pode quebrar com um impacto forte.",
     "Tooltip_BoneTippedArrow": "Uma haste com penas e uma ponta de osso afiado amarrada à extremidade. Penetra tão fundo quanto o sílex e é igualmente frágil, mas é mais fácil encontrar uma carcaça do que uma boa pedra.",
     "Tooltip_TippedCarvedArrow": "Uma haste com penas e uma ponta de aço sucateado amarrada à extremidade. Penetra um pouco menos que pedra e osso, mas o metal é bem mais resistente ao impacto.",
     "Tooltip_BodkinArrowhead": "Uma ponta forjada estreita e de quatro faces, feita para perfurar em vez de cortar. Ela aguenta a maioria dos impactos intacta.",
     "Tooltip_BroadheadArrowhead": "Uma ponta forjada de lâmina larga, afiada para abrir um ferimento amplo em vez de perfurar de forma limpa. Morde mais fundo e se estilhaça com mais frequência.",
+    "Tooltip_ArrowShaft": "Um pedaco reto lascado de uma tabua, galho ou sucata de madeira e aparado para virar flecha. Nua e sem penas -- sozinha nao voa reto.",
+    "Tooltip_Fletching": "Um punhado de palhetas cortadas de penas, cartao rigido ou plastico de garrafa -- ainda nao amarradas a nada. Tres delas empenam uma haste.",
+    "Tooltip_FletchedArrowShaft": "Uma haste amarrada com tres empenagens e um pedaco de cordao. Afie a ponta para voar reto, ou monte uma ponta de verdade.",
     "Tooltip_BodkinArrow": "Uma haste com penas e uma ponta bodkin forjada. A melhor flecha fabricável para perfurar e recuperar a haste.",
     "Tooltip_BroadheadArrow": "Uma haste com penas e uma ponta larga forjada. A flecha fabricável mais poderosa, ao custo de sobreviver ao tiro com menos frequência."
 }

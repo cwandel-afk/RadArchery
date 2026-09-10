@@ -26,3 +26,26 @@ local function registerSkillBook()
 end
 
 registerSkillBook()
+
+-- Fletching mirrors Archery's registration exactly; crafting ladder, not combat. skill-books.md.
+local function registerFletchingSkillBook()
+    if Perks.Fletching == nil then
+        print("[RadArchery] Fletching skill books NOT registered: Perks.Fletching is nil, so "
+            .. "42/media/perks.txt failed to parse. The Fletching books will not train "
+            .. "anything and right-clicking one will error.")
+        return
+    end
+
+    SkillBook["Fletching"] = {
+        perk           = Perks.Fletching,
+        maxMultiplier1 = 3,
+        maxMultiplier2 = 5,
+        maxMultiplier3 = 8,
+        maxMultiplier4 = 12,
+        maxMultiplier5 = 16,
+    }
+
+    print("[RadArchery] Skill books registered: SkillBook[\"Fletching\"] -> Perks.Fletching.")
+end
+
+registerFletchingSkillBook()

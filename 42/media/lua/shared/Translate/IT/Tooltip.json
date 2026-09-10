@@ -6,12 +6,15 @@
     "Tooltip_CompoundBow": "Un moderno arco compound da caccia. Camme e cavi accumulano vera potenza dietro ogni freccia, con un'escursione veloce e una mira stabile. Silenzioso, e le sue frecce sono recuperabili.",
     "Tooltip_CompoundBowHeavy": "Un arco compound con aste pesanti progettato per il tiro a lunga distanza. Niente qui colpisce più forte o arriva più lontano, ma quelle aste richiedono un tiro lento e deliberato. Silenzioso, con frecce recuperabili.",
     "Tooltip_CarvedArrow": "Un'asta dritta intagliata con qualsiasi legno fosse a portata di mano, la sua punta indurita al fuoco. Non costa nulla se non pazienza, anche se una punta nuda punge poco e vola dove vuole.",
-    "Tooltip_FineCarvedArrow": "Un'asta intagliata piumata con penne — o, se necessario, una carta di credito tagliata a penne. Vola dritta e torna da te molto più spesso. Pronta per una punta adeguata.",
+    "Tooltip_FineCarvedArrow": "Un'asta impennata intagliata fino a una punta semplice con un coltello -- niente metallo, niente selce, solo un'estremita affilata e tre penne per volare dritta. Torna da te molto piu spesso di quanto farebbe un'asta nuda.",
     "Tooltip_StoneTippedArrow": "Un'asta piumata con una punta di selce scheggiata legata sopra. Più affilata e larga di qualsiasi scarto che potresti limare, anche se la pietra scheggia a un colpo duro.",
     "Tooltip_BoneTippedArrow": "Un'asta piumata con un frammento di osso affilato legato sopra. Morde profondo come la selce e altrettanto fragile, ma una carcassa è più facile da trovare di una buona pietra.",
     "Tooltip_TippedCarvedArrow": "Un'asta piumata con una testa di metallo di recupero legata all'estremità. Rinuncia a un po' di incisività rispetto a pietra e osso, ma il metallo sopravvive all'impatto dove loro si frantumano.",
     "Tooltip_BodkinArrowhead": "Una punta forgiata stretta e a quattro facce, fatta per perforare invece che tagliare. Sopravvive intatta alla maggior parte degli impatti.",
     "Tooltip_BroadheadArrowhead": "Una punta forgiata a lama larga, affilata per aprire una ferita ampia invece di perforare in modo pulito. Morde di più e si frantuma più spesso.",
+    "Tooltip_ArrowShaft": "Un pezzo dritto ricavato da un'asse, un ramo o uno scarto e squadrato per una freccia. Nuda e senza penne -- da sola non vola dritta.",
+    "Tooltip_Fletching": "Una manciata di penne tagliate da piume, cartoncino rigido o plastica di bottiglia -- non ancora legate a nulla. Tre di queste impennano un'asta.",
+    "Tooltip_FletchedArrowShaft": "Un'asta legata con tre impennaggi e un pezzo di corda. Affila la punta per farla volare dritta, oppure montaci una punta vera.",
     "Tooltip_BodkinArrow": "Un'asta impennata con una punta bodkin forgiata. La migliore freccia artigianale per perforare e recuperare l'asta.",
     "Tooltip_BroadheadArrow": "Un'asta impennata con una punta a lama larga forgiata. La freccia artigianale che colpisce più forte, al prezzo di sopravvivere al tiro meno spesso."
 }

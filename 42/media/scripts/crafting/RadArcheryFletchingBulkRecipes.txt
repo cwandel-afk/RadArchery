@@ -1,0 +1,351 @@
+module Base
+{
+    /* Batch recipes restating the singles in RadArcheryFletchingRecipes.txt. Discount
+       ladder derived and recorded in the 2026-09-09-fletching-refactor-plan.md and
+       arrow-crafting.md -- hand-verify against the table there, nothing audits this file. */
+
+    craftRecipe MakeFletchingFeather5
+    {
+        time = 400,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:40,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 5 [Base.ChickenFeather] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 10 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingFeather10
+    {
+        time = 800,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:80,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 10 [Base.ChickenFeather] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 22 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingFeather15
+    {
+        time = 1200,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:120,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 15 [Base.ChickenFeather] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 34 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingTurkeyFeather5
+    {
+        time = 800,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:40,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 5 [Base.TurkeyFeather] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 21 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingTurkeyFeather10
+    {
+        time = 1600,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:80,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 10 [Base.TurkeyFeather] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 43 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingTurkeyFeather15
+    {
+        time = 2400,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:120,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 15 [Base.TurkeyFeather] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 66 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingCard5
+    {
+        time = 600,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:40,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 5 [Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 16 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingCard10
+    {
+        time = 1200,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:80,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 10 [Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 33 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingCard15
+    {
+        time = 1800,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:120,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 15 [Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 50 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingBottle5
+    {
+        time = 2600,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:40,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 5 [Base.PopBottle;Base.PopBottleRare;Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount;Prop2],
+        }
+        outputs
+        {
+            item 67 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingBottle10
+    {
+        time = 5200,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:80,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 10 [Base.PopBottle;Base.PopBottleRare;Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount;Prop2],
+        }
+        outputs
+        {
+            item 136 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingBottle15
+    {
+        time = 7800,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:120,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 15 [Base.PopBottle;Base.PopBottleRare;Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount;Prop2],
+        }
+        outputs
+        {
+            item 208 Base.Fletching,
+        }
+    }
+
+    craftRecipe FletchShaft5
+    {
+        time = 200,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:40,
+        category = Fletching,
+        inputs
+        {
+            item 5 [Base.ArrowShaft] mode:destroy flags[Prop2],
+            item 15 [Base.Fletching] mode:destroy,
+            item 5 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
+        }
+        outputs
+        {
+            item 5 Base.FletchedArrowShaft,
+        }
+    }
+
+    craftRecipe FletchShaft10
+    {
+        time = 400,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:80,
+        category = Fletching,
+        inputs
+        {
+            item 10 [Base.ArrowShaft] mode:destroy flags[Prop2],
+            item 30 [Base.Fletching] mode:destroy,
+            item 9 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
+        }
+        outputs
+        {
+            item 10 Base.FletchedArrowShaft,
+        }
+    }
+
+    craftRecipe FletchShaft15
+    {
+        time = 600,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:120,
+        category = Fletching,
+        inputs
+        {
+            item 15 [Base.ArrowShaft] mode:destroy flags[Prop2],
+            item 45 [Base.Fletching] mode:destroy,
+            item 13 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
+        }
+        outputs
+        {
+            item 15 Base.FletchedArrowShaft,
+        }
+    }
+
+    craftRecipe SharpenFletchedShaft5
+    {
+        time = 200,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:5,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 5 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 5 Base.FineCarvedArrow,
+        }
+    }
+
+    craftRecipe SharpenFletchedShaft10
+    {
+        time = 400,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:10,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 10 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 10 Base.FineCarvedArrow,
+        }
+    }
+
+    craftRecipe SharpenFletchedShaft15
+    {
+        time = 600,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:15,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 15 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 15 Base.FineCarvedArrow,
+        }
+    }
+}

@@ -20,7 +20,7 @@
     "Base.CompoundBowHeavyYellow": "Yellow Heavy Compound Bow",
     "Base.CompoundBowHeavyPink": "Pink Heavy Compound Bow",
     "Base.CarvedArrow": "Carved Arrow",
-    "Base.FineCarvedArrow": "Fine Carved Arrow",
+    "Base.FineCarvedArrow": "Fletched Arrow",
     "Base.StoneTippedArrow": "Stone-Tipped Arrow",
     "Base.BoneTippedArrow": "Bone-Tipped Arrow",
     "Base.TippedCarvedArrow": "Tipped Carved Arrow",
@@ -29,6 +29,9 @@
     "Base.MetalArrowhead": "Metal Arrowhead",
     "Base.BodkinArrowhead": "Bodkin Arrowhead",
     "Base.BroadheadArrowhead": "Broadhead Arrowhead",
+    "Base.ArrowShaft": "Arrow Shaft",
+    "Base.Fletching": "Fletching",
+    "Base.FletchedArrowShaft": "Fletched Arrow Shaft",
     "Base.BodkinArrow": "Bodkin Arrow",
     "Base.BroadheadArrow": "Broadhead Arrow",
     "Base.CarbonHuntingArrow": "Carbon Hunting Arrow",
@@ -46,5 +49,10 @@
     "Base.BookArchery2": "Archery II: \"Reading Wind and Distance\"",
     "Base.BookArchery3": "Archery III: \"Instinctive Shooting\"",
     "Base.BookArchery4": "Archery IV: \"The Silent Hunt\"",
-    "Base.BookArchery5": "Archery V: \"Secrets of the Master Bowyers\""
+    "Base.BookArchery5": "Archery V: \"Secrets of the Master Bowyers\"",
+    "Base.BookFletching1": "Fletching I",
+    "Base.BookFletching2": "Fletching II",
+    "Base.BookFletching3": "Fletching III",
+    "Base.BookFletching4": "Fletching IV",
+    "Base.BookFletching5": "Fletching V"
 }

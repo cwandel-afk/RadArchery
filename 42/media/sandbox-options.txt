@@ -40,6 +40,19 @@ option MultiplierConfig.Archery
     page    = Character,
 }
 
+/* Same shape and same reason as MultiplierConfig.Archery above -- IsoGameCharacter.XP.AddXP
+   dereferences "MultiplierConfig." + perk.getType() with no null check whenever the global
+   XP multiplier toggle is off, and Fletching is a mod perk no vanilla option covers. */
+
+option MultiplierConfig.Fletching
+{
+    type    = double,
+    min     = 0,
+    max     = 1000,
+    default = 1,
+    page    = Character,
+}
+
 /* Per-arrow recovery chance, as a percent. Read by RadArchery.getRecoverChance in
    lua/shared/RadArcheryRegistry.lua and rolled in lua/server/RadArcheryRecovery.lua -- SERVER
    side, because on a multiplayer client the recovered arrow is deleted by the corpse packet.

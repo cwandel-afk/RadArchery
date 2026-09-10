@@ -2,6 +2,8 @@
     "HEADER_Sandbox_EN_RadArchery": "RadArchery",
     "Sandbox_Archery": "Archery Multiplier",
     "Sandbox_Archery_tooltip": "Multiplies the XP gained in the Archery skill from landing bow hits.",
+    "Sandbox_Fletching": "Fletching Multiplier",
+    "Sandbox_Fletching_tooltip": "Multiplies the XP gained in the Fletching skill from cutting fletching, carving shafts, binding them and fitting a head.",
     "Sandbox_RadArchery": "RadArchery",
     "Sandbox_CarvedArrowRecovery": "Carved Arrow Recovery",
     "Sandbox_CarvedArrowRecovery_tooltip": "Percent chance a Carved Arrow survives hitting a zombie and lodges in the body, to be recovered by looting the corpse.",
@@ -29,6 +31,6 @@
     "Sandbox_LootArrows_tooltip": "Scales how often loose Carbon Hunting Arrows and their packs and crates spawn, on top of the Overall RadArchery Loot slider above.",
     "Sandbox_LootQuiver": "Quiver Loot",
     "Sandbox_LootQuiver_tooltip": "Scales how often the Leather Quiver spawns, on top of the Overall RadArchery Loot slider above. The quiver is also craftable regardless of this setting.",
-    "Sandbox_LootBooks": "Archery Skill Book Loot",
-    "Sandbox_LootBooks_tooltip": "Scales how often the five Archery skill books spawn, on top of the Overall RadArchery Loot slider above."
+    "Sandbox_LootBooks": "Archery & Fletching Skill Book Loot",
+    "Sandbox_LootBooks_tooltip": "Scales how often the Archery and Fletching skill books spawn, on top of the Overall RadArchery Loot slider above."
 }

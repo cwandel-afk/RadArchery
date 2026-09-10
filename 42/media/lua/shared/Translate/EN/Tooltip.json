@@ -6,7 +6,7 @@
     "Tooltip_CompoundBow": "A modern compound hunting bow. Cams and cables stack real power behind every arrow, with a fast draw and a steady hold. Silent, and its arrows are recoverable.",
     "Tooltip_CompoundBowHeavy": "A heavy-limbed compound bow built for the long shot. Nothing here hits harder or reaches further, but those limbs take a slow, deliberate draw. Silent, with recoverable arrows.",
     "Tooltip_CarvedArrow": "A straight shaft whittled out of whatever wood came to hand, its point hardened in a fire. Costs nothing but patience, though a bare tip bites shallow and it flies where it likes.",
-    "Tooltip_FineCarvedArrow": "A carved shaft fletched with feathers — or, if it came to it, a credit card cut into vanes. It flies true and comes back to you far more often. Ready for a proper head.",
+    "Tooltip_FineCarvedArrow": "A fletched shaft carved to a simple point with a knife -- no metal, no flint, just a sharp end and three vanes to fly true. Comes back to you far more often than a bare shaft ever would.",
     "Tooltip_StoneTippedArrow": "A fletched shaft with a knapped flint point lashed on. Sharper and wider than any scrap you could file down, though stone chips on a hard hit.",
     "Tooltip_BoneTippedArrow": "A fletched shaft with a sharpened bone fragment lashed on. Bites as deep as flint and just as brittle, but a carcass is easier to come by than good stone.",
     "Tooltip_TippedCarvedArrow": "A fletched shaft with a scrap-metal head bound to the end. It gives up a little bite to stone and bone, but metal survives the shot where they shatter.",
@@ -15,6 +15,9 @@
     "Tooltip_MetalArrowhead": "A scrap of tin or a flattened can, cut and torched into a point. Slower to make than flint or bone, but it won't shatter on the first hit.",
     "Tooltip_BodkinArrowhead": "A narrow, four-sided forged point made to punch through rather than cut. It rides out most impacts intact.",
     "Tooltip_BroadheadArrowhead": "A wide-bladed forged point ground for a gaping wound rather than a clean punch-through. It bites harder and shatters more often.",
+    "Tooltip_ArrowShaft": "A straight length whittled from a plank, branch or scrap and squared for an arrow. Bare and unfletched -- nothing flies true on this alone.",
+    "Tooltip_Fletching": "A handful of vanes cut from feathers, stiff card or bottle plastic -- not yet bound to anything. Three of these bind a shaft.",
+    "Tooltip_FletchedArrowShaft": "A shaft bound with three fletchings and a length of cord. Sharpen the point to fly true, or fit a proper head.",
     "Tooltip_BodkinArrow": "A fletched shaft tipped with a forged bodkin point. The best craftable arrow for punching through and getting the shaft back.",
     "Tooltip_BroadheadArrow": "A fletched shaft tipped with a forged broadhead point. The hardest-hitting arrow you can craft, at the cost of the shot surviving less often.",
     "Tooltip_LeatherQuiver": "A stitched leather quiver that rides on the hip, cut to hold arrows and nothing else. Keeps a quiverful of shafts to hand and out of your pack."

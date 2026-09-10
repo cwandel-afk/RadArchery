@@ -1,0 +1,17 @@
+module Base
+{
+    /* Bare shaft, unfletched -- output of the repurposed CarveArrows* recipes. Never
+       fired, never nocked, never tagged radarchery:arrow. arrow-crafting.md, item-tags.md. */
+
+    item ArrowShaft
+    {
+        DisplayCategory  = Material,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Arrow Shaft,
+        Icon             = WoodenStick_Broken,
+        Tooltip          = Tooltip_ArrowShaft,
+        Weight           = 0.05,
+        WorldStaticModel = WoodenStick_Broken,
+    }
+}

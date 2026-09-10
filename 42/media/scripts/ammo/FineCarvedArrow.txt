@@ -8,13 +8,13 @@ module Base
         DisplayCategory  = Ammo,
         Type             = Normal,
         ItemType         = base:normal,
-        DisplayName      = Fine Carved Arrow,
+        DisplayName      = Fletched Arrow,
         Icon             = HuntingArrow,
         Tooltip          = Tooltip_FineCarvedArrow,
         Weight           = 0.05,
         count            = 1,
-        StaticModel      = CarvedArrow,
-        WorldStaticModel = CarvedArrow,
+        StaticModel      = HuntingArrow,
+        WorldStaticModel = HuntingArrow,
         Tags             = radarchery:arrow,
     }
 }

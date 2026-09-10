@@ -1,0 +1,124 @@
+module Base
+{
+    /* The Fletching material chain -- feathers/cards/bottles to vanes, wood to a shaft,
+       the two bound together, then sharpened or tipped. arrow-crafting.md. */
+
+    craftRecipe MakeFletchingFeather
+    {
+        time = 80,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.ChickenFeather] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 2 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingTurkeyFeather
+    {
+        time = 160,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.TurkeyFeather] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 4 Base.Fletching,
+        }
+    }
+
+    /* Seven card ids, no tags[] -- the cards do not carry a tag this could match. */
+    craftRecipe MakeFletchingCard
+    {
+        time = 120,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 3 Base.Fletching,
+        }
+    }
+
+    /* flags[IsEmpty;ItemCount] are load-bearing for the fluid container. arrow-crafting.md. */
+    craftRecipe MakeFletchingBottle
+    {
+        time = 520,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.PopBottle;Base.PopBottleRare;Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount;Prop2],
+        }
+        outputs
+        {
+            item 13 Base.Fletching,
+        }
+    }
+
+    /* No knife row -- binding, not cutting. Binder row unprefixed: every alternative costs 1. */
+    craftRecipe FletchShaft
+    {
+        time = 40,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        inputs
+        {
+            item 1 [Base.ArrowShaft] mode:destroy flags[Prop2],
+            item 3 [Base.Fletching] mode:destroy,
+            item 1 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
+        }
+        outputs
+        {
+            item 1 Base.FletchedArrowShaft,
+        }
+    }
+
+    /* Awards Carving, not Fletching -- rule 2 in the brief. No SkillRequired. */
+    craftRecipe SharpenFletchedShaft
+    {
+        time = 40,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:1,
+        category = Fletching,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 1 Base.FineCarvedArrow,
+        }
+    }
+}

@@ -30,16 +30,18 @@ changes — see below). Copy the tuned attachment offsets from the tier's existi
 re-derive them.
 
 - **The two PNGs are not the same kind of image, and only one of them is bow art.** The
-  world texture (`CompoundBow[_Heavy]_<Color>.png`, 1024×1024) is a **palette atlas**, not a
-  picture of a bow: three colour chips down the left edge that the mesh UVs sample, plus a
-  four-step grey ramp on the right. Chip 1 is the body colour; chips 2 and 3 are accents and
-  are **not** a shading ramp of chip 1 — several colours share them outright (Blue and Pink
-  have identical chips 2 and 3, and Black/Tan share Red's). The **icon**
+  world texture (`CompoundBow[_Heavy]_<Color>.png`, 256×256) is a **palette atlas**, not a
+  picture of a bow: exactly five flat colours. The whole field is the colour the bow is named
+  for, and four 26px chips run down the left edge, 1px apart. Chip 1 is an accent; chips 2-4
+  are a grey ramp (RGB 38 / 64 / 89) identical in all sixteen textures. The accent is **not**
+  a shade of the field, and several colours share one outright — Blue, Pink and White all use
+  Yellow's field colour, and Yellow uses White's. Each colour's normal and heavy textures are
+  byte-identical: the meshes differ between tiers, the palette does not. The **icon**
   (`Item_CompoundBow[_Heavy]_<Color>.png`, 32×32) is a rendered image of the finished bow and
   cannot be derived from the atlas. Re-tinting another colour's icon is possible but is a
-  lossy approximation — chip-1 pixels blended with the grey riser only fit the source colour
-  approximately, and the leftovers read as visible fringing of the old colour at 32px. Render
-  the icon; do not recolour one.
+  lossy approximation — body-colour pixels blended with the grey riser only fit the source
+  colour approximately, and the leftovers read as visible fringing of the old colour at 32px.
+  Render the icon; do not recolour one.
 - **Tooltips are shared per tier, not per item.** All eight normal colors set
   `Tooltip = Tooltip_CompoundBow` and all eight heavy colors `Tooltip = Tooltip_CompoundBowHeavy`.
   The engine only requires the field to match *some* key in `Tooltip.json` — the key need not be

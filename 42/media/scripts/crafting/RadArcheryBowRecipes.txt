@@ -269,7 +269,7 @@ module Base
         category = Metalworking,
         inputs
         {
-            item 1 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty] mode:destroy flags[IsEmpty;ItemCount],
+            item 1 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty;Base.SodaCan] mode:destroy flags[IsEmpty;ItemCount],
             item 1 tags[base:smallsaw;base:pliers;base:metalworkingpliers;base:lightmetalsnips] mode:keep flags[Prop1;MayDegradeLight],
         }
         outputs

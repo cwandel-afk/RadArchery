@@ -37,9 +37,9 @@ upgrade recipes are **1:1**, which makes the extras scale with the wood automati
 never strands an odd shaft. Base recipes carry **no `SkillRequired` at all**; everything above
 is `Carving:1`, because what gates a stone-tipped arrow is finding flint, not grinding.
 
-The **bulk recipes do restate it, forty-eight times** — twenty-four original, nine more for the
-three arrowhead families added 2026-09-01, and fifteen more for the forged line added
-2026-09-02 — with nothing left to cross-check it. Read *Bulk
+The **bulk recipes do restate it, sixty-three times** — a ×5/×10/×15 triple for each of the 21
+singles, 45 in `RadArcheryBulkArrowRecipes.txt` and 18 in `RadArcheryFletchingBulkRecipes.txt`
+— with nothing left to cross-check it. Read *Bulk
 batches* below, in full, before touching a number in `RadArcheryBulkArrowRecipes.txt`: the rules
 `bulk-recipe-audit.py` used to re-derive live there now, and nothing will catch a mistake.
 
@@ -140,12 +140,14 @@ raw-material half of the three `TipArrow*` recipes, which now consume a head ins
 
 | recipe | gate | in | out (observed) |
 |---|---|---|---|
-| `MakeArrowheadStone` | FlintKnapping 1, `category = Knapping` | 1 `Base.SharpedStone` | 2 heads |
-| `MakeArrowheadBone` | Carving 1, `category = Carving` | 1 `Base.SharpBoneFragment` | 2 heads |
-| `MakeArrowheadScrap` | **no gate**, `category = Metalworking` | 1 scrap or empty can | 2 heads |
-| `MakeArrowheadWelded` | MetalWelding 1, `category = Metalworking` | 1 `Base.SmallSheetMetal` | 10 heads |
-| `MakeArrowheadBodkin` | Blacksmith 2, `category = Blacksmithing`, **forge only** | 1 charcoal + 1 iron/steel piece | 5 heads |
-| `MakeArrowheadBroadhead` | Blacksmith 3, `category = Blacksmithing`, **forge only** | 1 charcoal + 1 iron/steel piece | 5 heads |
+| `MakeArrowheadStone` | FlintKnapping 1 | 1 `Base.SharpedStone` | 2 heads |
+| `MakeArrowheadBone` | Carving 1 | 1 `Base.SharpBoneFragment` | 2 heads |
+| `MakeArrowheadScrap` | **no gate** | 1 scrap or empty can | 2 heads |
+| `MakeArrowheadWelded` | MetalWelding 1 | 1 `Base.SmallSheetMetal` | 10 heads |
+| `MakeArrowheadBodkin` | Blacksmith 2, **forge only** | 1 charcoal + 1 iron/steel piece | 5 heads |
+| `MakeArrowheadBroadhead` | Blacksmith 3, **forge only** | 1 charcoal + 1 iron/steel piece | 5 heads |
+
+All six read `category = Fletching` since 2026-09-11 -- see *The Fletching tabs*.
 
 **`MakeArrowheadMetal` no longer exists under that name** -- 2026-09-02 split it into the
 un-gated `MakeArrowheadScrap` (yield 3 -> 2) and the new `MakeArrowheadWelded`. Only Bodkin and
@@ -170,8 +172,8 @@ unknown perk name in `SkillRequired` resolves to nothing gating it, with no erro
 (`PerkFactory.java:355` registers the perk as `Blacksmith`).
 
 **`category` is a free string, not an enum** -- `CraftRecipe.java:483-489` assigns it with no
-validation, which is what lets a mod recipe land in the Knapping and Metalworking tabs at all.
-`Metalworking` is copied verbatim from the shipped `recipes_metalWelding.txt`, not guessed. The
+validation, which is what lets a mod recipe open a tab of its own (`FletchingBulk`) and why a
+typo in one opens a silent extra tab instead of an error. The
 two-step shape is vanilla's own: `MakeLargeStoneAxeHead` then `MakeLargeStoneAxe`
 (`recipes_knapping.txt:243-262`, `:86-106`).
 
@@ -237,9 +239,10 @@ because a single recipe serves eleven calibres, and each of these has exactly on
 
 ## Bulk batches
 
-**Added 2026-08-27, extended 2026-09-01.** `42/media/scripts/crafting/RadArcheryBulkArrowRecipes.txt`
-ships 48 batch recipes beside the 16 singles — every carve wood, fletching, all five tips and,
-since 2026-09-01, every arrowhead family, at ×5 / ×10 / ×15. The 2026-09-02 forged line added
+**Added 2026-08-27, extended 2026-09-01.** 63 batch recipes ship beside the 21 singles, one
+×5 / ×10 / ×15 triple per single: `RadArcheryBulkArrowRecipes.txt` holds 45 (every carve wood, all
+five tips and, since 2026-09-01, every arrowhead family) and `RadArcheryFletchingBulkRecipes.txt`
+the fletching chain's 18. The 2026-09-02 forged line added
 five families: Scrap, Welded, Bodkin and Broadhead heads, plus the two new tips. The singles are unchanged and
 remain the authored source of every number.
 
@@ -272,10 +275,8 @@ gap. Nothing in the grammar closes the rest; there is no "roll N times" flag. **
 the flag back to Light on the grounds that it does not match the single.**
 
 **`CraftRecipeGroup` is a hardcoded Java enum with one value, `OpenBox`.** Mods cannot add
-collapsible group headers to the crafting menu, so these 48 sit flat in the tab they name. That
-is no longer one tab: the head families sit in Knapping, Carving, Metalworking (Scrap and Welded)
-and Blacksmithing (Bodkin and Broadhead), and only the carve, fletch and tip families are all in
-Carving. If that
+collapsible group headers to the crafting menu, so these 63 sit flat in the tab they name -- one
+tab, `FletchingBulk`, for all of them since 2026-09-11 (*The Fletching tabs* below). If that
 ever needs collapsing, the only lever is fewer recipes — for example three unified carve recipes
 using a priced wood row (`item 12 [3:Base.Plank;3:Base.LargeBranch;4:Base.TreeBranch2;
 12:Base.UnusableWood]`, decompile-verified to work at a uniform −7.7%), but the ratio arithmetic
@@ -286,7 +287,8 @@ then forces plank counts of 3 / 6 / 9 rather than 5 / 10 / 15.
 through by eye before a change to this file ships:
 
 1. `time` and `xpAward` scale STRICTLY linearly with batch size from the single recipe.
-2. `SkillRequired`, `category`, `timedAction` and `NeedToBeLearn` match the single exactly.
+2. `SkillRequired`, `timedAction` and `NeedToBeLearn` match the single exactly; `category` is
+   `FletchingBulk` where the single's is `Fletching`, and both gate lines are present.
 3. Every row that is not the one discountable row scales EXACTLY by the batch size — wood, the
    knife/tool row's amount (not its degrade flag, which is rule 6), shafts, arrowheads.
 4. The one discountable row's discount is non-negative, at most 15%, and RISES ×5 → ×10 → ×15.
@@ -319,6 +321,44 @@ hand-picked constant, not a closed formula; there never was one.
 Any future edit to a single recipe's `time`, `xpAward` or a discountable row must be walked
 through rules 1–7 by hand and this table updated to match — there is nothing else that will
 notice if it is not.
+
+## The Fletching tabs
+
+**Since 2026-09-11 the arrow chain is two crafting tabs.** All 21 singles read `category =
+Fletching` -- the six arrowhead recipes included -- and all 63 batches read `category =
+FletchingBulk`, labelled "Fletching in Bulk" by `IGUI_CraftingCategories_FletchingBulk` in
+`IG_UI.json`. The widget builds that key by upper-casing the category's first letter
+(`ISWidgetRecipeCategories.lua:100`), so the category needs no space. A category moves the tab and
+nothing else: the forge filters on `Tags` alone, so Bodkin and Broadhead stay forge-only. A typo is
+a silent extra tab, so `grep -c "category = Fletching,"` must sum to 21 over the two singles files
+and `"category = FletchingBulk,"` to 63 over the two bulk files.
+
+**`RadArchery.BulkRecipesEnabled` switches the batches off** -- `type = boolean`, default on, the
+mod's first boolean option; one with no `default` is dropped with only a debug warning
+(`CustomBooleanSandboxOption.java:14-23`). Every batch names the bare global
+`RadArcheryBulkRecipeGate` (`RadArcheryRegistry.lua`, returning `RadArchery.bulkRecipesEnabled()`)
+as both `OnAddToMenu` and `OnTest`. `OnAddToMenu` only hides the row, and only the engine's client
+recipe lists read it (`ISRecipeScrollingListBox.lua:344-348`, `ISTiledIconPanel.lua:193-198`).
+`OnTest` is the enforcement: `CraftRecipeManager.consumeInputItem` tests each candidate item
+against it (`CraftRecipeManager.java:793`) -- engine Java, on every host -- so `false` leaves every
+input row unmatched and the craft cannot be forced.
+
+- **The gate must be a bare global.** `OnAddToMenu` resolves through `callLuaBool`, one flat
+  `env.rawget(name)` (`LuaManager.java:4996-4999`, jar-confirmed), so a dotted `RadArchery.Gate`
+  finds nothing. `OnTest`'s `getFunctionObject` would split the dot; one name serves both fields,
+  so the flatter lookup decides.
+- **The gate must never return `nil`.** `OnTestItem` returns `aBoolean != null && aBoolean`
+  (`CraftRecipe.java:1026-1028`, jar-confirmed), so `nil` blocks every batch with the option ON.
+  The accessor type-checks the sandbox value and falls back to `RadArchery.BulkRecipesEnabledDefault`.
+- **A gate name that resolves to nothing fails the other way, as silently** -- `OnTestItem` falls
+  through to `return true` (`:1032`) and the batch is ungated. Both hook greps must sum to 63.
+- **With the option off, "Fletching in Bulk" still shows as an empty tab -- a cost accepted when
+  the feature was designed, not a bug.** `BaseCraftingLogic.getCategoryList()` lists every recipe's
+  category with no hook of its own (`BaseCraftingLogic.java:98-110`). Hiding the tab would take a
+  patch to vanilla crafting UI or two copies of every batch file; do not build either.
+
+**Verified in game 2026-09-11**, user-reported with no per-check detail recorded: single player
+with the option on and off, and a dedicated server with the admin setting it off.
 
 ## Recipe display names
 

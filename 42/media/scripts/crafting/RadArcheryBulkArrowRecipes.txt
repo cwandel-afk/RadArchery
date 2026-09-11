@@ -13,7 +13,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:20,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -32,7 +34,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:40,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -51,7 +55,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:60,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -72,7 +78,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:20,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -91,7 +99,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:40,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -110,7 +120,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:60,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -131,7 +143,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:15,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -150,7 +164,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:30,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -169,7 +185,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:45,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -190,7 +208,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:5,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -209,7 +229,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:10,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -228,7 +250,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:15,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -250,7 +274,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Fletching:40,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 5 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -271,7 +297,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Fletching:80,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 10 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -292,7 +320,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Fletching:120,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 15 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -313,7 +343,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Fletching:40,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 5 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -334,7 +366,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Fletching:80,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 10 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -355,7 +389,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Fletching:120,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 15 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -378,7 +414,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Fletching:40,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 5 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -399,7 +437,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Fletching:80,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 10 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -420,7 +460,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Fletching:120,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 15 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -443,7 +485,9 @@ module Base
         Tags = AnySurfaceCraft;CanBeDoneFromFloor,
         timedAction = HammerStoneStanding,
         xpAward = FlintKnapping:25,
-        category = Knapping,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 5 [Base.SharpedStone] mode:destroy,
@@ -463,7 +507,9 @@ module Base
         Tags = AnySurfaceCraft;CanBeDoneFromFloor,
         timedAction = HammerStoneStanding,
         xpAward = FlintKnapping:50,
-        category = Knapping,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 10 [Base.SharpedStone] mode:destroy,
@@ -483,7 +529,9 @@ module Base
         Tags = AnySurfaceCraft;CanBeDoneFromFloor,
         timedAction = HammerStoneStanding,
         xpAward = FlintKnapping:75,
-        category = Knapping,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 15 [Base.SharpedStone] mode:destroy,
@@ -503,7 +551,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:25,
-        category = Carving,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 5 [Base.SharpBoneFragment] mode:destroy,
@@ -523,7 +573,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:50,
-        category = Carving,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 10 [Base.SharpBoneFragment] mode:destroy,
@@ -543,7 +595,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:75,
-        category = Carving,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 15 [Base.SharpBoneFragment] mode:destroy,
@@ -562,7 +616,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SawSmallItemMetal,
         xpAward = MetalWelding:15,
-        category = Metalworking,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 5 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty;Base.SodaCan] mode:destroy flags[IsEmpty;ItemCount],
@@ -581,7 +637,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SawSmallItemMetal,
         xpAward = MetalWelding:30,
-        category = Metalworking,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 10 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty;Base.SodaCan] mode:destroy flags[IsEmpty;ItemCount],
@@ -600,7 +658,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SawSmallItemMetal,
         xpAward = MetalWelding:45,
-        category = Metalworking,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 15 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty;Base.SodaCan] mode:destroy flags[IsEmpty;ItemCount],
@@ -620,7 +680,9 @@ module Base
         Tags = InHandCraft;Welding,
         timedAction = Welding,
         xpAward = MetalWelding:40,
-        category = Metalworking,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 5 [Base.SmallSheetMetal] mode:destroy,
@@ -642,7 +704,9 @@ module Base
         Tags = InHandCraft;Welding,
         timedAction = Welding,
         xpAward = MetalWelding:80,
-        category = Metalworking,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 10 [Base.SmallSheetMetal] mode:destroy,
@@ -664,7 +728,9 @@ module Base
         Tags = InHandCraft;Welding,
         timedAction = Welding,
         xpAward = MetalWelding:120,
-        category = Metalworking,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 15 [Base.SmallSheetMetal] mode:destroy,
@@ -686,7 +752,9 @@ module Base
         Tags = PrimitiveForge,
         timedAction = HammerMetalStanding,
         xpAward = Blacksmith:50,
-        category = Blacksmithing,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 5 tags[base:charcoal] mode:destroy,
@@ -708,7 +776,9 @@ module Base
         Tags = PrimitiveForge,
         timedAction = HammerMetalStanding,
         xpAward = Blacksmith:100,
-        category = Blacksmithing,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 10 tags[base:charcoal] mode:destroy,
@@ -730,7 +800,9 @@ module Base
         Tags = PrimitiveForge,
         timedAction = HammerMetalStanding,
         xpAward = Blacksmith:150,
-        category = Blacksmithing,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 15 tags[base:charcoal] mode:destroy,
@@ -752,7 +824,9 @@ module Base
         Tags = PrimitiveForge,
         timedAction = HammerMetalStanding,
         xpAward = Blacksmith:60,
-        category = Blacksmithing,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 5 tags[base:charcoal] mode:destroy,
@@ -774,7 +848,9 @@ module Base
         Tags = PrimitiveForge,
         timedAction = HammerMetalStanding,
         xpAward = Blacksmith:120,
-        category = Blacksmithing,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 10 tags[base:charcoal] mode:destroy,
@@ -796,7 +872,9 @@ module Base
         Tags = PrimitiveForge,
         timedAction = HammerMetalStanding,
         xpAward = Blacksmith:180,
-        category = Blacksmithing,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 15 tags[base:charcoal] mode:destroy,
@@ -818,7 +896,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Fletching:40,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 5 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -839,7 +919,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Fletching:80,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 10 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -860,7 +942,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Fletching:120,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 15 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -881,7 +965,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Fletching:40,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 5 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -902,7 +988,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Fletching:80,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 10 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -923,7 +1011,9 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Fletching:120,
-        category = Fletching,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBulkRecipeGate,
+        OnTest = RadArcheryBulkRecipeGate,
         inputs
         {
             item 15 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],

@@ -226,7 +226,7 @@ module Base
         Tags = AnySurfaceCraft;CanBeDoneFromFloor,
         timedAction = HammerStoneStanding,
         xpAward = FlintKnapping:5,
-        category = Knapping,
+        category = Fletching,
         inputs
         {
             item 1 [Base.SharpedStone] mode:destroy,
@@ -246,7 +246,7 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
         xpAward = Carving:5,
-        category = Carving,
+        category = Fletching,
         inputs
         {
             item 1 [Base.SharpBoneFragment] mode:destroy,
@@ -266,7 +266,7 @@ module Base
         Tags = AnySurfaceCraft,
         timedAction = SawSmallItemMetal,
         xpAward = MetalWelding:3,
-        category = Metalworking,
+        category = Fletching,
         inputs
         {
             item 1 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty;Base.SodaCan] mode:destroy flags[IsEmpty;ItemCount],
@@ -286,7 +286,7 @@ module Base
         Tags = InHandCraft;Welding,
         timedAction = Welding,
         xpAward = MetalWelding:8,
-        category = Metalworking,
+        category = Fletching,
         inputs
         {
             item 1 [Base.SmallSheetMetal] mode:destroy,
@@ -308,7 +308,7 @@ module Base
         Tags = PrimitiveForge,
         timedAction = HammerMetalStanding,
         xpAward = Blacksmith:10,
-        category = Blacksmithing,
+        category = Fletching,
         inputs
         {
             item 1 tags[base:charcoal] mode:destroy,
@@ -330,7 +330,7 @@ module Base
         Tags = PrimitiveForge,
         timedAction = HammerMetalStanding,
         xpAward = Blacksmith:12,
-        category = Blacksmithing,
+        category = Fletching,
         inputs
         {
             item 1 tags[base:charcoal] mode:destroy,

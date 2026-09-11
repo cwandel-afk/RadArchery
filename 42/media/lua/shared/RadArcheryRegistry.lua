@@ -89,6 +89,22 @@ RadArchery.Bows = {
     CompoundBowHeavyPink   = true,
 }
 
+-- Mirrors sandbox-options.txt's default; the fallback when the option cannot be read.
+RadArchery.BulkRecipesEnabledDefault = true
+
+-- Always a real boolean: OnTestItem treats a nil return as false (CraftRecipe.java:1028).
+function RadArchery.bulkRecipesEnabled()
+    local vars = SandboxVars and SandboxVars.RadArchery
+    local value = vars and vars.BulkRecipesEnabled
+    if type(value) == "boolean" then return value end
+    return RadArchery.BulkRecipesEnabledDefault
+end
+
+-- Bare global: callLuaBool resolves names with a flat rawget, no dotted paths. arrow-crafting.md.
+function RadArcheryBulkRecipeGate(...)
+    return RadArchery.bulkRecipesEnabled()
+end
+
 -- Bow type -> the WeaponReloadType value the nock action forces, which selects LoadBow.xml.
 RadArchery.BowReloadAnim = {
     CrudeCarvedBow         = "bownock",

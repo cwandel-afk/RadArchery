@@ -3,6 +3,7 @@
     "IGUI_perks_Archery": "Archery",
     "IGUI_perks_Archery_Description": "Increases your chance of hitting a target with bows and crossbows, of doing extra damage, and extends their effective range.",
     "IGUI_CraftingCategories_Fletching": "Fletching",
+    "IGUI_CraftingCategories_FletchingBulk": "Fletching in Bulk",
     "IGUI_perks_Fletching": "Fletching",
     "IGUI_perks_Fletching_Description": "Cutting fletching, carving arrow shafts and binding the two together — the more mechanical half of making an arrow, separate from shaping a head.",
     "IGUI_RadArchery_Nock": "Nock %1",

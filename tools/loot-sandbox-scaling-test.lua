@@ -91,7 +91,7 @@ print("Completeness: every category reaches every root it should, and no other:"
 local PATTERN = {
     bows   = "^Base%.CompoundBow",
     arrows = "^Base%.CarbonHuntingArrow$",
-    quiver = "^Base%.LeatherQuiver$",
+    quiver = "^Base%.LeatherQuiver",
     books  = "^Base%.BookArchery%d$",
 }
 

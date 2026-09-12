@@ -5,6 +5,14 @@
 		<guid>5edbcdd3-bae9-4bde-ae04-f7210ae0f8b9</guid>
 	</files>
 	<files>
+		<path>media/clothing/clothingItems/RadArchery_LeatherQuiver_Green.xml</path>
+		<guid>d0853f8c-3c3f-44b0-af60-833a05b2620e</guid>
+	</files>
+	<files>
+		<path>media/clothing/clothingItems/RadArchery_LeatherQuiver_Gray.xml</path>
+		<guid>fc48b213-fcbe-4685-935a-2cca41ff1bbe</guid>
+	</files>
+	<files>
 		<path>media/clothing/clothingItems/RadArchery_QuiverArrows_01.xml</path>
 		<guid>1f6eb324-f1b9-43ad-af13-a50f82580d3f</guid>
 	</files>

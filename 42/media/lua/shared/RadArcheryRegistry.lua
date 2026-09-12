@@ -546,6 +546,8 @@ end
 -- WHICH WORN ITEMS ARE QUIVERS, and nothing else -- the count came out on 2026-08-21. quiver.md
 RadArchery.Quivers = {
     LeatherQuiver = {},
+    LeatherQuiver_Gray = {},
+    LeatherQuiver_Green = {},
 }
 
 -- Display buckets. THE PROP SUFFIX IS THE COUNT ITS MESH DRAWS; the top tier is open-ended.

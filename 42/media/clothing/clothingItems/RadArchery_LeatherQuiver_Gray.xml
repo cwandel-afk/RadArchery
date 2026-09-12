@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_GUID>fc48b213-fcbe-4685-935a-2cca41ff1bbe</m_GUID>
+	<m_MaleModel>LeatherQuiver.fbx</m_MaleModel>
+	<m_FemaleModel>LeatherQuiver.fbx</m_FemaleModel>
+	<m_AltMaleModel></m_AltMaleModel>
+	<m_AltFemaleModel></m_AltFemaleModel>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone>Bip01_Pelvis</m_AttachBone>
+	<textureChoices>LeatherQuiver_Gray</textureChoices>
+</clothingItem>

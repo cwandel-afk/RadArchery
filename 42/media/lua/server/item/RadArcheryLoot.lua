@@ -206,6 +206,9 @@ local CRATE_LISTS = {
 
 -- Quivers -- deliberately narrower than the bows, and craftable anyway.
 
+-- Colour variants, mechanically identical: each number is the WHOLE quiver's, split evenly.
+local QUIVER_TYPES = { "LeatherQuiver", "LeatherQuiver_Gray", "LeatherQuiver_Green" }
+
 local QUIVER_LISTS = {
     Hunter = 6.5, HuntingLockers = 6.5,
     RangerStorageGuns = 3.9, RangerLockers = 3.9,
@@ -214,6 +217,14 @@ local QUIVER_LISTS = {
     CampingStoreGear = 4.0, CampingStoreCases = 3.25, SportStoreAccessories = 2.6,
     CampingLockers = 1.95, CrateCamping = 1.95, SurvivalGear = 1.95,
 }
+
+local function addQuivers(lists)
+    for listName, weight in pairs(lists) do
+        for _, itemType in ipairs(QUIVER_TYPES) do
+            addItem(listName, "Base." .. itemType, weight / #QUIVER_TYPES, "quiver")
+        end
+    end
+end
 
 -- Vehicle loot, keyed by PART table -- by vehicle name would inject three times. loot.md
 
@@ -254,6 +265,14 @@ end
 local function addVehicleFlat(itemType, parts, category)
     for partName, weight in pairs(parts) do
         addVehicle(partName, "Base." .. itemType, weight, category)
+    end
+end
+
+local function addVehicleQuivers(parts)
+    for partName, weight in pairs(parts) do
+        for _, itemType in ipairs(QUIVER_TYPES) do
+            addVehicle(partName, "Base." .. itemType, weight / #QUIVER_TYPES, "quiver")
+        end
     end
 end
 
@@ -357,13 +376,13 @@ local function injectLoot()
     addFlat("CarbonHuntingArrow", ARROW_LISTS, "arrows")
     addFlat("CarbonArrowPack", PACK_LISTS, "arrows")
     addFlat("CarbonArrowCrate", CRATE_LISTS, "arrows")
-    addFlat("LeatherQuiver", QUIVER_LISTS, "quiver")
+    addQuivers(QUIVER_LISTS)
 
     addVehicleBows(VEHICLE_BOWS)
     addVehicleFlat("CarbonHuntingArrow", VEHICLE_ARROWS, "arrows")
     addVehicleFlat("CarbonArrowPack", VEHICLE_PACKS, "arrows")
     addVehicleFlat("CarbonArrowCrate", VEHICLE_CRATES, "arrows")
-    addVehicleFlat("LeatherQuiver", VEHICLE_QUIVERS, "quiver")
+    addVehicleQuivers(VEHICLE_QUIVERS)
 
     addOutfitBows(OUTFIT_BOWS)
     addOutfitFlat("CarbonHuntingArrow", OUTFIT_ARROWS, "arrows")

@@ -7,7 +7,7 @@ module Base
         DisplayCategory  = Weapon,
         Type             = Weapon,
         ItemType         = base:weapon,
-        DisplayName      = Red Compound Bow,
+        DisplayName      = Compound Bow Red,
         Icon             = CompoundBow_Red,
         WeaponSprite     = CompoundBowRed,
         StaticModel      = CompoundBowRed,

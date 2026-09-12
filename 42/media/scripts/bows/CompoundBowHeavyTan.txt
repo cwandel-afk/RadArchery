@@ -7,7 +7,7 @@ module Base
         DisplayCategory  = Weapon,
         Type             = Weapon,
         ItemType         = base:weapon,
-        DisplayName      = Tan Heavy Compound Bow,
+        DisplayName      = Heavy Compound Bow Tan,
         Icon             = CompoundBow_Heavy_Tan,
         WeaponSprite     = CompoundBowHeavyTan,
         StaticModel      = CompoundBowHeavyTan,

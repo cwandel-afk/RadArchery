@@ -11,7 +11,7 @@ bone, 55% scrap-metal tipped, 90% carbon hunting — and every one of them is a 
 **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3775407541
 **Discord:** https://discord.gg/EgNPzTQzH7
 
-Version 1.7. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it
+Version 1.8. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it
 from the Workshop folder root, and `tools/sync-workshop.ps1` copies and verifies it there. Keep
 it in sync with the Contents section below when items change; it went stale for a whole release
 back when it existed only in the Workshop folder.
@@ -66,7 +66,8 @@ tap-`R` and in the bow's right-click menu, and the bow remembers the choice. Un-
 the arrow that was actually on the string.
 
 **The Leather Quiver.** Sewn at Tailoring 2 from tanned leather, heavy thread and leather
-strips, or looted from the same lists the compound bows use. It wears in the `base:satchel`
+strips, or looted from the same lists the compound bows use — in brown, gray or green, the last
+two loot-only and otherwise identical. It wears in the `base:satchel`
 slot, carries arrows and nothing else — enforced by `AcceptItemFunction.RadArchery_Quiver` on
 the `radarchery:arrow` tag — and holds about 20 at a 70% weight reduction. That 20 is the
 item script's `Capacity = 1` weight budget, not a count rule: a count rule shipped first and
@@ -83,7 +84,7 @@ with one of seven arrow-bundle props chosen by the count it holds — 1, 2, 3, 4
 - **Multiplayer is supported.** Nocking, un-nocking, arrow choice, Archery XP, arrow recovery,
   muscle strain, the fire sound and the bow animations *other players see* all work on a
   dedicated server as of 1.3.
-- Translations: English, Italian, Brazilian Portuguese and Simplified Chinese. **`ItemName`
+- Translations: English, French, Italian, Brazilian Portuguese and Simplified Chinese. **`ItemName`
   keys are the item's full type** — `Base.CarvedArrow`, exactly as in the game's own file. Any
   other shape is never read and falls back to the script's English `DisplayName`, which is why
   item names went untranslated from the first release through 1.3 with nothing looking wrong in

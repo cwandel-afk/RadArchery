@@ -120,6 +120,9 @@ local function beginAutomaticReloadBow(callThrough, playerObj, gun)
     if not isBow(gun) then
         return callThrough(playerObj, gun)
     end
+    -- Gamepad RB has no queue gate (unlike keyboard's ISFirearmRadialMenu.checkKey).
+    local queue = ISTimedActionQueue.queues[playerObj]
+    if queue and #queue.queue > 0 then return end
     if gun:getCurrentAmmoCount() >= gun:getMaxAmmo() then return end
     local itemKey = RadArcherySelect.autoPick(playerObj, gun)
     if itemKey then

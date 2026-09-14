@@ -298,6 +298,80 @@ def audit(mod):
                 "which is exactly why this check exists -- see item 3 of that file's header "
                 "comment, and `git log` it before concluding it was removed on purpose" % rel)
 
+    # --- the reload-button door: 'R'/gamepad RB spam mid-nock ------------------
+    # checkReloading (IsoPlayer.java:3525-3539) fires OnPressReloadButton on every press-edge of
+    # the reload input, keyboard AND gamepad, with no check that a nock/un-nock is already
+    # running. Vanilla's own listener then clears the queue and racks whenever isLoading is
+    # true (ISReloadWeaponAction.lua:378-380), and racking force-completes doing nothing on an
+    # empty chamberless bow -- so a second tap of R silently kills the nock.
+    reload_add = []
+    reload_remove = set()
+    reload_code = {}
+    for path in lua_root.rglob("*.lua"):
+        code = _code(_read(path))
+        rel = path.relative_to(mod).as_posix()
+        if "Events.OnPressReloadButton.Add(" in code:
+            reload_add.append(rel)
+            reload_code[rel] = code
+        if "Events.OnPressReloadButton.Remove(" in code:
+            reload_remove.add(rel)
+        for line_no, line in enumerate(code.splitlines(), 1):
+            if re.search(r"ISReloadWeaponAction\.OnPressReloadButton\s*=", line):
+                problems.append(
+                    "%s:%d reassigns ISReloadWeaponAction.OnPressReloadButton -- vanilla "
+                    "already registered the ORIGINAL function value with Events.Add "
+                    "(ISReloadWeaponAction.lua:540), so the reassignment is a silent no-op and "
+                    "'R' still cancels a bow's nock" % (rel, line_no))
+
+    if not reload_add:
+        problems.append(
+            "nothing intercepts Events.OnPressReloadButton -- checkReloading "
+            "(IsoPlayer.java:3525-3539) fires it on every reload keypress with no check that a "
+            "bow is already nocking, and vanilla's listener clears the queue and racks whenever "
+            "isLoading is true, which force-completes doing nothing on an empty bow")
+    for rel in reload_add:
+        code = reload_code.get(rel, "")
+        if not rel.startswith("42/media/lua/shared/"):
+            problems.append(
+                "the OnPressReloadButton interception is at %s -- house convention keeps every "
+                "reference-swapped Events listener under lua/shared/, matching the rack door"
+                % rel)
+        if rel not in reload_remove:
+            problems.append(
+                "%s adds an Events.OnPressReloadButton listener without removing vanilla's -- "
+                "Events keeps BOTH, so a bow would run vanilla's cancel-and-rack AND ours" % rel)
+        if "isLoading" not in code or "isUnloading" not in code:
+            problems.append(
+                "%s does not check both isLoading and isUnloading -- an un-nock sets "
+                "isUnloading, never isLoading, and would not be swallowed" % rel)
+        if re.search(r"ISTimedActionQueue\.clear", code):
+            problems.append(
+                "%s calls ISTimedActionQueue.clear -- for a bow with a nock or un-nock in "
+                "flight this must swallow the press, never cancel the running action" % rel)
+        if "RadArchery.BowReloadAnim" not in code:
+            problems.append(
+                "%s never reads RadArchery.BowReloadAnim -- checkReloading stomps "
+                "WeaponReloadType to the script value before this listener runs "
+                "(IsoPlayer.java:3531), and nothing puts the bow's own clip back" % rel)
+        if 'RadArchery.recordHookStatus("OnPressReloadButton"' not in code:
+            problems.append(
+                "%s installs the reload listener but never calls "
+                'RadArchery.recordHookStatus("OnPressReloadButton", ...) -- its outcome would '
+                "be invisible in the unified startup report" % rel)
+
+    # The gamepad-only duplicate: RB has no queue gate (ISFirearmRadialMenu.checkKey guards
+    # keyboard only), so RadArcherySelect.nock can be reached a second time while a nock, an
+    # un-nock, or the quiver transfer ahead of a nock is still queued.
+    select_code = _code(_read(mod / "42/media/lua/client/RadArcheryArrowSelect.lua") or "")
+    m = re.search(
+        r"local function beginAutomaticReloadBow\(callThrough[^)]*\)(.*?)\nend",
+        select_code, re.S)
+    if not m or "ISTimedActionQueue.queues" not in m.group(1):
+        problems.append(
+            "beginAutomaticReloadBow does not check ISTimedActionQueue.queues before nocking "
+            "-- gamepad RB's onJoypadButtonReleased has no queue gate (unlike keyboard's "
+            "checkKey), so RB spam mid-nock/mid-unnock can queue a second RadArcheryNockAction")
+
     # --- the un-nock extraction: prone and unequip must share one implementation ---------------
     # There are now FOUR ways an arrow leaves a bow -- the radial/R, the rack key x, unequip,
     # and going prone -- and the last two both need the DIRECT un-nock rather than the queued
@@ -557,6 +631,35 @@ RadArchery.installTableHook("removeBullet", ISRackFirearm, "removeBullet", remov
 """
 
 
+# The smallest reload-button interception the audit accepts.
+RELOAD_FIXTURE = """require "RadArcheryHookGuard"
+
+local function installReloadHook()
+    local vanilla = ISReloadWeaponAction.OnPressReloadButton
+    if not vanilla then
+        RadArchery.recordHookStatus("OnPressReloadButton",
+            "NOT installed: ISReloadWeaponAction.OnPressReloadButton was not found.")
+        return
+    end
+    Events.OnPressReloadButton.Remove(vanilla)
+    RadArchery._reloadHook = function(player, gun)
+        if not isBow(gun) then return vanilla(player, gun) end
+        local loading = player:getVariableBoolean("isLoading")
+        local unloading = player:getVariableBoolean("isUnloading")
+        if not (loading or unloading) then return vanilla(player, gun) end
+        local anim = RadArchery.BowReloadAnim[gun:getType()]
+        if anim then
+            player:setVariable("WeaponReloadType", anim)
+        end
+    end
+    Events.OnPressReloadButton.Add(RadArchery._reloadHook)
+    RadArchery.recordHookStatus("OnPressReloadButton", "installed.")
+end
+
+installReloadHook()
+"""
+
+
 # The smallest shared installer the audit accepts, holding all six strings the harness check
 # requires -- so one negative case can break exactly one of them at a time.
 GUARD_FIXTURE = """function RadArchery.installTableHook(name, obj, field, handleBow)
@@ -683,6 +786,8 @@ local function beginAutomaticReloadBow(callThrough, playerObj, gun)
     if not isBow(gun) then
         return callThrough(playerObj, gun)
     end
+    local queue = ISTimedActionQueue.queues[playerObj]
+    if queue and #queue.queue > 0 then return end
     RadArcherySelect.nock(playerObj, gun, RadArcherySelect.autoPick(playerObj, gun))
 end
 
@@ -731,6 +836,7 @@ def _fixture():
         encoding="utf-8")
     (en / "IG_UI.json").write_text('{"IGUI_RadArchery_Nock": "Nock %1"}', encoding="utf-8")
     (shared / "RadArcheryRack.lua").write_text(RACK_FIXTURE, encoding="utf-8")
+    (shared / "RadArcheryReload.lua").write_text(RELOAD_FIXTURE, encoding="utf-8")
     (shared / "RadArcheryHookGuard.lua").write_text(GUARD_FIXTURE, encoding="utf-8")
     (shared / "RadArcheryUnnock.lua").write_text(UNNOCK_FIXTURE, encoding="utf-8")
     (shared / "RadArcheryUnequip.lua").write_text(UNEQUIP_FIXTURE, encoding="utf-8")
@@ -769,6 +875,20 @@ def _move_rack_to_client(root):
     rack = root / RACK
     _write(root, "42/media/lua/client/RadArcheryRack.lua", rack.read_text(encoding="utf-8"))
     rack.unlink()
+
+
+RELOAD = "42/media/lua/shared/RadArcheryReload.lua"
+
+
+def _patch_reload(root, old, new):
+    f = root / RELOAD
+    f.write_text(f.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+
+
+def _move_reload_to_client(root):
+    f = root / RELOAD
+    _write(root, "42/media/lua/client/RadArcheryReload.lua", f.read_text(encoding="utf-8"))
+    f.unlink()
 
 
 UNEQUIP = "42/media/lua/shared/RadArcheryUnequip.lua"
@@ -1013,6 +1133,42 @@ CASES = [
      lambda root: _patch_rack(root, 'RadArchery.recordHookStatus("OnPressRackButton"',
                               'RadArchery.noteHookStatus("OnPressRackButton"'),
      "never calls RadArchery.recordHookStatus"),
+    ("nothing intercepts the reload button at all",
+     lambda root: (root / RELOAD).unlink(),
+     "nothing intercepts Events.OnPressReloadButton"),
+    ("the reload interception sits under lua/client", _move_reload_to_client,
+     "house convention keeps every reference-swapped Events listener under lua/shared"),
+    ("the reload listener is added without removing vanilla's",
+     lambda root: _patch_reload(root, "Events.OnPressReloadButton.Remove(vanilla)", ""),
+     "without removing vanilla's"),
+    ("the reload hook only checks isLoading, not isUnloading",
+     lambda root: _patch_reload(
+         root,
+         'local unloading = player:getVariableBoolean("isUnloading")\n'
+         '        if not (loading or unloading) then return vanilla(player, gun) end',
+         "if not loading then return vanilla(player, gun) end"),
+     "does not check both isLoading and isUnloading"),
+    ("the reload hook still clears the queue for a bow",
+     lambda root: _patch_reload(
+         root,
+         "if not (loading or unloading) then return vanilla(player, gun) end",
+         "if not (loading or unloading) then return vanilla(player, gun) end\n"
+         "        ISTimedActionQueue.clear(player)"),
+     "calls ISTimedActionQueue.clear"),
+    ("the reload hook never reasserts the bow's own clip",
+     lambda root: _patch_reload(root, "RadArchery.BowReloadAnim[gun:getType()]",
+                                "gun:getWeaponReloadType()"),
+     "never reads RadArchery.BowReloadAnim"),
+    ("the reload listener is installed without recording its outcome",
+     lambda root: _patch_reload(root, 'RadArchery.recordHookStatus("OnPressReloadButton"',
+                                'RadArchery.noteHookStatus("OnPressReloadButton"'),
+     "invisible in the unified startup report"),
+    ("beginAutomaticReloadBow drops its queue gate against gamepad RB spam",
+     lambda root: _patch_select(
+         root,
+         "local queue = ISTimedActionQueue.queues[playerObj]\n"
+         "    if queue and #queue.queue > 0 then return end\n", ""),
+     "does not check ISTimedActionQueue.queues before nocking"),
 ]
 
 

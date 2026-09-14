@@ -24,13 +24,9 @@ local function awardableWielder(wielder)
 end
 
 local function awardArchery(owner, hitCount)
-    local xp = hitCount * ARCHERY_XP_PER_HIT
-    if owner:getPerkLevel(Perks.Archery) >= 5 then
-        xp = xp / 2.7
-    end
-    if owner:getXp():getPerkBoost(Perks.Archery) == 0 then
-        xp = xp * 4
-    end
+    local archery = owner:getPerkLevel(Perks.Archery)
+    local boostZero = owner:getXp():getPerkBoost(Perks.Archery) == 0
+    local xp = RadArchery.archeryXpAmount(archery, boostZero, hitCount, ARCHERY_XP_PER_HIT)
 
     -- To watch this live use HaloTextHelper too: console.txt may not flush until the game exits.
     addXp(owner, Perks.Archery, xp)

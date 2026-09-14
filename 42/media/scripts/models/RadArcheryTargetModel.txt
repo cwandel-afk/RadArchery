@@ -1,0 +1,14 @@
+module Base
+{
+    /* The archery target's tile model, drawn by spriteModels.txt in place of the flat sprite.
+       Scale 1.0 with undoCoreScale is vanilla's tile-model pair: one mesh unit is one tile.
+       At rotate 0 the face points NORTH in game, not south as the drawer code reads. */
+
+    model RadArcheryTarget
+    {
+        mesh          = RadArcheryTarget,
+        texture       = ArcheryTarget,
+        scale         = 1.0,
+        undoCoreScale = true,
+    }
+}

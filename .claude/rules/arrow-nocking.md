@@ -8,6 +8,7 @@ paths:
   - "42/media/lua/shared/RadArcheryUnnock.lua"
   - "42/media/lua/shared/RadArcheryUnequip.lua"
   - "42/media/lua/shared/RadArcheryRack.lua"
+  - "42/media/lua/shared/RadArcheryReload.lua"
   - "42/media/lua/shared/RadArcheryHookGuard.lua"
   - "42/media/lua/shared/RadArcheryQuiverStow.lua"
   - "42/media/lua/shared/RadArcheryProne.lua"
@@ -255,8 +256,10 @@ call-through, so `callThrough` replaces what used to be a captured `original_x`.
 
 **Hook 4 is deliberately not one of them.** `OnPressRackButton` is an `Events` listener swapped by
 reference, and listeners coexist rather than displace each other — there is no field to lose and no
-delegate chain to close. It keeps its own install-or-refuse path and only *records* its outcome,
-through `RadArchery.recordHookStatus(name, status)`, so one report names all four.
+delegate chain to close. **Hook 5, `OnPressReloadButton` (`RadArcheryReload.lua`, 2026-09-12),
+follows the identical shape for the identical reason.** Each keeps its own install-or-refuse path
+and only *records* its outcome, through `RadArchery.recordHookStatus(name, status)`, so one report
+names all five.
 
 **Generalising the tap-R re-assert naively opens a delegate CYCLE, and it was live before this.**
 We install at parse time; a mod parsing after us captures **our** wrapper as its "original"; our own
@@ -290,7 +293,9 @@ needs.
   `LoadDirBase("client", true)`), so on that host they never install at all and their `OnGameBoot`
   registration is unreachable rather than wrong. A uniform rule is cheaper to keep correct than a
   per-hook one, and the report names only the hooks that actually registered — so a server's report
-  lists two entries and a client's lists four, which is how you tell the deployments apart in a log.
+  lists three entries (`removeBullet`, `OnPressRackButton`, `OnPressReloadButton`: everything in
+  `lua/shared`) and a client's lists five (those three plus `fillMenu` and `BeginAutomaticReload`),
+  which is how you tell the deployments apart in a log.
 
 **The report must be the LAST `OnGameBoot` listener, and this is load-bearing.** `reportHooks` is
 registered when the guard file parses, which is necessarily **before** any caller has called
@@ -401,17 +406,79 @@ whatever was nocked, in every deployment including single player. Same defect, s
   listener without being able to remove vanilla's leaves both registered, and a bow would un-nock
   *and* rack on one press. The `removeBullet` correction is unaffected, so that degrades to "the
   animation is wrong", not to the bug — and it prints a loud line saying so.
-- **`canRack` rather than a bare ammo test**, to stay on vanilla's footing. Past the jam branch it
-  reduces to "an arrow is nocked": `HaveChamber = FALSE` removes all three chamber branches, and
+- **`canRack` rather than a bare ammo test**, to stay on vanilla's footing. Past the jam branch and
+  the in-flight swallow it reduces to "an arrow is nocked": `HaveChamber = FALSE` removes all three chamber branches, and
   `ManuallyRemoveSpentRounds = FALSE` means spent rounds never accumulate.
-- **Pressing `x` mid-nock cancels the nock**, reproducing vanilla's `:402-404` (whose
-  `not gun:isRoundChambered()` half is constantly true for a chamberless bow). The queue is
-  cleared, and `RadArchery.unnock` then finds the bow still empty and queues nothing. **The arrow
-  is not lost** — `RadArcherySelect.nock` only moves it to the main inventory, and it does not
-  enter the bow until `loadAmmo`.
+- **`x` during a nock or an un-nock is SWALLOWED — it cancels nothing.** Fixed 2026-09-13
+  (`2026-09-13-x-mid-nock-swallow-plan.md`). Until then this page said `x` mid-nock cancelled the
+  nock, reproducing vanilla's `:402-404`. **It never did.** The hook's `isLoading` →
+  `ISTimedActionQueue.clear` branch sat *below* its `canRack` check, and `canRack` is false for a
+  bow's entire nock: its only true branch for a chamberless bow is `ammo > 0`
+  (`ISReloadWeaponAction.lua:33`), and ammo stays 0 until `loadAmmo`, which clears `isLoading` in
+  the same call (`:247-248`). The branch was unreachable from the day it was written. What the
+  press *did* do came from the engine, before our listener ran at all: `IsoPlayer.checkReloading`
+  sets `WeaponReloadType` to the item script's `handgun` and only then fires `OnPressRackButton`
+  (`IsoPlayer.java:3533-3535`, the stomp at `:3534`, jar-confirmed). The hook returned on `canRack`
+  without undoing it, so the clip snapped to vanilla's `LoadHandgun` node until the untouched nock
+  finished underneath.
+- **Mid-un-nock, on an MP client, it also queued a duplicate.** The client never decrements the
+  bow itself, so its copy reads 1 until the server's sync lands — about `UnnockReturnMs` plus a
+  round trip. For that window `canRack` was true, `x` reached `RadArchery.unnock`, and a second
+  `RadArcheryUnnockAction` queued behind the first, later playing a whole un-nock clip for an empty
+  bow. Single player never saw it: there the arrow returns on `UnloadBow.xml`'s `Start` event, so
+  the bow reads 0 from the first frame and only the stomp showed.
+- **The fix is the reload door's, shape for shape.** Whenever `isLoading` or `isUnloading` is set,
+  `_rackHook` re-asserts `WeaponReloadType` from `RadArchery.BowReloadAnim` and returns — after the
+  jam branch, before `canRack` is consulted. `x` on an idle nocked bow still un-nocks. The
+  re-assert helper is a file-local copy of the reload door's, not a shared export, so the two door
+  files stay independent. **Never write "`x` cancels a nock" again** — no key does, on either door.
+  An arrow mid-nock is not lost either way: `RadArcherySelect.nock` only moves it to the main
+  inventory, and it does not enter the bow until `loadAmmo`.
 - **`RadArchery.unnock`'s ammo guard is not decoration.** `RadArcheryUnnockAction` inherits
   vanilla's `animEvent` count check (`ISUnloadBulletsFromFirearm.lua:60-64`), so queueing on an
   empty bow leaves an action that returns nothing while the character plays the whole clip.
+
+## The reload-button door — `R`/RB during an in-flight nock or un-nock
+
+Added 2026-09-12 (`2026-09-12-reload-press-spam-plan.md`). **`arrow-selection-audit.py` fails if
+the listener is lost, reassigned rather than swapped, moved out of `lua/shared`, stops checking
+either flag, calls `ISTimedActionQueue.clear`, or stops recording its outcome — and if the RB
+queue gate below goes.**
+
+**Every press of `R` or RB reaches Lua, whatever is already running.** `IsoPlayer.checkReloading`
+(`IsoPlayer.java:3525-3539`) fires `OnPressReloadButton` on a one-tick press edge
+(`TimedInputHandler.java:44-73`, keyboard and gamepad alike) with no in-flight check, and first
+sets `WeaponReloadType` to the item script's value (`IsoPlayer.java:3531`) — the rack key's stomp,
+one branch up. Vanilla's listener then treats a second press as *cancel and rack*: while
+`isLoading` it clears the queue and queues `ISRackFirearm` (`ISReloadWeaponAction.lua:378-380`).
+For a firearm that is the intended interrupt. For a bow the clear kills the nock and the rack
+`forceComplete`s at once, since `canRack` is false on an empty chamberless bow
+(`ISRackFirearm.lua:14-16`). Nothing throws and nothing prints: **spamming `R` silently killed the
+nock.** An un-nock sets `isUnloading` instead, so vanilla's branch never ran there — but the stomp
+still did, and the clip snapped to vanilla's unload node mid-draw.
+
+`lua/shared/RadArcheryReload.lua` (Hook 5) swallows the press for a bow with `isLoading` or
+`isUnloading` set, re-asserting `WeaponReloadType` from `RadArchery.BowReloadAnim` to undo the
+stomp. Every firearm, and a bow with nothing in flight, goes to vanilla unchanged. Tap-R's nock
+never started from this event anyway — it comes from `ISFirearmRadialMenu`'s key release and
+`BeginAutomaticReload` — so an idle bow nocks exactly as before.
+
+- **Swapped by reference, like the rack door's listener, for the same reasons.** Vanilla
+  registered the function value (`ISReloadWeaponAction.lua:540`), so reassigning the field is a
+  silent no-op; and if vanilla's listener cannot be found, the file installs nothing rather than
+  leave both listening. It follows Hook 4's shape, not the table-field harness's — see the harness
+  section above.
+- **Both flags, not just `isLoading`.** Un-nocking sets only `isUnloading`
+  (`ISUnloadBulletsFromFirearm.lua:16`); checking one would have left the un-nock's stomp in place.
+- **Gamepad RB had a second, separate gap.** Keyboard's `ISFirearmRadialMenu.checkKey` refuses
+  while any action is queued (`ISFirearmRadialMenu.lua:370-393`), but `onJoypadButtonReleased`
+  (`:355-368`) calls `BeginAutomaticReload` behind only a 500 ms timing test, so RB spam mid-nock,
+  mid-un-nock or mid-quiver-transfer could queue a second action behind the first.
+  `beginAutomaticReloadBow` (`RadArcheryArrowSelect.lua`) now carries `checkKey`'s own gate,
+  `#queue.queue > 0` — refusing behind *any* action, deliberately as wide as keyboard's. The
+  right-click "Nock in *(bow)*" is deliberately left ungated.
+- **No key cancels an in-flight nock any more.** `R` and `x` both swallow. Escape still stops it,
+  as it stops any action.
 
 ## Two un-nocks, four letters apart
 
@@ -796,7 +863,9 @@ three fields may be a bare file-scope assignment, `RadArchery.installTableHook` 
 exported, it must keep its re-entrancy flag and its `pcall`-guarded call-through, it must re-assert
 on both `Events.OnGameBoot` and `Events.OnGameStart`, every bow handler must take `callThrough`
 first and actually call it, and hook 4 must record its outcome through
-`RadArchery.recordHookStatus`.
+`RadArchery.recordHookStatus`. The **reload-button door** is owned on its section's terms above.
+**The rack door's in-flight swallow is not audited** — by decision, not by oversight; re-test `x`
+mid-nock by hand whenever `RadArcheryRack.lua` changes.
 
 `python tools/reload-timing-audit.py` re-derives `RadArchery.NockClipMs` and `NockBlendOutMs`
 from the clip file and the two node files rather than trusting the constants, so re-exporting a

@@ -16,6 +16,14 @@ local function isBow(item)
     return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
 end
 
+-- Puts back what checkReloading just stomped (IsoPlayer.java:3534) -- twin of Reload's helper.
+local function reassertBowAnim(player, gun)
+    local anim = RadArchery.BowReloadAnim[gun:getType()]
+    if anim then
+        player:setVariable("WeaponReloadType", anim)
+    end
+end
+
 -- THE ONE PLACE THAT STARTS AN UN-NOCK. The ammo guard matters (arrow-nocking.md).
 function RadArchery.unnock(character, bow)
     if not (character and bow) then return end
@@ -73,15 +81,18 @@ local function installRackHook()
             return vanilla(player, gun, shift)
         end
 
+        -- MID-NOCK/UN-NOCK swallow: x must do nothing visible while ours runs (arrow-nocking.md).
+        local loading = player:getVariableBoolean("isLoading")
+        local unloading = player:getVariableBoolean("isUnloading")
+        if loading or unloading then
+            reassertBowAnim(player, gun)
+            return
+        end
+
         if ISReloadWeaponAction.disableReloading then return end
 
         -- canRack rather than a bare ammo test, to stay on vanilla's footing.
         if not ISReloadWeaponAction.canRack(gun) then return end
-
-        -- Vanilla cancels an in-progress load on rack; the arrow is not lost (arrow-nocking.md).
-        if player:getVariableBoolean("isLoading") then
-            ISTimedActionQueue.clear(player)
-        end
 
         RadArchery.unnock(player, gun)
     end

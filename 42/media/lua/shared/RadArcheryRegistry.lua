@@ -318,8 +318,8 @@ end
 
 -- ARCHERY TARGET: its XP rate, cap and recovery chance (2026-09-14-archery-target-plan.md).
 
--- LANDED per hit, like RadArcheryXP.lua's ARCHERY_XP_PER_HIT -- half of its 0.8, by spec.
-RadArchery.TargetArcheryXpPerHit = 0.4
+-- LANDED per hit, like RadArcheryXP.lua's ARCHERY_XP_PER_HIT. Raised from 0.4 in play-testing.
+RadArchery.TargetArcheryXpPerHit = 0.5
 
 -- Mirrors sandbox-options.txt's default. 0 means NO CAP, never "capped at level 0".
 RadArchery.TargetXpCapLevelDefault = 5

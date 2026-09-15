@@ -32,5 +32,9 @@
     "Sandbox_BodkinArrowRecovery": "Recupero Frecce con Punta Bodkin",
     "Sandbox_BodkinArrowRecovery_tooltip": "Percentuale di probabilità che una freccia con punta bodkin sopravviva all'impatto su uno zombie e si incastri nel corpo, da recuperare saccheggiando il cadavere.",
     "Sandbox_BroadheadArrowRecovery": "Recupero Frecce con Punta a Lama Larga",
-    "Sandbox_BroadheadArrowRecovery_tooltip": "Percentuale di probabilità che una freccia con punta a lama larga sopravviva all'impatto su uno zombie e si incastri nel corpo, da recuperare saccheggiando il cadavere."
+    "Sandbox_BroadheadArrowRecovery_tooltip": "Percentuale di probabilità che una freccia con punta a lama larga sopravviva all'impatto su uno zombie e si incastri nel corpo, da recuperare saccheggiando il cadavere.",
+    "Sandbox_TargetArrowRecovery": "Recupero Frecce dal Bersaglio da Tiro con l'Arco",
+    "Sandbox_TargetArrowRecovery_tooltip": "Percentuale di probabilità che una freccia scoccata contro un bersaglio da tiro con l'arco sopravviva e vi resti conficcata, da estrarre in seguito. Uguale per tutti i tipi di freccia.",
+    "Sandbox_TargetXpCapLevel": "Limite XP del Bersaglio da Tiro con l'Arco",
+    "Sandbox_TargetXpCapLevel_tooltip": "Livello di Tiro con l'Arco raggiunto il quale tirare a un bersaglio da tiro con l'arco smette di dare XP di Tiro con l'Arco. I colpi agli zombie non sono influenzati. Imposta 0 per nessun limite."
 }

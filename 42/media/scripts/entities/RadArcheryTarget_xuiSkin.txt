@@ -1,0 +1,14 @@
+module Base
+{
+    /* The archery target's entity style: the build menu reads its name from DisplayName here,
+       and Icon from media/textures/Build_RadArcheryTarget.png, 48x48 like vanilla's crate. */
+    xuiSkin default
+    {
+        entity ES_RadArcheryTarget
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = EC_RadArcheryTarget,
+            Icon = Build_RadArcheryTarget,
+        }
+    }
+}

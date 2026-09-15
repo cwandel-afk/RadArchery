@@ -32,5 +32,9 @@
     "Sandbox_BodkinArrowRecovery": "锥镞箭矢回收概率",
     "Sandbox_BodkinArrowRecovery_tooltip": "锥镞箭矢命中僵尸后留在尸体内，并可通过搜刮尸体取回的概率。",
     "Sandbox_BroadheadArrowRecovery": "宽刃镞箭矢回收概率",
-    "Sandbox_BroadheadArrowRecovery_tooltip": "宽刃镞箭矢命中僵尸后留在尸体内，并可通过搜刮尸体取回的概率。"
+    "Sandbox_BroadheadArrowRecovery_tooltip": "宽刃镞箭矢命中僵尸后留在尸体内，并可通过搜刮尸体取回的概率。",
+    "Sandbox_TargetArrowRecovery": "射箭靶箭矢回收概率",
+    "Sandbox_TargetArrowRecovery_tooltip": "射入射箭靶的箭矢完好地留在靶上、可被拔回的概率。所有箭矢类型相同。",
+    "Sandbox_TargetXpCapLevel": "射箭靶经验上限",
+    "Sandbox_TargetXpCapLevel_tooltip": "弓术达到此等级后，射击射箭靶将不再获得弓术经验。命中僵尸不受影响。设为 0 表示不设上限。"
 }

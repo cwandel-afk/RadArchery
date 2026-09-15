@@ -276,3 +276,27 @@ option RadArchery.BulkRecipesEnabled
     default = true,
     page    = RadArchery,
 }
+
+/* Archery target. TargetArrowRecovery is the percent chance an arrow shot into the target is
+   recovered, for every arrow type alike; read by RadArchery.getTargetRecoverChance.
+   TargetXpCapLevel is the Archery level at which target hits stop awarding XP -- 0 means NO
+   CAP, not "capped at level 0"; read by RadArchery.getTargetXpCapLevel. Both defaults are
+   mirrored in lua/shared/RadArcheryRegistry.lua. See 2026-09-14-archery-target-v3-plan.md. */
+
+option RadArchery.TargetArrowRecovery
+{
+    type    = integer,
+    min     = 0,
+    max     = 100,
+    default = 90,
+    page    = RadArchery,
+}
+
+option RadArchery.TargetXpCapLevel
+{
+    type    = integer,
+    min     = 0,
+    max     = 10,
+    default = 5,
+    page    = RadArchery,
+}

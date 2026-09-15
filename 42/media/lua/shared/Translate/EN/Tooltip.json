@@ -20,5 +20,6 @@
     "Tooltip_FletchedArrowShaft": "A shaft bound with three fletchings and a length of cord. Sharpen the point to fly true, or fit a proper head.",
     "Tooltip_BodkinArrow": "A fletched shaft tipped with a forged bodkin point. The best craftable arrow for punching through and getting the shaft back.",
     "Tooltip_BroadheadArrow": "A fletched shaft tipped with a forged broadhead point. The hardest-hitting arrow you can craft, at the cost of the shot surviving less often.",
-    "Tooltip_LeatherQuiver": "A stitched leather quiver that rides on the hip, cut to hold arrows and nothing else. Keeps a quiverful of shafts to hand and out of your pack."
+    "Tooltip_LeatherQuiver": "A stitched leather quiver that rides on the hip, cut to hold arrows and nothing else. Keeps a quiverful of shafts to hand and out of your pack.",
+    "Tooltip_craft_RadArcheryTargetDesc": "A straw-stuffed practice target on a wooden frame. Shoot it to train Archery, then pull your arrows back out of it."
 }

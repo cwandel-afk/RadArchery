@@ -1,0 +1,67 @@
+module Base
+{
+    /* The archery target: a buildable, shootable carpentry prop, shaped on the vanilla crate.
+       Each face names its own tile, whose Facing property is what targetFacing reads back.
+       Design: 2026-09-14-archery-target-v3-plan.md */
+    entity RadArcheryTarget
+    {
+        component UiConfig
+        {
+            xuiSkin = default,
+            entityStyle = ES_RadArcheryTarget,
+            uiEnabled = false,
+        }
+        component SpriteConfig
+        {
+            /* OnCreate HERE, before the faces: on any other component nothing writes the marker. */
+            OnCreate = RadArcheryTargetBuild.OnCreate,
+            face N
+            {
+                layer
+                {
+                    row = radarchery_target_01_0,
+                }
+            }
+            face E
+            {
+                layer
+                {
+                    row = radarchery_target_01_1,
+                }
+            }
+            face S
+            {
+                layer
+                {
+                    row = radarchery_target_01_2,
+                }
+            }
+            face W
+            {
+                layer
+                {
+                    row = radarchery_target_01_3,
+                }
+            }
+        }
+        component CraftRecipe
+        {
+            timedAction = BuildWoodenStructureMedium,
+            time = 50,
+            SkillRequired = Woodwork:2,
+            xpAward = Woodwork:20,
+            category = Furniture,
+            Tags = Carpentry,
+            Tooltip = Tooltip_craft_RadArcheryTargetDesc,
+            inputs
+            {
+                item 1 tags[base:hammer] mode:keep flags[Prop1;MayDegradeVeryLight],
+                item 3 [Base.Plank],
+                item 4 [Base.Nails],
+                item 1 [Base.Rope],
+                item 1 [Base.EmptySandbag],
+                item 5 [Base.HayTuft],
+            }
+        }
+    }
+}

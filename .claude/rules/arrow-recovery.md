@@ -73,6 +73,9 @@ was on the corpse and lootable — and nothing rendered, in any deployment.
 
 ## The ground-drop fallback, and TWO overload traps in one line
 
+> A target's recovered arrows use the same `AddWorldInventoryItem` call plus extended placement,
+> not the zombie-attach mechanism. See `archery-target.md`.
+
 When every candidate location is occupied, `lodgeArrow` drops the arrow at the zombie's feet
 rather than clobbering an attachment. That one line has now been wrong twice, both times silently.
 

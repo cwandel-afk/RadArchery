@@ -154,6 +154,20 @@ if (Test-Path $anims) {
     Write-Output "junction 42 -> $(Join-Path $repo '42')"
 }
 
+# `common/` is a junction too, for one file: SpriteModelManager reads spriteModels.txt from
+# common/media/ ONLY, never 42/media/, so without this the archery target reaches subscribers
+# as a flat sprite with no error on either side (2026-09-14-archery-target-v3-plan.md, Task 8).
+$commonLink = Join-Path $dest "common"
+if (Test-Path $commonLink) {
+    $link = Get-Item $commonLink -Force
+    if ($link.LinkType -ne "Junction") {
+        throw "$commonLink exists but is not a junction. Remove it by hand and re-run."
+    }
+} else {
+    cmd /c mklink /J "$commonLink" "$(Join-Path $repo 'common')" | Out-Null
+    Write-Output "junction common -> $(Join-Path $repo 'common')"
+}
+
 foreach ($f in $rootFiles) {
     $src = Join-Path $repo $f
     if (-not (Test-Path $src)) { throw "missing root file: $src" }
@@ -199,11 +213,11 @@ if ($bad.Count -gt 0) {
 }
 
 $excluded = Get-ChildItem $repo -Force |
-    Where-Object { $_.Name -ne "42" -and $rootFiles -notcontains $_.Name -and $workshopRootFiles -notcontains $_.Name } |
+    Where-Object { $_.Name -ne "42" -and $_.Name -ne "common" -and $rootFiles -notcontains $_.Name -and $workshopRootFiles -notcontains $_.Name } |
     ForEach-Object { $_.Name }
 
 Write-Output "synced -> $dest"
-Write-Output "  shipped:  42\ (junction), $($rootFiles -join ', ')"
+Write-Output "  shipped:  42\ (junction), common\ (junction), $($rootFiles -join ', ')"
 Write-Output "  listing:  $($workshopRootFiles -join ', ') -> $workshop"
 Write-Output "  descr:    $($submitted.Length)/8000 chars submitted to Steam ($(8000 - $submitted.Length) spare)"
 if ($excluded) { Write-Output "  excluded: $($excluded -join ', ')" }

@@ -20,5 +20,6 @@
     "Tooltip_FletchedArrowShaft": "Une tige de flèche équipée de trois plumes et maintenues avec une corde. Aiguisez son extrémité ou ajoutez une pointe.",
     "Tooltip_BodkinArrow": "Une tige avec des plumes équipée d’une pointe perce-armure forgée. La meilleure flèche fabricable pour traverser les protections et avoir de bonnes chances de récupérer sa tige.",
     "Tooltip_BroadheadArrow": "Une tige avec des plumes équipée d’une pointe à lame large forgée. La flèche fabricable qui inflige le plus de dégâts, mais qui survit moins souvent au tir.",
-    "Tooltip_LeatherQuiver": "Un carquois en cuir cousu qui se porte à la hanche, conçu pour contenir uniquement des flèches. Garde un carquois rempli de flèches à portée de main et hors de votre sac."
+    "Tooltip_LeatherQuiver": "Un carquois en cuir cousu qui se porte à la hanche, conçu pour contenir uniquement des flèches. Garde un carquois rempli de flèches à portée de main et hors de votre sac.",
+    "Tooltip_craft_RadArcheryTargetDesc": "Une cible d'entraînement rembourrée de paille sur un cadre en bois. Tirez dessus pour entraîner votre Tir à l'arc, puis retirez-en vos flèches."
 }

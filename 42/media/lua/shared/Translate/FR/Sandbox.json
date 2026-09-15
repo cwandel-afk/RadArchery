@@ -34,5 +34,9 @@
     "Sandbox_LootBooks": "Butin des livres de compétence de Tir à l'arc et de fabrication de flèches",
     "Sandbox_LootBooks_tooltip": "Détermine la fréquence d'apparition des livres de compétence Tir à l'arc et Fabrication de flèches, en plus du réglage de butin global RadArchery ci-dessus.",
     "Sandbox_BulkRecipesEnabled": "Activer les recettes de fabrication de flèches en lot",
-    "Sandbox_BulkRecipesEnabled_tooltip": "Si désactivé, les recettes en lot x5/x10/x15 de plumes, de tiges, de pointes et de fixation de pointes sont masquées du menu d'artisanat et ne peuvent pas être fabriquées."
+    "Sandbox_BulkRecipesEnabled_tooltip": "Si désactivé, les recettes en lot x5/x10/x15 de plumes, de tiges, de pointes et de fixation de pointes sont masquées du menu d'artisanat et ne peuvent pas être fabriquées.",
+    "Sandbox_TargetArrowRecovery": "Récupération : Flèches dans la cible de tir à l'arc",
+    "Sandbox_TargetArrowRecovery_tooltip": "Pourcentage de chances qu'une flèche tirée dans une cible de tir à l'arc survive et y reste plantée, afin de pouvoir être retirée. Identique pour tous les types de flèches.",
+    "Sandbox_TargetXpCapLevel": "Plafond d'XP de la cible de tir à l'arc",
+    "Sandbox_TargetXpCapLevel_tooltip": "Niveau de Tir à l'arc à partir duquel tirer sur une cible de tir à l'arc ne rapporte plus d'XP de Tir à l'arc. Les coups portés aux zombies ne sont pas concernés. Mettre à 0 pour aucun plafond."
 }

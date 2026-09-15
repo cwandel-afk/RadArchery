@@ -212,6 +212,7 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `arrow-nocking.md` | modData nocking, timed actions, arrow selection UI |
 | `nocked-arrow-display.md` | the off-hand display arrow |
 | `arrow-recovery.md` | lodging arrows in zombies, sandbox recovery chances |
+| `archery-target.md` | the buildable target -- our own raycast, the server re-check, and arrows lodged as world items |
 | `bow-back-attachment.md` | `AttachmentType = Rifle` and back-slot fit |
 | `muzzle-attachment.md` | the `muzzle` block — it controls hit registration, not visuals |
 | `muzzle-flash.md` | putting the gunshot light out — and why the arrow tracer cannot be one |

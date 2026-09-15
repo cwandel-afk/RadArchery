@@ -16,6 +16,9 @@ upload. **Run it before every upload.** The Workshop item lives at `Zomboid/Work
 
 - `Contents/mods/RadArchery/42` is a **junction** to this repo's `42/`, so all game content is
   always live and can never be stale.
+- `Contents/mods/RadArchery/common` is a **junction** too, since 2026-09-14. `spriteModels.txt`
+  lives under `common/media/`, not `42/media/`, and without it the archery target reaches
+  subscribers as a flat sprite with no error (`archery-target.md`).
 - `mod.info`, `preview.png` and `README.md` are **copies**, because the folder can no
   longer be one junction to the repo root — that shipped the then-existing `planning/` and `tools/`
   to subscribers.

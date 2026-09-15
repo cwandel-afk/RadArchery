@@ -34,5 +34,9 @@
     "Sandbox_LootBooks": "Archery & Fletching Skill Book Loot",
     "Sandbox_LootBooks_tooltip": "Scales how often the Archery and Fletching skill books spawn, on top of the Overall RadArchery Loot slider above.",
     "Sandbox_BulkRecipesEnabled": "Enable Bulk Fletching Recipes",
-    "Sandbox_BulkRecipesEnabled_tooltip": "When disabled, the x5/x10/x15 bulk-batch fletching, carving, tipping and arrowhead recipes are hidden from the crafting menu and cannot be crafted."
+    "Sandbox_BulkRecipesEnabled_tooltip": "When disabled, the x5/x10/x15 bulk-batch fletching, carving, tipping and arrowhead recipes are hidden from the crafting menu and cannot be crafted.",
+    "Sandbox_TargetArrowRecovery": "Archery Target Arrow Recovery",
+    "Sandbox_TargetArrowRecovery_tooltip": "Percent chance an arrow shot into an Archery Target survives and stays stuck in it, to be pulled back out. The same for every arrow type.",
+    "Sandbox_TargetXpCapLevel": "Archery Target XP Cap",
+    "Sandbox_TargetXpCapLevel_tooltip": "Archery level at which shooting an Archery Target stops awarding Archery XP. Zombie hits are unaffected. Set to 0 for no cap."
 }

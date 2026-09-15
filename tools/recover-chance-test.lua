@@ -144,6 +144,123 @@ check("carved string -> registry",
 print("A nil entry returns 0 rather than erroring:")
 check("nil entry", RadArchery.getRecoverChance(nil), 0)
 
+-- ARCHERY TARGET (2026-09-14-archery-target-plan.md). The same contract as above: every default
+-- and rate is read from the file that ships it, never restated here. The zombie rate is a
+-- file-local in RadArcheryXP.lua, so it is read out of that file's text rather than copied.
+
+local function checkNear(label, got, want)
+    if type(got) ~= "number" or type(want) ~= "number" or math.abs(got - want) > 1e-9 then
+        print(string.format("  *** %-46s got %s, want %s",
+                            label, tostring(got), tostring(want)))
+        failures = failures + 1
+    else
+        print(string.format("      %-46s %.4f", label, got))
+    end
+end
+
+local function readZombieXpPerHit()
+    local f = io.open(here .. "/../42/media/lua/server/RadArcheryXP.lua", "r")
+    if f == nil then return nil end
+    local text = f:read("*a")
+    f:close()
+    return tonumber(text:match("local%s+ARCHERY_XP_PER_HIT%s*=%s*([%d%.]+)"))
+end
+
+print("Target recovery chance -- getRecoverChance's contract, on its own option:")
+local targetDefault = RadArchery.TargetArrowRecoveryDefault
+if type(targetDefault) ~= "number" or targetDefault <= 0 or targetDefault > 100 then
+    -- 0 is rejected for the same reason as above: it looks exactly like a lodging bug.
+    fail("TargetArrowRecoveryDefault", "missing or outside 1..100: " .. tostring(targetDefault))
+end
+SandboxVars = nil
+check("no SandboxVars -> registry default", RadArchery.getTargetRecoverChance(), targetDefault)
+SandboxVars = {}
+check("no RadArchery table -> registry default", RadArchery.getTargetRecoverChance(), targetDefault)
+SandboxVars = { RadArchery = { TargetArrowRecovery = 37 } }
+check("set 37 is read verbatim", RadArchery.getTargetRecoverChance(), 37)
+check("... and leaks into no arrow's chance",
+      RadArchery.getRecoverChance(arrows.carved), arrows.carved.recoverChance)
+SandboxVars = { RadArchery = { CarvedArrowRecovery = 7 } }
+check("an arrow's option does not leak in", RadArchery.getTargetRecoverChance(), targetDefault)
+SandboxVars = { RadArchery = { TargetArrowRecovery = 0 } }
+check("0 is honoured", RadArchery.getTargetRecoverChance(), 0)
+SandboxVars = { RadArchery = { TargetArrowRecovery = 100 } }
+check("100 is honoured", RadArchery.getTargetRecoverChance(), 100)
+SandboxVars = { RadArchery = { TargetArrowRecovery = -20 } }
+check("-20 -> 0", RadArchery.getTargetRecoverChance(), 0)
+SandboxVars = { RadArchery = { TargetArrowRecovery = 1000 } }
+check("1000 -> 100", RadArchery.getTargetRecoverChance(), 100)
+SandboxVars = { RadArchery = { TargetArrowRecovery = "45" } }
+check("string -> registry default", RadArchery.getTargetRecoverChance(), targetDefault)
+
+print("Target XP cap level -- same shape, and 0 (NO CAP) is a value, not a miss:")
+local capDefault = RadArchery.TargetXpCapLevelDefault
+if type(capDefault) ~= "number" or capDefault < 0 or capDefault > 10 then
+    fail("TargetXpCapLevelDefault", "missing or outside 0..10: " .. tostring(capDefault))
+end
+SandboxVars = nil
+check("no SandboxVars -> registry default", RadArchery.getTargetXpCapLevel(), capDefault)
+SandboxVars = {}
+check("no RadArchery table -> registry default", RadArchery.getTargetXpCapLevel(), capDefault)
+SandboxVars = { RadArchery = { TargetXpCapLevel = 7 } }
+check("set 7 is read verbatim", RadArchery.getTargetXpCapLevel(), 7)
+SandboxVars = { RadArchery = { TargetXpCapLevel = 0 } }
+check("0 (no cap) is returned as 0", RadArchery.getTargetXpCapLevel(), 0)
+SandboxVars = { RadArchery = { TargetXpCapLevel = 10 } }
+check("10 is honoured", RadArchery.getTargetXpCapLevel(), 10)
+SandboxVars = { RadArchery = { TargetXpCapLevel = -3 } }
+check("-3 -> 0", RadArchery.getTargetXpCapLevel(), 0)
+SandboxVars = { RadArchery = { TargetXpCapLevel = 99 } }
+check("99 -> 10", RadArchery.getTargetXpCapLevel(), 10)
+SandboxVars = { RadArchery = { TargetXpCapLevel = "3" } }
+check("string -> registry default", RadArchery.getTargetXpCapLevel(), capDefault)
+SandboxVars = nil
+
+-- The zombie corners pin awardArchery's SHIPPED arithmetic, which now delegates to this function.
+print("archeryXpAmount -- one hit, the zombie rate and the target rate:")
+local zombieRate = readZombieXpPerHit()
+if zombieRate == nil then
+    fail("ARCHERY_XP_PER_HIT in RadArcheryXP.lua", "not found -- the zombie corners cannot run")
+end
+local rates = { { "zombie", zombieRate }, { "target", RadArchery.TargetArcheryXpPerHit } }
+for _, pair in ipairs(rates) do
+    local name, rate = pair[1], pair[2]
+    if type(rate) == "number" then
+        checkNear(name .. " A0, boost present -> the rate",
+                  RadArchery.archeryXpAmount(0, false, 1, rate), rate)
+        checkNear(name .. " A0, no boost -> x4 (cancels the 0.25)",
+                  RadArchery.archeryXpAmount(0, true, 1, rate), rate * 4)
+        checkNear(name .. " A4, boost present -> no /2.7 yet",
+                  RadArchery.archeryXpAmount(4, false, 1, rate), rate)
+        checkNear(name .. " A5, boost present -> /2.7",
+                  RadArchery.archeryXpAmount(5, false, 1, rate), rate / 2.7)
+    else
+        fail(name .. " rate", "missing or not a number: " .. tostring(rate))
+    end
+end
+
+print("effectiveBowRange -- the fold RadArcheryAiming.lua and the target share:")
+local carved = RadArchery.BowArcheryScaling.CarvedBow
+if carved == nil then
+    fail("BowArcheryScaling.CarvedBow", "missing -- the range corners cannot run")
+else
+    checkNear("CarvedBow A0 is the base range",
+              RadArchery.effectiveBowRange("CarvedBow", 0), carved.maxRange)
+    checkNear("CarvedBow A10 is the ceiling",
+              RadArchery.effectiveBowRange("CarvedBow", 10),
+              carved.maxRange + carved.rangePerLevel * 5)
+    checkNear("CarvedBow A99 clamps to the A10 ceiling",
+              RadArchery.effectiveBowRange("CarvedBow", 99),
+              carved.maxRange + carved.rangePerLevel * 5)
+end
+check("unknown bow type -> nil", RadArchery.effectiveBowRange("NotABow", 0), nil)
+check("nil bow type -> nil", RadArchery.effectiveBowRange(nil, 0), nil)
+for bowType in pairs(RadArchery.Bows) do
+    if type(RadArchery.effectiveBowRange(bowType, 0)) ~= "number" then
+        fail(bowType .. " has a range", "nil -- the target can never register a hit")
+    end
+end
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

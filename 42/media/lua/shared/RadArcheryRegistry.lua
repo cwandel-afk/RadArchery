@@ -300,6 +300,69 @@ RadArchery.BowArcheryScaling = {
     CompoundBowHeavyPink   = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
 }
 
+-- 0..10 for a perk level; a non-number reads as 0, the same shape as bowNockMs's own clamp.
+local function clampPerkLevel(value)
+    if type(value) ~= "number" then return 0 end
+    if value < 0 then return 0 end
+    if value > 10 then return 10 end
+    return value
+end
+
+-- THE ONE COPY of the Archery range fold: RadArcheryAiming.lua is client-only; range checks aren't.
+function RadArchery.effectiveBowRange(bowType, archeryLevel)
+    local scaling = bowType and RadArchery.BowArcheryScaling[bowType]
+    if not scaling then return nil end
+    local level = clampPerkLevel(archeryLevel)
+    return scaling.maxRange + scaling.rangePerLevel * (level / 2)
+end
+
+-- ARCHERY TARGET: its XP rate, cap and recovery chance (2026-09-14-archery-target-plan.md).
+
+-- LANDED per hit, like RadArcheryXP.lua's ARCHERY_XP_PER_HIT. Raised from 0.4 in play-testing.
+RadArchery.TargetArcheryXpPerHit = 0.5
+
+-- Mirrors sandbox-options.txt's default. 0 means NO CAP, never "capped at level 0".
+RadArchery.TargetXpCapLevelDefault = 5
+
+-- Mirrors sandbox-options.txt's default; the fallback when the option cannot be read.
+RadArchery.TargetArrowRecoveryDefault = 90
+
+-- PURE, and awardArchery's arithmetic in the SAME ORDER -- a zombie hit must land what it did.
+function RadArchery.archeryXpAmount(archeryLevel, perkBoostIsZero, hitCount, xpPerHit)
+    local xp = hitCount * xpPerHit
+    if archeryLevel >= 5 then
+        xp = xp / 2.7
+    end
+    if perkBoostIsZero then
+        xp = xp * 4
+    end
+    return xp
+end
+
+-- getRecoverChance's shape, 0..10. Zero is a real player choice (no cap), so it is returned as is.
+function RadArchery.getTargetXpCapLevel()
+    local vars = SandboxVars and SandboxVars.RadArchery
+    local value = vars and vars.TargetXpCapLevel
+    if type(value) == "number" then
+        if value < 0 then return 0 end
+        if value > 10 then return 10 end
+        return value
+    end
+    return RadArchery.TargetXpCapLevelDefault
+end
+
+-- getRecoverChance's shape: absent or non-numeric falls back to the default, NEVER to 0.
+function RadArchery.getTargetRecoverChance()
+    local vars = SandboxVars and SandboxVars.RadArchery
+    local value = vars and vars.TargetArrowRecovery
+    if type(value) == "number" then
+        if value < 0 then return 0 end
+        if value > 100 then return 100 end
+        return value
+    end
+    return RadArchery.TargetArrowRecoveryDefault
+end
+
 -- Bow muscle strain: the engine did this badly off Aiming, and StrainModifier = 0 took it over.
 
 -- Base per PRIMARY arm part, keyed to DRAW WEIGHT and calibrated in shots-to-Pain-moodle.

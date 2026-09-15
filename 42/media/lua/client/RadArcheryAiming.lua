@@ -23,7 +23,7 @@ local function scaleBow(weapon, character)
     -- setHitChance takes an int, and the arrow term goes under the 95 clamp on purpose.
     weapon:setHitChance(math.floor(scaling.hitChance + scaling.hitChancePerLevel * level + arrowHit))
     weapon:setCriticalChance(scaling.crit + scaling.critPerLevel * level)
-    weapon:setMaxRange(scaling.maxRange + scaling.rangePerLevel * (level / 2))
+    weapon:setMaxRange(RadArchery.effectiveBowRange(weapon:getType(), level))
 
     weapon:setAimingPerkHitChanceModifier(0)
     weapon:setAimingPerkCritModifier(0)

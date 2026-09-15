@@ -32,5 +32,9 @@
     "Sandbox_BodkinArrowRecovery": "Recuperação de Flecha com Ponta Bodkin",
     "Sandbox_BodkinArrowRecovery_tooltip": "Chance percentual de uma Flecha com Ponta Bodkin sobreviver ao impacto contra um zumbi e ficar alojada no corpo, podendo ser recuperada ao saquear o cadáver.",
     "Sandbox_BroadheadArrowRecovery": "Recuperação de Flecha com Ponta Larga",
-    "Sandbox_BroadheadArrowRecovery_tooltip": "Chance percentual de uma Flecha com Ponta Larga sobreviver ao impacto contra um zumbi e ficar alojada no corpo, podendo ser recuperada ao saquear o cadáver."
+    "Sandbox_BroadheadArrowRecovery_tooltip": "Chance percentual de uma Flecha com Ponta Larga sobreviver ao impacto contra um zumbi e ficar alojada no corpo, podendo ser recuperada ao saquear o cadáver.",
+    "Sandbox_TargetArrowRecovery": "Recuperação de Flechas no Alvo de Arquearia",
+    "Sandbox_TargetArrowRecovery_tooltip": "Chance percentual de uma flecha disparada contra um Alvo de Arquearia sobreviver e ficar cravada nele, podendo ser retirada depois. Igual para todos os tipos de flecha.",
+    "Sandbox_TargetXpCapLevel": "Limite de XP do Alvo de Arquearia",
+    "Sandbox_TargetXpCapLevel_tooltip": "Nível de Arquearia a partir do qual atirar em um Alvo de Arquearia deixa de conceder XP de Arquearia. Acertos em zumbis não são afetados. Defina 0 para não ter limite."
 }

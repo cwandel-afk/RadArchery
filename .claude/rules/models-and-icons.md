@@ -260,6 +260,10 @@ extra pixels are never displayed anywhere in the game.
 Resize with `powershell -ExecutionPolicy Bypass -File tools\resize-icons.ps1`, check with
 `python tools/icon-audit.py`.
 
+**Not every PNG in `textures/` is an inventory icon.** `Build_RadArcheryTarget.png` is a
+build-menu entity icon and is **48×48**, like vanilla's `Build_CrateWood.png`. Do not resize it
+(`archery-target.md`).
+
 **Do not "fix" this by overriding `ISHotbar:render()`** — a vanilla file-override, the same
 conflict class as RadBags vs CleanUI, and it would fight the UI mods that mask the bug.
 **Test hotbar changes with all UI mods disabled**; testing under one is what hid this for a whole

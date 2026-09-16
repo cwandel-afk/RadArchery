@@ -2,6 +2,7 @@
 paths:
   - "42/media/lua/shared/RadArcheryTarget.lua"
   - "42/media/lua/client/RadArcheryTargetShot.lua"
+  - "42/media/lua/client/RadArcheryTargetHighlight.lua"
   - "42/media/lua/server/RadArcheryTargetCommand.lua"
   - "42/media/lua/server/RadArcheryTargetBuild.lua"
   - "42/media/scripts/entities/RadArcheryTarget*.txt"
@@ -178,6 +179,49 @@ traps). In face mode, it then:
     `models-and-icons.md` does **not** apply to it.
   - A missing file logs `Could not find icon` (`XuiSkin.java:469`) and shows a question mark.
 
+## Aim highlight: the target lights up, and it is the engine's own per-player bitmask
+
+Verified 2026-09-16 in SP and on an MP client. The record is the `## Verification` section of
+`2026-09-15-target-aim-highlight-plan.md`, which also lists the two checks that were **not** run.
+
+- **`IsoObject` carries the whole mechanism already** — a 4-bit `ppfHighlighted` field, one bit
+  per split-screen player, plus a parallel `isOutlineHighlight` mask and per-player colour arrays
+  (`IsoObject.java:190-191,235,239-242`). Vanilla's own `DebugContextMenu.lua:191-195` drives it
+  with the exact four-call shape `setLit` uses. **The index is an int** from
+  `getPlayerNum()` (`IsoPlayer.java:991`), never a player object.
+- **`setHighlighted` is the same-arity trap this codebase has lost two releases to.**
+  `setHighlighted(boolean, boolean)` and `setHighlighted(int, boolean)` are **both arity 2**
+  (`IsoObject.java:5169-5230`). Only the 3-arity `setHighlighted(playerIndex, highlight,
+  renderOnce)` form may ever appear. The three sibling setters are safe by contrast — checked,
+  not assumed: `setHighlightColor`, `setOutlineHighlight` and `setOutlineHighlightCol` each have
+  a **unique** arity-2 overload, so their 2-arg calls cannot be mis-bound.
+- **`renderOnce = false` is load-bearing, and observation settled it.** With `true` — which the
+  2-arity forms silently pick — `clearHighlightOnceFlag` turns the highlight back off after one
+  frame per player (`FBORenderObjectHighlight.java:107-168`): a flash, not a hold. With `false`
+  the render-once branch never runs and the highlight persists until this mod clears it. Confirmed
+  in game: it holds for the whole aim.
+- **Local render state, never networked.** No `network/` class touches any of these fields, and
+  `IsoObject.save`/`load` (`:1059-1063`, `:1331-1335`) never serialise them. **This is engine
+  evidence, not a sighting** — the MP run had no second observer, so "another client sees nothing"
+  remains reasoned rather than watched. Close that gap before treating it as observed.
+- **The lit state must stay welded to the hit path.** There is no hit roll, so a lit target is a
+  promise the arrow lands. The handler calls the same `raycastForTarget` + `findTargetOnSquare`
+  the shot uses — never a second test that could drift from it.
+- **Edge-triggered, and every clearing path is covered:** aim stops, bow swapped for a non-bow, or
+  the ray moves to a different object all resolve to a `newTarget ~= old` reference compare, which
+  clears the old before lighting the new. All four were watched directly. `OnPlayerDeath` is a
+  separate handler **on purpose** — whether `OnPlayerUpdate` keeps firing for a dead character was
+  never established, and this makes the answer not matter. Do not delete it as redundant.
+  Square unload and object destruction need nothing: `IsoObject.reset()` zeroes all four fields
+  itself (`:2288-2303`), and a later clear on a reset object is a harmless no-op.
+- **No interaction with `archery-skill-aiming.md`** — looked for, none found. The feature only
+  reads `effectiveBowRange` and writes no weapon field, so lit range and can-fire range are the
+  same value by construction.
+- The colour is `RadArchery.TargetHighlightColor` in `RadArcheryTarget.lua`, built into **one**
+  file-scope `ColorInfo`. Deliberately **not** `getWorldItemHighlightColor()`, which is a
+  user-configurable debug/filming colour. The outline's alpha is discarded by the renderer
+  (`IsoObject.java:6555-6556`), so only the fill's alpha matters.
+
 ## Shipping: `common/` must go up alongside `42/`
 
 - **`spriteModels.txt` is read from `common/media/` ONLY** (`SpriteModelManager` checks
@@ -190,14 +234,19 @@ traps). In face mode, it then:
 
 ## DEBUG, and the reload trap
 
-- **Three flags,** all `false` for release:
+- **Four flags,** all `false` for release:
   - `RadArcheryTarget.lua` (ray trace, XP, lodge lines);
   - `RadArcheryTargetShot.lua` (client send / SP apply);
-  - `RadArcheryTargetCommand.lua` (server accept / reject).
+  - `RadArcheryTargetCommand.lua` (server accept / reject);
+  - `RadArcheryTargetHighlight.lua` (acquire / lose transitions).
 - The command's rejections **only log under DEBUG**, so a server test needs its copy on.
+- `RadArcheryStrainDraw.lua` ships `DEBUG = true` and a calibration probe (`muscle-strain.md`),
+  which will bury this page's own output while it is still there.
 - **Never `/reloadlua "RadArcheryTargetShot.lua"`.** It adds its two listeners with no
   removal-by-reference guard, so a reload **doubles every hit**:
   - two sends in MP, where the second is rate-limited;
   - two credits in SP.
-- Restart instead. `RadArcheryTarget.lua` and `RadArcheryTargetCommand.lua` are safe to reload,
-  since the command removes its old listener by stored reference.
+- Restart instead. `RadArcheryTarget.lua`, `RadArcheryTargetCommand.lua` and
+  `RadArcheryTargetHighlight.lua` are safe to reload, since each removes its old listener by
+  stored reference — the highlight file was reloaded mid-aim during its own verification exactly
+  to prove that.

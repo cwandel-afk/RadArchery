@@ -75,7 +75,7 @@ module Base
 
     craftRecipe CarveArrowsPlank
     {
-        time = 160,
+        time = 136,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -96,7 +96,7 @@ module Base
 
     craftRecipe CarveArrowsLargeBranch
     {
-        time = 160,
+        time = 136,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -118,7 +118,7 @@ module Base
     /* Base.TreeBranch2 is the item named "Tree Branch"; Base.TreeBranch is something else. */
     craftRecipe CarveArrowsTreeBranch
     {
-        time = 120,
+        time = 102,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -140,7 +140,7 @@ module Base
     /* Base.UnusableWood is the item named "Scrap Wood". Same unguessable-id trap. */
     craftRecipe CarveArrowsScrapWood
     {
-        time = 40,
+        time = 34,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -163,7 +163,7 @@ module Base
 
     craftRecipe TipArrowStone
     {
-        time = 40,
+        time = 34,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -186,7 +186,7 @@ module Base
 
     craftRecipe TipArrowBone
     {
-        time = 40,
+        time = 34,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -209,7 +209,7 @@ module Base
 
     craftRecipe TipArrowMetal
     {
-        time = 40,
+        time = 34,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -234,7 +234,7 @@ module Base
 
     craftRecipe MakeArrowheadStone
     {
-        time = 100,
+        time = 85,
         SkillRequired = FlintKnapping:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft;CanBeDoneFromFloor,
@@ -256,7 +256,7 @@ module Base
 
     craftRecipe MakeArrowheadBone
     {
-        time = 100,
+        time = 85,
         SkillRequired = Carving:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -279,7 +279,7 @@ module Base
     /* No welding mask row: vanilla's mask gate tracks MetalWelding:4, not the torch. */
     craftRecipe MakeArrowheadScrap
     {
-        time = 100,
+        time = 85,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SawSmallItemMetal,
@@ -300,7 +300,7 @@ module Base
 
     craftRecipe MakeArrowheadWelded
     {
-        time = 150,
+        time = 128,
         SkillRequired = MetalWelding:1,
         NeedToBeLearn = false,
         Tags = InHandCraft;Welding,
@@ -324,7 +324,7 @@ module Base
 
     craftRecipe MakeArrowheadBodkin
     {
-        time = 200,
+        time = 170,
         SkillRequired = Blacksmith:2,
         NeedToBeLearn = false,
         Tags = PrimitiveForge,
@@ -348,7 +348,7 @@ module Base
 
     craftRecipe MakeArrowheadBroadhead
     {
-        time = 220,
+        time = 187,
         SkillRequired = Blacksmith:3,
         NeedToBeLearn = false,
         Tags = PrimitiveForge,
@@ -372,7 +372,7 @@ module Base
 
     craftRecipe TipArrowBodkin
     {
-        time = 40,
+        time = 34,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -395,7 +395,7 @@ module Base
 
     craftRecipe TipArrowBroadhead
     {
-        time = 40,
+        time = 34,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,

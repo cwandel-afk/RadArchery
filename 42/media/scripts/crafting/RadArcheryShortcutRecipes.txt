@@ -5,7 +5,7 @@ module Base
 
     craftRecipe ShortcutShaftPlank
     {
-        time = 800,
+        time = 680,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -28,7 +28,7 @@ module Base
 
     craftRecipe ShortcutShaftPlankFast
     {
-        time = 560,
+        time = 476,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -51,7 +51,7 @@ module Base
 
     craftRecipe ShortcutShaftLargeBranch
     {
-        time = 800,
+        time = 680,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -74,7 +74,7 @@ module Base
 
     craftRecipe ShortcutShaftLargeBranchFast
     {
-        time = 560,
+        time = 476,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -97,7 +97,7 @@ module Base
 
     craftRecipe ShortcutShaftTreeBranch
     {
-        time = 640,
+        time = 544,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -120,7 +120,7 @@ module Base
 
     craftRecipe ShortcutShaftTreeBranchFast
     {
-        time = 448,
+        time = 381,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -143,7 +143,7 @@ module Base
 
     craftRecipe ShortcutShaftScrapWood
     {
-        time = 240,
+        time = 204,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -166,7 +166,7 @@ module Base
 
     craftRecipe ShortcutShaftScrapWoodFast
     {
-        time = 168,
+        time = 143,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,

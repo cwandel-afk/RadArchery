@@ -55,6 +55,9 @@ RadArchery.TargetBaseOffsets = {
     { 0.30, 0.70 }, { 0.70, 0.70 }, { 0.30, 0.30 }, { 0.70, 0.30 },
 }
 
+-- Aim highlight, fill and outline. NOT getWorldItemHighlightColor(): a user-set debug colour.
+RadArchery.TargetHighlightColor = { r = 0.2, g = 1.0, b = 0.35, a = 0.5 }
+
 -- Perks.Archery is nil when perks.txt failed to parse; getPerkLevel(nil) would throw.
 local function archeryLevel(character)
     if Perks and Perks.Archery then

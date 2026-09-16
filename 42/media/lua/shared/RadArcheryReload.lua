@@ -1,6 +1,6 @@
 -- THE RELOAD-BUTTON DOOR: pressing 'R'/RB while a bow's nock or un-nock is running. Vanilla's
--- second press treats it as "cancel and rack", which force-completes doing nothing on an empty
--- chamberless bow -- so spamming R silently kills the nock. arrow-nocking.md.
+-- second press is "cancel and rack", which silently kills the nock -- and a sibling mod's own
+-- listener still runs it behind us, which is why the swallow arms a tail. arrow-nocking.md.
 
 require "TimedActions/ISReloadWeaponAction"
 require "RadArcheryRegistry"

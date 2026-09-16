@@ -322,6 +322,12 @@ Any future edit to a single recipe's `time`, `xpAward` or a discountable row mus
 through rules 1–7 by hand and this table updated to match — there is nothing else that will
 notice if it is not.
 
+**Every Fletching/FletchingBulk recipe, single or batch, now has a generated Fast twin** (the
+`RadArcheryFast*.txt` files, taught by The Nock & Fletch). After ANY edit to one of the four
+source files, re-run `python tools/generate-bowyer-fast-recipes.py`, or the twin silently keeps
+the old numbers; a new recipe also needs its slow gate pair and a `LearnedRecipes` entry.
+`bowyer-magazines.md`.
+
 ## The Fletching tabs
 
 **Since 2026-09-11 the arrow chain is two crafting tabs.** All 21 singles read `category =
@@ -335,9 +341,11 @@ and `"category = FletchingBulk,"` to 63 over the two bulk files.
 
 **`RadArchery.BulkRecipesEnabled` switches the batches off** -- `type = boolean`, default on, the
 mod's first boolean option; one with no `default` is dropped with only a debug warning
-(`CustomBooleanSandboxOption.java:14-23`). Every batch names the bare global
-`RadArcheryBulkRecipeGate` (`RadArcheryRegistry.lua`, returning `RadArchery.bulkRecipesEnabled()`)
-as both `OnAddToMenu` and `OnTest`. `OnAddToMenu` only hides the row, and only the engine's client
+(`CustomBooleanSandboxOption.java:14-23`). **Since 2026-09-16 every batch names
+`RadArcheryBowyerSlowBulkMenuGate` / `RadArcheryBowyerSlowBulkTestGate`** (its Fast twin the
+`FastBulk` pair), which fold `RadArchery.bulkRecipesEnabled()` together with the magazine check --
+`bowyer-magazines.md`. The original `RadArcheryBulkRecipeGate` is still defined but referenced by
+no recipe. `OnAddToMenu` only hides the row, and only the engine's client
 recipe lists read it (`ISRecipeScrollingListBox.lua:344-348`, `ISTiledIconPanel.lua:193-198`).
 `OnTest` is the enforcement: `CraftRecipeManager.consumeInputItem` tests each candidate item
 against it (`CraftRecipeManager.java:793`) -- engine Java, on every host -- so `false` leaves every
@@ -345,13 +353,15 @@ input row unmatched and the craft cannot be forced.
 
 - **The gate must be a bare global.** `OnAddToMenu` resolves through `callLuaBool`, one flat
   `env.rawget(name)` (`LuaManager.java:4996-4999`, jar-confirmed), so a dotted `RadArchery.Gate`
-  finds nothing. `OnTest`'s `getFunctionObject` would split the dot; one name serves both fields,
-  so the flatter lookup decides.
+  finds nothing. `OnTest`'s `getFunctionObject` would split the dot, but the `OnAddToMenu`
+  lookup is the flatter one and decides; the two fields now take different names because their
+  call shapes differ (`bowyer-magazines.md`).
 - **The gate must never return `nil`.** `OnTestItem` returns `aBoolean != null && aBoolean`
   (`CraftRecipe.java:1026-1028`, jar-confirmed), so `nil` blocks every batch with the option ON.
   The accessor type-checks the sandbox value and falls back to `RadArchery.BulkRecipesEnabledDefault`.
 - **A gate name that resolves to nothing fails the other way, as silently** -- `OnTestItem` falls
-  through to `return true` (`:1032`) and the batch is ungated. Both hook greps must sum to 63.
+  through to `return true` (`:1032`) and the batch is ungated. Each hook grep for the SlowBulk
+  gate must sum to 63, and the `comm -23` gate-name check in `bowyer-magazines.md` must print nothing.
 - **With the option off, "Fletching in Bulk" still shows as an empty tab -- a cost accepted when
   the feature was designed, not a bug.** `BaseCraftingLogic.getCategoryList()` lists every recipe's
   category with no hook of its own (`BaseCraftingLogic.java:98-110`). Hiding the tab would take a

@@ -1,0 +1,189 @@
+module Base
+{
+    /* The Skip the Shaft recipes: wood, any fletching material and a binder to a fletched shaft.
+       Priced and gated per bowyer-magazines.md; the N: pricing grammar is arrow-crafting.md. */
+
+    craftRecipe ShortcutShaftPlank
+    {
+        time = 800,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:4;Fletching:39,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerShortcutSlowMenuGate,
+        OnTest = RadArcheryBowyerShortcutSlowTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.Plank] mode:destroy flags[Prop2],
+            item 6 [6:Base.ChickenFeather;3:Base.TurkeyFeather;4:Base.CreditCard;4:Base.CreditCard_Stolen;4:Base.IDcard;4:Base.IDcard_Stolen;4:Base.IDcard_Blank;4:Base.IDcard_Female;4:Base.IDcard_Male;1:Base.PopBottle;1:Base.PopBottleRare;1:Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount],
+            item 4 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
+        }
+        outputs
+        {
+            item 4 Base.FletchedArrowShaft,
+        }
+    }
+
+    craftRecipe ShortcutShaftPlankFast
+    {
+        time = 560,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:4;Fletching:39,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerShortcutFastMenuGate,
+        OnTest = RadArcheryBowyerShortcutFastTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.Plank] mode:destroy flags[Prop2],
+            item 6 [6:Base.ChickenFeather;3:Base.TurkeyFeather;4:Base.CreditCard;4:Base.CreditCard_Stolen;4:Base.IDcard;4:Base.IDcard_Stolen;4:Base.IDcard_Blank;4:Base.IDcard_Female;4:Base.IDcard_Male;1:Base.PopBottle;1:Base.PopBottleRare;1:Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount],
+            item 4 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
+        }
+        outputs
+        {
+            item 4 Base.FletchedArrowShaft,
+        }
+    }
+
+    craftRecipe ShortcutShaftLargeBranch
+    {
+        time = 800,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:4;Fletching:39,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerShortcutSlowMenuGate,
+        OnTest = RadArcheryBowyerShortcutSlowTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.LargeBranch] mode:destroy flags[Prop2],
+            item 6 [6:Base.ChickenFeather;3:Base.TurkeyFeather;4:Base.CreditCard;4:Base.CreditCard_Stolen;4:Base.IDcard;4:Base.IDcard_Stolen;4:Base.IDcard_Blank;4:Base.IDcard_Female;4:Base.IDcard_Male;1:Base.PopBottle;1:Base.PopBottleRare;1:Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount],
+            item 4 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
+        }
+        outputs
+        {
+            item 4 Base.FletchedArrowShaft,
+        }
+    }
+
+    craftRecipe ShortcutShaftLargeBranchFast
+    {
+        time = 560,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:4;Fletching:39,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerShortcutFastMenuGate,
+        OnTest = RadArcheryBowyerShortcutFastTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.LargeBranch] mode:destroy flags[Prop2],
+            item 6 [6:Base.ChickenFeather;3:Base.TurkeyFeather;4:Base.CreditCard;4:Base.CreditCard_Stolen;4:Base.IDcard;4:Base.IDcard_Stolen;4:Base.IDcard_Blank;4:Base.IDcard_Female;4:Base.IDcard_Male;1:Base.PopBottle;1:Base.PopBottleRare;1:Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount],
+            item 4 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
+        }
+        outputs
+        {
+            item 4 Base.FletchedArrowShaft,
+        }
+    }
+
+    craftRecipe ShortcutShaftTreeBranch
+    {
+        time = 640,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:3;Fletching:29,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerShortcutSlowMenuGate,
+        OnTest = RadArcheryBowyerShortcutSlowTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.TreeBranch2] mode:destroy flags[Prop2],
+            item 5 [5:Base.ChickenFeather;3:Base.TurkeyFeather;3:Base.CreditCard;3:Base.CreditCard_Stolen;3:Base.IDcard;3:Base.IDcard_Stolen;3:Base.IDcard_Blank;3:Base.IDcard_Female;3:Base.IDcard_Male;1:Base.PopBottle;1:Base.PopBottleRare;1:Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount],
+            item 3 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
+        }
+        outputs
+        {
+            item 3 Base.FletchedArrowShaft,
+        }
+    }
+
+    craftRecipe ShortcutShaftTreeBranchFast
+    {
+        time = 448,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:3;Fletching:29,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerShortcutFastMenuGate,
+        OnTest = RadArcheryBowyerShortcutFastTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.TreeBranch2] mode:destroy flags[Prop2],
+            item 5 [5:Base.ChickenFeather;3:Base.TurkeyFeather;3:Base.CreditCard;3:Base.CreditCard_Stolen;3:Base.IDcard;3:Base.IDcard_Stolen;3:Base.IDcard_Blank;3:Base.IDcard_Female;3:Base.IDcard_Male;1:Base.PopBottle;1:Base.PopBottleRare;1:Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount],
+            item 3 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
+        }
+        outputs
+        {
+            item 3 Base.FletchedArrowShaft,
+        }
+    }
+
+    craftRecipe ShortcutShaftScrapWood
+    {
+        time = 240,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:1;Fletching:9,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerShortcutSlowMenuGate,
+        OnTest = RadArcheryBowyerShortcutSlowTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.UnusableWood] mode:destroy flags[Prop2],
+            item 2 [2:Base.ChickenFeather;1:Base.TurkeyFeather;1:Base.CreditCard;1:Base.CreditCard_Stolen;1:Base.IDcard;1:Base.IDcard_Stolen;1:Base.IDcard_Blank;1:Base.IDcard_Female;1:Base.IDcard_Male;1:Base.PopBottle;1:Base.PopBottleRare;1:Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount],
+            item 1 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
+        }
+        outputs
+        {
+            item 1 Base.FletchedArrowShaft,
+        }
+    }
+
+    craftRecipe ShortcutShaftScrapWoodFast
+    {
+        time = 168,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:1;Fletching:9,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerShortcutFastMenuGate,
+        OnTest = RadArcheryBowyerShortcutFastTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.UnusableWood] mode:destroy flags[Prop2],
+            item 2 [2:Base.ChickenFeather;1:Base.TurkeyFeather;1:Base.CreditCard;1:Base.CreditCard_Stolen;1:Base.IDcard;1:Base.IDcard_Stolen;1:Base.IDcard_Blank;1:Base.IDcard_Female;1:Base.IDcard_Male;1:Base.PopBottle;1:Base.PopBottleRare;1:Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount],
+            item 1 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
+        }
+        outputs
+        {
+            item 1 Base.FletchedArrowShaft,
+        }
+    }
+}

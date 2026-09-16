@@ -81,6 +81,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Carving:4,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
@@ -100,6 +102,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Carving:4,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
@@ -120,6 +124,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Carving:3,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
@@ -140,6 +146,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Carving:1,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
@@ -162,6 +170,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:8,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -183,6 +193,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:8,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -204,6 +216,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:8,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -227,6 +241,8 @@ module Base
         timedAction = HammerStoneStanding,
         xpAward = FlintKnapping:5,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 [Base.SharpedStone] mode:destroy,
@@ -247,6 +263,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Carving:5,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 [Base.SharpBoneFragment] mode:destroy,
@@ -267,6 +285,8 @@ module Base
         timedAction = SawSmallItemMetal,
         xpAward = MetalWelding:3,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty;Base.SodaCan] mode:destroy flags[IsEmpty;ItemCount],
@@ -287,6 +307,8 @@ module Base
         timedAction = Welding,
         xpAward = MetalWelding:8,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 [Base.SmallSheetMetal] mode:destroy,
@@ -309,6 +331,8 @@ module Base
         timedAction = HammerMetalStanding,
         xpAward = Blacksmith:10,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 tags[base:charcoal] mode:destroy,
@@ -331,6 +355,8 @@ module Base
         timedAction = HammerMetalStanding,
         xpAward = Blacksmith:12,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 tags[base:charcoal] mode:destroy,
@@ -353,6 +379,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:8,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
@@ -374,6 +402,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:8,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],

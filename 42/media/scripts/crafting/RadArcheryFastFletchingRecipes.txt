@@ -1,0 +1,132 @@
+module Base
+{
+    /* GENERATED from RadArcheryFletchingRecipes.txt -- do not edit by hand.
+       Re-run generate-bowyer-fast-recipes.py after any source change. bowyer-magazines.md */
+
+    craftRecipe MakeFletchingFeatherFast
+    {
+        time = 56,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.ChickenFeather] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 2 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingTurkeyFeatherFast
+    {
+        time = 112,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.TurkeyFeather] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 4 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingCardFast
+    {
+        time = 84,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 3 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingBottleFast
+    {
+        time = 364,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.PopBottle;Base.PopBottleRare;Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount;Prop2],
+        }
+        outputs
+        {
+            item 13 Base.Fletching,
+        }
+    }
+
+    craftRecipe FletchShaftFast
+    {
+        time = 28,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 [Base.ArrowShaft] mode:destroy flags[Prop2],
+            item 3 [Base.Fletching] mode:destroy,
+            item 1 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
+        }
+        outputs
+        {
+            item 1 Base.FletchedArrowShaft,
+        }
+    }
+
+    craftRecipe SharpenFletchedShaftFast
+    {
+        time = 28,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:1,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 1 Base.FineCarvedArrow,
+        }
+    }
+}

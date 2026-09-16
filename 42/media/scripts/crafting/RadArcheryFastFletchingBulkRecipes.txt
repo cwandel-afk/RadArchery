@@ -1,0 +1,386 @@
+module Base
+{
+    /* GENERATED from RadArcheryFletchingBulkRecipes.txt -- do not edit by hand.
+       Re-run generate-bowyer-fast-recipes.py after any source change. bowyer-magazines.md */
+
+    craftRecipe MakeFletchingFeather5Fast
+    {
+        time = 280,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:40,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 5 [Base.ChickenFeather] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 10 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingFeather10Fast
+    {
+        time = 560,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:80,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 10 [Base.ChickenFeather] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 22 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingFeather15Fast
+    {
+        time = 840,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:120,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 15 [Base.ChickenFeather] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 34 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingTurkeyFeather5Fast
+    {
+        time = 560,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:40,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 5 [Base.TurkeyFeather] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 21 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingTurkeyFeather10Fast
+    {
+        time = 1120,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:80,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 10 [Base.TurkeyFeather] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 43 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingTurkeyFeather15Fast
+    {
+        time = 1680,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:120,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 15 [Base.TurkeyFeather] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 66 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingCard5Fast
+    {
+        time = 420,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:40,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 5 [Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 16 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingCard10Fast
+    {
+        time = 840,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:80,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 10 [Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 33 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingCard15Fast
+    {
+        time = 1260,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:120,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 15 [Base.CreditCard;Base.CreditCard_Stolen;Base.IDcard;Base.IDcard_Stolen;Base.IDcard_Blank;Base.IDcard_Female;Base.IDcard_Male] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 50 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingBottle5Fast
+    {
+        time = 1820,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:40,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 5 [Base.PopBottle;Base.PopBottleRare;Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount;Prop2],
+        }
+        outputs
+        {
+            item 67 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingBottle10Fast
+    {
+        time = 3640,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:80,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 10 [Base.PopBottle;Base.PopBottleRare;Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount;Prop2],
+        }
+        outputs
+        {
+            item 136 Base.Fletching,
+        }
+    }
+
+    craftRecipe MakeFletchingBottle15Fast
+    {
+        time = 5460,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:120,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 15 [Base.PopBottle;Base.PopBottleRare;Base.WaterBottle] mode:destroy flags[IsEmpty;ItemCount;Prop2],
+        }
+        outputs
+        {
+            item 208 Base.Fletching,
+        }
+    }
+
+    craftRecipe FletchShaft5Fast
+    {
+        time = 140,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:40,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 5 [Base.ArrowShaft] mode:destroy flags[Prop2],
+            item 15 [Base.Fletching] mode:destroy,
+            item 5 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
+        }
+        outputs
+        {
+            item 5 Base.FletchedArrowShaft,
+        }
+    }
+
+    craftRecipe FletchShaft10Fast
+    {
+        time = 280,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:80,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 10 [Base.ArrowShaft] mode:destroy flags[Prop2],
+            item 30 [Base.Fletching] mode:destroy,
+            item 9 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
+        }
+        outputs
+        {
+            item 10 Base.FletchedArrowShaft,
+        }
+    }
+
+    craftRecipe FletchShaft15Fast
+    {
+        time = 420,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:120,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 15 [Base.ArrowShaft] mode:destroy flags[Prop2],
+            item 45 [Base.Fletching] mode:destroy,
+            item 13 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
+        }
+        outputs
+        {
+            item 15 Base.FletchedArrowShaft,
+        }
+    }
+
+    craftRecipe SharpenFletchedShaft5Fast
+    {
+        time = 140,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:5,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 5 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 5 Base.FineCarvedArrow,
+        }
+    }
+
+    craftRecipe SharpenFletchedShaft10Fast
+    {
+        time = 280,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:10,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 10 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 10 Base.FineCarvedArrow,
+        }
+    }
+
+    craftRecipe SharpenFletchedShaft15Fast
+    {
+        time = 420,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:15,
+        category = FletchingBulk,
+        OnAddToMenu = RadArcheryBowyerFastBulkMenuGate,
+        OnTest = RadArcheryBowyerFastBulkTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
+            item 15 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 15 Base.FineCarvedArrow,
+        }
+    }
+}

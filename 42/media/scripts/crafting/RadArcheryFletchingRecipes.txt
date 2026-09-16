@@ -11,6 +11,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:8,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
@@ -30,6 +32,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:8,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
@@ -50,6 +54,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:8,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
@@ -70,6 +76,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:8,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
@@ -90,6 +98,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:8,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 [Base.ArrowShaft] mode:destroy flags[Prop2],
@@ -111,6 +121,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Carving:1,
         category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],

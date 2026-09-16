@@ -105,6 +105,103 @@ function RadArcheryBulkRecipeGate(...)
     return RadArchery.bulkRecipesEnabled()
 end
 
+-- Synthetic knowledge markers -- never a real craftRecipe name. bowyer-magazines.md.
+RadArchery.BowyerMag1Marker = "RadArcheryBowyerMag1Learned"
+RadArchery.BowyerMag2Marker = "RadArcheryBowyerMag2Learned"
+
+-- nil knownList (character unavailable) reads as "has not read this magazine" -- always boolean.
+function RadArchery.isBowyerMag1Known(knownList)
+    return knownList ~= nil and knownList:contains(RadArchery.BowyerMag1Marker)
+end
+
+function RadArchery.isBowyerMag2Known(knownList)
+    return knownList ~= nil and knownList:contains(RadArchery.BowyerMag2Marker)
+end
+
+-- Visible until magazine 1 known. nil -> not known -> true (pre-magazine default).
+function RadArchery.bowyerSlowSingleVisible(knownList)
+    return not RadArchery.isBowyerMag1Known(knownList)
+end
+
+-- Same, AND the bulk toggle (character-independent, always evaluated for real).
+function RadArchery.bowyerSlowBulkVisible(knownList)
+    return RadArchery.bulkRecipesEnabled() and not RadArchery.isBowyerMag1Known(knownList)
+end
+
+-- Visible once magazine 1 known. nil -> false (hidden) -- bowyer-magazines.md explains why safe.
+function RadArchery.bowyerFastSingleVisible(knownList)
+    return RadArchery.isBowyerMag1Known(knownList)
+end
+
+function RadArchery.bowyerFastBulkVisible(knownList)
+    return RadArchery.bulkRecipesEnabled() and RadArchery.isBowyerMag1Known(knownList)
+end
+
+-- Visible once magazine 2 known, until magazine 1 is ALSO known.
+function RadArchery.bowyerShortcutSlowVisible(knownList)
+    return RadArchery.isBowyerMag2Known(knownList) and not RadArchery.isBowyerMag1Known(knownList)
+end
+
+-- Visible only once BOTH magazines known.
+function RadArchery.bowyerShortcutFastVisible(knownList)
+    return RadArchery.isBowyerMag1Known(knownList) and RadArchery.isBowyerMag2Known(knownList)
+end
+
+-- Engine-object glue, not unit tested -- only a nil character yields nil; a missing method errors.
+local function radArcheryKnownListOf(character)
+    return character and character:getKnownRecipes() or nil
+end
+
+-- OnAddToMenu: ONE table argument (LuaManager.java callLuaBool). bowyer-magazines.md.
+function RadArcheryBowyerSlowSingleMenuGate(params)
+    return RadArchery.bowyerSlowSingleVisible(radArcheryKnownListOf(params and params.player))
+end
+
+-- OnTest: TWO positional arguments (item, character) -- CraftRecipe.java:1010,1027.
+function RadArcheryBowyerSlowSingleTestGate(inventoryItem, character)
+    return RadArchery.bowyerSlowSingleVisible(radArcheryKnownListOf(character))
+end
+
+function RadArcheryBowyerSlowBulkMenuGate(params)
+    return RadArchery.bowyerSlowBulkVisible(radArcheryKnownListOf(params and params.player))
+end
+
+function RadArcheryBowyerSlowBulkTestGate(inventoryItem, character)
+    return RadArchery.bowyerSlowBulkVisible(radArcheryKnownListOf(character))
+end
+
+function RadArcheryBowyerFastSingleMenuGate(params)
+    return RadArchery.bowyerFastSingleVisible(radArcheryKnownListOf(params and params.player))
+end
+
+function RadArcheryBowyerFastSingleTestGate(inventoryItem, character)
+    return RadArchery.bowyerFastSingleVisible(radArcheryKnownListOf(character))
+end
+
+function RadArcheryBowyerFastBulkMenuGate(params)
+    return RadArchery.bowyerFastBulkVisible(radArcheryKnownListOf(params and params.player))
+end
+
+function RadArcheryBowyerFastBulkTestGate(inventoryItem, character)
+    return RadArchery.bowyerFastBulkVisible(radArcheryKnownListOf(character))
+end
+
+function RadArcheryBowyerShortcutSlowMenuGate(params)
+    return RadArchery.bowyerShortcutSlowVisible(radArcheryKnownListOf(params and params.player))
+end
+
+function RadArcheryBowyerShortcutSlowTestGate(inventoryItem, character)
+    return RadArchery.bowyerShortcutSlowVisible(radArcheryKnownListOf(character))
+end
+
+function RadArcheryBowyerShortcutFastMenuGate(params)
+    return RadArchery.bowyerShortcutFastVisible(radArcheryKnownListOf(params and params.player))
+end
+
+function RadArcheryBowyerShortcutFastTestGate(inventoryItem, character)
+    return RadArchery.bowyerShortcutFastVisible(radArcheryKnownListOf(character))
+end
+
 -- Bow type -> the WeaponReloadType value the nock action forces, which selects LoadBow.xml.
 RadArchery.BowReloadAnim = {
     CrudeCarvedBow         = "bownock",

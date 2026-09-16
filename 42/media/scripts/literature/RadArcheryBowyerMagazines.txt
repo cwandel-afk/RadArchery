@@ -1,0 +1,37 @@
+module Base
+{
+    /* The American Bowyer series. Reused vanilla magazine art -- no asset dependency. Each also
+       teaches a synthetic marker the recipe gates read: bowyer-magazines.md */
+
+    item MagazineBowyerNockFletch
+    {
+        DisplayCategory = RecipeResource,
+        ItemType = base:literature,
+        DisplayName = The American Bowyer 1,
+        Weight = 0.5,
+        Icon = MagazineHunting,
+        BoredomChange = -20,
+        StressChange = -15,
+        LearnedRecipes = CarveArrowsPlankFast;CarveArrowsLargeBranchFast;CarveArrowsTreeBranchFast;CarveArrowsScrapWoodFast;TipArrowStoneFast;TipArrowBoneFast;TipArrowMetalFast;MakeArrowheadStoneFast;MakeArrowheadBoneFast;MakeArrowheadScrapFast;MakeArrowheadWeldedFast;MakeArrowheadBodkinFast;MakeArrowheadBroadheadFast;TipArrowBodkinFast;TipArrowBroadheadFast;CarveArrowsPlank5Fast;CarveArrowsPlank10Fast;CarveArrowsPlank15Fast;CarveArrowsLargeBranch5Fast;CarveArrowsLargeBranch10Fast;CarveArrowsLargeBranch15Fast;CarveArrowsTreeBranch5Fast;CarveArrowsTreeBranch10Fast;CarveArrowsTreeBranch15Fast;CarveArrowsScrapWood5Fast;CarveArrowsScrapWood10Fast;CarveArrowsScrapWood15Fast;TipArrowsStone5Fast;TipArrowsStone10Fast;TipArrowsStone15Fast;TipArrowsBone5Fast;TipArrowsBone10Fast;TipArrowsBone15Fast;TipArrowsMetal5Fast;TipArrowsMetal10Fast;TipArrowsMetal15Fast;MakeArrowheadsStone5Fast;MakeArrowheadsStone10Fast;MakeArrowheadsStone15Fast;MakeArrowheadsBone5Fast;MakeArrowheadsBone10Fast;MakeArrowheadsBone15Fast;MakeArrowheadsScrap5Fast;MakeArrowheadsScrap10Fast;MakeArrowheadsScrap15Fast;MakeArrowheadsWelded5Fast;MakeArrowheadsWelded10Fast;MakeArrowheadsWelded15Fast;MakeArrowheadsBodkin5Fast;MakeArrowheadsBodkin10Fast;MakeArrowheadsBodkin15Fast;MakeArrowheadsBroadhead5Fast;MakeArrowheadsBroadhead10Fast;MakeArrowheadsBroadhead15Fast;TipArrowsBodkin5Fast;TipArrowsBodkin10Fast;TipArrowsBodkin15Fast;TipArrowsBroadhead5Fast;TipArrowsBroadhead10Fast;TipArrowsBroadhead15Fast;MakeFletchingFeather5Fast;MakeFletchingFeather10Fast;MakeFletchingFeather15Fast;MakeFletchingTurkeyFeather5Fast;MakeFletchingTurkeyFeather10Fast;MakeFletchingTurkeyFeather15Fast;MakeFletchingCard5Fast;MakeFletchingCard10Fast;MakeFletchingCard15Fast;MakeFletchingBottle5Fast;MakeFletchingBottle10Fast;MakeFletchingBottle15Fast;FletchShaft5Fast;FletchShaft10Fast;FletchShaft15Fast;SharpenFletchedShaft5Fast;SharpenFletchedShaft10Fast;SharpenFletchedShaft15Fast;MakeFletchingFeatherFast;MakeFletchingTurkeyFeatherFast;MakeFletchingCardFast;MakeFletchingBottleFast;FletchShaftFast;SharpenFletchedShaftFast;ShortcutShaftPlankFast;ShortcutShaftLargeBranchFast;ShortcutShaftTreeBranchFast;ShortcutShaftScrapWoodFast;RadArcheryBowyerMag1Learned,
+        StaticModel = Magazine,
+        WorldStaticModel = MagazineHunter1Ground,
+        Tags = base:magazine,
+        OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,
+    }
+
+    item MagazineBowyerSkipShaft
+    {
+        DisplayCategory = RecipeResource,
+        ItemType = base:literature,
+        DisplayName = The American Bowyer 2,
+        Weight = 0.5,
+        Icon = MagazineHunting2,
+        BoredomChange = -20,
+        StressChange = -15,
+        LearnedRecipes = ShortcutShaftPlank;ShortcutShaftLargeBranch;ShortcutShaftTreeBranch;ShortcutShaftScrapWood;RadArcheryBowyerMag2Learned,
+        StaticModel = Magazine,
+        WorldStaticModel = MagazineHunter2Ground,
+        Tags = base:magazine,
+        OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,
+    }
+}

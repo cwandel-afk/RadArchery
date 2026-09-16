@@ -12,8 +12,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:40,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -33,8 +33,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:80,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -54,8 +54,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:120,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -75,8 +75,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:40,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -96,8 +96,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:80,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -117,8 +117,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:120,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -138,8 +138,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:40,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -159,8 +159,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:80,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -180,8 +180,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:120,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -201,8 +201,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:40,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -222,8 +222,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:80,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -243,8 +243,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:120,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -264,8 +264,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:40,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 5 [Base.ArrowShaft] mode:destroy flags[Prop2],
@@ -286,8 +286,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:80,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 10 [Base.ArrowShaft] mode:destroy flags[Prop2],
@@ -308,8 +308,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Fletching:120,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 15 [Base.ArrowShaft] mode:destroy flags[Prop2],
@@ -330,8 +330,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Carving:5,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -351,8 +351,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Carving:10,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],
@@ -372,8 +372,8 @@ module Base
         timedAction = SharpenStakeWood,
         xpAward = Carving:15,
         category = FletchingBulk,
-        OnAddToMenu = RadArcheryBulkRecipeGate,
-        OnTest = RadArcheryBulkRecipeGate,
+        OnAddToMenu = RadArcheryBowyerSlowBulkMenuGate,
+        OnTest = RadArcheryBowyerSlowBulkTestGate,
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeHeavy],

@@ -369,6 +369,24 @@ local function injectBooks()
     end
 end
 
+-- The two Bowyer magazines: one item each, so no tier ladder. Same BOOK_LISTS, same rooms.
+
+-- 0.03, not more: the skill books leave CampingStoreBooks near the 25% cap. bowyer-magazines.md.
+local MAGAZINE_SHARE = 0.03
+
+local MAGAZINES = {
+    "MagazineBowyerNockFletch",
+    "MagazineBowyerSkipShaft",
+}
+
+local function injectMagazines()
+    for _, itemType in ipairs(MAGAZINES) do
+        for listName, baseWeight in pairs(BOOK_LISTS) do
+            addItem(listName, "Base." .. itemType, baseWeight * MAGAZINE_SHARE, "books")
+        end
+    end
+end
+
 -- ---------------------------------------------------------------------------
 
 local function injectLoot()
@@ -388,6 +406,7 @@ local function injectLoot()
     addOutfitFlat("CarbonHuntingArrow", OUTFIT_ARROWS, "arrows")
 
     injectBooks()
+    injectMagazines()
 end
 
 Events.OnInitWorld.Add(injectLoot)

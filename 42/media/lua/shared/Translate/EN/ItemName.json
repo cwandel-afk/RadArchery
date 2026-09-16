@@ -56,5 +56,7 @@
     "Base.BookFletching2": "Fletching II",
     "Base.BookFletching3": "Fletching III",
     "Base.BookFletching4": "Fletching IV",
-    "Base.BookFletching5": "Fletching V"
+    "Base.BookFletching5": "Fletching V",
+    "Base.MagazineBowyerNockFletch": "The American Bowyer: The Nock & Fletch",
+    "Base.MagazineBowyerSkipShaft": "The American Bowyer: Skip the Shaft"
 }

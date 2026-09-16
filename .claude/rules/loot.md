@@ -139,6 +139,9 @@ subject of "The five sandbox loot sliders" below.)
 - **Those names were read out of the LOADED tables, not grepped.** A regex over
   `ProceduralDistributions.lua` gets this wrong — the file mixes tab and four-space indentation,
   and a name-matching pass once attributed `HuntingLockers`' books to a neighbouring list.
+- **The two Bowyer recipe magazines ride `BOOK_LISTS` too**, at `MAGAZINE_SHARE = 0.03` of each
+  list's tier-1 weight under the `"books"` slider. That share is set by the 25% cap, not by taste:
+  `CampingStoreBooks` now sits at exactly 25.0%, so nothing more fits there. `bowyer-magazines.md`.
 - **The books are container-only.** The vehicle and bag roots carried them under the mirror and
   do not now; `RadArcheryLoot.lua` no longer defines `addBag` or requires
   `Distribution_BagsAndContainers` at all, and that require moved to `RadArcheryLootAudit.lua`,

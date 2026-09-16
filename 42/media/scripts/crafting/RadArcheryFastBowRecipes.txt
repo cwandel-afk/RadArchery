@@ -1,0 +1,341 @@
+module Base
+{
+    /* GENERATED from RadArcheryBowRecipes.txt -- do not edit by hand.
+       Re-run generate-bowyer-fast-recipes.py after any source change. bowyer-magazines.md */
+
+    craftRecipe CarveArrowsPlankFast
+    {
+        time = 112,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:4,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.Plank] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 4 Base.ArrowShaft,
+        }
+    }
+
+    craftRecipe CarveArrowsLargeBranchFast
+    {
+        time = 112,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:4,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.LargeBranch] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 4 Base.ArrowShaft,
+        }
+    }
+
+    craftRecipe CarveArrowsTreeBranchFast
+    {
+        time = 84,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:3,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.TreeBranch2] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 3 Base.ArrowShaft,
+        }
+    }
+
+    craftRecipe CarveArrowsScrapWoodFast
+    {
+        time = 28,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:1,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.UnusableWood] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 1 Base.ArrowShaft,
+        }
+    }
+
+    craftRecipe TipArrowStoneFast
+    {
+        time = 28,
+        SkillRequired = Fletching:1,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.StoneArrowhead] mode:destroy,
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
+        }
+        outputs
+        {
+            item 1 Base.StoneTippedArrow,
+        }
+    }
+
+    craftRecipe TipArrowBoneFast
+    {
+        time = 28,
+        SkillRequired = Fletching:1,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.BoneArrowhead] mode:destroy,
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
+        }
+        outputs
+        {
+            item 1 Base.BoneTippedArrow,
+        }
+    }
+
+    craftRecipe TipArrowMetalFast
+    {
+        time = 28,
+        SkillRequired = Fletching:1,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.MetalArrowhead] mode:destroy,
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
+        }
+        outputs
+        {
+            item 1 Base.TippedCarvedArrow,
+        }
+    }
+
+    craftRecipe MakeArrowheadStoneFast
+    {
+        time = 70,
+        SkillRequired = FlintKnapping:1,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft;CanBeDoneFromFloor,
+        timedAction = HammerStoneStanding,
+        xpAward = FlintKnapping:5,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 [Base.SharpedStone] mode:destroy,
+            item 1 tags[base:hammerstone;base:mallet;base:knappingtool] mode:keep flags[Prop1;MayDegradeLight],
+        }
+        outputs
+        {
+            item 2 Base.StoneArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadBoneFast
+    {
+        time = 70,
+        SkillRequired = Carving:1,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:5,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 [Base.SharpBoneFragment] mode:destroy,
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+        }
+        outputs
+        {
+            item 2 Base.BoneArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadScrapFast
+    {
+        time = 70,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SawSmallItemMetal,
+        xpAward = MetalWelding:3,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 [Base.ScrapMetal;Base.TinCanEmpty;Base.WaterRationCanEmpty;Base.BeerCanEmpty;Base.PopEmpty;Base.Pop2Empty;Base.Pop3Empty;Base.SodaCan] mode:destroy flags[IsEmpty;ItemCount],
+            item 1 tags[base:smallsaw;base:pliers;base:metalworkingpliers;base:lightmetalsnips] mode:keep flags[Prop1;MayDegradeLight],
+        }
+        outputs
+        {
+            item 2 Base.MetalArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadWeldedFast
+    {
+        time = 105,
+        SkillRequired = MetalWelding:1,
+        NeedToBeLearn = true,
+        Tags = InHandCraft;Welding,
+        timedAction = Welding,
+        xpAward = MetalWelding:8,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 [Base.SmallSheetMetal] mode:destroy,
+            item 1 tags[base:weldingmask] mode:keep,
+            item 1 tags[base:file;base:smallfiles] mode:keep,
+            item 1 [Base.BlowTorch],
+        }
+        outputs
+        {
+            item 10 Base.MetalArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadBodkinFast
+    {
+        time = 140,
+        SkillRequired = Blacksmith:2,
+        NeedToBeLearn = true,
+        Tags = PrimitiveForge,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:10,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 tags[base:charcoal] mode:destroy,
+            item 1 [Base.IronPiece;Base.SteelPiece] mode:destroy,
+            item 1 tags[base:hammer;base:clubhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 5 Base.BodkinArrowhead,
+        }
+    }
+
+    craftRecipe MakeArrowheadBroadheadFast
+    {
+        time = 154,
+        SkillRequired = Blacksmith:3,
+        NeedToBeLearn = true,
+        Tags = PrimitiveForge,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:12,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 tags[base:charcoal] mode:destroy,
+            item 1 [Base.IronPiece;Base.SteelPiece] mode:destroy,
+            item 1 tags[base:hammer;base:clubhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 5 Base.BroadheadArrowhead,
+        }
+    }
+
+    craftRecipe TipArrowBodkinFast
+    {
+        time = 28,
+        SkillRequired = Fletching:1,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.BodkinArrowhead] mode:destroy,
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
+        }
+        outputs
+        {
+            item 1 Base.BodkinArrow,
+        }
+    }
+
+    craftRecipe TipArrowBroadheadFast
+    {
+        time = 28,
+        SkillRequired = Fletching:1,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerFastSingleMenuGate,
+        OnTest = RadArcheryBowyerFastSingleTestGate,
+        inputs
+        {
+            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.BroadheadArrowhead] mode:destroy,
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
+        }
+        outputs
+        {
+            item 1 Base.BroadheadArrow,
+        }
+    }
+}

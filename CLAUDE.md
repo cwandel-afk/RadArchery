@@ -5,7 +5,8 @@ crafting and a custom Archery skill. No dependency on RadGunMod. Item IDs stay i
 
 Ships 19 bow items (5 distinct bows: 3 carved, 2 compound × 8 cosmetic colors), 8 arrows, five
 arrowhead crafting materials (stone/bone/metal added 2026-09-01; bodkin/broadhead added
-2026-09-02 behind a forge-gated Blacksmithing tier) and the Leather Quiver. No
+2026-09-02 behind a forge-gated Blacksmithing tier), the Leather Quiver and two recipe
+magazines (The American Bowyer, 2026-09-16). No
 crossbow — it was removed and cannot be restored by reverting a commit.
 Quivers were also cut before v1; the Leather Quiver added 2026-08-19 is a **rebuild**, not that
 code revived — see `memory-project-history.md`.
@@ -235,6 +236,7 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `translations.md` | the JSON translation files |
 | `release-and-workshop.md` | Workshop staging and git facts |
 | `skill-books.md` | the five Archery books -- the string join, the ladder, and why they ship no art |
+| `bowyer-magazines.md` | the two recipe magazines -- why every Fletching recipe carries a gate pair, the Fast-recipe generator, and testing with Know All Recipes off |
 | `memory-project-history.md` | what was removed/renamed/rebuilt, and why |
 
 The vault's `Documentation/archive/workspace-CLAUDE.md` is the old shared multi-mod workspace

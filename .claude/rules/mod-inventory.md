@@ -39,6 +39,12 @@ raw material. **Bodkin and Broadhead haft into arrows of their own** (`Base.Bodk
 `Base.BroadheadArrow`); the other three all feed `Base.TippedCarvedArrow`. See
 `arrow-crafting.md`.
 
+**Two recipe magazines** (2026-09-16) -- `Base.MagazineBowyerNockFletch` and
+`Base.MagazineBowyerSkipShaft`, in `42/media/scripts/literature/`. They teach recipe names plus two
+synthetic markers the registry's twelve `RadArcheryBowyer*Gate` globals read, and those gates
+decide which of the 176 slow/Fast/Shortcut Fletching recipes a player sees. See
+`bowyer-magazines.md` before touching either the magazines or the gates.
+
 **One quiver**, the Leather Quiver -- an arrows-only container worn on `base:satchel`, crafted at
 Tailoring 2 and lootable. It ships with **seven display-only arrow-bundle props** (`RadArcheryQuiverArrows_01`, `_02`,
 `_03`, `_04`, `_05`, `_07`, `_10`) that are not real items: they never enter an inventory, never

@@ -5,7 +5,7 @@ module Base
 
     craftRecipe MakeFletchingFeather
     {
-        time = 80,
+        time = 68,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -26,7 +26,7 @@ module Base
 
     craftRecipe MakeFletchingTurkeyFeather
     {
-        time = 160,
+        time = 136,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -48,7 +48,7 @@ module Base
     /* Seven card ids, no tags[] -- the cards do not carry a tag this could match. */
     craftRecipe MakeFletchingCard
     {
-        time = 120,
+        time = 102,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -70,7 +70,7 @@ module Base
     /* flags[IsEmpty;ItemCount] are load-bearing for the fluid container. arrow-crafting.md. */
     craftRecipe MakeFletchingBottle
     {
-        time = 520,
+        time = 442,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -92,7 +92,7 @@ module Base
     /* No knife row -- binding, not cutting. Binder row unprefixed: every alternative costs 1. */
     craftRecipe FletchShaft
     {
-        time = 40,
+        time = 34,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -115,7 +115,7 @@ module Base
     /* Awards Carving, not Fletching -- rule 2 in the brief. No SkillRequired. */
     craftRecipe SharpenFletchedShaft
     {
-        time = 40,
+        time = 34,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,

@@ -210,7 +210,7 @@ def patch_sources():
 
 
 def fast_time(n):
-    # round half up, minimum 1 -- never truncate; every current source time is a multiple of 10
+    # round half up, minimum 1 -- never truncate; source times are not all multiples of 10
     return max(1, (n * 7 + 5) // 10)
 
 

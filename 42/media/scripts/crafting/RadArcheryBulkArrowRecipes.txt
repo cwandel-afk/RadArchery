@@ -8,7 +8,7 @@ module Base
 
     craftRecipe CarveArrowsPlank5
     {
-        time = 800,
+        time = 680,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -29,7 +29,7 @@ module Base
 
     craftRecipe CarveArrowsPlank10
     {
-        time = 1600,
+        time = 1360,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -50,7 +50,7 @@ module Base
 
     craftRecipe CarveArrowsPlank15
     {
-        time = 2400,
+        time = 2040,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -73,7 +73,7 @@ module Base
 
     craftRecipe CarveArrowsLargeBranch5
     {
-        time = 800,
+        time = 680,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -94,7 +94,7 @@ module Base
 
     craftRecipe CarveArrowsLargeBranch10
     {
-        time = 1600,
+        time = 1360,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -115,7 +115,7 @@ module Base
 
     craftRecipe CarveArrowsLargeBranch15
     {
-        time = 2400,
+        time = 2040,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -138,7 +138,7 @@ module Base
 
     craftRecipe CarveArrowsTreeBranch5
     {
-        time = 600,
+        time = 510,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -159,7 +159,7 @@ module Base
 
     craftRecipe CarveArrowsTreeBranch10
     {
-        time = 1200,
+        time = 1020,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -180,7 +180,7 @@ module Base
 
     craftRecipe CarveArrowsTreeBranch15
     {
-        time = 1800,
+        time = 1530,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -203,7 +203,7 @@ module Base
 
     craftRecipe CarveArrowsScrapWood5
     {
-        time = 200,
+        time = 170,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -224,7 +224,7 @@ module Base
 
     craftRecipe CarveArrowsScrapWood10
     {
-        time = 400,
+        time = 340,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -245,7 +245,7 @@ module Base
 
     craftRecipe CarveArrowsScrapWood15
     {
-        time = 600,
+        time = 510,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -268,7 +268,7 @@ module Base
 
     craftRecipe TipArrowsStone5
     {
-        time = 200,
+        time = 170,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -291,7 +291,7 @@ module Base
 
     craftRecipe TipArrowsStone10
     {
-        time = 400,
+        time = 340,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -314,7 +314,7 @@ module Base
 
     craftRecipe TipArrowsStone15
     {
-        time = 600,
+        time = 510,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -337,7 +337,7 @@ module Base
 
     craftRecipe TipArrowsBone5
     {
-        time = 200,
+        time = 170,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -360,7 +360,7 @@ module Base
 
     craftRecipe TipArrowsBone10
     {
-        time = 400,
+        time = 340,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -383,7 +383,7 @@ module Base
 
     craftRecipe TipArrowsBone15
     {
-        time = 600,
+        time = 510,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -408,7 +408,7 @@ module Base
 
     craftRecipe TipArrowsMetal5
     {
-        time = 200,
+        time = 170,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -431,7 +431,7 @@ module Base
 
     craftRecipe TipArrowsMetal10
     {
-        time = 400,
+        time = 340,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -454,7 +454,7 @@ module Base
 
     craftRecipe TipArrowsMetal15
     {
-        time = 600,
+        time = 510,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -479,7 +479,7 @@ module Base
 
     craftRecipe MakeArrowheadsStone5
     {
-        time = 500,
+        time = 425,
         SkillRequired = FlintKnapping:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft;CanBeDoneFromFloor,
@@ -501,7 +501,7 @@ module Base
 
     craftRecipe MakeArrowheadsStone10
     {
-        time = 1000,
+        time = 850,
         SkillRequired = FlintKnapping:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft;CanBeDoneFromFloor,
@@ -523,7 +523,7 @@ module Base
 
     craftRecipe MakeArrowheadsStone15
     {
-        time = 1500,
+        time = 1275,
         SkillRequired = FlintKnapping:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft;CanBeDoneFromFloor,
@@ -545,7 +545,7 @@ module Base
 
     craftRecipe MakeArrowheadsBone5
     {
-        time = 500,
+        time = 425,
         SkillRequired = Carving:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -567,7 +567,7 @@ module Base
 
     craftRecipe MakeArrowheadsBone10
     {
-        time = 1000,
+        time = 850,
         SkillRequired = Carving:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -589,7 +589,7 @@ module Base
 
     craftRecipe MakeArrowheadsBone15
     {
-        time = 1500,
+        time = 1275,
         SkillRequired = Carving:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -611,7 +611,7 @@ module Base
 
     craftRecipe MakeArrowheadsScrap5
     {
-        time = 500,
+        time = 425,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SawSmallItemMetal,
@@ -632,7 +632,7 @@ module Base
 
     craftRecipe MakeArrowheadsScrap10
     {
-        time = 1000,
+        time = 850,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SawSmallItemMetal,
@@ -653,7 +653,7 @@ module Base
 
     craftRecipe MakeArrowheadsScrap15
     {
-        time = 1500,
+        time = 1275,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SawSmallItemMetal,
@@ -674,7 +674,7 @@ module Base
 
     craftRecipe MakeArrowheadsWelded5
     {
-        time = 750,
+        time = 640,
         SkillRequired = MetalWelding:1,
         NeedToBeLearn = false,
         Tags = InHandCraft;Welding,
@@ -698,7 +698,7 @@ module Base
 
     craftRecipe MakeArrowheadsWelded10
     {
-        time = 1500,
+        time = 1280,
         SkillRequired = MetalWelding:1,
         NeedToBeLearn = false,
         Tags = InHandCraft;Welding,
@@ -722,7 +722,7 @@ module Base
 
     craftRecipe MakeArrowheadsWelded15
     {
-        time = 2250,
+        time = 1920,
         SkillRequired = MetalWelding:1,
         NeedToBeLearn = false,
         Tags = InHandCraft;Welding,
@@ -746,7 +746,7 @@ module Base
 
     craftRecipe MakeArrowheadsBodkin5
     {
-        time = 1000,
+        time = 850,
         SkillRequired = Blacksmith:2,
         NeedToBeLearn = false,
         Tags = PrimitiveForge,
@@ -770,7 +770,7 @@ module Base
 
     craftRecipe MakeArrowheadsBodkin10
     {
-        time = 2000,
+        time = 1700,
         SkillRequired = Blacksmith:2,
         NeedToBeLearn = false,
         Tags = PrimitiveForge,
@@ -794,7 +794,7 @@ module Base
 
     craftRecipe MakeArrowheadsBodkin15
     {
-        time = 3000,
+        time = 2550,
         SkillRequired = Blacksmith:2,
         NeedToBeLearn = false,
         Tags = PrimitiveForge,
@@ -818,7 +818,7 @@ module Base
 
     craftRecipe MakeArrowheadsBroadhead5
     {
-        time = 1100,
+        time = 935,
         SkillRequired = Blacksmith:3,
         NeedToBeLearn = false,
         Tags = PrimitiveForge,
@@ -842,7 +842,7 @@ module Base
 
     craftRecipe MakeArrowheadsBroadhead10
     {
-        time = 2200,
+        time = 1870,
         SkillRequired = Blacksmith:3,
         NeedToBeLearn = false,
         Tags = PrimitiveForge,
@@ -866,7 +866,7 @@ module Base
 
     craftRecipe MakeArrowheadsBroadhead15
     {
-        time = 3300,
+        time = 2805,
         SkillRequired = Blacksmith:3,
         NeedToBeLearn = false,
         Tags = PrimitiveForge,
@@ -890,7 +890,7 @@ module Base
 
     craftRecipe TipArrowsBodkin5
     {
-        time = 200,
+        time = 170,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -913,7 +913,7 @@ module Base
 
     craftRecipe TipArrowsBodkin10
     {
-        time = 400,
+        time = 340,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -936,7 +936,7 @@ module Base
 
     craftRecipe TipArrowsBodkin15
     {
-        time = 600,
+        time = 510,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -959,7 +959,7 @@ module Base
 
     craftRecipe TipArrowsBroadhead5
     {
-        time = 200,
+        time = 170,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -982,7 +982,7 @@ module Base
 
     craftRecipe TipArrowsBroadhead10
     {
-        time = 400,
+        time = 340,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
@@ -1005,7 +1005,7 @@ module Base
 
     craftRecipe TipArrowsBroadhead15
     {
-        time = 600,
+        time = 510,
         SkillRequired = Fletching:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,

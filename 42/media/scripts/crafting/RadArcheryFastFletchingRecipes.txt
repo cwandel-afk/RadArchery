@@ -5,7 +5,7 @@ module Base
 
     craftRecipe MakeFletchingFeatherFast
     {
-        time = 56,
+        time = 48,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -26,7 +26,7 @@ module Base
 
     craftRecipe MakeFletchingTurkeyFeatherFast
     {
-        time = 112,
+        time = 95,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -47,7 +47,7 @@ module Base
 
     craftRecipe MakeFletchingCardFast
     {
-        time = 84,
+        time = 71,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -68,7 +68,7 @@ module Base
 
     craftRecipe MakeFletchingBottleFast
     {
-        time = 364,
+        time = 309,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -89,7 +89,7 @@ module Base
 
     craftRecipe FletchShaftFast
     {
-        time = 28,
+        time = 24,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -111,7 +111,7 @@ module Base
 
     craftRecipe SharpenFletchedShaftFast
     {
-        time = 28,
+        time = 24,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,

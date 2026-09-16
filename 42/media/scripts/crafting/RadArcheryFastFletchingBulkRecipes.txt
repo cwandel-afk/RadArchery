@@ -5,7 +5,7 @@ module Base
 
     craftRecipe MakeFletchingFeather5Fast
     {
-        time = 280,
+        time = 238,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -26,7 +26,7 @@ module Base
 
     craftRecipe MakeFletchingFeather10Fast
     {
-        time = 560,
+        time = 476,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -47,7 +47,7 @@ module Base
 
     craftRecipe MakeFletchingFeather15Fast
     {
-        time = 840,
+        time = 714,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -68,7 +68,7 @@ module Base
 
     craftRecipe MakeFletchingTurkeyFeather5Fast
     {
-        time = 560,
+        time = 476,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -89,7 +89,7 @@ module Base
 
     craftRecipe MakeFletchingTurkeyFeather10Fast
     {
-        time = 1120,
+        time = 952,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -110,7 +110,7 @@ module Base
 
     craftRecipe MakeFletchingTurkeyFeather15Fast
     {
-        time = 1680,
+        time = 1428,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -131,7 +131,7 @@ module Base
 
     craftRecipe MakeFletchingCard5Fast
     {
-        time = 420,
+        time = 357,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -152,7 +152,7 @@ module Base
 
     craftRecipe MakeFletchingCard10Fast
     {
-        time = 840,
+        time = 714,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -173,7 +173,7 @@ module Base
 
     craftRecipe MakeFletchingCard15Fast
     {
-        time = 1260,
+        time = 1071,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -194,7 +194,7 @@ module Base
 
     craftRecipe MakeFletchingBottle5Fast
     {
-        time = 1820,
+        time = 1547,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -215,7 +215,7 @@ module Base
 
     craftRecipe MakeFletchingBottle10Fast
     {
-        time = 3640,
+        time = 3094,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -236,7 +236,7 @@ module Base
 
     craftRecipe MakeFletchingBottle15Fast
     {
-        time = 5460,
+        time = 4641,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -257,7 +257,7 @@ module Base
 
     craftRecipe FletchShaft5Fast
     {
-        time = 140,
+        time = 119,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -279,7 +279,7 @@ module Base
 
     craftRecipe FletchShaft10Fast
     {
-        time = 280,
+        time = 238,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -301,7 +301,7 @@ module Base
 
     craftRecipe FletchShaft15Fast
     {
-        time = 420,
+        time = 357,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -323,7 +323,7 @@ module Base
 
     craftRecipe SharpenFletchedShaft5Fast
     {
-        time = 140,
+        time = 119,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -344,7 +344,7 @@ module Base
 
     craftRecipe SharpenFletchedShaft10Fast
     {
-        time = 280,
+        time = 238,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -365,7 +365,7 @@ module Base
 
     craftRecipe SharpenFletchedShaft15Fast
     {
-        time = 420,
+        time = 357,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,

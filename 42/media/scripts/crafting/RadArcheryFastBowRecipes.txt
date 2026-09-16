@@ -5,7 +5,7 @@ module Base
 
     craftRecipe CarveArrowsPlankFast
     {
-        time = 112,
+        time = 95,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -26,7 +26,7 @@ module Base
 
     craftRecipe CarveArrowsLargeBranchFast
     {
-        time = 112,
+        time = 95,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -47,7 +47,7 @@ module Base
 
     craftRecipe CarveArrowsTreeBranchFast
     {
-        time = 84,
+        time = 71,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -68,7 +68,7 @@ module Base
 
     craftRecipe CarveArrowsScrapWoodFast
     {
-        time = 28,
+        time = 24,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -89,7 +89,7 @@ module Base
 
     craftRecipe TipArrowStoneFast
     {
-        time = 28,
+        time = 24,
         SkillRequired = Fletching:1,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
@@ -112,7 +112,7 @@ module Base
 
     craftRecipe TipArrowBoneFast
     {
-        time = 28,
+        time = 24,
         SkillRequired = Fletching:1,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
@@ -135,7 +135,7 @@ module Base
 
     craftRecipe TipArrowMetalFast
     {
-        time = 28,
+        time = 24,
         SkillRequired = Fletching:1,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
@@ -158,7 +158,7 @@ module Base
 
     craftRecipe MakeArrowheadStoneFast
     {
-        time = 70,
+        time = 60,
         SkillRequired = FlintKnapping:1,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft;CanBeDoneFromFloor,
@@ -180,7 +180,7 @@ module Base
 
     craftRecipe MakeArrowheadBoneFast
     {
-        time = 70,
+        time = 60,
         SkillRequired = Carving:1,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
@@ -202,7 +202,7 @@ module Base
 
     craftRecipe MakeArrowheadScrapFast
     {
-        time = 70,
+        time = 60,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
         timedAction = SawSmallItemMetal,
@@ -223,7 +223,7 @@ module Base
 
     craftRecipe MakeArrowheadWeldedFast
     {
-        time = 105,
+        time = 90,
         SkillRequired = MetalWelding:1,
         NeedToBeLearn = true,
         Tags = InHandCraft;Welding,
@@ -247,7 +247,7 @@ module Base
 
     craftRecipe MakeArrowheadBodkinFast
     {
-        time = 140,
+        time = 119,
         SkillRequired = Blacksmith:2,
         NeedToBeLearn = true,
         Tags = PrimitiveForge,
@@ -271,7 +271,7 @@ module Base
 
     craftRecipe MakeArrowheadBroadheadFast
     {
-        time = 154,
+        time = 131,
         SkillRequired = Blacksmith:3,
         NeedToBeLearn = true,
         Tags = PrimitiveForge,
@@ -295,7 +295,7 @@ module Base
 
     craftRecipe TipArrowBodkinFast
     {
-        time = 28,
+        time = 24,
         SkillRequired = Fletching:1,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,
@@ -318,7 +318,7 @@ module Base
 
     craftRecipe TipArrowBroadheadFast
     {
-        time = 28,
+        time = 24,
         SkillRequired = Fletching:1,
         NeedToBeLearn = true,
         Tags = AnySurfaceCraft,

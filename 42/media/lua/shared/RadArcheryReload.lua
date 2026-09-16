@@ -18,6 +18,35 @@ local function reassertBowAnim(player, gun)
     end
 end
 
+RadArchery._reloadTailPending = RadArchery._reloadTailPending or false
+
+-- Tail: Add()ed mid-dispatch, so Event.trigger's re-read loop bound runs it LAST this press.
+local function reloadTail(player, gun)
+    if not RadArchery._reloadTailPending then return end
+    ISReloadWeaponAction.disableReloading = RadArchery._reloadTailPrev
+    reassertBowAnim(player, gun)
+    RadArchery._reloadTailPending = false
+    Events.OnPressReloadButton.Remove(reloadTail)
+end
+
+-- One-shot backstop: restores next tick if the tail above never fired this dispatch.
+local function reloadTailFailsafe()
+    Events.OnTick.Remove(reloadTailFailsafe)
+    if not RadArchery._reloadTailPending then return end
+    ISReloadWeaponAction.disableReloading = RadArchery._reloadTailPrev
+    RadArchery._reloadTailPending = false
+    Events.OnPressReloadButton.Remove(reloadTail)
+end
+
+-- Arms the tail once per press -- a second swallow before it fires must not stack a duplicate.
+local function armReloadTail(prevDisableReloading)
+    if RadArchery._reloadTailPending then return end
+    RadArchery._reloadTailPrev = prevDisableReloading
+    RadArchery._reloadTailPending = true
+    Events.OnPressReloadButton.Add(reloadTail)
+    Events.OnTick.Add(reloadTailFailsafe)
+end
+
 -- Idempotent by stored reference, never a boolean guard: /reloadalllua re-adds vanilla's.
 local function installReloadHook()
     if RadArchery._reloadHook then
@@ -50,7 +79,11 @@ local function installReloadHook()
             return vanilla(player, gun)
         end
 
+        -- Blocks HB/Marz's fallback (checks disableReloading FIRST); tail restores it, not here.
+        local prevDisableReloading = ISReloadWeaponAction.disableReloading
+        ISReloadWeaponAction.disableReloading = true
         reassertBowAnim(player, gun)
+        armReloadTail(prevDisableReloading)
     end
 
     Events.OnPressReloadButton.Add(RadArchery._reloadHook)

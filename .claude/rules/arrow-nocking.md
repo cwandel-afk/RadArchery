@@ -480,6 +480,76 @@ never started from this event anyway — it comes from `ISFirearmRadialMenu`'s k
 - **No key cancels an in-flight nock any more.** `R` and `x` both swallow. Escape still stops it,
   as it stops any action.
 
+### A second listener on the same event, and why the fix is a TAIL listener
+
+Added 2026-09-15 (`2026-09-15-reload-press-spam-mod-conflict-plan.md`), after the swallow above was
+found on a 29-mod dedicated server to be defeated: Hot Brass - Tactical Reload's own listener ran
+vanilla's cancel-and-rack anyway. The symptom was the seed report's five-step loop — nock clip, a
+vanilla-looking clip from the rack action that press queued, the nock cancelled, an un-nock clip,
+repeat — with the arrow landing back in inventory.
+
+**`Events.OnPressReloadButton` has no "consumed" signal.** `Event.callbacks` is an `ArrayList`
+walked front to back by index (`Event.java:54-66`), so **every** registered listener runs on every
+press, in registration order, regardless of what an earlier one did. Hook 5 swallowing a press ends
+Hook 5's own function and nothing else; a listener sitting behind it still gets the same press.
+
+**Hot Brass - Tactical Reload registers one, and for a bow it fires unconditionally.** Its listener
+falls through to a raw file-scope copy of vanilla's own `OnPressReloadButton` for any weapon with
+no `MagazineType` — which is every bow — so vanilla's cancel-and-rack ran anyway:
+`ISTimedActionQueue.clear` killed the nock before `loadAmmo`, and the bare `ISRackFirearm` it then
+queued bypassed the rack door entirely, because Hook 4 intercepts the `OnPressRackButton` **event**
+and that path never fires it. Guns of Marz registers on the same event. No arrow was lost either
+way — `RadArcherySelect.nock` had already moved it to the main inventory and `loadAmmo`, the one
+place that spends it into the bow, never ran.
+
+**THE TRAP: a same-function set-then-restore cannot work, and it is the obvious first attempt.**
+Setting `ISReloadWeaponAction.disableReloading = true` and restoring it before Hook 5's own
+function returns changes nothing, because `Event.trigger` calls each listener **to completion**
+before advancing to the next index (`Event.java:54-66`). By the time the later listener runs, the
+earlier one's restore has already happened, and it reads exactly the value it always would have.
+This version was written out and abandoned before it shipped. Do not reach for it again.
+
+**The fix is a tail closure, armed mid-dispatch.** The swallow branch saves the current
+`disableReloading`, sets it true, re-asserts the bow's clip, and `Add`s `reloadTail` to the very
+event it is being dispatched from. `trigger`'s loop bound is `n < this.callbacks.size()`,
+re-evaluated every iteration rather than cached (`Event.java:54`), and `Add` appends to the live
+list — so the tail lands at a higher index than every sibling and is guaranteed to run **last, in
+this same press**. It restores the saved value, re-asserts the clip a second time defensively, and
+`Remove`s itself so it does not linger into the next press.
+
+- **The saved value is restored, never a literal `false` or `nil`.** Vanilla's tutorial sets
+  `disableReloading = true` for its whole run (`Tutorial1.lua:316`) and never visibly clears it, so
+  a hardcoded restore would silently break reloading the one time it mattered.
+  `arrow-selection-audit.py` fails on a literal restore, on an inline same-function restore, on a
+  tail that never removes itself, and on a missing failsafe.
+- **A one-shot `Events.OnTick` backstop restores the flag next tick** if the tail somehow never
+  fired this dispatch. `Event.java:57-61` gives each closure its own `try/catch`, so one throwing
+  sibling should not stop the loop reaching the tail — the backstop is cheap insurance against a
+  stuck flag disabling every firearm's reload for the session, not a known path.
+- **The pending state is global, not keyed per player.** Safe because one press's whole dispatch,
+  tail included, unwinds before the next local player's `checkReloading` runs on that same main
+  thread. Reasoned, not tested in split-screen; if it is wrong the flag still cannot stick, since
+  both the tail and the `OnTick` backstop clear it unconditionally.
+- **A non-bow never reaches any of this.** `isBow(gun)` is tested first and hands the press to
+  vanilla, so no firearm in any mod sees the toggle. Neither does the dedicated server binary:
+  `OnPressReloadButton` only fires on the pressing player's own client, so the tail is never even
+  armed there.
+- **GaelGunStore's `overridePendingReloadType` is a no-op for a bow on this event**, and is named
+  here only so nobody re-investigates it: it resolves the type from the **item script's** declared
+  `WeaponReloadType`, which is `handgun` for every bow and therefore already a vanilla type, so it
+  returns without ever calling `setVariable`. It is not part of the mechanism and nothing in this
+  door reads, copies or depends on it.
+
+**Verified in game 2026-09-15 by the user**, in single player and on the 29-mod dedicated server
+with a second player watching: spamming `R` mid-nock and mid-un-nock does nothing observable, for
+the spamming player or the observer. Gamepad RB was tested on the server too, and so was `x` — the
+rack door above, which shares that session's record. The regressions hold — a firearm tapped mid-reload still stops
+and racks, an idle bow still nocks on one `R`, and a vanilla firearm reloads normally straight
+after a rapid double-tap, which is what confirms `disableReloading` round-trips instead of
+sticking. The hook's `console.txt` report line is unchanged on both hosts. The one box not run is
+the SP isolation test on **unfixed** code; the server failure earlier that day, with Hot Brass
+enabled and no fix present, is that reproduction on a wider mod list.
+
 ## Two un-nocks, four letters apart
 
 `RadArchery.unnock` (`RadArcheryRack.lua`) **queues** `RadArcheryUnnockAction` — the player-facing

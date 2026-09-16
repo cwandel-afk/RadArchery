@@ -88,6 +88,32 @@ def _hook_call(code, field, table):
     return handler, (body.group(1) if body else None)
 
 
+def _local_fn_body(code, name):
+    """Body of a top-level `local function name(...)`, or None when no such function exists."""
+    body = re.search(r"local function %s\([^)]*\)(.*?)\nend" % re.escape(name), code, re.S)
+    return body.group(1) if body else None
+
+
+def _swallow_body(code):
+    """The reload hook's swallow branch: everything after its idle-bow `return vanilla` guard.
+
+    The guard is matched on one line or across three, and the span runs to the first `end` indented
+    less than the guard -- the closure's own. Returns None when either boundary cannot be found.
+    """
+    guard = re.search(
+        r"^([ \t]*)if not \(loading or unloading\) then\s*return vanilla\(player, gun\)\s*end"
+        r"[ \t]*$", code, re.M)
+    if not guard:
+        return None
+    indent = len(guard.group(1))
+    body = []
+    for line in code[guard.end():].split("\n")[1:]:
+        if line.strip() == "end" and len(line) - len(line.lstrip(" \t")) < indent:
+            return "\n".join(body)
+        body.append(line)
+    return None
+
+
 def audit(mod):
     problems = []
 
@@ -305,7 +331,7 @@ def audit(mod):
     # true (ISReloadWeaponAction.lua:378-380), and racking force-completes doing nothing on an
     # empty chamberless bow -- so a second tap of R silently kills the nock.
     reload_add = []
-    reload_remove = set()
+    reload_remove = {}
     reload_code = {}
     for path in lua_root.rglob("*.lua"):
         code = _code(_read(path))
@@ -313,8 +339,10 @@ def audit(mod):
         if "Events.OnPressReloadButton.Add(" in code:
             reload_add.append(rel)
             reload_code[rel] = code
-        if "Events.OnPressReloadButton.Remove(" in code:
-            reload_remove.add(rel)
+        # By argument, not presence: the tail's own self-Remove would otherwise stand in for
+        # vanilla's, and a file that only ever removes what it added would pass as swapped.
+        reload_remove[rel] = set(
+            re.findall(r"Events\.OnPressReloadButton\.Remove\(\s*([\w.]+)\s*\)", code))
         for line_no, line in enumerate(code.splitlines(), 1):
             if re.search(r"ISReloadWeaponAction\.OnPressReloadButton\s*=", line):
                 problems.append(
@@ -336,7 +364,8 @@ def audit(mod):
                 "the OnPressReloadButton interception is at %s -- house convention keeps every "
                 "reference-swapped Events listener under lua/shared/, matching the rack door"
                 % rel)
-        if rel not in reload_remove:
+        own_adds = set(re.findall(r"Events\.OnPressReloadButton\.Add\(\s*([\w.]+)\s*\)", code))
+        if not reload_remove.get(rel, set()) - own_adds:
             problems.append(
                 "%s adds an Events.OnPressReloadButton listener without removing vanilla's -- "
                 "Events keeps BOTH, so a bow would run vanilla's cancel-and-rack AND ours" % rel)
@@ -358,6 +387,81 @@ def audit(mod):
                 "%s installs the reload listener but never calls "
                 'RadArchery.recordHookStatus("OnPressReloadButton", ...) -- its outcome would '
                 "be invisible in the unified startup report" % rel)
+
+        # Returning ends only OUR listener. Events has no "consumed" signal, so a sibling listener
+        # on the same event (Hot Brass Tactical Reload's magazine-less fallback) still calls raw
+        # vanilla's cancel-and-rack afterwards -- unless disableReloading is true when it runs.
+        # Event.trigger runs each listener to completion before the next (Event.java:54-66), so a
+        # restore inside our own function lands before any sibling looks: the block must be undone
+        # by a tail Add()ed mid-dispatch, which the loop's re-read bound (Event.java:54) reaches
+        # after every sibling. 1. the restore is not inline in the swallow branch.
+        swallow = _swallow_body(code)
+        if swallow is None:
+            problems.append(
+                "%s: cannot locate the reload hook's swallow branch -- expected `if not (loading "
+                "or unloading) then return vanilla(player, gun) end` followed by the closure's "
+                "closing `end`, so nothing can tell whether disableReloading is restored inline"
+                % rel)
+        elif not re.search(r"ISReloadWeaponAction\.disableReloading[ \t]*=[ \t]*true\b", swallow):
+            problems.append(
+                "%s's swallow branch never sets ISReloadWeaponAction.disableReloading = true -- a "
+                "sibling OnPressReloadButton listener (Hot Brass Tactical Reload's magazine-less "
+                "fallback) then calls raw vanilla after ours returns, clearing the queue and "
+                "silently killing the nock" % rel)
+        elif len(re.findall(r"ISReloadWeaponAction\.disableReloading[ \t]*=(?!=)", swallow)) > 1:
+            problems.append(
+                "%s restores ISReloadWeaponAction.disableReloading inline, in the swallow branch "
+                "itself -- Event.trigger runs each listener to completion before the next "
+                "(Event.java:54-66), so every sibling listener already sees the flag restored and "
+                "the block is a silent no-op. Restore it from a tail Add()ed mid-dispatch" % rel)
+
+        # 2. a separately-armed tail that removes itself, so it never lingers into later presses.
+        tails = [name for name in own_adds if _local_fn_body(code, name) is not None]
+        if len(own_adds) < 2:
+            problems.append(
+                "%s has only one Events.OnPressReloadButton.Add( call site -- besides the permanent "
+                "hook it needs a tail Add()ed from inside the swallow branch, since only a listener "
+                "appended mid-dispatch runs after every sibling (Event.java:54 re-reads its bound)"
+                % rel)
+        elif not any(re.search(r"Events\.OnPressReloadButton\.Remove\(\s*%s\s*\)" % re.escape(name),
+                               _local_fn_body(code, name)) for name in tails):
+            problems.append(
+                "%s's tail OnPressReloadButton listener never removes itself -- it stays "
+                "registered and re-runs its restore on every later press of R" % rel)
+
+        # 3. a one-shot OnTick backstop, for a tail that never fires this dispatch.
+        tick_adds = set(re.findall(r"Events\.OnTick\.Add\(\s*(\w+)\s*\)", code))
+        if not tick_adds:
+            problems.append(
+                "%s arms no Events.OnTick failsafe -- if the tail never fires, disableReloading "
+                "stays true and shuts vanilla's reload-press and rack-press handlers "
+                "(ISReloadWeaponAction.lua:374, :395) for every firearm for the session" % rel)
+        elif not any(re.search(r"Events\.OnTick\.Remove\(\s*%s\s*\)" % re.escape(name),
+                               _local_fn_body(code, name) or "") for name in tick_adds):
+            problems.append(
+                "%s's Events.OnTick failsafe never removes itself -- it must be one-shot, not a "
+                "permanent per-tick poll" % rel)
+
+        # 4. every restore puts back the SAVED prior value, never a literal.
+        restores = [rhs.strip().rstrip(";").strip() for rhs in re.findall(
+            r"ISReloadWeaponAction\.disableReloading[ \t]*=(?!=)[ \t]*([^\n]*)", code)]
+        restores = [rhs for rhs in restores if rhs != "true"]
+        if not restores:
+            problems.append(
+                "%s sets ISReloadWeaponAction.disableReloading but never restores it -- the first "
+                "spammed R leaves vanilla's reload-press and rack-press handlers "
+                "(ISReloadWeaponAction.lua:374, :395) shut for every firearm" % rel)
+        for rhs in restores:
+            if rhs in ("false", "nil"):
+                problems.append(
+                    "%s restores ISReloadWeaponAction.disableReloading to a hardcoded `%s` -- it "
+                    "must put back the saved prior value, or it clobbers the Tutorial's own "
+                    "long-lived disableReloading = true (Tutorial1.lua:316)" % (rel, rhs))
+            elif not re.search(r"prev", rhs, re.I):
+                problems.append(
+                    "%s restores ISReloadWeaponAction.disableReloading to `%s`, which is not a "
+                    "saved prior value -- save it before the block and put exactly that back"
+                    % (rel, rhs))
 
     # The gamepad-only duplicate: RB has no queue gate (ISFirearmRadialMenu.checkKey guards
     # keyboard only), so RadArcherySelect.nock can be reached a second time while a nock, an
@@ -634,6 +738,39 @@ RadArchery.installTableHook("removeBullet", ISRackFirearm, "removeBullet", remov
 # The smallest reload-button interception the audit accepts.
 RELOAD_FIXTURE = """require "RadArcheryHookGuard"
 
+local function reassertBowAnim(player, gun)
+    local anim = RadArchery.BowReloadAnim[gun:getType()]
+    if anim then
+        player:setVariable("WeaponReloadType", anim)
+    end
+end
+
+RadArchery._reloadTailPending = RadArchery._reloadTailPending or false
+
+local function reloadTail(player, gun)
+    if not RadArchery._reloadTailPending then return end
+    ISReloadWeaponAction.disableReloading = RadArchery._reloadTailPrev
+    reassertBowAnim(player, gun)
+    RadArchery._reloadTailPending = false
+    Events.OnPressReloadButton.Remove(reloadTail)
+end
+
+local function reloadTailFailsafe()
+    Events.OnTick.Remove(reloadTailFailsafe)
+    if not RadArchery._reloadTailPending then return end
+    ISReloadWeaponAction.disableReloading = RadArchery._reloadTailPrev
+    RadArchery._reloadTailPending = false
+    Events.OnPressReloadButton.Remove(reloadTail)
+end
+
+local function armReloadTail(prevDisableReloading)
+    if RadArchery._reloadTailPending then return end
+    RadArchery._reloadTailPrev = prevDisableReloading
+    RadArchery._reloadTailPending = true
+    Events.OnPressReloadButton.Add(reloadTail)
+    Events.OnTick.Add(reloadTailFailsafe)
+end
+
 local function installReloadHook()
     local vanilla = ISReloadWeaponAction.OnPressReloadButton
     if not vanilla then
@@ -647,10 +784,10 @@ local function installReloadHook()
         local loading = player:getVariableBoolean("isLoading")
         local unloading = player:getVariableBoolean("isUnloading")
         if not (loading or unloading) then return vanilla(player, gun) end
-        local anim = RadArchery.BowReloadAnim[gun:getType()]
-        if anim then
-            player:setVariable("WeaponReloadType", anim)
-        end
+        local prevDisableReloading = ISReloadWeaponAction.disableReloading
+        ISReloadWeaponAction.disableReloading = true
+        reassertBowAnim(player, gun)
+        armReloadTail(prevDisableReloading)
     end
     Events.OnPressReloadButton.Add(RadArchery._reloadHook)
     RadArchery.recordHookStatus("OnPressReloadButton", "installed.")
@@ -1163,6 +1300,51 @@ CASES = [
      lambda root: _patch_reload(root, 'RadArchery.recordHookStatus("OnPressReloadButton"',
                                 'RadArchery.noteHookStatus("OnPressReloadButton"'),
      "invisible in the unified startup report"),
+    ("the reload hook restores disableReloading inline, not from a tail",
+     lambda root: _patch_reload(root, "        armReloadTail(prevDisableReloading)\n",
+                                "        ISReloadWeaponAction.disableReloading = "
+                                "prevDisableReloading\n"),
+     "restores ISReloadWeaponAction.disableReloading inline"),
+    ("the swallow branch never sets disableReloading",
+     lambda root: _patch_reload(root, "        ISReloadWeaponAction.disableReloading = true\n", ""),
+     "never sets ISReloadWeaponAction.disableReloading = true"),
+    ("the swallow branch arms no tail listener",
+     lambda root: _patch_reload(root, "    Events.OnPressReloadButton.Add(reloadTail)\n", ""),
+     "has only one Events.OnPressReloadButton.Add( call site"),
+    ("the tail listener never removes itself",
+     lambda root: _patch_reload(
+         root,
+         "    reassertBowAnim(player, gun)\n"
+         "    RadArchery._reloadTailPending = false\n"
+         "    Events.OnPressReloadButton.Remove(reloadTail)\n",
+         "    reassertBowAnim(player, gun)\n"
+         "    RadArchery._reloadTailPending = false\n"),
+     "tail OnPressReloadButton listener never removes itself"),
+    ("the tail has no OnTick failsafe",
+     lambda root: _patch_reload(root, "    Events.OnTick.Add(reloadTailFailsafe)\n", ""),
+     "arms no Events.OnTick failsafe"),
+    ("the OnTick failsafe never removes itself",
+     lambda root: _patch_reload(root, "    Events.OnTick.Remove(reloadTailFailsafe)\n", ""),
+     "Events.OnTick failsafe never removes itself"),
+    ("the restore hardcodes false",
+     lambda root: _patch_reload(
+         root, "ISReloadWeaponAction.disableReloading = RadArchery._reloadTailPrev",
+         "ISReloadWeaponAction.disableReloading = false"),
+     "restores ISReloadWeaponAction.disableReloading to a hardcoded `false`"),
+    ("the restore hardcodes nil",
+     lambda root: _patch_reload(
+         root, "ISReloadWeaponAction.disableReloading = RadArchery._reloadTailPrev",
+         "ISReloadWeaponAction.disableReloading = nil"),
+     "restores ISReloadWeaponAction.disableReloading to a hardcoded `nil`"),
+    ("the restore puts back something other than the saved value",
+     lambda root: _patch_reload(
+         root, "ISReloadWeaponAction.disableReloading = RadArchery._reloadTailPrev",
+         "ISReloadWeaponAction.disableReloading = RadArchery._reloadTailPending"),
+     "which is not a saved prior value"),
+    ("disableReloading is set but never restored",
+     lambda root: _patch_reload(
+         root, "    ISReloadWeaponAction.disableReloading = RadArchery._reloadTailPrev\n", ""),
+     "sets ISReloadWeaponAction.disableReloading but never restores it"),
     ("beginAutomaticReloadBow drops its queue gate against gamepad RB spam",
      lambda root: _patch_select(
          root,

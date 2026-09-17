@@ -6,7 +6,9 @@
     "IGUI_CraftingCategories_FletchingBulk": "Empenagem em Lote",
     "IGUI_perks_Fletching": "Empenagem",
     "IGUI_perks_Fletching_Description": "Cortar as penas, entalhar as hastes das flechas e amarrar as duas coisas — a metade mais mecânica de fazer uma flecha, separada de moldar uma ponta.",
-    "IGUI_RadArchery_Nock": "",
-    "IGUI_RadArchery_Unnock": "",
-    "IGUI_RadArchery_NockInBow": ""
+    "IGUI_RadArchery_Nock": "Encaixar %1",
+    "IGUI_RadArchery_Unnock": "Remover %1",
+    "IGUI_RadArchery_NockInBow": "Encaixar em %1",
+    "IGUI_RadArchery_NoNockInVehicle": "Não é possível encaixar uma flecha dentro de um veículo.",
+    "IGUI_RadArchery_AnimClipsMissing": "As animações de arco do RadArchery não carregaram corretamente nesta sessão, provavelmente porque a Steam não havia terminado de instalar ou atualizar o mod quando o jogo foi iniciado. Seus arcos serão animados como um rifle pelo resto desta sessão para que seu personagem continue jogável — reinicie o jogo quando for conveniente para corrigir isso definitivamente."
 }

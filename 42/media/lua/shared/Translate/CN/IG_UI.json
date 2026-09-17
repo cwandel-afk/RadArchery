@@ -8,5 +8,7 @@
     "IGUI_perks_Fletching_Description": "切制箭羽、削制箭杆并将二者绑扇在一起——制作箭矢中更偏工艺的那一半，与打制箭头无关。",
     "IGUI_RadArchery_Nock": "搭箭：%1",
     "IGUI_RadArchery_Unnock": "取下%1",
-    "IGUI_RadArchery_NockInBow": "搭在%1上"
+    "IGUI_RadArchery_NockInBow": "搭在%1上",
+    "IGUI_RadArchery_NoNockInVehicle": "在载具中无法搭箭。",
+    "IGUI_RadArchery_AnimClipsMissing": "RadArchery 的弓动画在本次会话中未能正确加载，可能是因为游戏启动时 Steam 尚未完成该模组的安装或更新。在本次会话剩余时间内，你的弓将以步枪动作播放，以保证角色仍可正常操作——方便时重启游戏即可彻底修复此问题。"
 }

@@ -56,5 +56,7 @@
     "Base.BookFletching2": "Fabrication de flèches II",
     "Base.BookFletching3": "Fabrication de flèches III",
     "Base.BookFletching4": "Fabrication de flèches IV",
-    "Base.BookFletching5": "Fabrication de flèches V"
+    "Base.BookFletching5": "Fabrication de flèches V",
+    "Base.MagazineBowyerNockFletch": "The American Bowyer : \"Encoche et empennage\"",
+    "Base.MagazineBowyerSkipShaft": "The American Bowyer : \"Sauter l'étape de la tige\""
 }

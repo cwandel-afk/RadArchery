@@ -33,8 +33,6 @@
     "Sandbox_LootQuiver_tooltip": "Scala la frequenza con cui la Faretra di Cuoio compare, oltre al cursore del Bottino RadArchery Totale sopra. La faretra resta comunque craftabile indipendentemente da questa impostazione.",
     "Sandbox_LootBooks": "Bottino Manuali di Tiro con l'Arco e Impennaggio",
     "Sandbox_LootBooks_tooltip": "Scala la frequenza con cui compaiono i manuali di Tiro con l'Arco e di Impennaggio, oltre al cursore del Bottino RadArchery Totale sopra.",
-    "Sandbox_BulkRecipesEnabled": "Abilita Ricette di Impennaggio in Blocco",
-    "Sandbox_BulkRecipesEnabled_tooltip": "Se disattivato, le ricette in blocco x5/x10/x15 di impennaggio, intaglio, montaggio punte e punte di freccia vengono nascoste dal menu di creazione e non possono essere realizzate.",
     "Sandbox_TargetArrowRecovery": "Recupero Frecce dal Bersaglio da Tiro con l'Arco",
     "Sandbox_TargetArrowRecovery_tooltip": "Percentuale di probabilità che una freccia scoccata contro un bersaglio da tiro con l'arco sopravviva e vi resti conficcata, da estrarre in seguito. Uguale per tutti i tipi di freccia.",
     "Sandbox_TargetXpCapLevel": "Limite XP del Bersaglio da Tiro con l'Arco",

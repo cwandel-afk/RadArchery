@@ -2,11 +2,12 @@
 --
 --   luajit tools/bowyer-magazine-gate-test.lua
 --
--- The six bowyer*Visible functions decide which of a recipe's slow/Fast/Shortcut versions a
--- player is shown, and the twelve OnAddToMenu/OnTest gates are thin wrappers over them. They
+-- The four bowyer*Visible functions decide which of a recipe's slow/Fast/Shortcut versions a
+-- player is shown, and the eight OnAddToMenu/OnTest gates are thin wrappers over them. They
 -- are pure (a known-recipes list in, a boolean out), so every cell of the plan's truth table
--- is asserted here: 5 knowledge states x 8 columns = 40 cells, with the two bulk-dependent
--- conditions swept once with bulk recipes on and once forced off.
+-- is asserted here: 5 knowledge states x 4 columns = 20 cells. Bulk recipes and their toggle
+-- were removed 2026-09-17 (2026-09-17-remove-bulk-recipes-plan.md); this test used to also
+-- sweep the two bulk-dependent conditions with the toggle on and off.
 --
 -- A wrong cell in play is silent: a recipe row is either absent when it should be offered, or
 -- a Fast twin is offered before its magazine was read. Nothing prints to console.txt either way.
@@ -50,26 +51,11 @@ local STATES = {
 -- Transcribed from the plan's truth table (2026-09-16-bowyer-magazines-v2-plan.md).
 -- Order per row: nil, neither, mag1 only, mag2 only, both.
 local EXPECTED = {
-    { fn = "bowyerSlowSingleVisible",   bulk = nil,   want = { true,  true,  false, true,  false } },
-    { fn = "bowyerSlowBulkVisible",     bulk = true,  want = { true,  true,  false, true,  false } },
-    { fn = "bowyerSlowBulkVisible",     bulk = false, want = { false, false, false, false, false } },
-    { fn = "bowyerFastSingleVisible",   bulk = nil,   want = { false, false, true,  false, true  } },
-    { fn = "bowyerFastBulkVisible",     bulk = true,  want = { false, false, true,  false, true  } },
-    { fn = "bowyerFastBulkVisible",     bulk = false, want = { false, false, false, false, false } },
-    { fn = "bowyerShortcutSlowVisible", bulk = nil,   want = { false, false, false, true,  false } },
-    { fn = "bowyerShortcutFastVisible", bulk = nil,   want = { false, false, false, false, true  } },
+    { fn = "bowyerSlowSingleVisible",   want = { true,  true,  false, true,  false } },
+    { fn = "bowyerFastSingleVisible",   want = { false, false, true,  false, true  } },
+    { fn = "bowyerShortcutSlowVisible", want = { false, false, false, true,  false } },
+    { fn = "bowyerShortcutFastVisible", want = { false, false, false, false, true  } },
 }
-
--- Sanity: the bulk sweep only means something if the toggle is really read from the default.
-if SandboxVars ~= nil then
-    print("  *** SandboxVars is set -- the bulk on/off sweep would not exercise the default")
-    failures = failures + 1
-end
-local realDefault = RadArchery.BulkRecipesEnabledDefault
-if realDefault ~= true then
-    print("  *** BulkRecipesEnabledDefault is " .. tostring(realDefault) .. ", the table assumes true")
-    failures = failures + 1
-end
 
 local cells = 0
 for _, row in ipairs(EXPECTED) do
@@ -78,20 +64,17 @@ for _, row in ipairs(EXPECTED) do
         print("  *** RadArchery." .. row.fn .. " is missing")
         failures = failures + 1
     else
-        if row.bulk ~= nil then RadArchery.BulkRecipesEnabledDefault = row.bulk end
-        local suffix = row.bulk == nil and "" or (row.bulk and " (bulk on)" or " (bulk off)")
-        print(row.fn .. suffix .. ":")
+        print(row.fn .. ":")
         for i, state in ipairs(STATES) do
             check(state.name, fn(state.known), row.want[i])
             cells = cells + 1
         end
-        RadArchery.BulkRecipesEnabledDefault = realDefault
     end
 end
 
 print("")
-if cells ~= 40 then
-    print(string.format("  *** asserted %d cells, want 40", cells))
+if cells ~= 20 then
+    print(string.format("  *** asserted %d cells, want 20", cells))
     failures = failures + 1
 end
 if failures > 0 then

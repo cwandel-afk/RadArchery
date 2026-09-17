@@ -89,22 +89,6 @@ RadArchery.Bows = {
     CompoundBowHeavyPink   = true,
 }
 
--- Mirrors sandbox-options.txt's default; the fallback when the option cannot be read.
-RadArchery.BulkRecipesEnabledDefault = true
-
--- Always a real boolean: OnTestItem treats a nil return as false (CraftRecipe.java:1028).
-function RadArchery.bulkRecipesEnabled()
-    local vars = SandboxVars and SandboxVars.RadArchery
-    local value = vars and vars.BulkRecipesEnabled
-    if type(value) == "boolean" then return value end
-    return RadArchery.BulkRecipesEnabledDefault
-end
-
--- Bare global: callLuaBool resolves names with a flat rawget, no dotted paths. arrow-crafting.md.
-function RadArcheryBulkRecipeGate(...)
-    return RadArchery.bulkRecipesEnabled()
-end
-
 -- Synthetic knowledge markers -- never a real craftRecipe name. bowyer-magazines.md.
 RadArchery.BowyerMag1Marker = "RadArcheryBowyerMag1Learned"
 RadArchery.BowyerMag2Marker = "RadArcheryBowyerMag2Learned"
@@ -123,18 +107,9 @@ function RadArchery.bowyerSlowSingleVisible(knownList)
     return not RadArchery.isBowyerMag1Known(knownList)
 end
 
--- Same, AND the bulk toggle (character-independent, always evaluated for real).
-function RadArchery.bowyerSlowBulkVisible(knownList)
-    return RadArchery.bulkRecipesEnabled() and not RadArchery.isBowyerMag1Known(knownList)
-end
-
 -- Visible once magazine 1 known. nil -> false (hidden) -- bowyer-magazines.md explains why safe.
 function RadArchery.bowyerFastSingleVisible(knownList)
     return RadArchery.isBowyerMag1Known(knownList)
-end
-
-function RadArchery.bowyerFastBulkVisible(knownList)
-    return RadArchery.bulkRecipesEnabled() and RadArchery.isBowyerMag1Known(knownList)
 end
 
 -- Visible once magazine 2 known, until magazine 1 is ALSO known.
@@ -162,28 +137,12 @@ function RadArcheryBowyerSlowSingleTestGate(inventoryItem, character)
     return RadArchery.bowyerSlowSingleVisible(radArcheryKnownListOf(character))
 end
 
-function RadArcheryBowyerSlowBulkMenuGate(params)
-    return RadArchery.bowyerSlowBulkVisible(radArcheryKnownListOf(params and params.player))
-end
-
-function RadArcheryBowyerSlowBulkTestGate(inventoryItem, character)
-    return RadArchery.bowyerSlowBulkVisible(radArcheryKnownListOf(character))
-end
-
 function RadArcheryBowyerFastSingleMenuGate(params)
     return RadArchery.bowyerFastSingleVisible(radArcheryKnownListOf(params and params.player))
 end
 
 function RadArcheryBowyerFastSingleTestGate(inventoryItem, character)
     return RadArchery.bowyerFastSingleVisible(radArcheryKnownListOf(character))
-end
-
-function RadArcheryBowyerFastBulkMenuGate(params)
-    return RadArchery.bowyerFastBulkVisible(radArcheryKnownListOf(params and params.player))
-end
-
-function RadArcheryBowyerFastBulkTestGate(inventoryItem, character)
-    return RadArchery.bowyerFastBulkVisible(radArcheryKnownListOf(character))
 end
 
 function RadArcheryBowyerShortcutSlowMenuGate(params)

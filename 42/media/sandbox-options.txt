@@ -262,21 +262,6 @@ option RadArchery.LootBooks
     page    = RadArchery,
 }
 
-/* Hides and blocks the 63 x5/x10/x15 bulk-batch fletching/carving/tipping/arrowhead recipes.
-   Read by RadArchery.bulkRecipesEnabled in lua/shared/RadArcheryRegistry.lua, consumed by
-   the bare global RadArcheryBulkRecipeGate named as BOTH the OnAddToMenu and OnTest field on
-   every bulk recipe -- OnAddToMenu hides the recipe from a client's own crafting menu,
-   OnTest makes every input row of the recipe unmatchable so the actual craft cannot be
-   performed either, on whichever host executes it (CraftRecipeData.consumeInputItemInternal,
-   confirmed engine Java, not lua/client). Default ON: no change from today's behaviour. */
-
-option RadArchery.BulkRecipesEnabled
-{
-    type    = boolean,
-    default = true,
-    page    = RadArchery,
-}
-
 /* Archery target. TargetArrowRecovery is the percent chance an arrow shot into the target is
    recovered, for every arrow type alike; read by RadArchery.getTargetRecoverChance.
    TargetXpCapLevel is the Archery level at which target hits stop awarding XP -- 0 means NO

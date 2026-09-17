@@ -3,15 +3,13 @@
 A dev-time generator, NOT one of the closed audits -- run by hand, never by the game.
 
   python tools/generate-bowyer-fast-recipes.py --patch-sources
-      One-time, idempotent. Gives each of the 84 source recipes its SLOW gate pair:
-      adds RadArcheryBowyerSlowSingleMenuGate/TestGate to the 21 Fletching singles, and
-      swaps RadArcheryBulkRecipeGate for RadArcheryBowyerSlowBulkMenuGate/TestGate on the
-      63 FletchingBulk batches.
+      One-time, idempotent. Gives each of the 21 source recipes its SLOW gate pair:
+      adds RadArcheryBowyerSlowSingleMenuGate/TestGate to the 21 Fletching singles.
 
   python tools/generate-bowyer-fast-recipes.py
-      Reads the patched sources and writes the 4 RadArcheryFast*.txt files (name + Fast,
+      Reads the patched sources and writes the 2 RadArcheryFast*.txt files (name + Fast,
       NeedToBeLearn = true, time x 0.7, Slow gate pair rewritten to the Fast pair, every
-      other line verbatim) and the 84 "<Name>Fast" keys in Translate/EN/Recipes.json.
+      other line verbatim) and the 21 "<Name>Fast" keys in Translate/EN/Recipes.json.
       Deterministic: re-running against an unchanged tree reproduces every byte, which is
       how completeness is proven (regenerate, then git diff must be empty).
 
@@ -36,32 +34,23 @@ EN_SUFFIX = " (Practiced)"
 FILE_MAP = [
     ("RadArcheryFletchingRecipes.txt", "RadArcheryFastFletchingRecipes.txt"),
     ("RadArcheryBowRecipes.txt", "RadArcheryFastBowRecipes.txt"),
-    ("RadArcheryFletchingBulkRecipes.txt", "RadArcheryFastFletchingBulkRecipes.txt"),
-    ("RadArcheryBulkArrowRecipes.txt", "RadArcheryFastBulkArrowRecipes.txt"),
 ]
 
 EXPECTED_COUNTS = {
     "RadArcheryFletchingRecipes.txt": 6,
     "RadArcheryBowRecipes.txt": 15,
-    "RadArcheryFletchingBulkRecipes.txt": 18,
-    "RadArcheryBulkArrowRecipes.txt": 45,
 }
 
 CATEGORY_KIND = {
     "category = Fletching,": "single",
-    "category = FletchingBulk,": "bulk",
 }
-
-LEGACY_BULK_PAIR = ("RadArcheryBulkRecipeGate", "RadArcheryBulkRecipeGate")
 
 SLOW_PAIR = {
     "single": ("RadArcheryBowyerSlowSingleMenuGate", "RadArcheryBowyerSlowSingleTestGate"),
-    "bulk": ("RadArcheryBowyerSlowBulkMenuGate", "RadArcheryBowyerSlowBulkTestGate"),
 }
 
 FAST_PAIR = {
     "single": ("RadArcheryBowyerFastSingleMenuGate", "RadArcheryBowyerFastSingleTestGate"),
-    "bulk": ("RadArcheryBowyerFastBulkMenuGate", "RadArcheryBowyerFastBulkTestGate"),
 }
 
 RECIPE_HEADER = re.compile(r"^    craftRecipe (\w+)\s*$")
@@ -178,26 +167,16 @@ def patch_sources():
             slow = SLOW_PAIR[kind]
             if pair == slow:
                 continue
-            if kind == "single":
-                if pair is not None:
-                    die("%s: %s: single carries an unexpected gate pair %r" % (src, name, pair))
-                cats = [k for k, l in enumerate(body) if l.strip() == "category = Fletching,"]
-                indent = body[cats[0]][:len(body[cats[0]]) - len(body[cats[0]].lstrip())]
-                at = start + cats[0] + 1
-                new_lines[at:at] = [
-                    indent + "OnAddToMenu = %s," % slow[0],
-                    indent + "OnTest = %s," % slow[1],
-                ]
-                changed += 1
-            else:
-                if pair != LEGACY_BULK_PAIR:
-                    die("%s: %s: bulk block carries an unexpected gate pair %r" % (src, name, pair))
-                for k, field, _ in gate_lines(body):
-                    line = body[k]
-                    indent = line[:len(line) - len(line.lstrip())]
-                    value = slow[0] if field == "OnAddToMenu" else slow[1]
-                    new_lines[start + k] = indent + "%s = %s," % (field, value)
-                changed += 1
+            if pair is not None:
+                die("%s: %s: single carries an unexpected gate pair %r" % (src, name, pair))
+            cats = [k for k, l in enumerate(body) if l.strip() == "category = Fletching,"]
+            indent = body[cats[0]][:len(body[cats[0]]) - len(body[cats[0]].lstrip())]
+            at = start + cats[0] + 1
+            new_lines[at:at] = [
+                indent + "OnAddToMenu = %s," % slow[0],
+                indent + "OnTest = %s," % slow[1],
+            ]
+            changed += 1
         staged.append((path, lines, new_lines))
     # every file validated before any is written -- never leave the sources half-patched
     for path, lines, new_lines in staged:

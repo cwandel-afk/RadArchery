@@ -33,8 +33,6 @@
     "Sandbox_LootQuiver_tooltip": "缩放皮革箭袋的出现几率，作用于上方总量滑块之上。无论此设置如何，箭袋仍可制作。",
     "Sandbox_LootBooks": "射箭与制箭技能书战利品",
     "Sandbox_LootBooks_tooltip": "缩放射箭与制箭技能书的出现几率，作用于上方总量滑块之上。",
-    "Sandbox_BulkRecipesEnabled": "启用批量制箭配方",
-    "Sandbox_BulkRecipesEnabled_tooltip": "禁用时，x5/x10/x15 批量的箭羽、箭杆、安装箭镞和箭镞配方将从制作菜单中隐藏，且无法制作。",
     "Sandbox_TargetArrowRecovery": "射箭靶箭矢回收概率",
     "Sandbox_TargetArrowRecovery_tooltip": "射入射箭靶的箭矢完好地留在靶上、可被拔回的概率。所有箭矢类型相同。",
     "Sandbox_TargetXpCapLevel": "射箭靶经验上限",

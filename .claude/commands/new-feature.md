@@ -171,7 +171,7 @@ strike out what does not apply:
 | AmmoType | every type needs a script-declared registrar; a missing one is a **hard crash on fire** |
 | Models / muzzle | the `muzzle` block controls **hit registration**, not visuals — a wrong one culls hits |
 | Fixing | exactly **one fixer per block**; a merged block silently drops 14 of 16 bows onto the engine's 10% rung |
-| Recipes | the bulk variants restate the singles — keep time, xp and the discount ladder linear |
+| Recipes | a Fletching-chain recipe's Fast twin is GENERATED, not hand-written — re-run `tools/generate-bowyer-fast-recipes.py` after any edit to a source recipe or the twin silently keeps stale numbers |
 | Loot | distribution injection, and the combined weight with RadGunMod |
 | Sandbox / perks | `sandbox-options.txt` and `perks.txt` parse at **startup only**, and a malformed `perks.txt` is dropped with only a debug warning — surfacing much later as a `getPerkLevel(nil)` throw |
 | Anim clips / nodes | node naming and selection ranking; `x_extends` / `x_include` are **banned** (they lowercase the path and `FileNotFound` on a Linux server) |

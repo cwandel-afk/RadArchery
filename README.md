@@ -40,10 +40,6 @@ back when it existed only in the Workshop folder.
   ten. See `.claude/rules/arrow-crafting.md` for the `N:` ratio grammar that does it — it can
   only ever price an entry *down*, which is a silent trap.
 
-  **Every arrow recipe also comes in bulk** — batches of 5, 10 and 15 alongside each single,
-  24 batch recipes in all. They cost proportionally less time and give proportionally less XP
-  than crafting one at a time, with a small discount that grows with batch size.
-
   Arrows carry the item tag `radarchery:arrow`. Nothing in this mod reads it; it exists so a
   quiver or storage mod can match on a tag rather than hardcode six item IDs. See
   `.claude/rules/item-tags.md` — the tag they used to carry was `base:ammo`, copied off

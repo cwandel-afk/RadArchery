@@ -75,7 +75,7 @@ almost always here, and the handler that consumes it is the second half of the f
 | Translations (EN, CN, IT, PTBR) | `lua/shared/Translate/<LANG>/` — `ItemName`, `IG_UI`, `Recipes`, `Sandbox`, `Tooltip` `.json` |
 | Bow item defs (19 files) | `scripts/bows/` |
 | Arrow + ammo defs | `scripts/ammo/` (incl. `RadArcheryNockedArrows.txt`, `RadArcheryTracerRegistrars.txt`, `RadArcheryArrowPacks.txt`) |
-| Recipes | `scripts/crafting/` — `BowRecipes`, `BulkArrowRecipes`, `DismantleRecipes`, `PackingRecipes`, `QuiverRecipes` |
+| Recipes | `scripts/crafting/` — `BowRecipes`, `DismantleRecipes`, `PackingRecipes`, `QuiverRecipes` |
 | Repair blocks | `scripts/fixing/RadArcheryFixing.txt` |
 | Skill books | `scripts/literature/RadArcheryBooks.txt` |
 | Model declarations | `scripts/models/RadArcheryModels.txt` |

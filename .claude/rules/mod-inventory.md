@@ -41,8 +41,8 @@ raw material. **Bodkin and Broadhead haft into arrows of their own** (`Base.Bodk
 
 **Two recipe magazines** (2026-09-16) -- `Base.MagazineBowyerNockFletch` and
 `Base.MagazineBowyerSkipShaft`, in `42/media/scripts/literature/`. They teach recipe names plus two
-synthetic markers the registry's twelve `RadArcheryBowyer*Gate` globals read, and those gates
-decide which of the 176 slow/Fast/Shortcut Fletching recipes a player sees. See
+synthetic markers the registry's eight `RadArcheryBowyer*Gate` globals read, and those gates
+decide which of the 50 slow/Fast/Shortcut Fletching recipes a player sees. See
 `bowyer-magazines.md` before touching either the magazines or the gates.
 
 **One quiver**, the Leather Quiver -- an arrows-only container worn on `base:satchel`, crafted at

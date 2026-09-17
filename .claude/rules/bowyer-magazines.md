@@ -16,10 +16,9 @@ second player watching.** Design and the full verification record: the vault's
 Two lootable magazines, `Base.MagazineBowyerNockFletch` ("The Nock & Fletch") and
 `Base.MagazineBowyerSkipShaft` ("Skip the Shaft"), each using vanilla `HuntingMag1`/`HuntingMag2` art.
 
-- **The Nock & Fletch** teaches a **Fast** twin of all 84 Fletching-chain recipes (21 singles in
-  `Fletching`, 63 batches in `FletchingBulk`). Each twin has the same name plus `Fast`, `time × 0.7`,
-  `NeedToBeLearn = true`, and the same materials, output and XP. The display name gets a
-  " (Practiced)" suffix.
+- **The Nock & Fletch** teaches a **Fast** twin of all 21 Fletching-chain recipes. Each twin has
+  the same name plus `Fast`, `time × 0.7`, `NeedToBeLearn = true`, and the same materials, output
+  and XP. The display name gets a " (Practiced)" suffix.
 - **Skip the Shaft** teaches 4 **Shortcut** recipes that turn wood + fletching material + binder
   into Fletched Arrow Shafts in one action. Each Shortcut also has its own Fast twin, making 8.
 - **The player sees exactly one version of each recipe, and the other versions have no row at all
@@ -36,26 +35,24 @@ execution (`CraftRecipeManager.java:355`).
 
 **The only thing that removes a row is `OnAddToMenu` returning false**
 (`ISRecipeScrollingListBox.lua:344-356`, `ISTiledIconPanel.lua:193-206`, both skipping the add).
-**So every one of the 92 new recipes, and every one of the 84 slow originals, carries an explicit
+**So every one of the 29 new recipes, and every one of the 21 slow originals, carries an explicit
 `OnAddToMenu`/`OnTest` pair.** `OnTest` is the enforcement: it runs per candidate input item in
 engine Java (`CraftRecipeManager.java:793`), so a hidden recipe cannot be forced (see
-`arrow-crafting.md`, *The Fletching tabs*).
+`arrow-crafting.md`, *The Fletching tab*).
 
-## Six conditions, twelve gates
+## Four conditions, eight gates
 
-The six pure conditions live in `RadArcheryRegistry.lua` and take the character's known-recipes
+The four pure conditions live in `RadArcheryRegistry.lua` and take the character's known-recipes
 list. Each has **two** bare-global wrappers:
 
 | Condition | Recipes | Visible when |
 |---|---|---|
 | `bowyerSlowSingleVisible` | 21 slow singles | magazine 1 not known |
-| `bowyerSlowBulkVisible` | 63 slow batches | magazine 1 not known **and** bulk enabled |
 | `bowyerFastSingleVisible` | 21 Fast singles | magazine 1 known |
-| `bowyerFastBulkVisible` | 63 Fast batches | magazine 1 known **and** bulk enabled |
 | `bowyerShortcutSlowVisible` | 4 slow Shortcuts | magazine 2 known **and** magazine 1 not known |
 | `bowyerShortcutFastVisible` | 4 Fast Shortcuts | both magazines known |
 
-Gate names follow `RadArcheryBowyer<SlowSingle|SlowBulk|FastSingle|FastBulk|ShortcutSlow|ShortcutFast><Menu|Test>Gate`.
+Gate names follow `RadArcheryBowyer<SlowSingle|FastSingle|ShortcutSlow|ShortcutFast><Menu|Test>Gate`.
 
 - **The two hooks have different call shapes, so one function cannot serve both.**
   - `OnAddToMenu` gets **one table** `{player, recipe, ...}`, through `callLuaBool`
@@ -74,11 +71,7 @@ Gate names follow `RadArcheryBowyer<SlowSingle|SlowBulk|FastSingle|FastBulk|Shor
   `isRecipeKnown` has same-arity overloads (`Recipe`/`CraftRecipe`/`String`), and its `String` form
   answers `true` for everything under the Know All Recipes cheat (`IsoGameCharacter.java:12294-12303`).
 - **`luajit tools/bowyer-magazine-gate-test.lua`** asserts the full truth table: 5 knowledge states
-  × 8 columns = 40 cells, with both bulk conditions checked with bulk on and off. It is a unit test,
-  not one of the closed audits.
-- **`RadArcheryBulkRecipeGate` is now referenced by no recipe but is still defined.** The bulk
-  toggle is folded into the two `...BulkVisible` conditions. Leave the old gate defined; deleting it
-  gains nothing.
+  × 4 columns = 20 cells. It is a unit test, not one of the closed audits.
 
 ### A typo in a gate name fails silently, in opposite directions
 
@@ -99,7 +92,7 @@ Gate names follow `RadArcheryBowyer<SlowSingle|SlowBulk|FastSingle|FastBulk|Shor
 
 ## What the magazines teach, and the marker names
 
-- **Magazine 1's `LearnedRecipes` has 89 entries:** the 84 Fast names, the 4
+- **Magazine 1's `LearnedRecipes` has 26 entries:** the 21 Fast names, the 4
   `ShortcutShaft<Wood>Fast` names, and `RadArcheryBowyerMag1Learned`.
 - **Magazine 2's has 5:** the 4 slow `ShortcutShaft<Wood>` names and `RadArcheryBowyerMag2Learned`.
 - **All names go on one line with no module prefix**, as in vanilla's `SmithingMag1`.
@@ -131,25 +124,23 @@ the known-recipes checks printed `false, false, false, true` and the magazine lo
 
 ## Regenerating the Fast recipes
 
-**`python tools/generate-bowyer-fast-recipes.py` is a dev-time generator, not an audit.** The four
-`RadArcheryFast*.txt` files and the 84 `<Name>Fast` keys in `Recipes.json` are its output. **Never
+**`python tools/generate-bowyer-fast-recipes.py` is a dev-time generator, not an audit.** The two
+`RadArcheryFast*.txt` files and the 21 `<Name>Fast` keys in `Recipes.json` are its output. **Never
 hand-edit them.**
 
-1. **`--patch-sources`** gives each of the 84 source recipes its slow gate pair. It adds the
-   SlowSingle pair after `category = Fletching,` and replaces `RadArcheryBulkRecipeGate` with the
-   SlowBulk pair. This was run once, is idempotent, and prints `0 block(s) patched` on a patched
-   tree.
+1. **`--patch-sources`** gives each of the 21 source recipes its slow gate pair. It adds the
+   SlowSingle pair after `category = Fletching,`. This was run once, is idempotent, and prints
+   `0 block(s) patched` on a patched tree.
 2. **Default mode** rewrites each source recipe into its Fast twin: name, `time`,
    `NeedToBeLearn`, and the slow gate pair swapped for the Fast one. It rebuilds the `Recipes.json`
    Fast keys beside their source keys.
    - Idempotent: a re-run on an unchanged tree reproduces every byte, which is the completeness
      proof.
    - It aborts, naming the recipe, on a missing gate pair, `NeedToBeLearn = false,` line, `time`
-     line or EN key, and on a Fletching-chain count other than 6 / 15 / 18 / 45.
+     line or EN key, and on a Fletching-chain count other than 6 / 15.
 
 **Re-run default mode after ANY edit to a source recipe** (`RadArcheryFletchingRecipes.txt`,
-`RadArcheryBowRecipes.txt`, `RadArcheryFletchingBulkRecipes.txt`, `RadArcheryBulkArrowRecipes.txt`),
-or the Fast twin silently keeps the old numbers.
+`RadArcheryBowRecipes.txt`), or the Fast twin silently keeps the old numbers.
 - **A new slow Fletching-chain recipe needs:**
   - `--patch-sources` or a hand-added slow pair;
   - the count bumped in the generator's `EXPECTED_COUNTS`;

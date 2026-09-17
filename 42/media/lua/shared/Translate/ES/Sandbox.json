@@ -33,8 +33,6 @@
     "Sandbox_LootQuiver_tooltip": "Determina la frecuencia de aparición del carcaj de cuero, además de la configuración de loot global de RadArchery indicada anteriormente. El carcaj también puede fabricarse independientemente de esta opción.",
     "Sandbox_LootBooks": "Loot de libros de habilidad de Arquería y Flechería",
     "Sandbox_LootBooks_tooltip": "Determina la frecuencia de aparición de los libros de habilidad de Arquería y Flechería, además de la configuración de loot global de RadArchery indicada anteriormente.",
-    "Sandbox_BulkRecipesEnabled": "Recetas de lotes de flechas",
-    "Sandbox_BulkRecipesEnabled_tooltip": "Cuando esta opción está deshabilitada, las recetas de creación de flechas x5/x10/x15 permanecerán ocultas y no podrán ser fabricadas.",
     "Sandbox_TargetArrowRecovery": "Recuperación de flechas en la diana de arquería",
     "Sandbox_TargetArrowRecovery_tooltip": "Probabilidad porcentual de que una flecha disparada a una diana de arquería sobreviva y se quede clavada en ella para poder recuperarla. Igual para todos los tipos de flecha.",
     "Sandbox_TargetXpCapLevel": "Límite de XP de la diana de arquería",

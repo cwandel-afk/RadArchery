@@ -33,8 +33,6 @@
     "Sandbox_LootQuiver_tooltip": "Multiplica a frequencia com que a Aljava de Couro aparece, por cima do controle de Loot Geral do RadArchery acima. A aljava tambem pode ser fabricada independentemente desta configuracao.",
     "Sandbox_LootBooks": "Loot de Livros de Arquearia e Empenagem",
     "Sandbox_LootBooks_tooltip": "Multiplica a frequencia com que os livros de habilidade de Arquearia e Empenagem aparecem, por cima do controle de Loot Geral do RadArchery acima.",
-    "Sandbox_BulkRecipesEnabled": "Ativar Receitas de Empenagem em Lote",
-    "Sandbox_BulkRecipesEnabled_tooltip": "Quando desativado, as receitas em lote x5/x10/x15 de empenagem, entalhe, encaixe de pontas e pontas de flecha ficam ocultas do menu de criação e não podem ser fabricadas.",
     "Sandbox_TargetArrowRecovery": "Recuperação de Flechas no Alvo de Arquearia",
     "Sandbox_TargetArrowRecovery_tooltip": "Chance percentual de uma flecha disparada contra um Alvo de Arquearia sobreviver e ficar cravada nele, podendo ser retirada depois. Igual para todos os tipos de flecha.",
     "Sandbox_TargetXpCapLevel": "Limite de XP do Alvo de Arquearia",

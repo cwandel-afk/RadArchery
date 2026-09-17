@@ -29,7 +29,7 @@ perk Archery
 }
 
 /* The Fletching character skill -- crafting only, for the arrow-shaft chain in
-   scripts/crafting/RadArcheryFletchingRecipes.txt and RadArcheryFletchingBulkRecipes.txt.
+   scripts/crafting/RadArcheryFletchingRecipes.txt.
    Same AddPerk shape as Archery above (identical pre-multiply ladder -- PerkFactory.java
    seeds every crafting AND combat perk with 50/100/200/500/1000/2000/3000/4000/5000/6000,
    not a separate "crafting ladder"). parent = Crafting groups it with Carving and Tailoring

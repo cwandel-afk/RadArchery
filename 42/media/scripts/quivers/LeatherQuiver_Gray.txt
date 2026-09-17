@@ -26,12 +26,12 @@ module Base
     {
         mesh    = LeatherQuiver,
         texture = LeatherQuiver_Gray,
-        scale   = 0.125,
+        scale   = 1,
 
         attachment world
         {
-            offset = 0.0500 0.0000 -0.0000,
-            rotate = 0.0000 0.0000 90.0000,
+            offset = 0.0118 0.0000 -0.0454,
+            rotate = -180.0000 -75.4 -90.0000,
         }
     }
 }

@@ -3,7 +3,7 @@ module Base
     /* The Leather Quiver. Capacity is a WEIGHT budget and is the only arrow limit -- a count
        rule is unenforceable in MP. The model block here is the GROUND item only; the worn
        model is a separate path. See mod-inventory.md and models-and-icons.md. */
-
+       
 	item LeatherQuiver
     {
         DisplayCategory    = Container,
@@ -26,12 +26,12 @@ module Base
     {
         mesh    = LeatherQuiver,
         texture = LeatherQuiver,
-        scale   = 0.125,
+        scale   = 1,
 
         attachment world
         {
-            offset = 0.0500 0.0000 -0.0000,
-            rotate = 0.0000 0.0000 90.0000,
+            offset = 0.0118 0.0000 -0.0454,
+            rotate = -180.0000 -75.4 -90.0000,
         }
     }
 }

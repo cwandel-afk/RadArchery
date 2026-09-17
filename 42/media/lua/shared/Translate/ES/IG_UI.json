@@ -1,0 +1,14 @@
+{
+    "HEADER_IG_UI_ES_RadArchery": "RadArchery",
+    "IGUI_perks_Archery": "Arquería",
+    "IGUI_perks_Archery_Description": "Aumenta tus posibilidades de acertar a un objetivo con arcos y ballestas, infligir daño adicional y ampliar su alcance efectivo.",
+    "IGUI_CraftingCategories_Fletching": "Flechería",
+    "IGUI_CraftingCategories_FletchingBulk": "Flechería en lotes",
+    "IGUI_perks_Fletching": "Flechería",
+    "IGUI_perks_Fletching_Description": "Permite tallar los astiles, preparar las plumas y ensamblar las diferentes partes de una flecha.",
+    "IGUI_RadArchery_Nock": "Tensar %1",
+    "IGUI_RadArchery_Unnock": "Retirar %1",
+    "IGUI_RadArchery_NockInBow": "Tensar con %1",
+    "IGUI_RadArchery_NoNockInVehicle": "No se puede tensar una flecha dentro de un vehículo.",
+    "IGUI_RadArchery_AnimClipsMissing": "Las animaciones de arco de RadArchery no se han cargado correctamente durante esta sesión, probablemente porque Steam no había terminado de instalar o actualizar el mod al iniciar el juego. Tus arcos se animarán como rifles durante el resto de esta sesión para que tu personaje siga siendo jugable; reinicia el juego cuando te resulte conveniente para solucionar el problema definitivamente."
+}

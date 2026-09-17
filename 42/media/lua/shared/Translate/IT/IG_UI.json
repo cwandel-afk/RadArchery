@@ -6,7 +6,9 @@
     "IGUI_CraftingCategories_FletchingBulk": "Impennaggio in Blocco",
     "IGUI_perks_Fletching": "Impennaggio",
     "IGUI_perks_Fletching_Description": "Tagliare le penne, intagliare le aste delle frecce e legare le due cose insieme — la metà più meccanica della costruzione di una freccia, distinta dal forgiare una punta.",
-    "IGUI_RadArchery_Nock": "",
-    "IGUI_RadArchery_Unnock": "",
-    "IGUI_RadArchery_NockInBow": ""
+    "IGUI_RadArchery_Nock": "Incocca %1",
+    "IGUI_RadArchery_Unnock": "Rimuovi %1",
+    "IGUI_RadArchery_NockInBow": "Incocca in %1",
+    "IGUI_RadArchery_NoNockInVehicle": "Impossibile incoccare una freccia in un veicolo.",
+    "IGUI_RadArchery_AnimClipsMissing": "Le animazioni dell'arco di RadArchery non sono state caricate correttamente in questa sessione, probabilmente perché Steam non aveva terminato di installare o aggiornare la mod all'avvio del gioco. I tuoi archi verranno animati come un fucile per il resto della sessione, così il personaggio resta giocabile — riavvia il gioco quando ti è comodo per risolvere definitivamente il problema."
 }

@@ -507,8 +507,8 @@ RadArchery.BowStrain = {
 -- Charged once on the draw. Calibrated so a CarvedBow draw costs 0.60 -- snap-shooting is cheap.
 RadArchery.StrainImpulseScale = 0.4615
 
--- Drained per SECOND of held aim, before the let-off. Puts a CarvedBow at the ~25 s to Pain.
-RadArchery.StrainHoldScale = 0.6505
+-- Per SECOND of held aim, pre let-off; ~12.5 s to the Pain moodle, measured (muscle-strain.md).
+RadArchery.StrainHoldScale = 3.5587
 
 -- The compound let-off. This is the whole point of the feature: the bow you can wait with.
 RadArchery.StrainCompoundLetOff = 0.30

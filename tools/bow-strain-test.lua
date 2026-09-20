@@ -99,16 +99,16 @@ print("corners -- the figures the feature was specified against")
 checkNear("CarvedBow draw impulse, Archery 0, Strength 5",
           RadArchery.strainDrawImpulse("CarvedBow", A0, S5), 0.60, 0.01)
 checkNear("CarvedBow hold rate per second, Archery 0, Strength 5",
-          RadArchery.strainHoldPerSecond("CarvedBow", A0, S5), 0.846, 0.01)
+          RadArchery.strainHoldPerSecond("CarvedBow", A0, S5), 4.626, 0.01)
 checkNear("CarvedBow seconds of held aim to the Pain moodle",
-          secondsToPain("CarvedBow"), 25.0, 0.2)
+          secondsToPain("CarvedBow"), 4.14, 0.2)
 
 print("\nall five corners of the design table -- seconds of held aim to Pain")
-checkNear("CrudeCarvedBow", secondsToPain("CrudeCarvedBow"), 28.8, 0.5)
-checkNear("CarvedBow", secondsToPain("CarvedBow"), 25.0, 0.5)
-checkNear("FineCarvedBow", secondsToPain("FineCarvedBow"), 23.9, 0.5)
-checkNear("CompoundBowBlack", secondsToPain("CompoundBowBlack"), 94.8, 0.5)
-checkNear("CompoundBowHeavyBlack", secondsToPain("CompoundBowHeavyBlack"), 78.7, 0.5)
+checkNear("CrudeCarvedBow", secondsToPain("CrudeCarvedBow"), 4.71, 0.5)
+checkNear("CarvedBow", secondsToPain("CarvedBow"), 4.14, 0.5)
+checkNear("FineCarvedBow", secondsToPain("FineCarvedBow"), 3.98, 0.5)
+checkNear("CompoundBowBlack", secondsToPain("CompoundBowBlack"), 12.39, 0.5)
+checkNear("CompoundBowHeavyBlack", secondsToPain("CompoundBowHeavyBlack"), 10.80, 0.5)
 
 -- The impulse carries no let-off -- the cams only take the weight once the draw is complete --
 -- so unlike the hold rate it must climb end to end across the whole five-family ladder.

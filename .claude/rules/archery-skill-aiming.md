@@ -63,6 +63,27 @@ Zeroing it just stops the drawn cone widening with a skill that no longer applie
 **`MinAngle` itself stays at its script value** — changing that would be a real targeting buff
 vanilla never grants.
 
+## Crit and range bonuses come from two shared LADDERS, not a per-bow term
+
+Since the 2026-09-18 balance pass, the Archery crit and range bonuses are **flat per-level lookups
+shared by every bow**, replacing the old per-bow `critPerLevel` / `rangePerLevel` linear terms
+(those fields no longer exist on `BowArcheryScaling`):
+
+```lua
+RadArchery.ArcheryRangeLadder = { 1, 2, 3, 4, 5, 7, 9, 11, 13, 15 }
+RadArchery.ArcheryCritLadder  = { 2, 4, 6, 8, 12, 15, 18, 21, 25, 30 }
+```
+
+Index is Archery **1..10**; **level 0 is always +0**, handled in the helpers rather than by a
+zeroth entry. Range additionally takes the nocked arrow's `rangeMulti` *before* the ladder bonus,
+then caps at 40 tiles — `RadArchery.effectiveBowRange` is the one copy of that fold, and it lives
+in `lua/shared` because the Archery Target's range check needs it too. `hitChance` /
+`hitChancePerLevel` are **unchanged** and remain per-bow.
+
+**The engine clamps crit chance to `[10, 90]`** (`PZMath.clamp(var14, 10.0F, 90.0F)`,
+`IsoPlayer.java:3978`), so the top of the crit ladder is partly absorbed on the compound bows —
+expected, not a bug. Full model in `bow-damage-model.md`.
+
 ## Why `BowArcheryScaling` duplicates the bow scripts' numbers
 
 `scripting/objects/Item.java` declares `hitChance` and the three `aimingPerk*` fields as **bare
@@ -75,8 +96,9 @@ registry rather than read live.
 (`:790-798`), and `RadArcheryBow.lua` reads `getMinDamage()` / `getMaxDamage()` straight off
 `getScriptItem()` for the damage bonuses. Only these five fields need the copy.
 
-**Drift is silent**, so always run `python tools/archery-skill-audit.py` after editing either the
-table or a bow script, and **add every new bow**. Colours within a tier are mechanically identical,
+**Drift is silent, and nothing checks it for you** — `archery-skill-audit.py` was retired
+2026-09-01 — so **verify by hand** after editing either the table or a bow script, and **add every
+new bow**. Colours within a tier are mechanically identical,
 so all eight rows of a tier carry one set of numbers — change a tier's balance in every one of its
 rows *and* every one of its scripts.
 
@@ -122,21 +144,23 @@ never the off-hand. `RadArcheryAiming.lua` and `RadArcheryBow.lua` write disjoin
 (accuracy vs. damage/ammo), which is why both can tick every frame on the same bow instance
 without interfering.
 
-## Audit
+## What to verify by hand
 
-`python tools/archery-skill-audit.py` fails on any drift between `RadArchery.BowArcheryScaling`
-and the bow scripts' `HitChance` / `CriticalChance` / `MaxRange` / `AimingPerk*` fields. It also
-checks `perks.txt` parses with all ten XP levels and `parent = Firearm`, `sandbox-options.txt`
+**`archery-skill-audit.py` was retired on 2026-09-01** (the banner at the top of this page); the
+list below was its checklist and is now yours. **Every one of these failures is silent at runtime**,
+which is exactly why it is written down.
+
+Drift between `RadArchery.BowArcheryScaling` and the bow scripts' `HitChance` / `CriticalChance` /
+`MaxRange` / `AimingPerk*` fields. Then check `perks.txt` parses with all ten XP levels and `parent = Firearm`, `sandbox-options.txt`
 declares `MultiplierConfig.Archery` with `page = Character`, `IG_UI.json` has both
 `IGUI_perks_Archery` (the skill's name in the panel) and `IGUI_perks_Archery_Description` (its
 hover tooltip — `ISSkillProgressBar.lua:78` appends it with `getText`, so a missing key prints the
 raw key; the optional per-level `..._Description1`..`10` lines use `getTextOrNull` and may be
-absent), and `Sandbox.json` has `Sandbox_Archery`. **Every one of those failures is silent at
-runtime.** It also fails if `RadArcheryXP.lua` registers on `OnWeaponHitCharacter`, fails to
-register on `OnHitZombie`, or calls the ambiguous static `IsoPlayer.isLocalPlayer(x)`; and it
-checks each arrow's recovery sandbox option — presence, `type = integer`, all three of
-min/max/default, `page = RadArchery`, both translation keys, and that the option default matches
-the registry's `recoverChance`.
+absent), and `Sandbox.json` has `Sandbox_Archery`. Confirm `RadArcheryXP.lua` does **not** register
+on `OnWeaponHitCharacter`, **does** register on `OnHitZombie`, and never calls the ambiguous static
+`IsoPlayer.isLocalPlayer(x)`. Finally check each arrow's recovery sandbox option — presence,
+`type = integer`, all three of min/max/default, `page = RadArchery`, both translation keys, and
+that the option default matches the registry's `recoverChance`.
 
 Note `perks.txt`, `sandbox-options.txt` and the translation JSONs load at startup only —
 `/reloadlua` does not re-read them.

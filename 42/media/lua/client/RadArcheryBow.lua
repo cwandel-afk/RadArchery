@@ -1,4 +1,4 @@
--- The hunting-arrow damage bonus, reset-then-applied per tick from RadArchery.Bows/.BowArrows.
+-- The arrow's damage and crit MULTIPLIERS, reset-then-applied per tick (bow-damage-model.md).
 -- Client-only on purpose: these are tweaks to the local weapon copy and they create nothing.
 -- Recovery moved out (arrow-recovery.md); AmmoType must never be touched here (arrow-nocking.md).
 
@@ -14,9 +14,11 @@ local function syncBow(weapon)
     local script = weapon:getScriptItem()
     if not script then return end
 
+    -- Reset-then-apply every tick, same discipline as RadArcheryAiming.lua's scaleBow.
     local active = RadArchery.loadedArrow(weapon)
-    weapon:setMinDamage(script:getMinDamage() + (active and active.minBonus or 0.0))
-    weapon:setMaxDamage(script:getMaxDamage() + (active and active.maxBonus or 0.0))
+    weapon:setMinDamage(script:getMinDamage() * active.damageMulti)
+    weapon:setMaxDamage(script:getMaxDamage() * active.damageMulti)
+    weapon:setCriticalDamageMultiplier(active.critMulti)
 end
 
 local function onEquip(player, item)

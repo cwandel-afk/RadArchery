@@ -19,11 +19,12 @@ local function scaleBow(weapon, character)
     -- Read fresh each tick, and applied HERE only -- RadArcheryBow.lua writes disjoint fields.
     local arrow = RadArchery.loadedArrow(weapon)
     local arrowHit = arrow and arrow.hitBonus or 0
+    local arrowRange = arrow and arrow.rangeMulti or 1.0
 
     -- setHitChance takes an int, and the arrow term goes under the 95 clamp on purpose.
     weapon:setHitChance(math.floor(scaling.hitChance + scaling.hitChancePerLevel * level + arrowHit))
-    weapon:setCriticalChance(scaling.crit + scaling.critPerLevel * level)
-    weapon:setMaxRange(RadArchery.effectiveBowRange(weapon:getType(), level))
+    weapon:setCriticalChance(scaling.crit + RadArchery.archeryCritBonus(level))
+    weapon:setMaxRange(RadArchery.effectiveBowRange(weapon:getType(), level, arrowRange))
 
     weapon:setAimingPerkHitChanceModifier(0)
     weapon:setAimingPerkCritModifier(0)

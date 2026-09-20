@@ -22,10 +22,12 @@ module Base
         ManuallyRemoveSpentRounds = FALSE,
         InsertAllBulletsReload = FALSE,
 
-        MinDamage        = 1.45,
-        MaxDamage        = 2.2,
+        MinDamage        = 1.00,
+        MaxDamage        = 1.40,
         MinRange         = 0.61,
-        MaxRange         = 26.0,
+        MaxRange         = 28.0,
+
+        /* Overridden per shot by the arrow's crit multiplier -- bow-damage-model.md. */
         CritDmgMultiplier = 4.0,
 
         SoundRadius      = 10,
@@ -43,7 +45,7 @@ module Base
         StrainModifier   = 0,
 
         HitChance        = 55,
-        CriticalChance   = 42,
+        CriticalChance   = 16,
         MinAngle         = 0.95,
         KnockdownMod     = 3,
         AimingPerkCritModifier = 8,

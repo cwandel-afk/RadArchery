@@ -132,16 +132,28 @@ Consequences worth knowing:
   exactly `StrainOffHandRatio` wherever the primary gains, and that the off hand never leads it.
   That sweep exists because both halves of this shipped invisibly.
 
-### A maxed archer with a compound feels no strain, and that is intended
+### A maxed archer with a compound feels no strain — RETIRED 2026-09-19
 
-`rate = base × StrainHoldScale × letOff × (1 − 0.05·archery) × (15 − strength)/10` bottoms out at
-`0.0732/s` for a CompoundBow at Archery 10 / Strength 10 — **below** the `0.096/s` decay, so
-neither arm accumulates anything. `CompoundBowHeavy` is the same at `0.0829/s`, and Archery 10 /
-Strength 8 is `+0.0065/s`, alive on paper and dead in practice.
+**This property no longer holds.** It was true while `StrainHoldScale` was `0.6505`: the rate
+bottomed out at `0.0732/s` for a CompoundBow at Archery 10 / Strength 10, **below** the `0.096/s`
+decay, so neither arm accumulated anything, and `CompoundBowHeavy` was the same at `0.0829/s`.
+Reviewed and deliberately kept on 2026-09-03.
 
-**Reviewed and left as-is on 2026-09-03.** A master archer with a let-off bow not tiring is the
-right outcome; the alternative was compensating the primary hand too, which would have shortened
-every corner in the ladder. Do not "fix" this without re-tuning `BowStrain` alongside it.
+The 2026-09-19 retune to `3.5587` lifted both clear of the decay floor:
+
+```
+CompoundBow:      1.50 × 3.5587 × 0.30 × 0.25 = 0.4004/s   (was 0.0732/s)
+CompoundBowHeavy: 1.70 × 3.5587 × 0.30 × 0.25 = 0.4537/s   (was 0.0829/s)
+```
+
+So a maxed archer with a compound **does** now accumulate stiffness, just slowly — reaching the
+level-1 stiffness crossing at ≈63.0 s and ≈53.5 s respectively, where before it was literally
+infinite at any duration. `rate = base × StrainHoldScale × letOff × (1 − 0.05·archery) ×
+(15 − strength)/10` is unchanged; only the coefficient moved.
+
+**This section is kept rather than deleted** so a future reader can see the property was reviewed
+and deliberately changed, not silently invalidated. Do not re-tune `BowStrain` to restore it
+without re-reading the 2026-09-19 plan doc first.
 
 The parts are kept as **strings**, resolved to `BodyPartType` at apply time. That is what lets the
 pure formula and `bow-strain-test.lua` run outside the game at all — the engine enum does not
@@ -157,16 +169,83 @@ The full base ladder, at Archery 0 / Strength 5, firing continuously:
 | CompoundBow* | 1.50 | ~12.9 |
 | CompoundBowHeavy* | 1.70 | ~11.4 |
 
-And the same ladder as **seconds of held aim** to the Pain crossing, which is what the retune
-made the primary unit — add the ~9.5 s moodle lag for what a stopwatch sees:
+### Seconds of held aim — TWO different numbers, and the difference is not small
 
-| bow | seconds |
-|---|---|
-| CrudeCarvedBow | 28.8 |
-| CarvedBow | 25.0 |
-| FineCarvedBow | 23.9 |
-| CompoundBow* | 94.8 |
-| CompoundBowHeavy* | 78.7 |
+**Retuned 2026-09-19** (`StrainHoldScale` 0.6505 → 3.5587). Holding a drawn bow is no longer free.
+The old single column here (28.8 / 25.0 / 23.9 / 94.8 / 78.7) is gone; it quoted the *crossing*
+while reading like a stopwatch figure, and that is exactly how the feature came to be recalibrated
+off the wrong unit once already.
+
+| bow | stiffness crossing | **moodle visible on screen** |
+|---|---|---|
+| CrudeCarvedBow | 4.71 s | ~14.3 s |
+| CarvedBow | 4.14 s | ~13.2 s |
+| FineCarvedBow | 3.98 s | **~12.5 s (measured)** |
+| CompoundBow* | 12.39 s | ~28.1 s |
+| CompoundBowHeavy* | 10.80 s | **~25.5 s (measured)** |
+
+**The left column is what `bow-strain-test.lua` asserts. The right column is what a player
+experiences.** They differ by 8-16 s, so quoting the left one as "seconds to Pain" understates the
+feature roughly threefold. A reader who sees only one number will recalibrate off the wrong one.
+
+**Only the two bold figures were observed** (single player, 60 fps, god mode off, Archery 0 /
+Strength 5, 2026-09-19). The other three are extrapolated from them and are **not** measurements.
+
+**These are 60 fps figures.** A player at a lower framerate sees the icon *later*, because the
+delay is the moodle's own render-frame-based lag — pain chases its target at `(target − current)/500`
+**per render frame** (`BodyDamage.java:2366-2370`), a time constant of `500/fps` seconds — and not
+this mod's strain rate, which is framerate-independent by construction (see below).
+
+### The model over-predicts by ~1.56x, and it is not understood
+
+**Measured 2026-09-19 against a derivation that expected 9.8 s and 18.2 s for these two bows.**
+Both readings came in ~28% and ~40% late at a confirmed 60 fps. Fitting the two candidate stories
+to both readings:
+
+| hypothesis | predicts | residual |
+|---|---|---|
+| the pain integrator runs slower than 60 Hz | 13.84 / 24.67 s | 1.58 s — poor |
+| **accumulation runs at 0.641x the modelled rate** | 12.87 / 25.35 s | **0.40 s — good** |
+
+So `tau = 500/60` is most likely right and **the error is upstream, in how fast stiffness accrues**
+— real accumulation is about **64% of what `RadArchery.strainHoldPerSecond` returns**.
+
+**First place to look, unproven:** `StrainMultiplierPerSecond = 48` converts a per-second rate to
+a per-frame one assuming `GameTime.getMultiplier()` sums to exactly 48 per real second. It sums to
+**48 × `multiplierBias`** (see that constant's row below). A `multiplierBias` below 1.0 would scale
+every per-second figure in this feature by exactly this shape of constant factor, hit both bows
+equally, and be **invisible to every offline test** — `bow-strain-test.lua` asserts the formula,
+not the engine.
+
+**Do not "fix" this by moving `StrainHoldScale`.** Hitting the original 10 s design target would
+need ≈5.34, which tunes a constant to cancel an unexplained factor rather than finding it. The
+shipped 3.5587 was play-tested and accepted at the timings in the table above. The discrepancy is
+recorded here as an open finding, not a defect to paper over.
+
+### The recovery tail is long, and it is ACCEPTED
+
+Lowering the bow does not stop the pain rising. At the moment of lowering, displayed pain is still
+chasing a target set by the stiffness already banked, through the same ~8.3 s lag — so it **keeps
+climbing for roughly half a minute afterwards**, then bleeds off at the engine's `0.096/s`
+stiffness decay.
+
+| hold | peaks at | when | back under Pain level 1 |
+|---|---|---|---|
+| 10 s, then lowered | ~22.3 (level 2) | ~29 s after lowering | ~4.75 min |
+| 20 s, then lowered | ~45.6 (level 2) | ~31 s after lowering | ~12.6 min |
+
+A hold of ~22 s saturates the 100 stiffness cap (`addStiffness` clamps at
+`BodyPart.java:1942-1943`), past which the pain target itself caps at `0.517143 × 100 = 51.71`;
+a hold pushed to full saturation settles higher and longer than either row.
+
+**This is a deliberate design decision, not a defect.** It was accepted when the retune was
+specified. **Do not add a cap, a mitigation, or a faster-recovery mechanism** — if the tail ever
+needs to change, that is a new design conversation, not a bug fix.
+
+**Caveat: these figures are derived from the same model that over-predicts by ~1.56x above, and
+none of them was measured.** Treat the *shape* as real (pain keeps rising after lowering; clearing
+takes minutes) and the *digits* as provisional. The 10 s and 20 s hold durations are also the
+model's own, so on the shipped build they correspond to somewhat longer real holds.
 
 ## The draw impulse and the hold drain
 
@@ -276,7 +355,7 @@ two that can drift.
 | Constant | Value | Why |
 |---|---|---|
 | `StrainImpulseScale` | 0.4615 | Fraction of a `BowStrain` value charged once when the draw starts. Calibrated so a CarvedBow draw costs 0.60 — under half the 1.30 the old per-shot charge cost, which is exactly what makes snap-shooting cheap. |
-| `StrainHoldScale` | 0.6505 | Fraction drained per second of held aim, before the let-off. With the impulse this puts a CarvedBow at the ~25 s to Pain the feature is specified against. |
+| `StrainHoldScale` | 3.5587 | Fraction drained per second of held aim, before the let-off. **Retuned 2026-09-19** from 0.6505, so holding a drawn bow is no longer free. Measured at ~12.5 s to a visible Pain moodle on a FineCarvedBow (60 fps, Archery 0 / Strength 5) — **not** the ~10 s the derivation targeted; see the ~1.56x model gap above before touching it. |
 | `StrainCompoundLetOff` | 0.30 | Past full draw a compound's cams carry most of the weight, so holding one costs 30% of what its draw weight alone implies. **This is the whole point of the feature.** |
 | `StrainMultiplierPerSecond` | 48 | `GameTime.getMultiplier()` sums to 48 × `multiplierBias` per real second — the method's own doc comment says "Also multiplied by 48 for some reason" (`GameTime.java:1295-1312`). Dividing by it turns a per-second rate into a per-frame one. |
 | `StrainHoldReportMs` | 1000 | How often an MP client reports held aim. `OnPlayerUpdate` is per render frame, so an unthrottled report is a packet per frame per aiming player — a flood on a populated server. **Only the report is throttled; the local drain still runs every frame.** |

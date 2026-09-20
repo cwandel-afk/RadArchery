@@ -58,5 +58,13 @@
     "Base.BookFletching4": "Impennaggio IV",
     "Base.BookFletching5": "Impennaggio V",
     "Base.MagazineBowyerNockFletch": "The American Bowyer: \"Cocca e impennaggio\"",
-    "Base.MagazineBowyerSkipShaft": "The American Bowyer: \"Salta il passaggio dell'asta\""
+    "Base.MagazineBowyerSkipShaft": "The American Bowyer: \"Salta il passaggio dell'asta\"",
+    "Base.BrokenCarvedArrow": "Freccia intagliata rotta",
+    "Base.BrokenFineCarvedArrow": "Freccia impennata rotta",
+    "Base.BrokenStoneTippedArrow": "Freccia rotta con punta di pietra",
+    "Base.BrokenBoneTippedArrow": "Freccia rotta con punta di osso",
+    "Base.BrokenTippedCarvedArrow": "Freccia intagliata rotta con punta",
+    "Base.BrokenCarbonHuntingArrow": "Freccia da caccia in carbonio rotta",
+    "Base.BrokenBodkinArrow": "Freccia rotta con punta bodkin",
+    "Base.BrokenBroadheadArrow": "Freccia rotta con punta a lama larga"
 }

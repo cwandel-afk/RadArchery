@@ -23,13 +23,29 @@ local function recoverableWielder(wielder)
     return wielder:isLocalPlayer()
 end
 
--- Try-order per BodyPartType, mirroring OnBreak.HeadHandler on a live zombie (arrow-recovery.md).
+-- Try-order per BodyPartType; all 7 are pre-registered by vanilla's own AttachedLocations.lua.
+
+-- AUDITIONED 2026-09-20 and deliberately narrowed from 15 to these 7. The eight dropped
+-- locations were the six back mounts, the shoulder and JawStab: vanilla hangs a sheathed
+-- weapon there, so an arrow read as strapped-on rather than shot in. Front torso, hip and
+-- thigh are the ones that look like a hit. Their union is the simultaneous-arrow cap, which
+-- arrow-recovery-test.lua pins -- widening this list raises that cap.
 local ATTACH_LOCATIONS = {
-    Torso_Upper = { "Knife Shoulder", "Stomach", "Knife Stomach" },
-    Torso_Lower = { "Knife Stomach", "Stomach", "Knife Shoulder" },
+    Torso_Upper = {
+        "Knife Stomach", "Stomach", "Belt Left", "Belt Right", "Wrench Right",
+        "Knife Left Leg", "Knife Right Leg",
+    },
+    Torso_Lower = {
+        "Stomach", "Knife Stomach", "Belt Right", "Belt Left", "Wrench Right",
+        "Knife Left Leg", "Knife Right Leg",
+    },
 }
 -- OnHitZombie only ever passes Torso_Upper / Torso_Lower / Head (IsoZombie.java:1364-1369).
-local DEFAULT_ATTACH_LOCATIONS = { "Stomach", "Knife Shoulder", "Knife Stomach" }
+-- A head shot has no location of its own now that JawStab is gone, so it lodges in the torso.
+local DEFAULT_ATTACH_LOCATIONS = {
+    "Stomach", "Knife Stomach", "Belt Right", "Belt Left", "Wrench Right",
+    "Knife Left Leg", "Knife Right Leg",
+}
 
 local function attachLocationsFor(bodyPart)
     local part = bodyPart and bodyPart.toString and bodyPart:toString()
@@ -98,17 +114,26 @@ local function onHitZombie(zombie, wielder, bodyPart, weapon)
 
     -- ZombRand(100) is 0..99, so 0 never recovers and 100 always does. No special-casing.
     local roll = ZombRand(100)
+    local toLodge = arrow
     if roll >= chance then
-        if DEBUG then
-            print(("[RadArchery] bow hit: not recovered (rolled %d, needed < %d)")
-                :format(roll, chance))
+        -- Every hit now returns AN arrow -- losing the roll breaks it instead of losing it.
+        if arrow.broken == nil then
+            if DEBUG then
+                print(("[RadArchery] bow hit: %s has no broken counterpart -- lost")
+                    :format(arrow.item))
+            end
+            return
         end
-        return
+        toLodge = { item = arrow.broken }
+        if DEBUG then
+            print(("[RadArchery] bow hit: %s broke (rolled %d, needed < %d)")
+                :format(arrow.item, roll, chance))
+        end
     end
 
-    local where = lodgeArrow(zombie, arrow, bodyPart)
+    local where = lodgeArrow(zombie, toLodge, bodyPart)
     if DEBUG then
-        print("[RadArchery] bow hit: " .. arrow.item .. " " ..
+        print("[RadArchery] bow hit: " .. toLodge.item .. " " ..
             (where or "lost -- no valid attach location and no square"))
     end
 end

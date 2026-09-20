@@ -58,5 +58,13 @@
     "Base.BookFletching4": "Fabrication de flèches IV",
     "Base.BookFletching5": "Fabrication de flèches V",
     "Base.MagazineBowyerNockFletch": "The American Bowyer : \"Encoche et empennage\"",
-    "Base.MagazineBowyerSkipShaft": "The American Bowyer : \"Sauter l'étape de la tige\""
+    "Base.MagazineBowyerSkipShaft": "The American Bowyer : \"Sauter l'étape de la tige\"",
+    "Base.BrokenCarvedArrow": "Flèche taillée cassée",
+    "Base.BrokenFineCarvedArrow": "Flèche à plumes cassée",
+    "Base.BrokenStoneTippedArrow": "Flèche cassée à pointe de pierre",
+    "Base.BrokenBoneTippedArrow": "Flèche cassée à pointe en os",
+    "Base.BrokenTippedCarvedArrow": "Flèche taillée cassée à pointe",
+    "Base.BrokenCarbonHuntingArrow": "Flèche de chasse en carbone cassée",
+    "Base.BrokenBodkinArrow": "Flèche perce-armure cassée",
+    "Base.BrokenBroadheadArrow": "Flèche cassée à lame large"
 }

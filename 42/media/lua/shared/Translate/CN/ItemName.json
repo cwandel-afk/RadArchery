@@ -58,5 +58,13 @@
     "Base.BookFletching4": "制箭 IV",
     "Base.BookFletching5": "制箭 V",
     "Base.MagazineBowyerNockFletch": "《美国弓匠》：搭箭与装羽",
-    "Base.MagazineBowyerSkipShaft": "《美国弓匠》：省去箭杆"
+    "Base.MagazineBowyerSkipShaft": "《美国弓匠》：省去箭杆",
+    "Base.BrokenCarvedArrow": "损坏的雕刻箭矢",
+    "Base.BrokenFineCarvedArrow": "损坏的带羽箭矢",
+    "Base.BrokenStoneTippedArrow": "损坏的石镞箭矢",
+    "Base.BrokenBoneTippedArrow": "损坏的骨镞箭矢",
+    "Base.BrokenTippedCarvedArrow": "损坏的金属箭镞雕刻箭矢",
+    "Base.BrokenCarbonHuntingArrow": "损坏的碳素狩猎箭",
+    "Base.BrokenBodkinArrow": "损坏的锥镞箭矢",
+    "Base.BrokenBroadheadArrow": "损坏的宽刃镞箭矢"
 }

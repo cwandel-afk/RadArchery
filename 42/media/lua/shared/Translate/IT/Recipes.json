@@ -57,5 +57,13 @@
     "RadArcheryOpenArrowPack": "Apri confezione di frecce in carbonio",
     "RadArcheryOpenArrowCrate": "Apri cassa di frecce in carbonio",
     "RadArcheryPackArrows": "Impacchetta frecce in carbonio",
-    "RadArcheryPackArrowCrate": "Imballa una cassa di frecce in carbonio"
+    "RadArcheryPackArrowCrate": "Imballa una cassa di frecce in carbonio",
+    "RepairBrokenCarvedArrow": "Ripara freccia intagliata rotta",
+    "RepairBrokenFineCarvedArrow": "Ripara freccia impennata rotta",
+    "RepairBrokenStoneTippedArrow": "Ripara freccia rotta con punta di pietra",
+    "RepairBrokenBoneTippedArrow": "Ripara freccia rotta con punta di osso",
+    "RepairBrokenTippedCarvedArrow": "Ripara freccia intagliata rotta con punta",
+    "RepairBrokenCarbonHuntingArrow": "Ripara freccia da caccia in carbonio rotta",
+    "RepairBrokenBodkinArrow": "Ripara freccia rotta con punta bodkin",
+    "RepairBrokenBroadheadArrow": "Ripara freccia rotta con punta a lama larga"
 }

@@ -1,0 +1,19 @@
+module Base
+{
+    /* Inert wreckage of a lost recovery roll -- NOT ammo, so no radarchery:arrow tag
+       (item-tags.md) and no model block of its own (models-and-icons.md). Repaired by
+       RepairBrokenBodkinArrow (arrow-crafting.md). */
+
+    item BrokenBodkinArrow
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Broken Bodkin Arrow,
+        Icon             = BodkinArrow,
+        Weight           = 0.05,
+        count            = 1,
+        StaticModel      = BodkinArrow,
+        WorldStaticModel = BodkinArrow,
+    }
+}

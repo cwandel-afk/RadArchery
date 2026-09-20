@@ -182,6 +182,29 @@ local HUNTING = RadArchery.BowArrows.hunting.item
 local CARVED  = RadArchery.BowArrows.carved.item
 local PART    = TORSO_UPPER
 
+-- Since 2026-09-19 a LOST roll is not a lost arrow: it lodges the broken counterpart down the
+-- very same path, so "none" now means only that a guard refused the hit.
+local HUNTING_BROKEN = RadArchery.BowArrows.hunting.broken
+
+-- The three try-order tables are file-locals, so they are read out of the module's own TEXT
+-- rather than restated here -- restating them is how a re-audition of the attach locations
+-- silently desyncs the test (recover-chance-test.lua reads ARCHERY_XP_PER_HIT the same way).
+local function readLocations(pattern)
+    local f = io.open(here .. "/../42/media/lua/server/RadArcheryRecovery.lua", "r")
+    if f == nil then return {} end
+    local text = f:read("*a")
+    f:close()
+    local list = {}
+    for name in (text:match(pattern) or ""):gmatch('"([^"]+)"') do
+        list[#list + 1] = name
+    end
+    return list
+end
+
+local UPPER   = readLocations("Torso_Upper%s*=%s*{(.-)}")
+local LOWER   = readLocations("Torso_Lower%s*=%s*{(.-)}")
+local DEFAULT = readLocations("DEFAULT_ATTACH_LOCATIONS%s*=%s*{(.-)}")
+
 -- Fires one hit and reports what came into existence:
 --   "attached:<location>:<item>"  -- a NEW location key appeared in attachedItems
 --   "ground:<item>"               -- the all-occupied fallback
@@ -211,7 +234,9 @@ local function fire(wielder, weapon, roll, part, occupied)
 end
 
 -- The slot a Torso_Upper hit takes first, and so what every default-part assertion expects.
-local FIRST = "attached:Knife Shoulder:"
+-- DERIVED from the module, never named here: the try-order is re-auditioned as the lodged
+-- arrows are looked at in game, and a hardcoded name is exactly the desync readLocations avoids.
+local FIRST = "attached:" .. tostring(UPPER[1]) .. ":"
 
 -- ---------------------------------------------------------------------------------------
 -- Single player -- the deployment that has always worked. Guards against a regression, since
@@ -222,7 +247,7 @@ print("Single player (isClient false, isServer false):")
 asSinglePlayer()
 check("winning roll lodges the nocked arrow",   fire(player{ localPlayer = true }, bow(HUNTING), 0),  FIRST .. HUNTING)
 check("the arrow lodged is the one nocked",     fire(player{ localPlayer = true }, bow(CARVED), 0),   FIRST .. CARVED)
-check("losing roll recovers nothing",           fire(player{ localPlayer = true }, bow(HUNTING), 99), "none")
+check("losing roll lodges the BROKEN arrow",    fire(player{ localPlayer = true }, bow(HUNTING), 99), FIRST .. HUNTING_BROKEN)
 check("melee weapon recovers nothing",          fire(player{ localPlayer = true }, HAMMER, 0),        "none")
 check("nil weapon recovers nothing",            fire(player{ localPlayer = true }, nil, 0),           "none")
 check("a non-player wielder recovers nothing",  fire(NOT_A_PLAYER, bow(HUNTING), 0),                  "none")
@@ -236,26 +261,28 @@ check("a shove with a bow recovers nothing",    fire(player{ localPlayer = true,
 -- ---------------------------------------------------------------------------------------
 print("Location try-order and the occupied-location fallback (single player):")
 asSinglePlayer()
-check("Torso_Upper picks Knife Shoulder first",
+check("Torso_Upper picks its own first slot",
     fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER),
-    "attached:Knife Shoulder:" .. HUNTING)
+    "attached:" .. tostring(UPPER[1]) .. ":" .. HUNTING)
 -- MUST follow a SUCCESSFUL attach. fire() clears sentAttach on entry, so placing this after
 -- a lost roll or the ground-drop would pass on every deployment -- including the server --
 -- and prove nothing about the isServer() gate.
 check("single player never broadcasts, even on a successful attach",
     #sentAttach, 0)
-check("Torso_Lower picks Knife Stomach first",
+check("Torso_Lower picks its own first slot",
     fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_LOWER),
-    "attached:Knife Stomach:" .. HUNTING)
+    "attached:" .. tostring(LOWER[1]) .. ":" .. HUNTING)
 check("Head (no dedicated location) uses the default order's first slot",
     fire(player{ localPlayer = true }, bow(HUNTING), 0, HEAD),
-    "attached:Stomach:" .. HUNTING)
-check("Knife Shoulder occupied falls to Stomach",
-    fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER, { "Knife Shoulder" }),
-    "attached:Stomach:" .. HUNTING)
-check("all three Torso_Upper candidates occupied falls to the ground",
-    fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER,
-        { "Knife Shoulder", "Stomach", "Knife Stomach" }),
+    "attached:" .. tostring(DEFAULT[1]) .. ":" .. HUNTING)
+check("the first Torso_Upper slot occupied falls to the second",
+    fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER, { UPPER[1] }),
+    "attached:" .. tostring(UPPER[2]) .. ":" .. HUNTING)
+-- Occupies the WHOLE list read from the module, never a hardcoded count: the try-order is
+-- provisional pending an in-game audition, and a stale count here would quietly stop testing
+-- the ground fallback at all.
+check("every Torso_Upper candidate occupied falls to the ground",
+    fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER, UPPER),
     "ground:" .. HUNTING)
 check("ground-drop passes the INSTANCE, not a re-created string item",
     lastGround and type(lastGround.item) == "table" and lastGround.item.itemKey, HUNTING)
@@ -265,6 +292,54 @@ check("ground-drop y offset is sub-tile [0.0, 1.0], not the square's world Y",
     lastGround and lastGround.y ~= nil and lastGround.y >= 0.0 and lastGround.y <= 1.0, true)
 check("ground-drop z offset is 0.0 (ground level), matching OnBreak.lua",
     lastGround and lastGround.z, 0.0)
+
+-- ---------------------------------------------------------------------------------------
+-- HOW MANY ARROWS ONE ZOMBIE HOLDS. Every location is a single slot, so the cap is exactly the
+-- union of the three try-orders -- the one part of "a handful of arrows before they hit the
+-- ground" that can be checked without a zombie. Rendering at each anchor cannot be, and is not.
+-- The band was 10..15 until the 2026-09-20 audition dropped the back, shoulder and jaw mounts
+-- for looking strapped-on rather than shot in; 7 sensible anchors beat 15 that break the read.
+-- ---------------------------------------------------------------------------------------
+print("The simultaneous-arrow cap:")
+check("the try-orders were read out of the module at all",
+    #UPPER > 0 and #LOWER > 0 and #DEFAULT > 0, true)
+local seen, unionSize = {}, 0
+for _, list in ipairs({ UPPER, LOWER, DEFAULT }) do
+    for _, location in ipairs(list) do
+        if not seen[location] then
+            seen[location] = true
+            unionSize = unionSize + 1
+        end
+    end
+end
+if unionSize < 5 or unionSize > 8 then
+    print(string.format("  *** %-58s got %d, want 5..8",
+        "union of the three try-orders", unionSize))
+    failures = failures + 1
+else
+    print(string.format("      %-58s %d", "union of the three try-orders", unionSize))
+end
+
+-- ---------------------------------------------------------------------------------------
+-- THE BREAK BRANCH. A lost roll walks the identical lodgeArrow path as a won one, so it must
+-- pick the same slot and only the ITEM may differ. The nil-counterpart branch below is the one
+-- remaining way an arrow can vanish outright, and it is a safety net, not a behaviour.
+-- ---------------------------------------------------------------------------------------
+print("A lost roll breaks the arrow instead of losing it (single player):")
+asSinglePlayer()
+check("a broken arrow takes the first FREE slot, not the first slot",
+    fire(player{ localPlayer = true }, bow(HUNTING), 99, TORSO_UPPER, { UPPER[1] }),
+    "attached:" .. tostring(UPPER[2]) .. ":" .. HUNTING_BROKEN)
+
+-- Restored on the next line: BowArrows and ArrowByItemKey share one entry table, so leaving
+-- this nil would silently rewrite every assertion after it.
+local savedBroken = RadArchery.BowArrows.hunting.broken
+RadArchery.BowArrows.hunting.broken = nil
+check("an arrow with no broken counterpart is still simply lost",
+    fire(player{ localPlayer = true }, bow(HUNTING), 99), "none")
+RadArchery.BowArrows.hunting.broken = savedBroken
+check("... and the counterpart was put back",
+    RadArchery.BowArrows.hunting.broken, HUNTING_BROKEN)
 
 -- ---------------------------------------------------------------------------------------
 -- Multiplayer server -- THE REGRESSION. This is the only host whose zombie becomes the corpse
@@ -281,7 +356,7 @@ check("ground-drop z offset is 0.0 (ground level), matching OnBreak.lua",
 print("Multiplayer server (isServer true, isLocalPlayer always false):")
 asMpServer()
 check("remote player's winning roll lodges",    fire(player{ localPlayer = false }, bow(HUNTING), 0),  FIRST .. HUNTING)
-check("losing roll recovers nothing",           fire(player{ localPlayer = false }, bow(HUNTING), 99), "none")
+check("losing roll lodges the BROKEN arrow",    fire(player{ localPlayer = false }, bow(HUNTING), 99), FIRST .. HUNTING_BROKEN)
 check("melee weapon recovers nothing",          fire(player{ localPlayer = false }, HAMMER, 0),        "none")
 check("a non-player wielder recovers nothing",  fire(NOT_A_PLAYER, bow(HUNTING), 0),                   "none")
 check("a shove with a bow recovers nothing",    fire(player{ localPlayer = false, shove = true }, bow(HUNTING), 0), "none")
@@ -299,7 +374,7 @@ asMpServer()
 fire(player{ localPlayer = false }, bow(HUNTING), 0)
 check("MP server broadcasts exactly once per successful attach", #sentAttach, 1)
 check("the broadcast names the location actually used", sentAttach[1] and sentAttach[1].location,
-    "Knife Shoulder")
+    UPPER[1])
 
 -- ---------------------------------------------------------------------------------------
 -- Multiplayer client -- creating the arrow here is worse than useless. DoZombieInventory never
@@ -323,7 +398,8 @@ check("MP client never broadcasts either (recoveryRunsHere blocks it first)",
 print("Chance source, on the server:")
 asMpServer()
 SandboxVars = { RadArchery = { HuntingArrowRecovery = 0 } }
-check("sandbox 0% never recovers",              fire(player{ localPlayer = false }, bow(HUNTING), 0), "none")
+check("sandbox 0% always breaks",               fire(player{ localPlayer = false }, bow(HUNTING), 0),
+    FIRST .. HUNTING_BROKEN)
 SandboxVars = { RadArchery = { HuntingArrowRecovery = 100 } }
 check("sandbox 100% always recovers",           fire(player{ localPlayer = false }, bow(HUNTING), 99), FIRST .. HUNTING)
 SandboxVars = nil

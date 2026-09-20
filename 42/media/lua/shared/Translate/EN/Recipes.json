@@ -57,5 +57,13 @@
     "RadArcheryOpenArrowPack": "Open Pack of Carbon Arrows",
     "RadArcheryOpenArrowCrate": "Open Crate of Carbon Arrows",
     "RadArcheryPackArrows": "Pack Carbon Arrows",
-    "RadArcheryPackArrowCrate": "Pack Crate of Carbon Arrows"
+    "RadArcheryPackArrowCrate": "Pack Crate of Carbon Arrows",
+    "RepairBrokenCarvedArrow": "Repair Broken Carved Arrow",
+    "RepairBrokenFineCarvedArrow": "Repair Broken Fletched Arrow",
+    "RepairBrokenStoneTippedArrow": "Repair Broken Stone-Tipped Arrow",
+    "RepairBrokenBoneTippedArrow": "Repair Broken Bone-Tipped Arrow",
+    "RepairBrokenTippedCarvedArrow": "Repair Broken Tipped Carved Arrow",
+    "RepairBrokenCarbonHuntingArrow": "Repair Broken Carbon Hunting Arrow",
+    "RepairBrokenBodkinArrow": "Repair Broken Bodkin Arrow",
+    "RepairBrokenBroadheadArrow": "Repair Broken Broadhead Arrow"
 }

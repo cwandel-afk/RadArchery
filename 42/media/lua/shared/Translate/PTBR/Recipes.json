@@ -57,5 +57,13 @@
     "RadArcheryOpenArrowPack": "Abrir Pacote de Flechas de Carbono",
     "RadArcheryOpenArrowCrate": "Abrir Caixa de Flechas de Carbono",
     "RadArcheryPackArrows": "Empacotar Flechas de Carbono",
-    "RadArcheryPackArrowCrate": "Encaixotar Flechas de Carbono"
+    "RadArcheryPackArrowCrate": "Encaixotar Flechas de Carbono",
+    "RepairBrokenCarvedArrow": "Reparar Flecha Entalhada Quebrada",
+    "RepairBrokenFineCarvedArrow": "Reparar Flecha Empenada Quebrada",
+    "RepairBrokenStoneTippedArrow": "Reparar Flecha Quebrada com Ponta de Pedra",
+    "RepairBrokenBoneTippedArrow": "Reparar Flecha Quebrada com Ponta de Osso",
+    "RepairBrokenTippedCarvedArrow": "Reparar Flecha Entalhada Afiada Quebrada",
+    "RepairBrokenCarbonHuntingArrow": "Reparar Flecha de Caça de Carbono Quebrada",
+    "RepairBrokenBodkinArrow": "Reparar Flecha Quebrada com Ponta Bodkin",
+    "RepairBrokenBroadheadArrow": "Reparar Flecha Quebrada com Ponta Larga"
 }

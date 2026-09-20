@@ -1,0 +1,19 @@
+module Base
+{
+    /* Inert wreckage of a lost recovery roll -- NOT ammo, so no radarchery:arrow tag
+       (item-tags.md) and no model block of its own (models-and-icons.md). Repaired by
+       RepairBrokenBroadheadArrow (arrow-crafting.md). */
+
+    item BrokenBroadheadArrow
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Broken Broadhead Arrow,
+        Icon             = BroadheadArrow,
+        Weight           = 0.05,
+        count            = 1,
+        StaticModel      = BroadheadArrow,
+        WorldStaticModel = BroadheadArrow,
+    }
+}

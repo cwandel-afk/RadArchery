@@ -223,6 +223,20 @@ def audit(mod):
             problems.append(
                 "RadArchery.BowArrows names Base.%s but no item script declares it" % arrow)
 
+    # The broken counterpart is what a LOST recovery roll lodges, so a missing item script does
+    # not crash -- instanceItem() returns nil and the arrow silently vanishes, which is exactly
+    # the pre-2026-09-19 behaviour this feature replaced. Nothing in game would say so.
+    broken = re.findall(r'\bbroken\s*=\s*"Base\.(\w+)"', registry)
+    if len(broken) != len(arrows):
+        problems.append(
+            "RadArchery.BowArrows has %d arrows but %d broken counterparts -- every arrow needs "
+            "a broken = \"Base.Broken...\" field" % (len(arrows), len(broken)))
+    for item in broken:
+        if item not in declared:
+            problems.append(
+                "RadArchery.BowArrows names broken Base.%s but no item script declares it -- a "
+                "lost roll would lodge nothing at all" % item)
+
     # --- bows accept every arrow ----------------------------------------------
     ammo_types = {}
     for path in (scripts / "bows").glob("*.txt"):
@@ -965,9 +979,12 @@ def _fixture():
         "    return true\n"
         "end\n", encoding="utf-8")
     (shared / "RadArcheryRegistry.lua").write_text(
-        'RadArchery.BowArrows = { carved = { item = "Base.CarvedArrow" } }\n', encoding="utf-8")
+        'RadArchery.BowArrows = { carved = { item = "Base.CarvedArrow",\n'
+        '    broken = "Base.BrokenCarvedArrow" } }\n', encoding="utf-8")
     (client / "RadArcheryArrowSelect.lua").write_text(SELECT_FIXTURE, encoding="utf-8")
     (ammo / "CarvedArrow.txt").write_text("module Base { item CarvedArrow { } }\n", encoding="utf-8")
+    (ammo / "BrokenCarvedArrow.txt").write_text(
+        "module Base { item BrokenCarvedArrow { } }\n", encoding="utf-8")
     (bows / "CompoundBowRed.txt").write_text(
         "module Base { item CompoundBowRed { AmmoType = radarchery:carved_arrow, } }\n",
         encoding="utf-8")
@@ -1103,6 +1120,11 @@ CASES = [
     ("an arrow has no item script",
      lambda root: (root / "42/media/scripts/ammo/CarvedArrow.txt").unlink(),
      "but no item script declares it"),
+    # A distinct message from the row above: a missing BROKEN item is silent where a missing good
+    # one is not, so the two must never be confusable in the audit's output.
+    ("an arrow's broken counterpart has no item script",
+     lambda root: (root / "42/media/scripts/ammo/BrokenCarvedArrow.txt").unlink(),
+     "a lost roll would lodge nothing at all"),
     ("two bows declare different AmmoTypes",
      lambda root: _write(root, "42/media/scripts/bows/CarvedBow.txt",
                          "module Base { item CarvedBow { AmmoType = radarchery:hunting_arrow, } }\n"),

@@ -265,6 +265,35 @@ for bowType in pairs(RadArchery.Bows) do
     end
 end
 
+-- ARROW BREAK/REPAIR (2026-09-19-arrow-break-chance-plan.md). arrowRepairChance is the only
+-- offline-testable number the feature adds: the recipe OnCreate that consumes it needs a real
+-- CraftRecipeData, so the corners are pinned here instead.
+print("arrowRepairChance -- the Fletching ladder behind RepairBroken<Arrow>:")
+check("Fletching 0 -> the floor",        RadArchery.arrowRepairChance(0),  20)
+check("Fletching 5 -> base + 5 levels",  RadArchery.arrowRepairChance(5),  42.5)
+check("Fletching 10 -> the ceiling",     RadArchery.arrowRepairChance(10), 65)
+check("a negative level clamps to 0",    RadArchery.arrowRepairChance(-3), 20)
+check("a level above 10 clamps to 10",   RadArchery.arrowRepairChance(99), 65)
+check("a non-number level reads as 0",   RadArchery.arrowRepairChance("7"), 20)
+check("nil reads as 0 too",              RadArchery.arrowRepairChance(nil), 20)
+-- A maxed fletcher must still be able to LOSE an arrow -- the ceiling is a balance decision,
+-- not an artifact of the arithmetic, so 100 is asserted against rather than merely not reached.
+check("even Fletching 10 can fail",      RadArchery.arrowRepairChance(10) < 100, true)
+
+-- The ONE place a Broken item's full type is spelled. A missing field silently downgrades the
+-- loss branch to the old "arrow just vanishes" behaviour, which is exactly what it used to do.
+print("Every arrow names a broken counterpart:")
+for _, name in ipairs(ORDER) do
+    local entry = arrows[name]
+    if entry then
+        if type(entry.broken) ~= "string" or entry.broken == "" then
+            fail(name .. " broken", "missing or not a non-empty string")
+        else
+            print(string.format("      %-46s %s", name, entry.broken))
+        end
+    end
+end
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

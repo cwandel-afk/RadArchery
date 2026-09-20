@@ -58,5 +58,13 @@
     "Base.BookFletching4": "Fletching IV",
     "Base.BookFletching5": "Fletching V",
     "Base.MagazineBowyerNockFletch": "The American Bowyer: The Nock & Fletch",
-    "Base.MagazineBowyerSkipShaft": "The American Bowyer: Skip the Shaft"
+    "Base.MagazineBowyerSkipShaft": "The American Bowyer: Skip the Shaft",
+    "Base.BrokenCarvedArrow": "Broken Carved Arrow",
+    "Base.BrokenFineCarvedArrow": "Broken Fletched Arrow",
+    "Base.BrokenStoneTippedArrow": "Broken Stone-Tipped Arrow",
+    "Base.BrokenBoneTippedArrow": "Broken Bone-Tipped Arrow",
+    "Base.BrokenTippedCarvedArrow": "Broken Tipped Carved Arrow",
+    "Base.BrokenCarbonHuntingArrow": "Broken Carbon Hunting Arrow",
+    "Base.BrokenBodkinArrow": "Broken Bodkin Arrow",
+    "Base.BrokenBroadheadArrow": "Broken Broadhead Arrow"
 }

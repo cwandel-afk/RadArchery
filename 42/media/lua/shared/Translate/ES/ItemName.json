@@ -58,5 +58,13 @@
     "Base.BookFletching4": "Flechería IV",
     "Base.BookFletching5": "Flechería V",
     "Base.MagazineBowyerNockFletch": "The American Bowyer: \"Culatín y emplumado\"",
-    "Base.MagazineBowyerSkipShaft": "The American Bowyer: \"Sáltate el astil\""
+    "Base.MagazineBowyerSkipShaft": "The American Bowyer: \"Sáltate el astil\"",
+    "Base.BrokenCarvedArrow": "Flecha tallada rota",
+    "Base.BrokenFineCarvedArrow": "Flecha reforzada rota",
+    "Base.BrokenStoneTippedArrow": "Flecha rota con punta de piedra",
+    "Base.BrokenBoneTippedArrow": "Flecha rota con punta de hueso",
+    "Base.BrokenTippedCarvedArrow": "Flecha tallada rota con punta",
+    "Base.BrokenCarbonHuntingArrow": "Flecha de carbono rota",
+    "Base.BrokenBodkinArrow": "Flecha rota con punta perforante",
+    "Base.BrokenBroadheadArrow": "Flecha rota con punta de hoja ancha"
 }

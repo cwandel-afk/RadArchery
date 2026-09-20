@@ -58,5 +58,13 @@
     "Base.BookFletching4": "Empenagem IV",
     "Base.BookFletching5": "Empenagem V",
     "Base.MagazineBowyerNockFletch": "The American Bowyer: \"Entalhe e Empenagem\"",
-    "Base.MagazineBowyerSkipShaft": "The American Bowyer: \"Pulando a Haste\""
+    "Base.MagazineBowyerSkipShaft": "The American Bowyer: \"Pulando a Haste\"",
+    "Base.BrokenCarvedArrow": "Flecha Entalhada Quebrada",
+    "Base.BrokenFineCarvedArrow": "Flecha Empenada Quebrada",
+    "Base.BrokenStoneTippedArrow": "Flecha Quebrada com Ponta de Pedra",
+    "Base.BrokenBoneTippedArrow": "Flecha Quebrada com Ponta de Osso",
+    "Base.BrokenTippedCarvedArrow": "Flecha Entalhada Afiada Quebrada",
+    "Base.BrokenCarbonHuntingArrow": "Flecha de Caça de Carbono Quebrada",
+    "Base.BrokenBodkinArrow": "Flecha Quebrada com Ponta Bodkin",
+    "Base.BrokenBroadheadArrow": "Flecha Quebrada com Ponta Larga"
 }

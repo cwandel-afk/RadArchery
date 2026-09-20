@@ -4,8 +4,8 @@
 
 require "RadArcheryStrain"
 
--- Debug: TEMPORARILY TRUE for the probe below (2026-09-03); back to false when that block goes.
-local DEBUG = true
+-- Debug: set true to trace each draw/hold in console.txt; false for release.
+local DEBUG = false
 
 -- Keyed PER PLAYER: shared state would have one split-screen player's edge suppress the other's.
 local aimingBow = {}
@@ -124,9 +124,11 @@ local function onPlayerUpdate(player)
     if currentlyAiming and aimingBow[player] == nil then
         aimingBow[player] = bowType
         holdReportedAt[player] = getTimestampMs()
-        -- TEMPORARY DIAGNOSTIC (2026-09-03) -- remove with the probe block above.
-        probeStartedAt[player] = holdReportedAt[player]
-        probedAt[player] = holdReportedAt[player]
+        -- Gated on DEBUG: probeHold prints unconditionally, so nil here is what silences it.
+        if DEBUG then
+            probeStartedAt[player] = holdReportedAt[player]
+            probedAt[player] = holdReportedAt[player]
+        end
         chargeImpulse(player, bowType)
     elseif not currentlyAiming and aimingBow[player] ~= nil then
         -- Flush the remainder, or a hold under StrainHoldReportMs never reaches the server.

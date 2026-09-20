@@ -89,7 +89,9 @@ current quiver is a fresh build, not that code revived.
 | `item` | full item key attached to the zombie on recovery -- visibly stuck in it, then looted off the corpse -- and counted in inventory |
 | `recoverChance` | DEFAULT % the fired arrow survives and lodges. Players override it per arrow in sandbox; this is the option's default **and** the fallback when it cannot be read |
 | `sandboxKey` | shortName of that option — the key under `SandboxVars.RadArchery`. Must match an `option RadArchery.<key>` block in `sandbox-options.txt` |
-| `minBonus` / `maxBonus` | flat damage added to the bow's Min/MaxDamage while this arrow is bound |
+| `damageMulti` | MULTIPLIES the bow's damage roll while this arrow is bound (it is not added) |
+| `critMulti` | the weapon's crit damage multiplier for that shot. **Must be >= 2.0** — the engine floors it at `IsoGameCharacter.java:6916` and silently ignores anything lower |
+| `rangeMulti` | scales the bow's `maxRange` **before** the flat Archery range bonus is added |
 | `nockedDisplay` | the off-hand display item shown while this arrow is nocked. A typo fails silently — run `nocked-arrow-audit.py` |
 | `hitBonus` | flat points added to `HitChance` while bound |
 
@@ -100,9 +102,11 @@ fighting over `HitChance` on alternating ticks. The engine clamps `min(getHitCha
 the perk modifier, so at high Archery the compound bows absorb the bonus in the clamp; expected,
 not a bug.
 
-**`carved` is the 0.0 damage baseline every bow's `MinDamage`/`MaxDamage` was designed against.**
-Tipping and looting are both upgrades on top of it. Do not rebalance by making `carved` negative
-without restating every bow's damage. `carved` and `tipped` deliberately **share** a
+**`carved` is the weakest row in the table, kept for old-save compatibility.** It is *not* a
+mirror of `fine`, and it is no longer a baseline: under the old flat model its 0.0 bonus was inert,
+but a `0.1` multiplier is not. Arrows now multiply the bow's roll rather than adding to it, so
+there is nothing to make "negative" — rebalance by moving multipliers, and read
+`bow-damage-model.md` before touching any of them. `carved` and `tipped` deliberately **share** a
 `nockedDisplay`: same mesh and texture, and the display item carries no per-arrow behaviour.
 
 `RadArchery.BowArrowPreference` is the order the handler tries when auto-picking an arrow for an

@@ -9,14 +9,14 @@ RadArchery.Debug = false
 
 -- The eight arrows. hitBonus is applied by RadArcheryAiming.lua, not here (mod-inventory.md).
 RadArchery.BowArrows = {
-    carved  = { ammoType = "radarchery:carved_arrow",        item = "Base.CarvedArrow",        recoverChance = 25, sandboxKey = "CarvedArrowRecovery",       minBonus = 0.00, maxBonus = 0.00, hitBonus = 0, nockedDisplay = "Base.NockedArrowCarved" },
-    fine    = { ammoType = "radarchery:fine_carved_arrow",   item = "Base.FineCarvedArrow",    recoverChance = 40, sandboxKey = "FineCarvedArrowRecovery",   minBonus = 0.00, maxBonus = 0.00, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved" },
-    stone   = { ammoType = "radarchery:stone_tipped_arrow",  item = "Base.StoneTippedArrow",   recoverChance = 50, sandboxKey = "StoneTippedArrowRecovery",  minBonus = 0.20, maxBonus = 0.30, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved" },
-    bone    = { ammoType = "radarchery:bone_tipped_arrow",   item = "Base.BoneTippedArrow",    recoverChance = 50, sandboxKey = "BoneTippedArrowRecovery",   minBonus = 0.20, maxBonus = 0.30, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved" },
-    tipped  = { ammoType = "radarchery:tipped_carved_arrow", item = "Base.TippedCarvedArrow",  recoverChance = 55, sandboxKey = "TippedCarvedArrowRecovery", minBonus = 0.15, maxBonus = 0.25, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved" },
-    hunting = { ammoType = "radarchery:hunting_arrow",       item = "Base.CarbonHuntingArrow", recoverChance = 90, sandboxKey = "HuntingArrowRecovery",      minBonus = 0.30, maxBonus = 0.50, hitBonus = 5, nockedDisplay = "Base.NockedArrowHunting" },
-    bodkin    = { ammoType = "radarchery:bodkin_arrow",    item = "Base.BodkinArrow",    recoverChance = 75, sandboxKey = "BodkinArrowRecovery",    minBonus = 0.25, maxBonus = 0.35, hitBonus = 4, nockedDisplay = "Base.NockedArrowCarved" },
-    broadhead = { ammoType = "radarchery:broadhead_arrow", item = "Base.BroadheadArrow", recoverChance = 65, sandboxKey = "BroadheadArrowRecovery", minBonus = 0.28, maxBonus = 0.45, hitBonus = 4, nockedDisplay = "Base.NockedArrowCarved" },
+    carved  = { ammoType = "radarchery:carved_arrow",        item = "Base.CarvedArrow",        recoverChance = 25, sandboxKey = "CarvedArrowRecovery",       damageMulti = 0.1, critMulti = 2.0, rangeMulti = 0.5, hitBonus = 0, nockedDisplay = "Base.NockedArrowCarved" },
+    fine    = { ammoType = "radarchery:fine_carved_arrow",   item = "Base.FineCarvedArrow",    recoverChance = 40, sandboxKey = "FineCarvedArrowRecovery",   damageMulti = 0.4, critMulti = 2.0, rangeMulti = 0.7, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved" },
+    stone   = { ammoType = "radarchery:stone_tipped_arrow",  item = "Base.StoneTippedArrow",   recoverChance = 50, sandboxKey = "StoneTippedArrowRecovery",  damageMulti = 1.4, critMulti = 2.4, rangeMulti = 1.0, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved" },
+    bone    = { ammoType = "radarchery:bone_tipped_arrow",   item = "Base.BoneTippedArrow",    recoverChance = 50, sandboxKey = "BoneTippedArrowRecovery",   damageMulti = 1.4, critMulti = 2.4, rangeMulti = 1.0, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved" },
+    tipped  = { ammoType = "radarchery:tipped_carved_arrow", item = "Base.TippedCarvedArrow",  recoverChance = 55, sandboxKey = "TippedCarvedArrowRecovery", damageMulti = 1.0, critMulti = 2.2, rangeMulti = 1.0, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved" },
+    hunting = { ammoType = "radarchery:hunting_arrow",       item = "Base.CarbonHuntingArrow", recoverChance = 90, sandboxKey = "HuntingArrowRecovery",      damageMulti = 2.2, critMulti = 2.8, rangeMulti = 1.1, hitBonus = 5, nockedDisplay = "Base.NockedArrowHunting" },
+    bodkin    = { ammoType = "radarchery:bodkin_arrow",    item = "Base.BodkinArrow",    recoverChance = 75, sandboxKey = "BodkinArrowRecovery",    damageMulti = 1.8, critMulti = 2.6, rangeMulti = 1.0, hitBonus = 4, nockedDisplay = "Base.NockedArrowCarved" },
+    broadhead = { ammoType = "radarchery:broadhead_arrow", item = "Base.BroadheadArrow", recoverChance = 65, sandboxKey = "BroadheadArrowRecovery", damageMulti = 2.0, critMulti = 2.6, rangeMulti = 1.0, hitBonus = 4, nockedDisplay = "Base.NockedArrowCarved" },
 }
 
 -- Keyed by entry.item, NOT ammoType: getAmmoType() returns an OBJECT and would miss silently.
@@ -43,12 +43,13 @@ function RadArchery.loadedArrow(weapon)
         if entry ~= nil then return entry end
     end
 
-    return RadArchery.BowArrows.carved
+    -- Fletched, not legacy carved: 0.0 was inert, a 0.4x multiplier is not (bow-damage-model.md).
+    return RadArchery.BowArrows.fine
 end
 
 -- The ladder is deliberately NOT ascending, and every value must match its sandbox default.
 
--- carved and tipped SHARE a mesh, and carved is the 0.0 damage baseline (arrow-recovery.md).
+-- carved and tipped SHARE a mesh; carved is the weakest row in the table (bow-damage-model.md).
 
 -- Auto-pick order while the bow is empty; first carried match wins, and the LAST is the fallback.
 RadArchery.BowArrowPreference = { "hunting", "bodkin", "broadhead", "stone", "bone", "tipped", "fine", "carved" }
@@ -333,27 +334,27 @@ end
 
 -- DUPLICATED from each bow script -- those Item fields have no getters. Drift is silent.
 RadArchery.BowArcheryScaling = {
-    CrudeCarvedBow         = { hitChance = 26, hitChancePerLevel = 4, crit = 18, critPerLevel = 6, maxRange = 15.0, rangePerLevel = 1 },
-    CarvedBow              = { hitChance = 34, hitChancePerLevel = 4, crit = 24, critPerLevel = 6, maxRange = 18.0, rangePerLevel = 1 },
-    FineCarvedBow          = { hitChance = 40, hitChancePerLevel = 5, crit = 28, critPerLevel = 8, maxRange = 19.0, rangePerLevel = 1 },
+    CrudeCarvedBow         = { hitChance = 26, hitChancePerLevel = 4, crit = 4,  maxRange = 15.0 },
+    CarvedBow              = { hitChance = 34, hitChancePerLevel = 4, crit = 8,  maxRange = 18.0 },
+    FineCarvedBow          = { hitChance = 40, hitChancePerLevel = 5, crit = 12, maxRange = 19.0 },
 
-    CompoundBowRed         = { hitChance = 50, hitChancePerLevel = 5, crit = 38, critPerLevel = 8, maxRange = 23.0, rangePerLevel = 1 },
-    CompoundBowBlue        = { hitChance = 50, hitChancePerLevel = 5, crit = 38, critPerLevel = 8, maxRange = 23.0, rangePerLevel = 1 },
-    CompoundBowGreen       = { hitChance = 50, hitChancePerLevel = 5, crit = 38, critPerLevel = 8, maxRange = 23.0, rangePerLevel = 1 },
-    CompoundBowTan         = { hitChance = 50, hitChancePerLevel = 5, crit = 38, critPerLevel = 8, maxRange = 23.0, rangePerLevel = 1 },
-    CompoundBowWhite       = { hitChance = 50, hitChancePerLevel = 5, crit = 38, critPerLevel = 8, maxRange = 23.0, rangePerLevel = 1 },
-    CompoundBowBlack       = { hitChance = 50, hitChancePerLevel = 5, crit = 38, critPerLevel = 8, maxRange = 23.0, rangePerLevel = 1 },
-    CompoundBowYellow      = { hitChance = 50, hitChancePerLevel = 5, crit = 38, critPerLevel = 8, maxRange = 23.0, rangePerLevel = 1 },
-    CompoundBowPink        = { hitChance = 50, hitChancePerLevel = 5, crit = 38, critPerLevel = 8, maxRange = 23.0, rangePerLevel = 1 },
+    CompoundBowRed         = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    CompoundBowBlue        = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    CompoundBowGreen       = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    CompoundBowTan         = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    CompoundBowWhite       = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    CompoundBowBlack       = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    CompoundBowYellow      = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    CompoundBowPink        = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
 
-    CompoundBowHeavyRed    = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
-    CompoundBowHeavyBlue   = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
-    CompoundBowHeavyGreen  = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
-    CompoundBowHeavyTan    = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
-    CompoundBowHeavyWhite  = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
-    CompoundBowHeavyBlack  = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
-    CompoundBowHeavyYellow = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
-    CompoundBowHeavyPink   = { hitChance = 55, hitChancePerLevel = 5, crit = 42, critPerLevel = 8, maxRange = 26.0, rangePerLevel = 1 },
+    CompoundBowHeavyRed    = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    CompoundBowHeavyBlue   = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    CompoundBowHeavyGreen  = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    CompoundBowHeavyTan    = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    CompoundBowHeavyWhite  = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    CompoundBowHeavyBlack  = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    CompoundBowHeavyYellow = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    CompoundBowHeavyPink   = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
 }
 
 -- 0..10 for a perk level; a non-number reads as 0, the same shape as bowNockMs's own clamp.
@@ -364,12 +365,67 @@ local function clampPerkLevel(value)
     return value
 end
 
+-- Flat per-level Archery bonuses, added AFTER the arrow's own range multiplier is applied.
+
+-- Index = Archery level 1..10; level 0 is always +0, handled in the helpers below.
+RadArchery.ArcheryRangeLadder = { 1, 2, 3, 4, 5, 7, 9, 11, 13, 15 }
+RadArchery.ArcheryCritLadder  = { 2, 4, 6, 8, 12, 15, 18, 21, 25, 30 }
+
+function RadArchery.archeryRangeBonus(level)
+    local l = clampPerkLevel(level)
+    if l <= 0 then return 0 end
+    return RadArchery.ArcheryRangeLadder[l]
+end
+
+function RadArchery.archeryCritBonus(level)
+    local l = clampPerkLevel(level)
+    if l <= 0 then return 0 end
+    return RadArchery.ArcheryCritLadder[l]
+end
+
+-- No engine clamp on setMaxRange (HandWeapon.java:961-975); this 40-tile ceiling is ours alone.
+
+-- Matched to where HuntingRifle/AssaultRifle cap; a Heavy Compound + carbon at A10 wants 45.8.
+RadArchery.MaxEffectiveRange = 40
+
 -- THE ONE COPY of the Archery range fold: RadArcheryAiming.lua is client-only; range checks aren't.
-function RadArchery.effectiveBowRange(bowType, archeryLevel)
+function RadArchery.effectiveBowRange(bowType, archeryLevel, arrowRangeMulti)
     local scaling = bowType and RadArchery.BowArcheryScaling[bowType]
     if not scaling then return nil end
     local level = clampPerkLevel(archeryLevel)
-    return scaling.maxRange + scaling.rangePerLevel * (level / 2)
+    local multi = type(arrowRangeMulti) == "number" and arrowRangeMulti or 1.0
+    local raw = scaling.maxRange * multi + RadArchery.archeryRangeBonus(level)
+    return math.min(RadArchery.MaxEffectiveRange, raw)
+end
+
+-- SHOTS-TO-KILL: the design sheet's OWN predictive model, never a copy of the damage pipeline.
+
+-- K = NON_PLAYER_RECEIVED_DAMAGE_MULTIPLIER (1.5) x BASE_WEAPON_DAMAGE_MULTIPLIER (0.3).
+
+-- Facing-you case (no turned-back x1.5), armour 1, torso hit. bow-damage-model.md.
+RadArchery.ShotsToKillK = 0.45
+
+-- The engine's own floor: IsoGameCharacter.java:6916 does Math.max(2.0F, critMultiplier).
+function RadArchery.expectedCritFactor(bowCritChance, archeryLevel, arrowCritMulti)
+    local c = (bowCritChance + RadArchery.archeryCritBonus(archeryLevel)) / 100
+    local m = math.max(2.0, arrowCritMulti or 2.0)
+    return 1 + c * (m - 1)
+end
+
+-- bowMinScript/bowMaxScript are SCRIPT scale (0.30, 0.50); the x100 to sheet scale is done here.
+function RadArchery.expectedDamagePerShot(bowMinScript, bowMaxScript, bowCritChance,
+                                          archeryLevel, arrowDamageMulti, arrowCritMulti)
+    local avgSheet = (bowMinScript + bowMaxScript) / 2 * 100
+    local critFactor = RadArchery.expectedCritFactor(bowCritChance, archeryLevel, arrowCritMulti)
+    return avgSheet * arrowDamageMulti * RadArchery.ShotsToKillK * critFactor
+end
+
+function RadArchery.shotsToKill(bowMinScript, bowMaxScript, bowCritChance, archeryLevel,
+                                arrowDamageMulti, arrowCritMulti, hp)
+    local dmg = RadArchery.expectedDamagePerShot(bowMinScript, bowMaxScript, bowCritChance,
+                                                 archeryLevel, arrowDamageMulti, arrowCritMulti)
+    if type(dmg) ~= "number" or dmg <= 0 then return nil end
+    return hp / dmg
 end
 
 -- ARCHERY TARGET: its XP rate, cap and recovery chance (2026-09-14-archery-target-plan.md).

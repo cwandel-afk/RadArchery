@@ -1,0 +1,140 @@
+-- Offline unit test for the bow damage model's shots-to-kill formula.
+--
+--   luajit tools/bow-balance-test.lua
+--
+-- RadArchery.shotsToKill and its two helpers are pure Lua -- numbers in, numbers out, no
+-- engine objects -- so the whole balance curve is checkable without launching the game.
+-- That purity is the point: a bow that kills in 3 shots instead of 1 plays identically to
+-- the eye for the first few zombies, and a wrong multiplier is invisible by playing.
+--
+-- THE x100 SCALE CONVENTION IS THE EASY THING TO GET WRONG. Bow scripts are on a x100 scale
+-- versus the design sheet (vanilla Pistol2 ships 0.9/1.2 for a sheet 90/120), and
+-- expectedDamagePerShot does that conversion itself. Feeding it a pre-multiplied value gives
+-- a shots-to-kill count 100x out -- ~4006 shots for a crude bow, which is absurd rather than
+-- subtly wrong, which is the only reason it is catchable at all. See bow-damage-model.md.
+--
+-- THE BOW ROLL IS READ OUT OF THE REAL SCRIPT FILES, never re-typed here, following the same
+-- rule recover-chance-test.lua follows for ARCHERY_XP_PER_HIT: a third copy of a balance
+-- number is not a third opinion, it is one more thing to forget when the tier is retuned.
+
+local here = (arg and arg[0] or ""):match("^(.*)[/\\][^/\\]*$") or "."
+package.path = here .. "/../42/media/lua/shared/?.lua;" .. package.path
+
+require "RadArcheryRegistry"
+
+local failures = 0
+
+local function check(label, got, want)
+    if got ~= want then
+        print(string.format("  *** %-46s got %s, want %s",
+                            label, tostring(got), tostring(want)))
+        failures = failures + 1
+    else
+        print(string.format("      %-46s %s", label, tostring(got)))
+    end
+end
+
+local function checkNear(label, got, want)
+    if type(got) ~= "number" or type(want) ~= "number" or math.abs(got - want) > 1e-9 then
+        print(string.format("  *** %-46s got %s, want %s",
+                            label, tostring(got), tostring(want)))
+        failures = failures + 1
+    else
+        print(string.format("      %-46s %.4f", label, got))
+    end
+end
+
+local function fail(label, why)
+    print(string.format("  *** %-46s %s", label, why))
+    failures = failures + 1
+end
+
+local function readBowDamage(bowFile)
+    local f = io.open(here .. "/../42/media/scripts/bows/" .. bowFile, "r")
+    if f == nil then return nil, nil end
+    local text = f:read("*a")
+    f:close()
+    local min = tonumber(text:match("MinDamage%s*=%s*([%d%.]+)"))
+    local max = tonumber(text:match("MaxDamage%s*=%s*([%d%.]+)"))
+    return min, max
+end
+
+local HP = 150
+
+print("Corner 1 -- Crude Carved Bow + Fletched arrow, Archery 0:")
+local min, max = readBowDamage("CrudeCarvedBow.txt")
+local scaling = RadArchery.BowArcheryScaling.CrudeCarvedBow
+local fine = RadArchery.BowArrows.fine
+if min == nil or max == nil then
+    fail("CrudeCarvedBow.txt Min/MaxDamage", "not found -- the corners cannot run")
+elseif scaling == nil or fine == nil then
+    fail("CrudeCarvedBow scaling / fine arrow", "missing from the registry")
+else
+    checkNear("Crude Carved + Fletched, Archery 0, HP 150",
+        RadArchery.shotsToKill(min, max, scaling.crit, 0, fine.damageMulti, fine.critMulti, HP),
+        150 / (40 * 0.4 * 0.45 * (1 + 0.04 * (2.0 - 1))))
+end
+
+print("Corner 2 -- Heavy Compound + Carbon arrow, Archery 10:")
+local hmin, hmax = readBowDamage("CompoundBowHeavyBlack.txt")
+local hscaling = RadArchery.BowArcheryScaling.CompoundBowHeavyBlack
+local hunting = RadArchery.BowArrows.hunting
+if hmin == nil or hmax == nil then
+    fail("CompoundBowHeavyBlack.txt Min/MaxDamage", "not found -- the corner cannot run")
+elseif hscaling == nil or hunting == nil then
+    fail("CompoundBowHeavyBlack scaling / hunting arrow", "missing from the registry")
+else
+    checkNear("Heavy Compound + Carbon, Archery 10, HP 150",
+        RadArchery.shotsToKill(hmin, hmax, hscaling.crit, 10,
+                               hunting.damageMulti, hunting.critMulti, HP),
+        150 / (120 * 2.2 * 0.45 * (1 + 0.46 * (2.8 - 1))))
+end
+
+print("A rising arrow tier means falling shots, same bow, same level:")
+if min ~= nil and scaling ~= nil then
+    local order = { "fine", "tipped", "stone", "bodkin", "broadhead", "hunting" }
+    local prevShots = nil
+    for _, key in ipairs(order) do
+        local a = RadArchery.BowArrows[key]
+        if a == nil then
+            fail("BowArrows." .. key, "MISSING -- the ordering cannot be checked")
+        else
+            local shots = RadArchery.shotsToKill(min, max, scaling.crit, 0,
+                                                 a.damageMulti, a.critMulti, HP)
+            if prevShots ~= nil and shots >= prevShots then
+                fail(key .. " fewer shots than the previous tier",
+                     string.format("%.2f is not < previous %.2f", shots, prevShots))
+            else
+                print(string.format("      %-46s %.4f", key .. " shots to kill", shots))
+            end
+            prevShots = shots
+        end
+    end
+    checkNear("stone and bone are equal (shared tier)",
+        RadArchery.shotsToKill(min, max, scaling.crit, 0,
+            RadArchery.BowArrows.stone.damageMulti, RadArchery.BowArrows.stone.critMulti, HP),
+        RadArchery.shotsToKill(min, max, scaling.crit, 0,
+            RadArchery.BowArrows.bone.damageMulti, RadArchery.BowArrows.bone.critMulti, HP))
+end
+
+print("The engine's 2.0 crit floor, tested on the function rather than on today's data:")
+checkNear("expectedCritFactor floors a sub-2.0 multiplier at 2.0",
+    RadArchery.expectedCritFactor(20, 0, 1.5),
+    RadArchery.expectedCritFactor(20, 0, 2.0))
+
+print("Every shipped arrow respects the floor the formula relies on:")
+for key, entry in pairs(RadArchery.BowArrows) do
+    if type(entry.critMulti) ~= "number" then
+        fail(key .. " critMulti", "missing or not a number: " .. tostring(entry.critMulti))
+    elseif entry.critMulti < 2.0 then
+        fail(key .. " critMulti",
+             string.format("%.2f is below the engine's 2.0 floor", entry.critMulti))
+    end
+end
+
+print("")
+if failures > 0 then
+    print(string.format("FAIL %d assertion(s)", failures))
+    os.exit(1)
+end
+print("OK")

@@ -244,19 +244,23 @@ local carved = RadArchery.BowArcheryScaling.CarvedBow
 if carved == nil then
     fail("BowArcheryScaling.CarvedBow", "missing -- the range corners cannot run")
 else
-    checkNear("CarvedBow A0 is the base range",
-              RadArchery.effectiveBowRange("CarvedBow", 0), carved.maxRange)
-    checkNear("CarvedBow A10 is the ceiling",
-              RadArchery.effectiveBowRange("CarvedBow", 10),
-              carved.maxRange + carved.rangePerLevel * 5)
-    checkNear("CarvedBow A99 clamps to the A10 ceiling",
-              RadArchery.effectiveBowRange("CarvedBow", 99),
-              carved.maxRange + carved.rangePerLevel * 5)
+    checkNear("CarvedBow A0, arrow x1.0 is the base range",
+              RadArchery.effectiveBowRange("CarvedBow", 0, 1.0), carved.maxRange)
+    checkNear("CarvedBow A10, arrow x1.0",
+              RadArchery.effectiveBowRange("CarvedBow", 10, 1.0),
+              carved.maxRange + RadArchery.archeryRangeBonus(10))
+    checkNear("CarvedBow A99 clamps to the A10 value",
+              RadArchery.effectiveBowRange("CarvedBow", 99, 1.0),
+              RadArchery.effectiveBowRange("CarvedBow", 10, 1.0))
 end
-check("unknown bow type -> nil", RadArchery.effectiveBowRange("NotABow", 0), nil)
-check("nil bow type -> nil", RadArchery.effectiveBowRange(nil, 0), nil)
+print("effectiveBowRange -- the 40-tile cap fires (Heavy Compound + a 1.1x arrow, Archery 10):")
+checkNear("CompoundBowHeavyRed A10, arrow x1.1 hits the cap",
+          RadArchery.effectiveBowRange("CompoundBowHeavyRed", 10, 1.1),
+          RadArchery.MaxEffectiveRange)
+check("unknown bow type -> nil", RadArchery.effectiveBowRange("NotABow", 0, 1.0), nil)
+check("nil bow type -> nil", RadArchery.effectiveBowRange(nil, 0, 1.0), nil)
 for bowType in pairs(RadArchery.Bows) do
-    if type(RadArchery.effectiveBowRange(bowType, 0)) ~= "number" then
+    if type(RadArchery.effectiveBowRange(bowType, 0, 1.0)) ~= "number" then
         fail(bowType .. " has a range", "nil -- the target can never register a hit")
     end
 end

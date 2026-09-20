@@ -10,7 +10,12 @@
 --
 -- THE FALLBACK CASES ARE THE POINT. A bow that this version has never nocked -- one out of an
 -- existing save, or one the engine just created -- carries no modData key at all. Resolving that
--- to nil would silently drop the damage bonus and the off-hand arrow with nothing in console.txt.
+-- to nil would silently drop the damage multiplier and the off-hand arrow, with nothing in
+-- console.txt. The fallback is `fine` (Fletched), not the legacy `carved` item: under the
+-- multiplier model carved is no longer a 0.0 baseline but the harshest row in the table
+-- (0.1x damage, 0.5x range), so falling back to it would quietly apply the worst penalty in
+-- the game to a bow we merely failed to identify. `fine` is the lowest ordinary arrow.
+-- See bow-damage-model.md.
 
 local here = (arg and arg[0] or ""):match("^(.*)[/\\][^/\\]*$") or "."
 package.path = here .. "/../42/media/lua/shared/?.lua;" .. package.path
@@ -52,21 +57,21 @@ check("modData outranks the live AmmoType",
       RadArchery.loadedArrow(weapon("Base.CarbonHuntingArrow", "Base.CarvedArrow")), A.hunting)
 check("no modData falls back to AmmoType",
       RadArchery.loadedArrow(weapon(nil, "Base.StoneTippedArrow")), A.stone)
-check("no modData and no AmmoType falls back to carved",
-      RadArchery.loadedArrow(weapon(nil, nil)), A.carved)
+check("no modData and no AmmoType falls back to fine",
+      RadArchery.loadedArrow(weapon(nil, nil)), A.fine)
 check("unknown modData key falls through to AmmoType",
       RadArchery.loadedArrow(weapon("Base.NotAnArrow", "Base.BoneTippedArrow")), A.bone)
-check("both unknown falls back to carved",
-      RadArchery.loadedArrow(weapon("Base.Nope", "Base.AlsoNope")), A.carved)
+check("both unknown falls back to fine",
+      RadArchery.loadedArrow(weapon("Base.Nope", "Base.AlsoNope")), A.fine)
 check("non-string modData key is ignored",
       RadArchery.loadedArrow(weapon(42, "Base.FineCarvedArrow")), A.fine)
 check("weapon with no getModData does not error",
-      RadArchery.loadedArrow({ getAmmoType = function() return nil end }), A.carved)
+      RadArchery.loadedArrow({ getAmmoType = function() return nil end }), A.fine)
 check("weapon with neither accessor does not error",
-      RadArchery.loadedArrow({}), A.carved)
+      RadArchery.loadedArrow({}), A.fine)
 
 -- Every arrow must be reachable by its own item key, or an arrow added later silently resolves
--- to carved everywhere -- the same gap that left fine/stone/bone untested for two days in
+-- to the fallback everywhere -- the same gap that left fine/stone/bone untested for two days in
 -- recover-chance-test.lua.
 print("Every registry arrow resolves to itself:")
 for name, entry in pairs(A) do

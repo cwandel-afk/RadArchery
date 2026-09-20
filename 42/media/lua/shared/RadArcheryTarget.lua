@@ -134,7 +134,9 @@ end
 function RadArchery.raycastForTarget(owner, weapon)
     if owner == nil or weapon == nil or weapon.getType == nil then return nil end
 
-    local range = RadArchery.effectiveBowRange(weapon:getType(), archeryLevel(owner))
+    local arrow = RadArchery.loadedArrow(weapon)
+    local range = RadArchery.effectiveBowRange(weapon:getType(), archeryLevel(owner),
+        arrow and arrow.rangeMulti or 1.0)
     if range == nil then return nil end
 
     local look = owner:getLookVector(Vector2.new())

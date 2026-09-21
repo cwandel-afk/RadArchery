@@ -13,7 +13,7 @@ module Base
         Icon              = ProtectiveCase_SmallBlack,
         Tooltip           = Tooltip_BodkinArrowheadMFDPack5,
         Weight            = 0.2,
-        WorldStaticModel  = ProtectiveCaseSmall_Ground,
+        WorldStaticModel  = ArrowheadMFDCase_Ground,
         DoubleClickRecipe = OpenBodkinArrowheadMFDPack5,
     }
 
@@ -26,7 +26,7 @@ module Base
         Icon              = ProtectiveCase_SmallBlack,
         Tooltip           = Tooltip_BodkinArrowheadMFDPack10,
         Weight            = 0.35,
-        WorldStaticModel  = ProtectiveCaseSmall_Ground,
+        WorldStaticModel  = ArrowheadMFDCase_Ground,
         DoubleClickRecipe = OpenBodkinArrowheadMFDPack10,
     }
 
@@ -39,7 +39,7 @@ module Base
         Icon              = ProtectiveCase_SmallBlack,
         Tooltip           = Tooltip_BroadheadArrowheadMFDPack5,
         Weight            = 0.2,
-        WorldStaticModel  = ProtectiveCaseSmall_Ground,
+        WorldStaticModel  = ArrowheadMFDCase_Ground,
         DoubleClickRecipe = OpenBroadheadArrowheadMFDPack5,
     }
 
@@ -52,7 +52,16 @@ module Base
         Icon              = ProtectiveCase_SmallBlack,
         Tooltip           = Tooltip_BroadheadArrowheadMFDPack10,
         Weight            = 0.35,
-        WorldStaticModel  = ProtectiveCaseSmall_Ground,
+        WorldStaticModel  = ArrowheadMFDCase_Ground,
         DoubleClickRecipe = OpenBroadheadArrowheadMFDPack10,
+    }
+
+    /* Vanilla's case block names no texture, so it falls back to the mesh: models-and-icons.md */
+
+    model ArrowheadMFDCase_Ground
+    {
+        mesh    = WorldItems/Clothing/ProtectiveCaseSmall_Ground,
+        texture = Clothes/Bag/ProtectiveCaseSmall,
+        scale   = 0.125,
     }
 }

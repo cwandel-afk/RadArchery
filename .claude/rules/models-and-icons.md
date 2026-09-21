@@ -29,6 +29,46 @@ The three carved bows are the exception: they carry their own meshes (`CarvedBow
 `Item_CarvedBow_Crude.png` — the `Item_` prefix belongs to the filename only and must never
 appear in the field. A missing icon file is silent: the item shows a blank slot, no error.
 
+## A model block with no `texture =` falls back to the MESH name — usually fine, silently not here
+
+`ModelScript.getTextureName()` (`ModelScript.java:156`) returns the mesh name whenever `texture` is
+blank:
+
+```java
+return StringUtils.isNullOrWhitespace(this.textureName) ? this.meshName : this.textureName;
+```
+
+424 of vanilla's 1732 model blocks declare no texture and render correctly, because the mesh name
+*is* a real texture path for them. So an absent `texture` line is not itself a defect — it is only
+a defect when that fallback path does not exist, and **nothing tells you which case you are in.**
+`checkTexture` (`:270-276`) warns on a *declared* texture that is missing; a null one is never
+checked, so `console.txt` stays empty and the item renders as red-and-white checkerboard on the
+ground.
+
+**Borrowing a vanilla model by name inherits that hole.** `ProtectiveCaseSmall_Ground` has no
+texture line and no texture at its mesh path — vanilla's only consumer,
+`Bag_ProtectiveCaseSmall`, is a `base:container` whose `ClothingItem` `textureChoices` supplies
+the skin instead. The four MFD tip cases are `base:normal` with no clothing asset, so they shipped
+checkerboard on 2026-09-21 and it went unseen until one was dropped.
+
+The fix is a block of our own, under a **new** name, wrapping the vanilla mesh only to name the
+texture — never a redeclaration of the vanilla block, which would drag its real consumer along and
+collide under the same-name rule above:
+
+```
+model ArrowheadMFDCase_Ground
+{
+    mesh    = WorldItems/Clothing/ProtectiveCaseSmall_Ground,
+    texture = Clothes/Bag/ProtectiveCaseSmall,
+    scale   = 0.125,
+}
+```
+
+**Before pointing an item at a vanilla model, open that block.** If it has no `texture` line,
+check that a texture exists at the mesh path; where it does not, wrap it. The seven vanilla models
+this mod borrows were swept on 2026-09-21 and this was the only one affected — the others name
+their textures outright.
+
 ## A missing `Icon =` FIELD is a crash on drop, and the item is then gone
 
 A missing icon **file** is silent. A missing `Icon =` **field** is not: the item cannot be

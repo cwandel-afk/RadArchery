@@ -71,8 +71,10 @@ directly with no `ArrowShaft`/`FletchShaft` step.
 in it -- the packs *are* lootable, the things inside them are not.
 `Base.BodkinArrowheadMFDPack5`/`Pack10` and the two Broadhead equivalents hold 5 and 10 heads;
 `Base.CarbonArrowShaftPack` (2026-09-21) holds 12 shafts and borrows `CarbonArrowPack`'s art by
-name. **None of the five declares a model block of its own** -- the tip cases use vanilla's
-`ProtectiveCaseSmall_Ground`, and the shaft pack points at the carbon pack's existing block
+name. **Four of the five borrow their art rather than shipping any** -- the shaft pack points at
+the carbon pack's existing block, and the four tip cases share one block of our own,
+`ArrowheadMFDCase_Ground`, which wraps vanilla's case mesh **only to name its texture**: pointing
+them straight at vanilla's `ProtectiveCaseSmall_Ground` shipped them untextured
 (`models-and-icons.md`). Like the arrow packs, none carries a `Tags` line: a sealed case must
 never be offered to the quiver or matched by a recipe as a real arrowhead (`item-tags.md`).
 

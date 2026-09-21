@@ -3,7 +3,9 @@
 Standalone Project Zomboid **Build 42** archery mod (id: `RadArchery`) — bows, arrows, arrow
 crafting and a custom Archery skill. No dependency on RadGunMod. Item IDs stay in `module Base`.
 
-Ships 19 bow items (5 distinct bows: 3 carved, 2 compound × 8 cosmetic colors), 8 arrows, five
+Ships 19 bow items (5 distinct bows: 3 carved, 2 compound × 8 cosmetic colors), 8 arrows plus
+their 8 Broken counterparts and the 8 Fletching repair recipes that undo them (2026-09-20 — a
+lost recovery roll now breaks an arrow rather than losing it), five
 arrowhead crafting materials (stone/bone/metal added 2026-09-01; bodkin/broadhead added
 2026-09-02 behind a forge-gated Blacksmithing tier), the Leather Quiver and two recipe
 magazines (The American Bowyer, 2026-09-16). No

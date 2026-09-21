@@ -7,6 +7,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Carbon Hunting Arrow,
         Icon             = HuntingArrow,
+        Tooltip          = Tooltip_CarbonHuntingArrow,
         Weight           = 0.05,
         count            = 1,
         MetalValue       = 0.3,

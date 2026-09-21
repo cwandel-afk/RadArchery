@@ -1,6 +1,7 @@
 ---
 paths:
   - "42/media/scripts/crafting/**/*.txt"
+  - "42/media/lua/server/RadArcheryArrowRepair.lua"
   - "42/media/lua/shared/Translate/**/Recipes.json"
 ---
 
@@ -196,6 +197,57 @@ is a bare `item 2 [Base.BlowTorch],` (`recipes_metalWelding.txt:54`) and ours co
 icon crashes when the item is dropped and cannot be picked back up. See `models-and-icons.md`;
 that is how the three shipped without one for a task and what the in-game pass caught.
 
+## Repairing a broken arrow
+
+**Added 2026-09-20, verified in single player.** A lost recovery roll now lodges
+`Base.Broken<Arrow>` in the zombie instead of destroying the arrow (`arrow-recovery.md`), and
+`RadArcheryArrowRepairRecipes.txt` is the eight recipes — one per arrow — that turn one back into
+the whole item.
+
+**They sit deliberately OUTSIDE the bowyer-magazine system.** No `OnAddToMenu`/`OnTest` gate pair,
+no `SkillRequired`, `NeedToBeLearn = false` — a player who has never seen a magazine can still
+un-break an arrow, because the alternative is arrows that accumulate as junk with no route back.
+**Never move them into `RadArcheryFletchingRecipes.txt` or `RadArcheryBowRecipes.txt`:**
+`generate-bowyer-fast-recipes.py` hardcodes **21** source singles across those two files, so a
+ninth or twenty-ninth recipe appearing there makes the generator wrong about its own input. The
+repair file is a third file precisely so that count stays true, and the eight get **no Fast twin**
+— speeding up a repair is not what a magazine teaches.
+
+- **The material row is a grab-bag on purpose** — twine, dental floss, sinew, thread, glue and
+  duct tape, `item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;
+  1:Base.Glue;1:Base.DuctTape]`. Any part of an arrow could be the break, so any of those could
+  plausibly be the fix. **Do not narrow it** to the cordage-only row the other recipes use.
+- **`Base.DuctTape` is drainable at `UseDelta = 0.25`** (4 uses a roll) and is priced `1:`, one use
+  — under the row amount of `2`, which `Base.Thread` sets. That is the ceiling rule from *Recipe
+  grammar traps* above: an entry priced **above** its row is silently charged the row amount, so
+  every alternative must scale down from the dearest one.
+- **`xpAward = Fletching:3`, flat, win or lose.** A 2-on-failure / 6-on-success split was built and
+  rejected: `xpAward` cannot express a conditional award, and the `AddXP` top-up it needed has an
+  arity-2 form colliding with `AddXP(HandWeapon, int)` — the Kahlua overload trap in `CLAUDE.md`.
+  Do not re-propose it; the flat award is the settled answer, not a placeholder.
+
+**The roll is in `OnCreate`, and `OnCreate` CANNOT VETO A CRAFT.** `RadArchery.repairArrowOnCreate`
+runs after the engine has already created the output and put it in the crafter's inventory
+(`CraftRecipeData.luaCallOnCreate`), so a failed roll **removes the item it was just handed** —
+`data:getFirstCreatedItem()` then `created:Remove()`. The broken arrow and the material were spent
+by then, so a failure leaves nothing behind, which is the intended outcome.
+
+- **The chance is `20 + 4.5 x Fletching`, 20..65%,** from `ArrowRepairChanceBase` and
+  `ArrowRepairChancePerLevel` in `RadArcheryRegistry.lua`. **Deliberately not a sandbox option**,
+  and deliberately **not reaching 100** — a maxed fletcher must still be able to lose an arrow.
+  `recover-chance-test.lua` asserts the ceiling stays under 100. Never re-spell 20 or 4.5 as
+  literals anywhere else.
+- **`ZombRand(100)` is 0..99**, matching the recovery roll, so the two read the same way.
+- **The handler needs no `isClient()`/`isServer()` guard and must not grow one.**
+  `luaCallOnCreate` already runs only on the host that owns the craft — the same gate
+  `recoveryRunsHere()` applies. A second guard here would be dead code implying the deployment
+  split is something other than it is.
+- **`luaCallOnCreate` passes no `character` on one path** (`CraftRecipeData.java:460` takes the
+  null overload), reached only by the unattended workstation systems — `CraftLogicSystem.java:148`,
+  `DryingLogicSystem.java:279`, `FurnaceLogicSystem.java:259`. An `AnySurfaceCraft` recipe never
+  takes it, but the handler falls back to `data:getCharacter()` rather than rolling at Fletching 0,
+  because rolling at 0 would be a silent 20% for a level-10 fletcher.
+
 ## The quiver and the packing recipes
 
 **`MakeLeatherQuiver` is vanilla's `SewHideSatchel` one level lower**
@@ -226,9 +278,11 @@ arrowhead recipes included -- and so do their generated Fast twins.
 (`BaseCraftingLogic.java:98-110`), so a tab exists exactly as long as one recipe names it. A
 category moves the tab and nothing else: the forge filters on `Tags` alone, so Bodkin and Broadhead
 stay forge-only. A typo is a silent extra tab, so `grep -c "category = Fletching,"` must sum to 21
-over the two singles files.
+over the two singles files — **21, still, after the 2026-09-20 repair recipes**, which live in a
+third file and bring the tab to 29 singles without touching the number the Fast generator asserts.
 
-**Every recipe in the tab carries an `OnAddToMenu`/`OnTest` gate pair**, which decides whether the
+**Every recipe in the tab carries an `OnAddToMenu`/`OnTest` gate pair** — every recipe **but the
+eight repairs**, which are ungated by design (*Repairing a broken arrow* below). It decides whether the
 slow, Fast or Shortcut version is shown -- `bowyer-magazines.md`. `OnAddToMenu` only hides the row,
 and only the engine's client recipe lists read it (`ISRecipeScrollingListBox.lua:344-348`,
 `ISTiledIconPanel.lua:193-198`). `OnTest` is the enforcement: `CraftRecipeManager.consumeInputItem`

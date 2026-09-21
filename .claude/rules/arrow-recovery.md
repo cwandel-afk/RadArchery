@@ -1,6 +1,7 @@
 ---
 paths:
   - "42/media/lua/server/RadArcheryRecovery.lua"
+  - "42/media/lua/server/RadArcheryArrowRepair.lua"
   - "42/media/lua/client/RadArcheryBow.lua"
   - "42/media/lua/shared/RadArcheryRegistry.lua"
   - "42/media/sandbox-options.txt"
@@ -12,7 +13,9 @@ paths:
 
 > **Retired audits.** `archery-skill-audit.py` was removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
-Arrows have a per-hit `recoverChance`. On a winning roll `RadArcheryRecovery.lua`'s `lodgeArrow`
+Arrows have a per-hit `recoverChance`. **Since 2026-09-20 every hit lodges an arrow** — the roll
+decides whether it is the whole one or its broken counterpart, not whether one comes back at all.
+See *A lost roll breaks the arrow* below. On a winning roll `RadArcheryRecovery.lua`'s `lodgeArrow`
 calls `zombie:setAttachedItem(location, item)` — the engine's own stuck-weapon mechanism, the same
 one vanilla's `OnBreak.lua` uses when a blade snaps off in a body. The arrow is then **visibly
 stuck** in the zombie while it walks, rides the corpse, and is looted off it. Verified in game
@@ -31,7 +34,7 @@ The history is in `memory-project-history.md`; do not reintroduce any of it.
   default order. Each list is tried in turn and the **first free** location wins;
   `getAttachedItem(location)` returning non-nil means occupied.
 - **Never clobber an occupied location.** Overwriting drops the item that was already there with
-  no event and no log. When all three candidates are taken, the arrow goes to the ground instead
+  no event and no log. When every candidate is taken, the arrow goes to the ground instead
   — see the ground-drop section below.
 - **The corpse handoff needs no code of ours.** `DoZombieInventory` rebuilds the corpse container
   from the zombie's worn *and attached* items, so an attached arrow arrives on the corpse by the
@@ -43,6 +46,52 @@ The history is in `memory-project-history.md`; do not reintroduce any of it.
   has no one to tell.
 - **`setAttachedItem` has exactly one overload** — no Kahlua ambiguity here, unlike the two traps
   below.
+
+## SEVEN anchors, auditioned by looking at them — not fifteen
+
+The list was cut from 15 to 7 on 2026-09-20, after watching arrows lodge in game. All 7 are
+pre-registered by vanilla's own `AttachedLocations.lua`; the mod registers none of its own.
+
+| `BodyPartType` | try-order |
+|---|---|
+| `Torso_Upper` | Knife Stomach, Stomach, Belt Left, Belt Right, Wrench Right, Knife Left Leg, Knife Right Leg |
+| `Torso_Lower` | Stomach, Knife Stomach, Belt Right, Belt Left, Wrench Right, Knife Left Leg, Knife Right Leg |
+| anything else | Stomach, Knife Stomach, Belt Right, Belt Left, Wrench Right, Knife Left Leg, Knife Right Leg |
+
+**What was dropped, and why it must not come back:** the six back mounts, `Knife Shoulder` and
+`JawStab`. Vanilla hangs a **sheathed weapon** at those anchors, so an arrow placed there reads as
+strapped on rather than shot in — it looks like kit the zombie is carrying. Front torso, hip and
+thigh are the ones that read as a hit. This is a judgement about how it *looks*, which is why it
+could only be settled by shooting zombies and none of the 14 tools can defend it.
+
+**A head shot now lodges in the torso.** `JawStab` was the only head-specific anchor and it went
+with the rest, so `Head` falls to the default order. That is deliberate, not a gap to fill.
+
+**The union of the three orders IS the simultaneous-arrow cap**, because every location is a
+single slot — 7 arrows in one zombie, then the ground-drop fallback. `arrow-recovery-test.lua`
+pins that union at `5..8`, a band rather than an exact number so the order can be re-auditioned
+without a test edit; **widening the lists raises the cap**, which is the thing the band is
+guarding. The test reads the lists out of the module and never names a location, so do not
+hardcode one back into it.
+
+## The hip anchors need a per-model `attachment` block, or the arrow points at the zombie's head
+
+An attached item's final transform is **`bone x parentAnchor x selfAttachment`**
+(`AnimatedModel.java:1461-1487`). The `parentAnchor` half is vanilla's location definition, and
+the belt anchors are built to hang **a knife, handle-up**. An arrow declaring only
+`attachment world` inherits that pose verbatim and stands vertically at the hip.
+
+- **`invertAttachmentSelfTransform` is declared but never assigned anywhere in the engine**, so it
+  is always `false` and the item-side block applies un-inverted. Do not reason about the
+  composition as though the self transform were inverted; it is not.
+- The fix is a per-anchor `attachment belt_right` / `belt_left` / `wrench_right` block on the item
+  model. Four model blocks cover all 16 arrow items — `CarvedArrow`, `BodkinArrow`,
+  `BroadheadArrow` and `HuntingArrow` — because the 8 Broken counterparts reuse the whole arrow's
+  `StaticModel`.
+- **AUTHOR THESE IN THE IN-GAME ATTACHMENT VIEWER.** Two computed attempts failed — one by hand,
+  one by solving the Euler angles from the composition above — and the viewer produced usable
+  numbers in a single pass. **It strips comments from the file it writes**, so re-add the header
+  after exporting and re-run `comment-audit.py`.
 
 ## An attached item with no `StaticModel` is INVISIBLE, and nothing says so
 
@@ -188,7 +237,37 @@ appears once the death animation resolves. Nothing in RadArchery can advance or 
 ends up* — the attach location actually chosen, the occupied-slot fallback, that only the server
 broadcasts, and the ground-drop offset/overload contract above. It cannot see rendering.
 
+## A lost roll BREAKS the arrow instead of losing it
+
+**Shipped 2026-09-20, verified in single player.** The loss branch used to `return` and the arrow
+was gone. It now lodges `arrow.broken` through the **same `lodgeArrow` call** as a won roll, so a
+break picks the same anchor, broadcasts the same way and rides the same corpse handoff — only the
+item id differs. `arrow-recovery-test.lua` asserts exactly that: a lost roll must reach the same
+slot a won one would.
+
+- **`broken` is a field on every `RadArchery.BowArrows` row** (`Base.Broken<Arrow>`), and it is
+  read **only** by this branch. An entry whose `broken` is nil still falls through to the old
+  lose-it behaviour rather than erroring, which is the safe shape for a new arrow added without
+  a counterpart — but ship the counterpart.
+- **The 8 Broken items are not ammo.** No `radarchery:arrow` tag, absent from `BowArrows` as
+  entries of their own and from `ArrowByItemKey`, so nothing can nock one and no quiver accepts
+  one. See `mod-inventory.md` and `item-tags.md`.
+- They carry **no model block of their own** — `StaticModel` and `WorldStaticModel` both point at
+  the whole arrow's model, which is why a broken arrow renders lodged exactly as the whole one
+  does and why the four hip-transform blocks above cover all 16 items.
+- **Repair is a Fletching roll in the recipe's own `OnCreate`** — `RadArcheryArrowRepair.lua`, 8
+  recipes, chance `20 + 4.5/level` (20..65%). `arrow-crafting.md` holds that half.
+
 ## The chance is player-configurable
+
+**The sliders now set WHOLE-versus-BROKEN, not returned-versus-lost, and their text does not say
+so.** Since the break branch shipped, 0% means "always comes back broken", not "always lost", and
+100% means "never breaks". **The 8 labels and 8 `_tooltip`s across six `Translate/*/Sandbox.json`
+still describe the old behaviour and are wrong as shipped** — a known debt, not a discovery. The
+option **ids** were deliberately left alone so existing saves keep their values, and the defaults
+below were calibrated back when a lost roll destroyed the arrow, so they are lenient for what they
+now mean. Fix the strings before retuning the numbers, or the retune will be judged against text
+that describes a different mechanic.
 
 **The registry value is the FALLBACK, not the live value.** `RadArchery.getRecoverChance(entry)`
 in `RadArcheryRegistry.lua` reads `SandboxVars.RadArchery[entry.sandboxKey]` and falls back to
@@ -218,5 +297,8 @@ opinion.
 
 **Audit:** `luajit tools/recover-chance-test.lua` unit tests `RadArchery.getRecoverChance` against
 the real registry file: fallback when `SandboxVars` is absent, a missing per-arrow key, both
-extremes, clamping, non-numeric values and a nil entry. It is the mod's only genuinely
-unit-testable function — everything else needs the engine.
+extremes, clamping, non-numeric values and a nil entry. It also covers
+`RadArchery.arrowRepairChance` — both ends of the ladder, both clamps, and that the ceiling stays
+**under 100**, because a maxed fletcher still being able to lose an arrow is a balance decision
+rather than an artifact of the arithmetic. Those two are the mod's only genuinely unit-testable
+functions — everything else needs the engine.

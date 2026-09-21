@@ -10,8 +10,7 @@ function RadArchery.repairArrowOnCreate(data, character)
     local created = data:getFirstCreatedItem()
     if created == nil then return end
 
-    -- luaCallOnCreate() passes NO character (CraftRecipeData.java:460 -> the null overload); only
-    -- the unattended workstation systems take that path, but fall back rather than roll at 0.
+    -- One luaCallOnCreate path passes no character (CraftRecipeData.java:460) -- arrow-crafting.md.
     if character == nil and data.getCharacter ~= nil then character = data:getCharacter() end
 
     local fletching = 0

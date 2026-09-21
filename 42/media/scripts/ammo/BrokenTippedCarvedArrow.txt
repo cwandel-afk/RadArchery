@@ -11,6 +11,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Broken Tipped Carved Arrow,
         Icon             = HuntingArrow,
+        Tooltip          = Tooltip_BrokenArrow,
         Weight           = 0.05,
         count            = 1,
         StaticModel      = CarvedArrow,

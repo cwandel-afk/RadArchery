@@ -25,11 +25,7 @@ end
 
 -- Try-order per BodyPartType; all 7 are pre-registered by vanilla's own AttachedLocations.lua.
 
--- AUDITIONED 2026-09-20 and deliberately narrowed from 15 to these 7. The eight dropped
--- locations were the six back mounts, the shoulder and JawStab: vanilla hangs a sheathed
--- weapon there, so an arrow read as strapped-on rather than shot in. Front torso, hip and
--- thigh are the ones that look like a hit. Their union is the simultaneous-arrow cap, which
--- arrow-recovery-test.lua pins -- widening this list raises that cap.
+-- Narrowed 15 -> 7 on 2026-09-20; their union is the arrow cap. Widen only per arrow-recovery.md.
 local ATTACH_LOCATIONS = {
     Torso_Upper = {
         "Knife Stomach", "Stomach", "Belt Left", "Belt Right", "Wrench Right",
@@ -40,8 +36,7 @@ local ATTACH_LOCATIONS = {
         "Knife Left Leg", "Knife Right Leg",
     },
 }
--- OnHitZombie only ever passes Torso_Upper / Torso_Lower / Head (IsoZombie.java:1364-1369).
--- A head shot has no location of its own now that JawStab is gone, so it lodges in the torso.
+-- OnHitZombie passes only Torso_Upper/Lower/Head (IsoZombie.java:1364-1369); a head shot lands here
 local DEFAULT_ATTACH_LOCATIONS = {
     "Stomach", "Knife Stomach", "Belt Right", "Belt Left", "Wrench Right",
     "Knife Left Leg", "Knife Right Leg",

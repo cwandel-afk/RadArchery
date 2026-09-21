@@ -10,7 +10,18 @@ paths:
 > **Retired audits.** `archery-skill-audit.py`, `nocked-arrow-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 **Nineteen bow items, but only five distinct bows** -- the two compound tiers each ship in eight
-colors. Plus **eight arrows**.
+colors. Plus **eight arrows**, each with a **Broken counterpart** since 2026-09-20 — sixteen arrow
+items in all.
+
+**The eight `Base.Broken<Arrow>` items are wreckage, not ammo.** They are what a lost recovery roll
+lodges in the zombie instead of destroying the arrow (`arrow-recovery.md`), and the only thing to
+do with one is repair it (`arrow-crafting.md`). They carry **no `radarchery:arrow` tag**, so
+nothing can nock one and no quiver accepts one; they are **not rows in `RadArchery.BowArrows`** and
+not in `ArrowByItemKey` — they appear there only as the `broken` **field** of the whole arrow's
+row, read by the loss branch and nowhere else. They declare **no model block of their own**: both
+`StaticModel` and `WorldStaticModel` point at the whole arrow's model, which is what makes a broken
+arrow render lodged exactly as a whole one does. `Type = Normal`, not `Weapon` — there is nothing
+to fire.
 
 Three bows are the **carved line** -- Crude Carved Bow, Carved Bow, Fine Carved Bow -- crafted
 with the vanilla **Carving** skill at levels 1 / 4 / 9 and craft-only, in no loot table. The other
@@ -87,7 +98,8 @@ current quiver is a fresh build, not that code revived.
 |---|---|
 | `ammoType` | the registered AmmoType id (see `registries.lua`) |
 | `item` | full item key attached to the zombie on recovery -- visibly stuck in it, then looted off the corpse -- and counted in inventory |
-| `recoverChance` | DEFAULT % the fired arrow survives and lodges. Players override it per arrow in sandbox; this is the option's default **and** the fallback when it cannot be read |
+| `recoverChance` | DEFAULT % the fired arrow lodges **whole** rather than broken -- every hit lodges something. Players override it per arrow in sandbox; this is the option's default **and** the fallback when it cannot be read |
+| `broken` | the `Base.Broken<Arrow>` item lodged when that roll is lost. Read ONLY by the loss branch; a nil here falls back to losing the arrow outright |
 | `sandboxKey` | shortName of that option — the key under `SandboxVars.RadArchery`. Must match an `option RadArchery.<key>` block in `sandbox-options.txt` |
 | `damageMulti` | MULTIPLIES the bow's damage roll while this arrow is bound (it is not added) |
 | `critMulti` | the weapon's crit damage multiplier for that shot. **Must be >= 2.0** — the engine floors it at `IsoGameCharacter.java:6916` and silently ignores anything lower |

@@ -66,5 +66,17 @@
     "Base.BrokenTippedCarvedArrow": "Flecha tallada rota con punta",
     "Base.BrokenCarbonHuntingArrow": "Flecha de carbono rota",
     "Base.BrokenBodkinArrow": "Flecha rota con punta perforante",
-    "Base.BrokenBroadheadArrow": "Flecha rota con punta de hoja ancha"
+    "Base.BodkinArrowheadMFD": "Punta de flecha perforante industrial",
+    "Base.BroadheadArrowheadMFD": "Punta de flecha de hoja ancha industrial",
+    "Base.CarbonArrowShaft": "Astil de carbono",
+    "Base.BodkinArrowheadMFDPack5": "Paquete de 5 puntas perforantes industriales",
+    "Base.BodkinArrowheadMFDPack10": "Paquete de 10 puntas perforantes industriales",
+    "Base.BroadheadArrowheadMFDPack5": "Paquete de 5 puntas de hoja ancha industriales",
+    "Base.BroadheadArrowheadMFDPack10": "Paquete de 10 puntas de hoja ancha industriales",
+    "Base.BodkinArrowMFD": "Flecha industrial con punta perforante",
+    "Base.BroadheadArrowMFD": "Flecha industrial con punta de hoja ancha",
+    "Base.BrokenBodkinArrowMFD": "Flecha industrial rota con punta perforante",
+    "Base.BrokenBroadheadArrowMFD": "Flecha industrial rota con punta de hoja ancha",
+    "Base.BrokenBroadheadArrow": "Flecha rota con punta de hoja ancha",
+    "Base.CarbonArrowShaftPack": "Paquete de astiles de carbono"
 }

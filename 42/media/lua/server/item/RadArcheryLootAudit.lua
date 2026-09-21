@@ -18,6 +18,9 @@ local NEVER_LOOTABLE = {
     "CarvedArrow", "FineCarvedArrow", "StoneTippedArrow", "BoneTippedArrow",
     "TippedCarvedArrow",
     "BodkinArrow", "BroadheadArrow",
+    -- Craft-only finished arrows, and loose MFD heads that must only ever appear via a pack.
+    "BodkinArrowMFD", "BroadheadArrowMFD",
+    "BodkinArrowheadMFD", "BroadheadArrowheadMFD",
     -- Render-only off-hand items; they must never reach an inventory as loot.
     "NockedArrowCarved", "NockedArrowHunting",
     -- Parser-only tracer registrars -- no art, and meaningless in an inventory. ammo-types.md
@@ -25,6 +28,7 @@ local NEVER_LOOTABLE = {
     "RadArcheryTracerRegistrarHunting", "RadArcheryTracerRegistrarFineCarved",
     "RadArcheryTracerRegistrarStoneTipped", "RadArcheryTracerRegistrarBoneTipped",
     "RadArcheryTracerRegistrarBodkin", "RadArcheryTracerRegistrarBroadhead",
+    "RadArcheryTracerRegistrarBodkinMFD", "RadArcheryTracerRegistrarBroadheadMFD",
 }
 
 -- Colours are mechanically identical, so none may be easier to find than another.
@@ -39,6 +43,13 @@ local ARROW_PAYLOAD = {
     CarbonHuntingArrow = 1,
     CarbonArrowPack    = 12,
     CarbonArrowCrate   = 60,
+    -- Manufactured tip chain: the shaft is the loose half, the cases carry their head count.
+    CarbonArrowShaft            = 1,
+    CarbonArrowShaftPack        = 12,
+    BodkinArrowheadMFDPack5     = 5,
+    BodkinArrowheadMFDPack10    = 10,
+    BroadheadArrowheadMFDPack5  = 5,
+    BroadheadArrowheadMFDPack10 = 10,
 }
 
 -- Supply ceiling as a multiple of loose weight; the worst shipped ratio is 3.5.

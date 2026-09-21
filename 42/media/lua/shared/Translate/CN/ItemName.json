@@ -66,5 +66,17 @@
     "Base.BrokenTippedCarvedArrow": "损坏的金属箭镞雕刻箭矢",
     "Base.BrokenCarbonHuntingArrow": "损坏的碳素狩猎箭",
     "Base.BrokenBodkinArrow": "损坏的锥镞箭矢",
-    "Base.BrokenBroadheadArrow": "损坏的宽刃镞箭矢"
+    "Base.BodkinArrowheadMFD": "量产锥形箭鏃",
+    "Base.BroadheadArrowheadMFD": "量产宽刃箭鏃",
+    "Base.CarbonArrowShaft": "碳素箭杆",
+    "Base.BodkinArrowheadMFDPack5": "5枚装量产锥形箭鏃",
+    "Base.BodkinArrowheadMFDPack10": "10枚装量产锥形箭鏃",
+    "Base.BroadheadArrowheadMFDPack5": "5枚装量产宽刃箭鏃",
+    "Base.BroadheadArrowheadMFDPack10": "10枚装量产宽刃箭鏃",
+    "Base.BodkinArrowMFD": "量产锥鏃箭矢",
+    "Base.BroadheadArrowMFD": "量产宽刃鏃箭矢",
+    "Base.BrokenBodkinArrowMFD": "损坏的量产锥鏃箭矢",
+    "Base.BrokenBroadheadArrowMFD": "损坏的量产宽刃鏃箭矢",
+    "Base.BrokenBroadheadArrow": "损坏的宽刃镞箭矢",
+    "Base.CarbonArrowShaftPack": "一包碳素箭杆"
 }

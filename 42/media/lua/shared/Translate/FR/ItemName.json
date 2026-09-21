@@ -66,5 +66,17 @@
     "Base.BrokenTippedCarvedArrow": "Flèche taillée cassée à pointe",
     "Base.BrokenCarbonHuntingArrow": "Flèche de chasse en carbone cassée",
     "Base.BrokenBodkinArrow": "Flèche perce-armure cassée",
-    "Base.BrokenBroadheadArrow": "Flèche cassée à lame large"
+    "Base.BodkinArrowheadMFD": "Pointe perce-armure industrielle",
+    "Base.BroadheadArrowheadMFD": "Pointe à lame large industrielle",
+    "Base.CarbonArrowShaft": "Tige de flèche en carbone",
+    "Base.BodkinArrowheadMFDPack5": "Paquet de 5 pointes perce-armure industrielles",
+    "Base.BodkinArrowheadMFDPack10": "Paquet de 10 pointes perce-armure industrielles",
+    "Base.BroadheadArrowheadMFDPack5": "Paquet de 5 pointes à lame large industrielles",
+    "Base.BroadheadArrowheadMFDPack10": "Paquet de 10 pointes à lame large industrielles",
+    "Base.BodkinArrowMFD": "Flèche perce-armure industrielle",
+    "Base.BroadheadArrowMFD": "Flèche à lame large industrielle",
+    "Base.BrokenBodkinArrowMFD": "Flèche perce-armure industrielle cassée",
+    "Base.BrokenBroadheadArrowMFD": "Flèche industrielle cassée à lame large",
+    "Base.BrokenBroadheadArrow": "Flèche cassée à lame large",
+    "Base.CarbonArrowShaftPack": "Paquet de tiges de flèche en carbone"
 }

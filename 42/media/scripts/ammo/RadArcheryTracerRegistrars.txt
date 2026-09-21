@@ -83,4 +83,24 @@ module Base
         Weight           = 0.0,
         AmmoType         = radarchery:broadhead_arrow,
     }
+
+    item RadArcheryTracerRegistrarBodkinMFD
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Bodkin (MFD) Arrow Tracer Registrar,
+        Weight           = 0.0,
+        AmmoType         = radarchery:bodkin_mfd_arrow,
+    }
+
+    item RadArcheryTracerRegistrarBroadheadMFD
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Broadhead (MFD) Arrow Tracer Registrar,
+        Weight           = 0.0,
+        AmmoType         = radarchery:broadhead_mfd_arrow,
+    }
 }

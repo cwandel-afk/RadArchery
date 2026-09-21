@@ -3,12 +3,16 @@
 Standalone Project Zomboid **Build 42** archery mod (id: `RadArchery`) — bows, arrows, arrow
 crafting and a custom Archery skill. No dependency on RadGunMod. Item IDs stay in `module Base`.
 
-Ships 19 bow items (5 distinct bows: 3 carved, 2 compound × 8 cosmetic colors), 8 arrows plus
-their 8 Broken counterparts and the 8 Fletching repair recipes that undo them (2026-09-20 — a
-lost recovery roll now breaks an arrow rather than losing it), five
+Ships 19 bow items (5 distinct bows: 3 carved, 2 compound × 8 cosmetic colors), 10 arrows plus
+their 10 Broken counterparts and the 10 Fletching repair recipes that undo them (2026-09-20 — a
+lost recovery roll now breaks an arrow rather than losing it), seven
 arrowhead crafting materials (stone/bone/metal added 2026-09-01; bodkin/broadhead added
-2026-09-02 behind a forge-gated Blacksmithing tier), the Leather Quiver and two recipe
-magazines (The American Bowyer, 2026-09-16). No
+2026-09-02 behind a forge-gated Blacksmithing tier; the two manufactured MFD heads added
+2026-09-21), the loot-only pre-fletched Carbon Arrow Shaft and the five sealed packs that carry
+that chain (4 tip cases + the Carbon Arrow Shaft Pack), the Leather Quiver and two recipe
+magazines (The American Bowyer, 2026-09-16). The 2026-09-21 MFD pair are the strongest arrows in
+the mod, craftable only from loot, and `hunting` was nerfed to 2.0/2.6 to seat them — leaving
+`broadhead` and `hunting` a deliberate tie (`bow-damage-model.md`). No
 crossbow — it was removed and cannot be restored by reverting a commit.
 Quivers were also cut before v1; the Leather Quiver added 2026-08-19 is a **rebuild**, not that
 code revived — see `memory-project-history.md`.

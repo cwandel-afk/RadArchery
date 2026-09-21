@@ -66,5 +66,17 @@
     "Base.BrokenTippedCarvedArrow": "Flecha Entalhada Afiada Quebrada",
     "Base.BrokenCarbonHuntingArrow": "Flecha de Caça de Carbono Quebrada",
     "Base.BrokenBodkinArrow": "Flecha Quebrada com Ponta Bodkin",
-    "Base.BrokenBroadheadArrow": "Flecha Quebrada com Ponta Larga"
+    "Base.BodkinArrowheadMFD": "Ponta Bodkin Industrial",
+    "Base.BroadheadArrowheadMFD": "Ponta Larga Industrial",
+    "Base.CarbonArrowShaft": "Haste de Flecha de Carbono",
+    "Base.BodkinArrowheadMFDPack5": "Pacote de 5 Pontas Bodkin Industriais",
+    "Base.BodkinArrowheadMFDPack10": "Pacote de 10 Pontas Bodkin Industriais",
+    "Base.BroadheadArrowheadMFDPack5": "Pacote de 5 Pontas Largas Industriais",
+    "Base.BroadheadArrowheadMFDPack10": "Pacote de 10 Pontas Largas Industriais",
+    "Base.BodkinArrowMFD": "Flecha Industrial com Ponta Bodkin",
+    "Base.BroadheadArrowMFD": "Flecha Industrial com Ponta Larga",
+    "Base.BrokenBodkinArrowMFD": "Flecha Industrial Quebrada com Ponta Bodkin",
+    "Base.BrokenBroadheadArrowMFD": "Flecha Industrial Quebrada com Ponta Larga",
+    "Base.BrokenBroadheadArrow": "Flecha Quebrada com Ponta Larga",
+    "Base.CarbonArrowShaftPack": "Pacote de Hastes de Flecha de Carbono"
 }

@@ -165,4 +165,44 @@ module Base
             item 1 Base.BroadheadArrow,
         }
     }
+
+    craftRecipe RepairBrokenBodkinArrowMFD
+    {
+        time = 50,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:3,
+        category = Fletching,
+        OnCreate = RadArchery.repairArrowOnCreate,
+        inputs
+        {
+            item 1 [Base.BrokenBodkinArrowMFD] mode:destroy flags[Prop2],
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue;1:Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 Base.BodkinArrowMFD,
+        }
+    }
+
+    craftRecipe RepairBrokenBroadheadArrowMFD
+    {
+        time = 50,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:3,
+        category = Fletching,
+        OnCreate = RadArchery.repairArrowOnCreate,
+        inputs
+        {
+            item 1 [Base.BrokenBroadheadArrowMFD] mode:destroy flags[Prop2],
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue;1:Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 Base.BroadheadArrowMFD,
+        }
+    }
 }

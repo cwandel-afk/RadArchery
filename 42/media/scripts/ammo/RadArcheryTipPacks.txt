@@ -1,0 +1,58 @@
+module Base
+{
+    /* Loot-only sealed cases of manufactured arrowhead tips, opened and re-packed by
+       RadArcheryTipPackingRecipes.txt. Vanilla's own small-case art, no mesh of our own.
+       No Tags line, packed-is-lighter: mod-inventory.md, item-tags.md. */
+
+    item BodkinArrowheadMFDPack5
+    {
+        DisplayCategory   = Ammo,
+        Type              = Normal,
+        ItemType          = base:normal,
+        DisplayName       = Pack of 5 Bodkin (MFD) Arrowheads,
+        Icon              = ProtectiveCase_SmallBlack,
+        Tooltip           = Tooltip_BodkinArrowheadMFDPack5,
+        Weight            = 0.2,
+        WorldStaticModel  = ProtectiveCaseSmall_Ground,
+        DoubleClickRecipe = OpenBodkinArrowheadMFDPack5,
+    }
+
+    item BodkinArrowheadMFDPack10
+    {
+        DisplayCategory   = Ammo,
+        Type              = Normal,
+        ItemType          = base:normal,
+        DisplayName       = Pack of 10 Bodkin (MFD) Arrowheads,
+        Icon              = ProtectiveCase_SmallBlack,
+        Tooltip           = Tooltip_BodkinArrowheadMFDPack10,
+        Weight            = 0.35,
+        WorldStaticModel  = ProtectiveCaseSmall_Ground,
+        DoubleClickRecipe = OpenBodkinArrowheadMFDPack10,
+    }
+
+    item BroadheadArrowheadMFDPack5
+    {
+        DisplayCategory   = Ammo,
+        Type              = Normal,
+        ItemType          = base:normal,
+        DisplayName       = Pack of 5 Broadhead (MFD) Arrowheads,
+        Icon              = ProtectiveCase_SmallBlack,
+        Tooltip           = Tooltip_BroadheadArrowheadMFDPack5,
+        Weight            = 0.2,
+        WorldStaticModel  = ProtectiveCaseSmall_Ground,
+        DoubleClickRecipe = OpenBroadheadArrowheadMFDPack5,
+    }
+
+    item BroadheadArrowheadMFDPack10
+    {
+        DisplayCategory   = Ammo,
+        Type              = Normal,
+        ItemType          = base:normal,
+        DisplayName       = Pack of 10 Broadhead (MFD) Arrowheads,
+        Icon              = ProtectiveCase_SmallBlack,
+        Tooltip           = Tooltip_BroadheadArrowheadMFDPack10,
+        Weight            = 0.35,
+        WorldStaticModel  = ProtectiveCaseSmall_Ground,
+        DoubleClickRecipe = OpenBroadheadArrowheadMFDPack10,
+    }
+}

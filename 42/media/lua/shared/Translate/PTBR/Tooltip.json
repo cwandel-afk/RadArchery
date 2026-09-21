@@ -20,10 +20,20 @@
     "Tooltip_BoneArrowhead": "Uma lasca de osso de carcaça trabalhada até formar uma ponta afiada. Usada para pontear flechas.",
     "Tooltip_MetalArrowhead": "Um pedaço de chapa fina cortado e moldado em ponta. Usada para pontear flechas.",
     "Tooltip_BodkinArrowhead": "Uma ponta forjada estreita de quatro faces, feita para perfurar em vez de cortar. Usada para pontear flechas.",
+    "Tooltip_BodkinArrowheadMFD": "Uma ponta bodkin de produção industrial, afiada de fábrica. Encaixa em uma haste de flecha de carbono.",
+    "Tooltip_BroadheadArrowheadMFD": "Uma ponta larga de produção industrial, retificada de fábrica. Encaixa em uma haste de flecha de carbono.",
+    "Tooltip_CarbonArrowShaft": "Uma haste de carbono de fábrica, já empenada. Precisa de uma ponta antes de poder ser disparada.",
+    "Tooltip_BodkinArrowheadMFDPack5": "Um estojo lacrado com 5 pontas bodkin industriais. Abra-o para tirar as pontas.",
+    "Tooltip_BodkinArrowheadMFDPack10": "Um estojo lacrado com 10 pontas bodkin industriais. Abra-o para tirar as pontas.",
+    "Tooltip_BroadheadArrowheadMFDPack5": "Um estojo lacrado com 5 pontas largas industriais. Abra-o para tirar as pontas.",
+    "Tooltip_BroadheadArrowheadMFDPack10": "Um estojo lacrado com 10 pontas largas industriais. Abra-o para tirar as pontas.",
+    "Tooltip_BodkinArrowMFD": "Uma flecha bodkin industrial em uma haste de carbono. Um pouco mais forte que uma flecha de caça de carbono. Pode ser disparada por qualquer arco.",
+    "Tooltip_BroadheadArrowMFD": "Uma flecha de ponta larga industrial em uma haste de carbono. A flecha que bate mais forte do mod. Pode ser disparada por qualquer arco.",
     "Tooltip_BroadheadArrowhead": "Uma ponta larga de lâmina, forjada e afiada para abrir um ferimento grave. Usada para pontear flechas.",
     "Tooltip_ArrowShaft": "Uma haste de madeira reta, cortada e esquadrada na medida, nua e sem penas. Usada para fabricar flechas.",
     "Tooltip_Fletching": "Um punhado de aletas cortadas de penas, papelão rígido ou plástico de garrafa. Usada para empenar flechas.",
     "Tooltip_FletchedArrowShaft": "Uma haste de flecha amarrada com três penas e um pedaço de corda, ainda sem ponta. Afie a extremidade ou encaixe uma ponta para terminar a flecha.",
     "Tooltip_LeatherQuiver": "Uma aljava de couro costurada que fica presa ao quadril. Só aceita flechas, e as mantém à mão e fora da sua mochila.",
-    "Tooltip_craft_RadArcheryTargetDesc": "Um alvo de treino recheado de palha sobre uma armação de madeira. Atire nele para treinar Arquearia e depois retire suas flechas dele."
+    "Tooltip_craft_RadArcheryTargetDesc": "Um alvo de treino recheado de palha sobre uma armação de madeira. Atire nele para treinar Arquearia e depois retire suas flechas dele.",
+    "Tooltip_CarbonArrowShaftPack": "Um pacote comercial lacrado de hastes de flecha de carbono. Abra-o para tirar as hastes."
 }

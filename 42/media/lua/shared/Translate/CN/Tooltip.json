@@ -20,10 +20,20 @@
     "Tooltip_BoneArrowhead": "从动物尸骸上劈下、并打磨出锋利尖端的骨片。用于为箭矢安装箭镞。",
     "Tooltip_MetalArrowhead": "一片薄金属板，切割并塑形成尖头。用于为箭矢安装箭镞。",
     "Tooltip_BodkinArrowhead": "一枚细长的四棱锻造箭镞，为穿透而非切割而造。用于为箭矢安装箭镞。",
+    "Tooltip_BodkinArrowheadMFD": "工厂量产的锥形箭鏃，出厂即已开锋。可装在碳素箭杆上。",
+    "Tooltip_BroadheadArrowheadMFD": "工厂量产的宽刃箭鏃，出厂即已研磨完成。可装在碳素箭杆上。",
+    "Tooltip_CarbonArrowShaft": "工厂制造的碳素箭杆，已预先装好箭羽。装上箭鏃后才能射出。",
+    "Tooltip_BodkinArrowheadMFDPack5": "一盒未开封的量产锥形箭鏃，共5枚。打开它即可取出箭鏃。",
+    "Tooltip_BodkinArrowheadMFDPack10": "一盒未开封的量产锥形箭鏃，共10枚。打开它即可取出箭鏃。",
+    "Tooltip_BroadheadArrowheadMFDPack5": "一盒未开封的量产宽刃箭鏃，共5枚。打开它即可取出箭鏃。",
+    "Tooltip_BroadheadArrowheadMFDPack10": "一盒未开封的量产宽刃箭鏃，共10枚。打开它即可取出箭鏃。",
+    "Tooltip_BodkinArrowMFD": "装在碳素箭杆上的量产锥形箭鏃。威力略强于碳素狩猎箭。任何弓都能射出。",
+    "Tooltip_BroadheadArrowMFD": "装在碳素箭杆上的量产宽刃箭鏃。本模组中威力最大的箭矢。任何弓都能射出。",
     "Tooltip_BroadheadArrowhead": "一枚宽刃锻造箭镞，磨制成形以造成严重创口。用于为箭矢安装箭镞。",
     "Tooltip_ArrowShaft": "一根笔直的木箭杆，已按长度切割修方，光秃未装羽。用于制作箭矢。",
     "Tooltip_Fletching": "一把箭羽，切自羽毛、硬卡纸或瓶用塑料。用于为箭矢装羽。",
     "Tooltip_FletchedArrowShaft": "用三片箭羽与一段细绳绑扎好的箭杆，尚未装上箭镞。把尖端削尖，或装上一枚箭镞，即可完成箭矢。",
     "Tooltip_LeatherQuiver": "一只缝制的皮革箭袋，挂在腰间。只能装箭，让箭矢随手可取，不必占用背包。",
-    "Tooltip_craft_RadArcheryTargetDesc": "一个在木架上塞满稻草的练习靶。射击它来练习弓术，之后再把箭拔回来。"
+    "Tooltip_craft_RadArcheryTargetDesc": "一个在木架上塞满稻草的练习靶。射击它来练习弓术，之后再把箭拔回来。",
+    "Tooltip_CarbonArrowShaftPack": "一包未开封的市售碳素箭杆。打开它即可取出箭杆。"
 }

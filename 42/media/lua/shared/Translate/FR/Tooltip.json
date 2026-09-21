@@ -20,10 +20,20 @@
     "Tooltip_BoneArrowhead": "Un éclat d'os de carcasse travaillé en une pointe acérée. Sert à équiper les flèches d'une pointe.",
     "Tooltip_MetalArrowhead": "Un morceau de tôle fine découpé et façonné en pointe. Sert à équiper les flèches d'une pointe.",
     "Tooltip_BodkinArrowhead": "Une pointe forgée étroite à quatre faces, conçue pour percer plutôt que couper. Sert à équiper les flèches d'une pointe.",
+    "Tooltip_BodkinArrowheadMFD": "Une pointe perce-armure produite en série, affûtée en usine. Se fixe sur une tige de flèche en carbone.",
+    "Tooltip_BroadheadArrowheadMFD": "Une pointe à lame large produite en série, rectifiée en usine. Se fixe sur une tige de flèche en carbone.",
+    "Tooltip_CarbonArrowShaft": "Une tige en carbone d'usine, déjà empennée. Il lui faut une pointe avant de pouvoir être tirée.",
+    "Tooltip_BodkinArrowheadMFDPack5": "Un étui scellé de 5 pointes perce-armure industrielles. Ouvrez-le pour en sortir les pointes.",
+    "Tooltip_BodkinArrowheadMFDPack10": "Un étui scellé de 10 pointes perce-armure industrielles. Ouvrez-le pour en sortir les pointes.",
+    "Tooltip_BroadheadArrowheadMFDPack5": "Un étui scellé de 5 pointes à lame large industrielles. Ouvrez-le pour en sortir les pointes.",
+    "Tooltip_BroadheadArrowheadMFDPack10": "Un étui scellé de 10 pointes à lame large industrielles. Ouvrez-le pour en sortir les pointes.",
+    "Tooltip_BodkinArrowMFD": "Une flèche perce-armure industrielle sur tige en carbone. Légèrement plus puissante qu'une flèche de chasse en carbone. Se tire avec n'importe quel arc.",
+    "Tooltip_BroadheadArrowMFD": "Une flèche à lame large industrielle sur tige en carbone. La flèche qui frappe le plus fort du mod. Se tire avec n'importe quel arc.",
     "Tooltip_BroadheadArrowhead": "Une large pointe à lame, forgée et affûtée pour provoquer une plaie sévère. Sert à équiper les flèches d'une pointe.",
     "Tooltip_ArrowShaft": "Une tige de bois droite, coupée et équarrie à la bonne longueur, nue et sans plumage. Sert à fabriquer des flèches.",
     "Tooltip_Fletching": "Une poignée de morceaux découpés dans des plumes, du carton rigide ou du plastique de bouteille. Sert à empenner les flèches.",
     "Tooltip_FletchedArrowShaft": "Une tige de flèche ligaturée de trois plumes et d'un morceau de corde, encore sans pointe. Aiguisez le bout ou fixez-y une pointe pour terminer la flèche.",
     "Tooltip_LeatherQuiver": "Un carquois en cuir cousu qui se porte à la hanche. Il n'accepte que des flèches, et les garde à portée de main et hors de votre sac.",
-    "Tooltip_craft_RadArcheryTargetDesc": "Une cible d'entraînement rembourrée de paille sur un cadre en bois. Tirez dessus pour entraîner votre Tir à l'arc, puis retirez-en vos flèches."
+    "Tooltip_craft_RadArcheryTargetDesc": "Une cible d'entraînement rembourrée de paille sur un cadre en bois. Tirez dessus pour entraîner votre Tir à l'arc, puis retirez-en vos flèches.",
+    "Tooltip_CarbonArrowShaftPack": "Un paquet commercial scellé de tiges de flèche en carbone. Ouvrez-le pour en sortir les tiges."
 }

@@ -31,6 +31,21 @@ module Base
         WorldStaticModel  = CarbonArrowCrate,
         DoubleClickRecipe = RadArcheryOpenArrowCrate,
     }
+
+    /* Borrows CarbonArrowPack's art by name -- never a second block of it. models-and-icons.md */
+
+    item CarbonArrowShaftPack
+    {
+        DisplayCategory   = Ammo,
+        Type              = Normal,
+        ItemType          = base:normal,
+        DisplayName       = Pack of Carbon Arrow Shafts,
+        Icon              = CarbonArrowPack,
+        Tooltip           = Tooltip_CarbonArrowShaftPack,
+        Weight            = 0.5,
+        WorldStaticModel  = CarbonArrowPack,
+        DoubleClickRecipe = RadArcheryOpenShaftPack,
+    }
 	model CarbonArrowPack
     {
         mesh    = CarbonArrowPack,

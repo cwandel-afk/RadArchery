@@ -1,0 +1,146 @@
+module Base
+{
+    /* Opening and re-packing manufactured arrowhead tip cases, modelled on the carbon
+       arrow pack pair. mode:destroy is correct here and nowhere near a drainable, and no
+       gate may be added: DoubleClickRecipe honours them. arrow-crafting.md */
+
+    craftRecipe OpenBodkinArrowheadMFDPack5
+    {
+        timedAction   = OpenAmmoBox,
+        time          = 10,
+        category      = Packing,
+        recipeGroup   = OpenBox,
+        NeedToBeLearn = false,
+        Tags          = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 1 [Base.BodkinArrowheadMFDPack5] flags[AllowFavorite;InheritFavorite],
+        }
+        outputs
+        {
+            item 5 Base.BodkinArrowheadMFD,
+        }
+    }
+
+    craftRecipe OpenBodkinArrowheadMFDPack10
+    {
+        timedAction   = OpenAmmoBox,
+        time          = 16,
+        category      = Packing,
+        recipeGroup   = OpenBox,
+        NeedToBeLearn = false,
+        Tags          = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 1 [Base.BodkinArrowheadMFDPack10] flags[AllowFavorite;InheritFavorite],
+        }
+        outputs
+        {
+            item 10 Base.BodkinArrowheadMFD,
+        }
+    }
+
+    craftRecipe OpenBroadheadArrowheadMFDPack5
+    {
+        timedAction   = OpenAmmoBox,
+        time          = 10,
+        category      = Packing,
+        recipeGroup   = OpenBox,
+        NeedToBeLearn = false,
+        Tags          = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 1 [Base.BroadheadArrowheadMFDPack5] flags[AllowFavorite;InheritFavorite],
+        }
+        outputs
+        {
+            item 5 Base.BroadheadArrowheadMFD,
+        }
+    }
+
+    craftRecipe OpenBroadheadArrowheadMFDPack10
+    {
+        timedAction   = OpenAmmoBox,
+        time          = 16,
+        category      = Packing,
+        recipeGroup   = OpenBox,
+        NeedToBeLearn = false,
+        Tags          = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 1 [Base.BroadheadArrowheadMFDPack10] flags[AllowFavorite;InheritFavorite],
+        }
+        outputs
+        {
+            item 10 Base.BroadheadArrowheadMFD,
+        }
+    }
+
+    craftRecipe PackBodkinArrowheadMFDPack5
+    {
+        timedAction   = PackingBox,
+        time          = 40,
+        category      = Packing,
+        NeedToBeLearn = false,
+        Tags          = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 5 [Base.BodkinArrowheadMFD] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
+        }
+        outputs
+        {
+            item 1 Base.BodkinArrowheadMFDPack5,
+        }
+    }
+
+    craftRecipe PackBodkinArrowheadMFDPack10
+    {
+        timedAction   = PackingBox,
+        time          = 70,
+        category      = Packing,
+        NeedToBeLearn = false,
+        Tags          = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 10 [Base.BodkinArrowheadMFD] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
+        }
+        outputs
+        {
+            item 1 Base.BodkinArrowheadMFDPack10,
+        }
+    }
+
+    craftRecipe PackBroadheadArrowheadMFDPack5
+    {
+        timedAction   = PackingBox,
+        time          = 40,
+        category      = Packing,
+        NeedToBeLearn = false,
+        Tags          = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 5 [Base.BroadheadArrowheadMFD] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
+        }
+        outputs
+        {
+            item 1 Base.BroadheadArrowheadMFDPack5,
+        }
+    }
+
+    craftRecipe PackBroadheadArrowheadMFDPack10
+    {
+        timedAction   = PackingBox,
+        time          = 70,
+        category      = Packing,
+        NeedToBeLearn = false,
+        Tags          = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 10 [Base.BroadheadArrowheadMFD] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
+        }
+        outputs
+        {
+            item 1 Base.BroadheadArrowheadMFDPack10,
+        }
+    }
+}

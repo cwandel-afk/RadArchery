@@ -1,0 +1,18 @@
+module Base
+{
+    /* Loot-only manufactured head -- only ever found inside a pack, never loose. Tipped onto
+       a Carbon Arrow Shaft by TipArrowBroadheadMFD. Art copied from Base.BroadheadArrowhead
+       pending real manufactured-head art. arrow-crafting.md, 2026-09-21-arrow-tip-packs-plan.md. */
+
+    item BroadheadArrowheadMFD
+    {
+        DisplayCategory  = Material,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Broadhead (MFD) Arrowhead,
+        Icon             = BroadheadArrowhead,
+        Tooltip          = Tooltip_BroadheadArrowheadMFD,
+        Weight           = 0.05,
+        WorldStaticModel = BroadheadArrowhead,
+    }
+}

@@ -415,4 +415,50 @@ module Base
             item 1 Base.BroadheadArrow,
         }
     }
+
+    craftRecipe TipArrowBodkinMFD
+    {
+        time = 34,
+        SkillRequired = Fletching:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
+        inputs
+        {
+            item 1 [Base.CarbonArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.BodkinArrowheadMFD] mode:destroy,
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
+        }
+        outputs
+        {
+            item 1 Base.BodkinArrowMFD,
+        }
+    }
+
+    craftRecipe TipArrowBroadheadMFD
+    {
+        time = 34,
+        SkillRequired = Fletching:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:8,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
+        inputs
+        {
+            item 1 [Base.CarbonArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.BroadheadArrowheadMFD] mode:destroy,
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
+        }
+        outputs
+        {
+            item 1 Base.BroadheadArrowMFD,
+        }
+    }
 }

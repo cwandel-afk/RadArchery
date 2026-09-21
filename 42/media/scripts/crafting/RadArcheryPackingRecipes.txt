@@ -72,4 +72,39 @@ module Base
             item 1 Base.CarbonArrowCrate,
         }
     }
+
+    craftRecipe RadArcheryOpenShaftPack
+    {
+        timedAction   = OpenAmmoBox,
+        time          = 15,
+        category      = Packing,
+        recipeGroup   = OpenBox,
+        NeedToBeLearn = false,
+        Tags          = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 1 [Base.CarbonArrowShaftPack] flags[AllowFavorite;InheritFavorite],
+        }
+        outputs
+        {
+            item 12 Base.CarbonArrowShaft,
+        }
+    }
+
+    craftRecipe RadArcheryPackShafts
+    {
+        timedAction   = PackingBox,
+        time          = 80,
+        category      = Packing,
+        NeedToBeLearn = false,
+        Tags          = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 12 [Base.CarbonArrowShaft] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
+        }
+        outputs
+        {
+            item 1 Base.CarbonArrowShaftPack,
+        }
+    }
 }

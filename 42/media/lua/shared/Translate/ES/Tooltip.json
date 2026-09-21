@@ -20,10 +20,20 @@
     "Tooltip_BoneArrowhead": "Una esquirla de hueso de cadáver trabajada hasta formar una punta afilada. Se usa para colocar puntas a las flechas.",
     "Tooltip_MetalArrowhead": "Un trozo de chapa fina cortado y moldeado en punta. Se usa para colocar puntas a las flechas.",
     "Tooltip_BodkinArrowhead": "Una punta estrecha de cuatro caras, forjada para perforar en lugar de cortar. Se usa para colocar puntas a las flechas.",
+    "Tooltip_BodkinArrowheadMFD": "Una punta perforante de producción industrial, afilada de fábrica. Encaja en un astil de carbono.",
+    "Tooltip_BroadheadArrowheadMFD": "Una punta de hoja ancha de producción industrial, rectificada de fábrica. Encaja en un astil de carbono.",
+    "Tooltip_CarbonArrowShaft": "Un astil de carbono de fábrica, ya emplumado. Necesita una punta antes de poder dispararse.",
+    "Tooltip_BodkinArrowheadMFDPack5": "Un estuche sellado con 5 puntas perforantes industriales. Ábrelo para sacar las puntas.",
+    "Tooltip_BodkinArrowheadMFDPack10": "Un estuche sellado con 10 puntas perforantes industriales. Ábrelo para sacar las puntas.",
+    "Tooltip_BroadheadArrowheadMFDPack5": "Un estuche sellado con 5 puntas de hoja ancha industriales. Ábrelo para sacar las puntas.",
+    "Tooltip_BroadheadArrowheadMFDPack10": "Un estuche sellado con 10 puntas de hoja ancha industriales. Ábrelo para sacar las puntas.",
+    "Tooltip_BodkinArrowMFD": "Una flecha industrial con punta perforante sobre un astil de carbono. Algo más potente que una flecha de carbono. Se dispara con cualquier arco.",
+    "Tooltip_BroadheadArrowMFD": "Una flecha industrial con punta de hoja ancha sobre un astil de carbono. La flecha que más daño hace del mod. Se dispara con cualquier arco.",
     "Tooltip_BroadheadArrowhead": "Una punta de hoja ancha, forjada y afilada para provocar una herida grave. Se usa para colocar puntas a las flechas.",
     "Tooltip_ArrowShaft": "Un astil de madera recto, cortado y escuadrado a medida, desnudo y sin plumas. Se usa para fabricar flechas.",
     "Tooltip_Fletching": "Un puñado de plumas recortadas de aves, cartón rígido o plástico de botella. Se usa para emplumar flechas.",
     "Tooltip_FletchedArrowShaft": "Un astil de flecha atado con tres plumas y un trozo de cuerda, aún sin punta. Afila el extremo o colócale una punta para terminar la flecha.",
     "Tooltip_LeatherQuiver": "Un carcaj de cuero cosido que se lleva en la cadera. Solo admite flechas, y las mantiene a mano y fuera de tu mochila.",
-    "Tooltip_craft_RadArcheryTargetDesc": "Un blanco de práctica relleno de paja sobre un armazón de madera. Dispárale para entrenar Arquería y luego recupera tus flechas."
+    "Tooltip_craft_RadArcheryTargetDesc": "Un blanco de práctica relleno de paja sobre un armazón de madera. Dispárale para entrenar Arquería y luego recupera tus flechas.",
+    "Tooltip_CarbonArrowShaftPack": "Un paquete comercial sellado de astiles de carbono. Ábrelo para sacar los astiles."
 }

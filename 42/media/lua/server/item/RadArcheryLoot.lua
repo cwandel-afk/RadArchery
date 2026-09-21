@@ -204,6 +204,49 @@ local CRATE_LISTS = {
     CampingLockers = 0.03, CrateCamping = 0.03, SurvivalGear = 0.03,
 }
 
+-- Half PACK_LISTS on CRATE_LISTS' list-set, priced by PAYLOAD; carries the shaft pack too. loot.md
+
+local MFD_PACK_BASE_LISTS = {
+    Hunter = 0.45, HuntingLockers = 0.45,
+    RangerStorageGuns = 0.22, RangerLockers = 0.22,
+    GunStoreMagsAmmo = 0.32, GunStoreAmmunition = 0.22, GunStoreAccessories = 0.22,
+    GunStoreGuns = 0.11, GunStoreRifles = 0.11,
+    PawnShopGunsSpecial = 0.17,
+    CampingStoreGear = 0.28, CampingStoreCases = 0.17, RangerStorageTraps = 0.22,
+    ClosetSportsEquipment = 0.17, CrateSports = 0.11,
+    CampingLockers = 0.17, CrateCamping = 0.17, SurvivalGear = 0.17,
+}
+
+-- A bigger pack is rarer, and Broadhead is the rarer tier -- CRATE_LISTS' own halving logic.
+
+local MFD_PACK_SCALE = {
+    BodkinArrowheadMFDPack5     = 1.0,
+    BodkinArrowheadMFDPack10    = 0.5,
+    BroadheadArrowheadMFDPack5  = 0.7,
+    BroadheadArrowheadMFDPack10 = 0.35,
+}
+
+local function addMFDPacks()
+    for itemType, scale in pairs(MFD_PACK_SCALE) do
+        for listName, weight in pairs(MFD_PACK_BASE_LISTS) do
+            addItem(listName, "Base." .. itemType, weight * scale, "arrows")
+        end
+    end
+end
+
+-- Loose + shaft pack must out-supply the heads by PAYLOAD, or shafts cap arrow output. loot.md
+
+local CARBON_ARROW_SHAFT_LISTS = {
+    Hunter = 4.0, HuntingLockers = 4.0,
+    RangerStorageGuns = 2.0, RangerLockers = 2.0,
+    GunStoreMagsAmmo = 2.5, GunStoreAmmunition = 2.0, GunStoreAccessories = 2.0,
+    GunStoreGuns = 1.0, GunStoreRifles = 1.0,
+    PawnShopGunsSpecial = 1.5,
+    CampingStoreGear = 2.5, CampingStoreCases = 1.5, RangerStorageTraps = 2.0,
+    ClosetSportsEquipment = 1.5, CrateSports = 1.0,
+    CampingLockers = 1.5, CrateCamping = 1.5, SurvivalGear = 1.5,
+}
+
 -- Quivers -- deliberately narrower than the bows, and craftable anyway.
 
 -- Colour variants, mechanically identical: each number is the WHOLE quiver's, split evenly.
@@ -394,6 +437,9 @@ local function injectLoot()
     addFlat("CarbonHuntingArrow", ARROW_LISTS, "arrows")
     addFlat("CarbonArrowPack", PACK_LISTS, "arrows")
     addFlat("CarbonArrowCrate", CRATE_LISTS, "arrows")
+    addMFDPacks()
+    addFlat("CarbonArrowShaft", CARBON_ARROW_SHAFT_LISTS, "arrows")
+    addFlat("CarbonArrowShaftPack", MFD_PACK_BASE_LISTS, "arrows")
     addQuivers(QUIVER_LISTS)
 
     addVehicleBows(VEHICLE_BOWS)

@@ -67,9 +67,12 @@ Rules, all enforced by the audit:
   so `tools/loot-audit-offline.lua` replays `../RadGunMod`'s loot script too and reports the
   combined share. `PawnShopGuns` is the tightest at ~23%; lower a weight in one of the mods
   before it crosses 25%.
-- **Craft-only and render-only items must appear in no list**: the three carved bows, all five
-  carved-line arrows (`CarvedArrow`, `FineCarvedArrow`, `StoneTippedArrow`, `BoneTippedArrow`,
-  `TippedCarvedArrow`), the two `NockedArrow*` display items and the six tracer registrars.
+- **Craft-only and render-only items must appear in no list** — 26 of them as of 2026-09-21: the
+  three carved bows, all five carved-line arrows (`CarvedArrow`, `FineCarvedArrow`,
+  `StoneTippedArrow`, `BoneTippedArrow`, `TippedCarvedArrow`), `BodkinArrow`/`BroadheadArrow`,
+  the two finished MFD arrows and their two loose MFD heads, the two `NockedArrow*` display items
+  and the ten tracer registrars. **Add a registrar here whenever you add an AmmoType** — the
+  enumeration is the only thing asserting they stay out of loot.
 - **Weight is not supply.** A weight is a per-roll percent chance for *one* spawn of that
   item, so a 12-arrow pack's weight buys twelve times the ammo the same weight of loose
   arrows buys, and a 60-arrow crate sixty times. Packaging weights are therefore derived
@@ -92,6 +95,40 @@ Rules, all enforced by the audit:
 
 Bow color weights are fractional and split per tier — see `bow-color-variants.md` before adding
 a color.
+
+## The manufactured tip chain — and the pricing trap that shipped twice
+
+**Added 2026-09-21** (`2026-09-21-arrow-tip-packs-plan.md`). Four sealed tip cases, one
+`CarbonArrowShaftPack` and loose `CarbonArrowShaft` inject on **`CRATE_LISTS`' own 18-list set**,
+reused verbatim because every one of those lists is already a subset of `ARROW_LISTS` — so
+packaging always rides alongside loose arrows and the audit's "packaging with no loose arrows"
+check is satisfied without inventing a loose-MFD-head entry. **No loose MFD head and neither
+finished MFD arrow is ever injected**; all four are in `NEVER_LOOTABLE`, and a head is reachable
+only by opening a case.
+
+**`ARROW_PAYLOAD` in `RadArcheryLootAudit.lua` must gain a row for every new packaging item**
+(tip cases 5/10, `CarbonArrowShaftPack` 12). Miss it and the item counts as supply **zero** — the
+5× ceiling check goes blind to it and passes while the list is genuinely over-stocked.
+
+**The trap, which cost two passes to get right:** *"Weight is not supply"* above says packaging
+weights are derived from a supply target. The tip packs were first priced off `CRATE_LISTS`
+(0.02–0.08) because they looked like a bulk container — but a **crate weight is `pack/12`
+precisely because a crate holds 60 arrows**, and a tip case holds 5 or 10 heads. Pricing a 5-head
+case as if it were a 60-arrow crate made it ~12× too rare for its contents, and a real store run
+turned up **none**. Re-derived as **half `PACK_LISTS`' weight** on the same list-set, which lifted
+all four cases combined in `Hunter` from 0.49% to ~2.75% per container against `CarbonArrowPack`'s
+2.14%.
+
+**A second, quieter version of the same mistake:** the shaft was first weighted "well above the
+packs" by comparing *spawn rate*, which is meaningless across different payloads. A case yields
+5–10 heads at once and a shaft is one shaft, so heads arrived ~1.7× faster and **shafts capped
+arrow output** — the reverse of the intent written beside the table. **Compare payload, not
+weight:** `loose shaft + 12 × shaft pack` must exceed `Σ (case weight × head count)`.
+
+**The audit checks only UPPER bounds** — mod share and the 5× ceiling. An item too rare to ever
+spawn passes every check cleanly, which is exactly how the first pass shipped green. "Findable"
+is not a question `auditLoot()` can answer; only looting can, and only in buildings generated
+*after* the change, since container loot rolls once when the container is first created.
 
 ## Skill books are placed by hand, and were mirrored from vanilla until 2026-08-28
 

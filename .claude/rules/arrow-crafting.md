@@ -140,6 +140,37 @@ raw-material half of the three `TipArrow*` recipes, which now consume a head ins
 
 All six read `category = Fletching` since 2026-09-11 -- see *The Fletching tab*.
 
+### The manufactured chain has no raw-material step at all
+
+**Added 2026-09-21** (`2026-09-21-arrow-tip-packs-plan.md`). Every chain above starts at something
+the world grows or the player smelts. This one starts at a **sealed case**, and that is its whole
+identity -- a pre-collapse factory made these, and nobody is making more.
+
+```
+BodkinArrowheadMFDPack5/10     -[double-click]-> 5 or 10 BodkinArrowheadMFD    \
+BroadheadArrowheadMFDPack5/10  -[double-click]-> 5 or 10 BroadheadArrowheadMFD  >- + CarbonArrowShaft
+CarbonArrowShaftPack           -[double-click]-> 12 CarbonArrowShaft           /     + cordage
+                                                                                    -> Bodkin/Broadhead (MFD) Arrow
+```
+
+- **There are exactly two tipping recipes, not a three-step chain**, because
+  `Base.CarbonArrowShaft` arrives **pre-fletched**. It plays `Base.FletchedArrowShaft`'s role,
+  not `Base.ArrowShaft`'s, so it needs no `FletchShaft` step of its own. `TipArrowBodkin`
+  already takes `[Base.FletchedArrowShaft]` as its shaft input, which is the precedent.
+- **`TipArrowBodkinMFD`/`TipArrowBroadheadMFD` take the NARROW cordage row**, copied verbatim
+  from `TipArrowBodkin` -- no `Base.DuctTape`. Only the *repair* recipes get the grab-bag row.
+  The two are deliberately different; see *Repairing a broken arrow*.
+- **`RepairBrokenBodkinArrowMFD`/`RepairBrokenBroadheadArrowMFD` bring the repair file to ten**,
+  and like the other eight they stay outside the bowyer-magazine system: no gate pair, no
+  `SkillRequired`, no Fast twin, no `LearnedRecipes` entry.
+- **The ten packing recipes are the one place a gate is actively forbidden.** Eight open/re-pack
+  the tip cases (`RadArcheryTipPackingRecipes.txt`) and two the shaft pack
+  (`RadArcheryPackingRecipes.txt`). All ten carry `NeedToBeLearn = false` and **no
+  `OnAddToMenu`/`OnTest` at all**: `DoubleClickRecipe` runs full craft validation
+  (`Item.java:3401-3402` -> `ISInventoryPane.lua:1118-1127` -> `CraftRecipeManager.java:355-361`,
+  which honours `needToBeLearn()` and both gates), so a gated pack **silently breaks its own
+  double-click**. Nothing offline catches that -- it is observable only by crafting.
+
 **`MakeArrowheadMetal` no longer exists under that name** -- 2026-09-02 split it into the
 un-gated `MakeArrowheadScrap` (yield 3 -> 2) and the new `MakeArrowheadWelded`. Only Bodkin and
 Broadhead haft into arrows of their own; Scrap and Welded heads both still feed the existing
@@ -173,7 +204,7 @@ two-step shape is vanilla's own: `MakeLargeStoneAxeHead` then `MakeLargeStoneAxe
 Do not "compensate" for a low-skill crafter.
 
 **No `Tags =`, no `ConditionMax`, no `minorCondition` on any of the three.** `radarchery:arrow`
-covers exactly the eight `BowArrows` items and an arrowhead is not one (`item-tags.md`); no vanilla
+covers exactly the ten `BowArrows` items and an arrowhead is not one (`item-tags.md`); no vanilla
 tag, because a tag is a promise to every recipe the player has installed; no
 `base:showcondition`, because nothing reads the condition. Vanilla's own `StoneAxeHead` ships both
 that tag and `RecipeCodeOnCreate.minorCondition`, but this mod's carved-arrow chain bans
@@ -201,16 +232,17 @@ that is how the three shipped without one for a task and what the in-game pass c
 
 **Added 2026-09-20, verified in single player.** A lost recovery roll now lodges
 `Base.Broken<Arrow>` in the zombie instead of destroying the arrow (`arrow-recovery.md`), and
-`RadArcheryArrowRepairRecipes.txt` is the eight recipes — one per arrow — that turn one back into
+`RadArcheryArrowRepairRecipes.txt` is the ten recipes — one per arrow — that turn one back into
 the whole item.
 
 **They sit deliberately OUTSIDE the bowyer-magazine system.** No `OnAddToMenu`/`OnTest` gate pair,
 no `SkillRequired`, `NeedToBeLearn = false` — a player who has never seen a magazine can still
 un-break an arrow, because the alternative is arrows that accumulate as junk with no route back.
 **Never move them into `RadArcheryFletchingRecipes.txt` or `RadArcheryBowRecipes.txt`:**
-`generate-bowyer-fast-recipes.py` hardcodes **21** source singles across those two files, so a
-ninth or twenty-ninth recipe appearing there makes the generator wrong about its own input. The
-repair file is a third file precisely so that count stays true, and the eight get **no Fast twin**
+`generate-bowyer-fast-recipes.py` hardcodes **23** source singles across those two files (21
+until 2026-09-21), so an eleventh or twenty-fourth recipe appearing there makes the generator
+wrong about its own input. The repair file is a third file precisely so that count stays true,
+and the ten get **no Fast twin**
 — speeding up a repair is not what a magazine teaches.
 
 - **The material row is a grab-bag on purpose** — twine, dental floss, sinew, thread, glue and
@@ -272,17 +304,18 @@ because a single recipe serves eleven calibres, and each of these has exactly on
 
 ## The Fletching tab
 
-**The arrow chain is one crafting tab.** All 21 singles read `category = Fletching` -- the six
+**The arrow chain is one crafting tab.** All 23 singles read `category = Fletching` -- the six
 arrowhead recipes included -- and so do their generated Fast twins.
 `BaseCraftingLogic.getCategoryList()` lists every loaded recipe's category with no hook of its own
 (`BaseCraftingLogic.java:98-110`), so a tab exists exactly as long as one recipe names it. A
 category moves the tab and nothing else: the forge filters on `Tags` alone, so Bodkin and Broadhead
-stay forge-only. A typo is a silent extra tab, so `grep -c "category = Fletching,"` must sum to 21
-over the two singles files — **21, still, after the 2026-09-20 repair recipes**, which live in a
-third file and bring the tab to 29 singles without touching the number the Fast generator asserts.
+stay forge-only. A typo is a silent extra tab, so `grep -c "category = Fletching,"` must sum to 23
+over the two singles files — **23 since the 2026-09-21 manufactured pair**, and unmoved by the
+2026-09-20 repair recipes, which live in a third file and bring the tab to 33 singles without
+touching the number the Fast generator asserts.
 
 **Every recipe in the tab carries an `OnAddToMenu`/`OnTest` gate pair** — every recipe **but the
-eight repairs**, which are ungated by design (*Repairing a broken arrow* below). It decides whether the
+ten repairs**, which are ungated by design (*Repairing a broken arrow* below). It decides whether the
 slow, Fast or Shortcut version is shown -- `bowyer-magazines.md`. `OnAddToMenu` only hides the row,
 and only the engine's client recipe lists read it (`ISRecipeScrollingListBox.lua:344-348`,
 `ISTiledIconPanel.lua:193-198`). `OnTest` is the enforcement: `CraftRecipeManager.consumeInputItem`

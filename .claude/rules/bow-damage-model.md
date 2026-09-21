@@ -80,10 +80,24 @@ bonus is added.
 | `bone` | 1.4 | 2.4 | 1.0 |
 | `bodkin` | 1.8 | 2.6 | 1.0 |
 | `broadhead` | 2.0 | 2.6 | 1.0 |
-| `hunting` (Carbon) | 2.2 | 2.8 | 1.1 |
+| `hunting` (Carbon) | 2.0 | 2.6 | 1.1 |
+| `bodkinMFD` | 2.1 | 2.6 | 1.1 |
+| `broadheadMFD` | 2.2 | 2.6 | 1.1 |
 
 `stone` and `bone` are a deliberate **shared tier** — same numbers, two recipes gated on what the
 world gives you. `tools/bow-balance-test.lua` asserts their equality, so changing one alone fails.
+
+**`hunting` was nerfed from 2.2/2.8 on 2026-09-21** to make room above it for the two
+manufactured arrows (`2026-09-21-arrow-tip-packs-plan.md`). That left `broadhead` and `hunting`
+with **identical damage and crit** — a second shared tier, reached by two completely different
+routes: `broadhead` is forge-and-Blacksmithing, `hunting` is loot. The test asserts this tie
+explicitly and **drops `hunting` from its strict rising-tier list**, because a tie fails a
+`shots >= prevShots` check that is now correct rather than a bug. Do not "restore" the old
+numbers to break the tie.
+
+**`bodkinMFD`/`broadheadMFD` are the strongest arrows in the mod, and rarity is their only
+balance lever.** Damage and recovery are both fixed, and the crafted chain is infinite while
+these are loot-finite, so supply is all that is left — see `loot.md`.
 
 **`carved` is the weakest row in the table, not a mirror of `fine`.** It is kept for old-save
 compatibility and as the auto-pick fallback. Under the old flat model `carved` was the 0.0

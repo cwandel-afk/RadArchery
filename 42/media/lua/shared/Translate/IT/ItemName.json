@@ -66,5 +66,17 @@
     "Base.BrokenTippedCarvedArrow": "Freccia intagliata rotta con punta",
     "Base.BrokenCarbonHuntingArrow": "Freccia da caccia in carbonio rotta",
     "Base.BrokenBodkinArrow": "Freccia rotta con punta bodkin",
-    "Base.BrokenBroadheadArrow": "Freccia rotta con punta a lama larga"
+    "Base.BodkinArrowheadMFD": "Punta bodkin industriale",
+    "Base.BroadheadArrowheadMFD": "Punta a lama larga industriale",
+    "Base.CarbonArrowShaft": "Asta in carbonio",
+    "Base.BodkinArrowheadMFDPack5": "Confezione di 5 punte bodkin industriali",
+    "Base.BodkinArrowheadMFDPack10": "Confezione di 10 punte bodkin industriali",
+    "Base.BroadheadArrowheadMFDPack5": "Confezione di 5 punte a lama larga industriali",
+    "Base.BroadheadArrowheadMFDPack10": "Confezione di 10 punte a lama larga industriali",
+    "Base.BodkinArrowMFD": "Freccia industriale con punta bodkin",
+    "Base.BroadheadArrowMFD": "Freccia industriale con punta a lama larga",
+    "Base.BrokenBodkinArrowMFD": "Freccia industriale rotta con punta bodkin",
+    "Base.BrokenBroadheadArrowMFD": "Freccia industriale rotta con punta a lama larga",
+    "Base.BrokenBroadheadArrow": "Freccia rotta con punta a lama larga",
+    "Base.CarbonArrowShaftPack": "Confezione di aste in carbonio"
 }

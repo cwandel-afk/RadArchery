@@ -46,7 +46,8 @@ local function fail(label, why)
 end
 
 -- Fixed order so the output is stable; BowArrows itself is a hash.
-local ORDER = { "carved", "fine", "stone", "bone", "tipped", "hunting", "bodkin", "broadhead" }
+local ORDER = { "carved", "fine", "stone", "bone", "tipped", "hunting", "bodkin", "broadhead",
+                "bodkinMFD", "broadheadMFD" }
 
 local arrows = {}
 for _, name in ipairs(ORDER) do

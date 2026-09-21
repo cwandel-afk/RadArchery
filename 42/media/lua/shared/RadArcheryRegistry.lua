@@ -16,9 +16,11 @@ RadArchery.BowArrows = {
     stone   = { ammoType = "radarchery:stone_tipped_arrow",  item = "Base.StoneTippedArrow",   recoverChance = 50, sandboxKey = "StoneTippedArrowRecovery",  damageMulti = 1.4, critMulti = 2.4, rangeMulti = 1.0, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved", broken = "Base.BrokenStoneTippedArrow" },
     bone    = { ammoType = "radarchery:bone_tipped_arrow",   item = "Base.BoneTippedArrow",    recoverChance = 50, sandboxKey = "BoneTippedArrowRecovery",   damageMulti = 1.4, critMulti = 2.4, rangeMulti = 1.0, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved", broken = "Base.BrokenBoneTippedArrow" },
     tipped  = { ammoType = "radarchery:tipped_carved_arrow", item = "Base.TippedCarvedArrow",  recoverChance = 55, sandboxKey = "TippedCarvedArrowRecovery", damageMulti = 1.0, critMulti = 2.2, rangeMulti = 1.0, hitBonus = 3, nockedDisplay = "Base.NockedArrowCarved", broken = "Base.BrokenTippedCarvedArrow" },
-    hunting = { ammoType = "radarchery:hunting_arrow",       item = "Base.CarbonHuntingArrow", recoverChance = 90, sandboxKey = "HuntingArrowRecovery",      damageMulti = 2.2, critMulti = 2.8, rangeMulti = 1.1, hitBonus = 5, nockedDisplay = "Base.NockedArrowHunting", broken = "Base.BrokenCarbonHuntingArrow" },
+    hunting = { ammoType = "radarchery:hunting_arrow",       item = "Base.CarbonHuntingArrow", recoverChance = 90, sandboxKey = "HuntingArrowRecovery",      damageMulti = 2.0, critMulti = 2.6, rangeMulti = 1.1, hitBonus = 5, nockedDisplay = "Base.NockedArrowHunting", broken = "Base.BrokenCarbonHuntingArrow" },
     bodkin    = { ammoType = "radarchery:bodkin_arrow",    item = "Base.BodkinArrow",    recoverChance = 75, sandboxKey = "BodkinArrowRecovery",    damageMulti = 1.8, critMulti = 2.6, rangeMulti = 1.0, hitBonus = 4, nockedDisplay = "Base.NockedArrowCarved", broken = "Base.BrokenBodkinArrow" },
     broadhead = { ammoType = "radarchery:broadhead_arrow", item = "Base.BroadheadArrow", recoverChance = 65, sandboxKey = "BroadheadArrowRecovery", damageMulti = 2.0, critMulti = 2.6, rangeMulti = 1.0, hitBonus = 4, nockedDisplay = "Base.NockedArrowCarved", broken = "Base.BrokenBroadheadArrow" },
+    bodkinMFD    = { ammoType = "radarchery:bodkin_mfd_arrow",    item = "Base.BodkinArrowMFD",    recoverChance = 90, sandboxKey = "BodkinArrowMFDRecovery",    damageMulti = 2.1, critMulti = 2.6, rangeMulti = 1.1, hitBonus = 5, nockedDisplay = "Base.NockedArrowHunting", broken = "Base.BrokenBodkinArrowMFD" },
+    broadheadMFD = { ammoType = "radarchery:broadhead_mfd_arrow", item = "Base.BroadheadArrowMFD", recoverChance = 85, sandboxKey = "BroadheadArrowMFDRecovery", damageMulti = 2.2, critMulti = 2.6, rangeMulti = 1.1, hitBonus = 5, nockedDisplay = "Base.NockedArrowHunting", broken = "Base.BrokenBroadheadArrowMFD" },
 }
 
 -- Keyed by entry.item, NOT ammoType: getAmmoType() returns an OBJECT and would miss silently.
@@ -54,7 +56,7 @@ end
 -- carved and tipped SHARE a mesh; carved is the weakest row in the table (bow-damage-model.md).
 
 -- Auto-pick order while the bow is empty; first carried match wins, and the LAST is the fallback.
-RadArchery.BowArrowPreference = { "hunting", "bodkin", "broadhead", "stone", "bone", "tipped", "fine", "carved" }
+RadArchery.BowArrowPreference = { "broadheadMFD", "bodkinMFD", "hunting", "bodkin", "broadhead", "stone", "bone", "tipped", "fine", "carved" }
 
 -- Effective recovery percent. THE FALLBACK IS THE WHOLE POINT -- 0% looks exactly like a bug.
 function RadArchery.getRecoverChance(entry)

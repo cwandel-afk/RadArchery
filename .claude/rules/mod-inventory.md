@@ -10,10 +10,20 @@ paths:
 > **Retired audits.** `archery-skill-audit.py`, `nocked-arrow-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 **Nineteen bow items, but only five distinct bows** -- the two compound tiers each ship in eight
-colors. Plus **eight arrows**, each with a **Broken counterpart** since 2026-09-20 — sixteen arrow
+colors. Plus **ten arrows**, each with a **Broken counterpart** since 2026-09-20 — twenty arrow
 items in all.
 
-**The eight `Base.Broken<Arrow>` items are wreckage, not ammo.** They are what a lost recovery roll
+**The last two arrived on 2026-09-21** (`2026-09-21-arrow-tip-packs-plan.md`):
+`Base.BodkinArrowMFD` and `Base.BroadheadArrowMFD`, manufactured heads on a manufactured carbon
+shaft, and now the strongest arrows in the mod. Neither is craftable from raw material and
+**neither is ever loot-injected** — both exist only by fitting a loot-only head to a loot-only
+`Base.CarbonArrowShaft`. Their `nockedDisplay` is `Base.NockedArrowHunting`, **not**
+`NockedArrowCarved`: the display arrow is chosen by what the shaft is made of, and theirs is
+carbon, not wood. That is a material match rather than a family convention, so do not "restore
+consistency" with their crafted `bodkin`/`broadhead` cousins — the prop is visible to other
+players while nocked (`nocked-arrow-display.md`).
+
+**The ten `Base.Broken<Arrow>` items are wreckage, not ammo.** They are what a lost recovery roll
 lodges in the zombie instead of destroying the arrow (`arrow-recovery.md`), and the only thing to
 do with one is repair it (`arrow-crafting.md`). They carry **no `radarchery:arrow` tag**, so
 nothing can nock one and no quiver accepts one; they are **not rows in `RadArchery.BowArrows`** and
@@ -39,16 +49,32 @@ Data-driven by `RadArchery.Bows` / `RadArchery.BowArrows` / `RadArchery.BowArrow
 `RadArchery.BowReloadAnim` in `lua/shared/RadArcheryRegistry.lua`. AmmoTypes registered in
 `42/media/registries.lua` under the `radarchery:` namespace.
 
-**Five arrowhead crafting materials** -- Stone, Bone and Metal Arrowhead (2026-09-01), plus
-Bodkin and Broadhead Arrowhead (2026-09-02), in
+**Seven arrowhead crafting materials** -- Stone, Bone and Metal Arrowhead (2026-09-01), plus
+Bodkin and Broadhead Arrowhead (2026-09-02), plus the two manufactured heads
+`Base.BodkinArrowheadMFD` and `Base.BroadheadArrowheadMFD` (2026-09-21), in
 `42/media/scripts/materials/`. They are components, not ammo: never fired, never nocked, absent
 from `RadArchery.BowArrows` and from every Lua table, and they carry **no `Tags` line** because
-`radarchery:arrow` means exactly the eight arrows above. Each is shaped from raw material at its
-own skill gate (Flint Knapping / Carving / none for Scrap / Metal Welding / Blacksmith 2 and 3 at
-a forge) and then hafted onto a Fine Carved Arrow by the `TipArrow*` recipes, which no longer take
-raw material. **Bodkin and Broadhead haft into arrows of their own** (`Base.BodkinArrow`,
-`Base.BroadheadArrow`); the other three all feed `Base.TippedCarvedArrow`. See
-`arrow-crafting.md`.
+`radarchery:arrow` means exactly the ten arrows above. Each of the first five is shaped from raw
+material at its own skill gate (Flint Knapping / Carving / none for Scrap / Metal Welding /
+Blacksmith 2 and 3 at a forge) and then hafted onto a Fine Carved Arrow by the `TipArrow*`
+recipes, which no longer take raw material. **Bodkin and Broadhead haft into arrows of their own**
+(`Base.BodkinArrow`, `Base.BroadheadArrow`); the other three all feed `Base.TippedCarvedArrow`.
+See `arrow-crafting.md`.
+
+**The two MFD heads are shaped by nobody** -- they have no crafting recipe at all, and are
+**never injected into loot loose**. The only way to get one is to open a sealed case, which is
+the whole point of the feature. `Base.CarbonArrowShaft` is the eighth material and the other
+half of that recipe: a manufactured shaft that arrives **pre-fletched**, so a tip attaches to it
+directly with no `ArrowShaft`/`FletchShaft` step.
+
+**Five packaging items carry that chain into loot**, all in `NEVER_LOOTABLE`'s shadow rather than
+in it -- the packs *are* lootable, the things inside them are not.
+`Base.BodkinArrowheadMFDPack5`/`Pack10` and the two Broadhead equivalents hold 5 and 10 heads;
+`Base.CarbonArrowShaftPack` (2026-09-21) holds 12 shafts and borrows `CarbonArrowPack`'s art by
+name. **None of the five declares a model block of its own** -- the tip cases use vanilla's
+`ProtectiveCaseSmall_Ground`, and the shaft pack points at the carbon pack's existing block
+(`models-and-icons.md`). Like the arrow packs, none carries a `Tags` line: a sealed case must
+never be offered to the quiver or matched by a recipe as a real arrowhead (`item-tags.md`).
 
 **Two recipe magazines** (2026-09-16) -- `Base.MagazineBowyerNockFletch` and
 `Base.MagazineBowyerSkipShaft`, in `42/media/scripts/literature/`. They teach recipe names plus two

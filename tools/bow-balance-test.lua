@@ -87,12 +87,12 @@ else
     checkNear("Heavy Compound + Carbon, Archery 10, HP 150",
         RadArchery.shotsToKill(hmin, hmax, hscaling.crit, 10,
                                hunting.damageMulti, hunting.critMulti, HP),
-        150 / (120 * 2.2 * 0.45 * (1 + 0.46 * (2.8 - 1))))
+        150 / (120 * 2.0 * 0.45 * (1 + 0.46 * (2.6 - 1))))
 end
 
 print("A rising arrow tier means falling shots, same bow, same level:")
 if min ~= nil and scaling ~= nil then
-    local order = { "fine", "tipped", "stone", "bodkin", "broadhead", "hunting" }
+    local order = { "fine", "tipped", "stone", "bodkin", "broadhead" }
     local prevShots = nil
     for _, key in ipairs(order) do
         local a = RadArchery.BowArrows[key]
@@ -110,6 +110,32 @@ if min ~= nil and scaling ~= nil then
             prevShots = shots
         end
     end
+
+    checkNear("broadhead and hunting are equal (post-nerf tie)",
+        RadArchery.shotsToKill(min, max, scaling.crit, 0,
+            RadArchery.BowArrows.broadhead.damageMulti, RadArchery.BowArrows.broadhead.critMulti, HP),
+        RadArchery.shotsToKill(min, max, scaling.crit, 0,
+            RadArchery.BowArrows.hunting.damageMulti, RadArchery.BowArrows.hunting.critMulti, HP))
+
+    local mfdOrder = { "hunting", "bodkinMFD", "broadheadMFD" }
+    local prevMfdShots = nil
+    for _, key in ipairs(mfdOrder) do
+        local a = RadArchery.BowArrows[key]
+        if a == nil then
+            fail("BowArrows." .. key, "MISSING -- the MFD ordering cannot be checked")
+        else
+            local shots = RadArchery.shotsToKill(min, max, scaling.crit, 0,
+                                                 a.damageMulti, a.critMulti, HP)
+            if prevMfdShots ~= nil and shots >= prevMfdShots then
+                fail(key .. " fewer shots than the previous MFD tier",
+                     string.format("%.2f is not < previous %.2f", shots, prevMfdShots))
+            else
+                print(string.format("      %-46s %.4f", key .. " shots to kill", shots))
+            end
+            prevMfdShots = shots
+        end
+    end
+
     checkNear("stone and bone are equal (shared tier)",
         RadArchery.shotsToKill(min, max, scaling.crit, 0,
             RadArchery.BowArrows.stone.damageMulti, RadArchery.BowArrows.stone.critMulti, HP),

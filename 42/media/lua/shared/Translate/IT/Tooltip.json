@@ -20,10 +20,20 @@
     "Tooltip_BoneArrowhead": "Una scheggia d'osso di carcassa lavorata fino a ottenere una punta affilata. Serve a montare la punta sulle frecce.",
     "Tooltip_MetalArrowhead": "Un pezzo di lamiera sottile tagliato e sagomato a punta. Serve a montare la punta sulle frecce.",
     "Tooltip_BodkinArrowhead": "Una punta forgiata stretta a quattro facce, fatta per perforare anziché tagliare. Serve a montare la punta sulle frecce.",
+    "Tooltip_BodkinArrowheadMFD": "Una punta bodkin di produzione industriale, affilata in fabbrica. Si monta su un'asta in carbonio.",
+    "Tooltip_BroadheadArrowheadMFD": "Una punta a lama larga di produzione industriale, rettificata in fabbrica. Si monta su un'asta in carbonio.",
+    "Tooltip_CarbonArrowShaft": "Un'asta in carbonio di fabbrica, già impennata. Le serve una punta prima di poter essere scoccata.",
+    "Tooltip_BodkinArrowheadMFDPack5": "Una custodia sigillata da 5 punte bodkin industriali. Aprila per tirarne fuori le punte.",
+    "Tooltip_BodkinArrowheadMFDPack10": "Una custodia sigillata da 10 punte bodkin industriali. Aprila per tirarne fuori le punte.",
+    "Tooltip_BroadheadArrowheadMFDPack5": "Una custodia sigillata da 5 punte a lama larga industriali. Aprila per tirarne fuori le punte.",
+    "Tooltip_BroadheadArrowheadMFDPack10": "Una custodia sigillata da 10 punte a lama larga industriali. Aprila per tirarne fuori le punte.",
+    "Tooltip_BodkinArrowMFD": "Una freccia bodkin industriale su asta in carbonio. Leggermente più potente di una freccia da caccia in carbonio. Si scocca con qualsiasi arco.",
+    "Tooltip_BroadheadArrowMFD": "Una freccia a lama larga industriale su asta in carbonio. La freccia che colpisce più duro della mod. Si scocca con qualsiasi arco.",
     "Tooltip_BroadheadArrowhead": "Una larga punta a lama, forgiata e affilata per produrre una ferita grave. Serve a montare la punta sulle frecce.",
     "Tooltip_ArrowShaft": "Un'asta di legno dritta, tagliata e squadrata a misura, nuda e senza impennaggio. Serve a fabbricare frecce.",
     "Tooltip_Fletching": "Una manciata di alette ricavate da penne, cartoncino rigido o plastica di bottiglia. Serve a impennare le frecce.",
     "Tooltip_FletchedArrowShaft": "Un'asta da freccia legata con tre penne e un pezzo di corda, ancora senza punta. Affilane l'estremità o montaci una punta per completare la freccia.",
     "Tooltip_LeatherQuiver": "Una faretra di cuoio cucita che si porta al fianco. Accetta soltanto frecce, e le tiene a portata di mano e fuori dallo zaino.",
-    "Tooltip_craft_RadArcheryTargetDesc": "Un bersaglio da allenamento imbottito di paglia su un telaio di legno. Tiraci contro per allenare il Tiro con l'Arco, poi estrai le tue frecce."
+    "Tooltip_craft_RadArcheryTargetDesc": "Un bersaglio da allenamento imbottito di paglia su un telaio di legno. Tiraci contro per allenare il Tiro con l'Arco, poi estrai le tue frecce.",
+    "Tooltip_CarbonArrowShaftPack": "Una confezione commerciale sigillata di aste in carbonio. Aprila per tirarne fuori le aste."
 }

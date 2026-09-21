@@ -154,6 +154,24 @@ option RadArchery.BroadheadArrowRecovery
     page    = RadArchery,
 }
 
+option RadArchery.BodkinArrowMFDRecovery
+{
+    type    = integer,
+    min     = 0,
+    max     = 100,
+    default = 90,
+    page    = RadArchery,
+}
+
+option RadArchery.BroadheadArrowMFDRecovery
+{
+    type    = integer,
+    min     = 0,
+    max     = 100,
+    default = 85,
+    page    = RadArchery,
+}
+
 /* Bow muscle strain, as a percent of the mod's own baseline: how much arm muscle strain
    drawing and holding a bow causes -- a one-off cost when the draw starts, plus a drain for
    every second the aim is held. Read by RadArchery.getBowStrainFactor in

@@ -66,5 +66,17 @@
     "Base.BrokenTippedCarvedArrow": "Broken Tipped Carved Arrow",
     "Base.BrokenCarbonHuntingArrow": "Broken Carbon Hunting Arrow",
     "Base.BrokenBodkinArrow": "Broken Bodkin Arrow",
-    "Base.BrokenBroadheadArrow": "Broken Broadhead Arrow"
+    "Base.BodkinArrowheadMFD": "Bodkin (MFD) Arrowhead",
+    "Base.BroadheadArrowheadMFD": "Broadhead (MFD) Arrowhead",
+    "Base.CarbonArrowShaft": "Carbon Arrow Shaft",
+    "Base.BodkinArrowheadMFDPack5": "Pack of 5 Bodkin (MFD) Arrowheads",
+    "Base.BodkinArrowheadMFDPack10": "Pack of 10 Bodkin (MFD) Arrowheads",
+    "Base.BroadheadArrowheadMFDPack5": "Pack of 5 Broadhead (MFD) Arrowheads",
+    "Base.BroadheadArrowheadMFDPack10": "Pack of 10 Broadhead (MFD) Arrowheads",
+    "Base.BodkinArrowMFD": "Bodkin (MFD) Arrow",
+    "Base.BroadheadArrowMFD": "Broadhead (MFD) Arrow",
+    "Base.BrokenBodkinArrowMFD": "Broken Bodkin (MFD) Arrow",
+    "Base.BrokenBroadheadArrowMFD": "Broken Broadhead (MFD) Arrow",
+    "Base.BrokenBroadheadArrow": "Broken Broadhead Arrow",
+    "Base.CarbonArrowShaftPack": "Pack of Carbon Arrow Shafts"
 }

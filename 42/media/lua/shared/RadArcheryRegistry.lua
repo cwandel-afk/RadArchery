@@ -76,6 +76,8 @@ RadArchery.Bows = {
     CrudeCarvedBow         = true,
     CarvedBow              = true,
     FineCarvedBow          = true,
+    RadRecurveBow             = true,
+    RadHornBow                = true,
     CompoundBowRed         = true,
     CompoundBowBlue        = true,
     CompoundBowGreen       = true,
@@ -171,6 +173,8 @@ RadArchery.BowReloadAnim = {
     CrudeCarvedBow         = "bownock",
     CarvedBow              = "bownock",
     FineCarvedBow          = "bownock",
+    RadRecurveBow             = "bownock",
+    RadHornBow                = "bownock",
     CompoundBowRed         = "bownock",
     CompoundBowBlue        = "bownock",
     CompoundBowGreen       = "bownock",
@@ -194,6 +198,9 @@ RadArchery.BowNockMs = {
     CrudeCarvedBow         = 1368,
     CarvedBow              = 1420,
     FineCarvedBow          = 1438,
+
+    RadRecurveBow             = 1460,
+    RadHornBow                = 1500,
 
     CompoundBowRed         = 1486,
     CompoundBowBlue        = 1486,
@@ -341,6 +348,9 @@ RadArchery.BowArcheryScaling = {
     CrudeCarvedBow         = { hitChance = 26, hitChancePerLevel = 4, crit = 4,  maxRange = 15.0 },
     CarvedBow              = { hitChance = 34, hitChancePerLevel = 4, crit = 8,  maxRange = 18.0 },
     FineCarvedBow          = { hitChance = 40, hitChancePerLevel = 5, crit = 12, maxRange = 19.0 },
+
+    RadRecurveBow             = { hitChance = 44, hitChancePerLevel = 5, crit = 14, maxRange = 21.0 },
+    RadHornBow                = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
 
     CompoundBowRed         = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
     CompoundBowBlue        = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
@@ -501,6 +511,9 @@ RadArchery.BowStrain = {
     CarvedBow              = 1.30,
     FineCarvedBow          = 1.35,
 
+    RadRecurveBow             = 1.42,
+    RadHornBow                = 1.55,
+
     CompoundBowRed         = 1.50,
     CompoundBowBlue        = 1.50,
     CompoundBowGreen       = 1.50,
@@ -539,6 +552,8 @@ RadArchery.StrainBowFamilyStems = {
     "CompoundBowHeavy",
     "CompoundBow",
     "FineCarvedBow",
+    "RadRecurveBow",
+    "RadHornBow",
     "CarvedBow",
     "CrudeCarvedBow",
 }

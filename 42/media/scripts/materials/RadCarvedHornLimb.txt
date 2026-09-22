@@ -1,0 +1,16 @@
+module Base
+{
+    /* Horn Bow intermediate -- a horn limb carved off an animal skull. Never fired, never
+       nocked, no radarchery:arrow tag. arrow-crafting.md, mod-inventory.md */
+
+	item RadCarvedHornLimb
+    {
+        DisplayCategory  = Material,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Carved Horn Limb,
+        Icon             = AntlerFlint,
+        Tooltip          = Tooltip_CarvedHornLimb,
+        Weight           = 0.4,
+    }
+}

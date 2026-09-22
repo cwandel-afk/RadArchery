@@ -16,6 +16,14 @@ ships no Lua at all**, and that is a design decision worth defending rather than
 |---|---|---|
 | the 16 compound bows | **only another compound bow** | scavenged machines; you cannot whittle one and you cannot tape one. Exactly what vanilla does for firearms — `Fix Pistol` takes a Pistol (`generated/fixing.txt`) |
 | the 3 carved bows | **vanilla materials** — wood + cordage, wood glue, or duct tape | field-repairable on purpose; mirrors the carving line in `RadArcheryBowRecipes.txt` that makes them |
+| `Base.RadRecurveBow` | **fiberglass tape** (50%), **epoxy** (35%), **duct tape** (20%) | its own family, built from its own crafting materials — the carved family's wood+cordage is the wrong material for a fiberglass-faced limb |
+| `Base.RadHornBow` | **animal sinew** (50%), **glue** (35%), **duct tape** (20%) | same principle: horn and sinew, not wood |
+
+**The two 2026-09-22 bows each got their own family rather than joining either existing one.** They
+are craftable bows, so the compound line's self-only-donor model is wrong for them; but they are
+not wooden, so the carved line's donors are wrong too. Each bow is named in exactly **three**
+`Require` lines and nowhere else. The first two blocks in each family also take a `GlobalItem =
+Base.Sapling=1` (the replacement limb core); the duct-tape block does not.
 
 Vanilla duct-tape repair was considered for the compounds and **deliberately rejected**. Do not
 add `base:repairwithtape` or `base:repairwithglue` to any bow to "enable" it: those tags are

@@ -355,7 +355,9 @@ widget builds that key by upper-casing the category's first letter
 
 **Only the crude bow takes a branch.** `CarveCrudeBow` takes `Base.TreeBranch2`; `CarveBow` and
 `CarveFineBow` take **`Base.Sapling`** (changed 2026-08-26 — both took `Base.LargeBranch`
-before). A branch is knotty with twisting grain, which is what a crude bow *is* and what a bow
+before). The two 2026-09-22 craftable bows extend the same rule rather than breaking it:
+`MakeFiberglassBowStave` and `CraftHornBow` both take a `Base.Sapling` as the wood core, so every
+bow above the crude tier is built on straight grain. A branch is knotty with twisting grain, which is what a crude bow *is* and what a bow
 you trust your life to is not; a sapling is one straight-grained young stem. The balance falls
 out of the realism: `Sapling` forages at roughly half a branch's weight in every forest zone
 (`Foraging/Categories/Firewood.lua:119`), where `LargeBranch` is everywhere.

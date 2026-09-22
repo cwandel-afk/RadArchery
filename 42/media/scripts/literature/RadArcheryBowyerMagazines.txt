@@ -12,7 +12,7 @@ module Base
         Icon = MagazineHunting,
         BoredomChange = -20,
         StressChange = -15,
-        LearnedRecipes = CarveArrowsPlankFast;CarveArrowsLargeBranchFast;CarveArrowsTreeBranchFast;CarveArrowsScrapWoodFast;TipArrowStoneFast;TipArrowBoneFast;TipArrowMetalFast;MakeArrowheadStoneFast;MakeArrowheadBoneFast;MakeArrowheadScrapFast;MakeArrowheadWeldedFast;MakeArrowheadBodkinFast;MakeArrowheadBroadheadFast;TipArrowBodkinFast;TipArrowBroadheadFast;TipArrowBodkinMFDFast;TipArrowBroadheadMFDFast;MakeFletchingFeatherFast;MakeFletchingTurkeyFeatherFast;MakeFletchingCardFast;MakeFletchingBottleFast;FletchShaftFast;SharpenFletchedShaftFast;ShortcutShaftPlankFast;ShortcutShaftLargeBranchFast;ShortcutShaftTreeBranchFast;ShortcutShaftScrapWoodFast;RadArcheryBowyerMag1Learned,
+        LearnedRecipes = CarveArrowsPlankFast;CarveArrowsLargeBranchFast;CarveArrowsTreeBranchFast;CarveArrowsScrapWoodFast;TipArrowStoneFast;TipArrowBoneFast;TipArrowMetalFast;MakeArrowheadStoneFast;MakeArrowheadBoneFast;MakeArrowheadScrapFast;MakeArrowheadWeldedFast;MakeArrowheadBodkinFast;MakeArrowheadBroadheadFast;TipArrowBodkinFast;TipArrowBroadheadFast;TipArrowBodkinMFDFast;TipArrowBroadheadMFDFast;MakeFletchingFeatherFast;MakeFletchingTurkeyFeatherFast;MakeFletchingCardFast;MakeFletchingBottleFast;FletchShaftFast;SharpenFletchedShaftFast;ShortcutShaftPlankFast;ShortcutShaftLargeBranchFast;ShortcutShaftTreeBranchFast;ShortcutShaftScrapWoodFast;MakeFiberglassBowStaveFast;CraftRecurveBowFast;CarveHornLimbFast;CraftHornBowFast;RadArcheryBowyerMag1Learned,
         StaticModel = Magazine,
         WorldStaticModel = MagazineHunter1Ground,
         Tags = base:magazine,

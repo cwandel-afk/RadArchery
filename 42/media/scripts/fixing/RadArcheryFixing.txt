@@ -281,4 +281,54 @@ module Base
         Fixer = Base.DuctTape=2; Maintenance=1,
         ConditionModifier = 0.4,
     }
+
+    /* RECURVE -- fiberglass tape 50%, epoxy 35%, duct tape 20%. bow-repair.md */
+
+    fixing RadArcheryRepairRecurveBowFiberglassTape
+    {
+        Require = Base.RadRecurveBow,
+        GlobalItem = Base.Sapling=1,
+        Fixer = Base.FiberglassTape=1; Carving=1; Maintenance=1,
+        ConditionModifier = 1.0,
+    }
+
+    fixing RadArcheryRepairRecurveBowEpoxy
+    {
+        Require = Base.RadRecurveBow,
+        GlobalItem = Base.Sapling=1,
+        Fixer = Base.Epoxy=1; Carving=1; Maintenance=1,
+        ConditionModifier = 0.7,
+    }
+
+    fixing RadArcheryRepairRecurveBowDuctTape
+    {
+        Require = Base.RadRecurveBow,
+        Fixer = Base.DuctTape=2; Maintenance=1,
+        ConditionModifier = 0.4,
+    }
+
+    /* HORN -- animal sinew 50%, glue 35%, duct tape 20%. bow-repair.md */
+
+    fixing RadArcheryRepairHornBowSinew
+    {
+        Require = Base.RadHornBow,
+        GlobalItem = Base.Sapling=1,
+        Fixer = Base.AnimalSinew=1; Carving=1; Maintenance=1,
+        ConditionModifier = 1.0,
+    }
+
+    fixing RadArcheryRepairHornBowGlue
+    {
+        Require = Base.RadHornBow,
+        GlobalItem = Base.Sapling=1,
+        Fixer = Base.Glue=1; Carving=1; Maintenance=1,
+        ConditionModifier = 0.7,
+    }
+
+    fixing RadArcheryRepairHornBowDuctTape
+    {
+        Require = Base.RadHornBow,
+        Fixer = Base.DuctTape=2; Maintenance=1,
+        ConditionModifier = 0.4,
+    }
 }

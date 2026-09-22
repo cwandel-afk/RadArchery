@@ -115,6 +115,37 @@ but `RadArcheryBow.lua` overwrites it every tick via `HandWeapon.setCriticalDama
 field changes nothing. Its getter scales by sharpness when the weapon `hasSharpness()`
 (`HandWeapon.java:2248`), but no bow declares `Sharpness`, so that never engages.
 
+## The craftable ladder, and the deliberate Horn/Compound tie
+
+Added 2026-09-22 (`2026-09-21-craftable-bow-ladder-plan.md`). Shots to kill a 150 HP zombie with a
+`fine` arrow at Archery 0, pinned by `tools/bow-balance-test.lua`'s bow-tier block:
+
+| bow | MinDmg | MaxDmg | MaxRange | HitChance | Crit | ConditionMax | shots to kill |
+|---|---|---|---|---|---|---|---|
+| CrudeCarvedBow | 0.30 | 0.50 | 15.0 | 26 | 4 | 3 | 20.03 |
+| CarvedBow | 0.40 | 0.65 | 18.0 | 34 | 8 | 5 | 14.70 |
+| FineCarvedBow | 0.50 | 0.65 | 19.0 | 40 | 12 | 8 | 12.94 |
+| **RadRecurveBow** | 0.60 | 0.80 | 21.0 | 44 | 14 | 8 | **10.44** |
+| CompoundBow* (light) | 0.70 | 1.00 | 23.0 | 50 | 16 | 8 | 8.45 |
+| **RadHornBow** | 0.70 | 1.00 | 23.0 | 50 | 16 | **7** | **8.45 (tie)** |
+| CompoundBowHeavy* | 1.00 | 1.40 | 28.0 | 55 | 16 | 9 | 5.99 |
+
+**`RadHornBow` ties the light Compound on every offensive number on purpose** — the mod's
+established pattern for a designed tie reached by two different routes, already shipped once for
+`broadhead`/`hunting`. The cost that keeps the loot compound worth finding is **not on the damage
+line**, and this is the part to not "fix":
+
+- **No let-off.** `RadArchery.StrainLetOffFamilies` contains only `CompoundBow` and
+  `CompoundBowHeavy` (`RadArcheryRegistry.lua:548`). `RadHornBow` is deliberately absent, so
+  `strainHoldPerSecond` charges it the full `BowStrain x StrainHoldScale` with no x0.30 multiplier:
+  **5.516/s against the compound's 1.601/s at the shipped `StrainHoldScale = 3.5587`.** More than
+  three times the tiring cost for identical damage. This omission is the entire mechanism — adding
+  either new bow to that set collapses the design into "strictly better than the loot bow".
+- **`ConditionMax` 7 against 8**, and a slower nock (1500 ms against 1486).
+
+The felt step is the point: each craftable rung removes 2–4.5 shots, and Horn lands *exactly* on
+Compound's number rather than near it. Verified in game 2026-09-22.
+
 ## Range: the ladder, then the 40-tile cap
 
 ```

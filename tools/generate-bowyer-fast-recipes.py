@@ -38,7 +38,7 @@ FILE_MAP = [
 
 EXPECTED_COUNTS = {
     "RadArcheryFletchingRecipes.txt": 6,
-    "RadArcheryBowRecipes.txt": 17,
+    "RadArcheryBowRecipes.txt": 21,
 }
 
 CATEGORY_KIND = {

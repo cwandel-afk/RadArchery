@@ -7,7 +7,6 @@ module Base
     craftRecipe CarveCrudeBow
     {
         time = 250,
-        SkillRequired = Carving:1,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -28,7 +27,7 @@ module Base
     craftRecipe CarveBow
     {
         time = 400,
-        SkillRequired = Carving:4,
+        SkillRequired = Carving:3,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -50,7 +49,7 @@ module Base
     craftRecipe CarveFineBow
     {
         time = 600,
-        SkillRequired = Carving:9,
+        SkillRequired = Carving:5,
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
@@ -168,7 +167,7 @@ module Base
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Fletching:8,
+        xpAward = Fletching:18,
         category = Fletching,
         OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
         OnTest = RadArcheryBowyerSlowSingleTestGate,
@@ -191,7 +190,7 @@ module Base
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Fletching:8,
+        xpAward = Fletching:18,
         category = Fletching,
         OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
         OnTest = RadArcheryBowyerSlowSingleTestGate,
@@ -214,7 +213,7 @@ module Base
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Fletching:8,
+        xpAward = Fletching:20,
         category = Fletching,
         OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
         OnTest = RadArcheryBowyerSlowSingleTestGate,
@@ -377,7 +376,7 @@ module Base
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Fletching:8,
+        xpAward = Fletching:24,
         category = Fletching,
         OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
         OnTest = RadArcheryBowyerSlowSingleTestGate,
@@ -400,7 +399,7 @@ module Base
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Fletching:8,
+        xpAward = Fletching:24,
         category = Fletching,
         OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
         OnTest = RadArcheryBowyerSlowSingleTestGate,
@@ -423,7 +422,7 @@ module Base
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Fletching:8,
+        xpAward = Fletching:26,
         category = Fletching,
         OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
         OnTest = RadArcheryBowyerSlowSingleTestGate,
@@ -446,7 +445,7 @@ module Base
         NeedToBeLearn = false,
         Tags = AnySurfaceCraft,
         timedAction = SharpenStakeWood,
-        xpAward = Fletching:8,
+        xpAward = Fletching:26,
         category = Fletching,
         OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
         OnTest = RadArcheryBowyerSlowSingleTestGate,
@@ -459,6 +458,106 @@ module Base
         outputs
         {
             item 1 Base.BroadheadArrowMFD,
+        }
+    }
+
+    /* Recurve Bow chain -- fiberglass/epoxy, LOOT-sourced. arrow-crafting.md */
+
+    craftRecipe MakeFiberglassBowStave
+    {
+        time = 140,
+        SkillRequired = Carving:3,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:20,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.Sapling] mode:destroy flags[Prop2],
+            item 2 [Base.FiberglassTape],
+            item 2 [Base.Epoxy],
+        }
+        outputs
+        {
+            item 1 Base.RadFiberglassBowStave,
+        }
+    }
+
+    craftRecipe CraftRecurveBow
+    {
+        time = 450,
+        SkillRequired = Fletching:4,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:60,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.RadFiberglassBowStave] mode:destroy flags[Prop2],
+            item 2 [Base.Twine],
+        }
+        outputs
+        {
+            item 1 Base.RadRecurveBow,
+        }
+    }
+
+    /* Horn Bow chain -- horn/sinew, BUTCHERY-sourced. arrow-crafting.md */
+
+    craftRecipe CarveHornLimb
+    {
+        time = 160,
+        SkillRequired = Carving:5,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:25,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.Ram_Skull;Base.Bull_Skull;Base.Cow_Skull] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 1 Base.RadCarvedHornLimb,
+        }
+    }
+
+    craftRecipe CraftHornBow
+    {
+        time = 550,
+        SkillRequired = Fletching:7,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:100,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.RadCarvedHornLimb] mode:destroy flags[Prop2],
+            item 1 [Base.Sapling] mode:destroy,
+            item 1 [Base.AnimalSinew] mode:destroy,
+            item 1 [Base.Glue],
+            item 1 [Base.LeatherStrips] mode:destroy,
+            item 2 [Base.Twine],
+        }
+        outputs
+        {
+            item 1 Base.RadHornBow,
         }
     }
 }

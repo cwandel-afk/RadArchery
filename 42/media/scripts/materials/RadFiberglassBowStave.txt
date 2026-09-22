@@ -1,0 +1,16 @@
+module Base
+{
+    /* Recurve Bow intermediate -- a wood stave laminated with fiberglass tape and epoxy.
+       Never fired, never nocked, no radarchery:arrow tag. arrow-crafting.md, mod-inventory.md */
+
+	item RadFiberglassBowStave
+    {
+        DisplayCategory  = Material,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Fiberglass Bow Stave,
+        Icon             = Shaft,
+        Tooltip          = Tooltip_FiberglassBowStave,
+        Weight           = 1.0,
+    }
+}

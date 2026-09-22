@@ -143,6 +143,46 @@ if min ~= nil and scaling ~= nil then
             RadArchery.BowArrows.bone.damageMulti, RadArchery.BowArrows.bone.critMulti, HP))
 end
 
+print("A rising CRAFTABLE bow tier means falling shots, same arrow, same level:")
+do
+    local bowOrder = { "CrudeCarvedBow", "CarvedBow", "FineCarvedBow", "RadRecurveBow", "RadHornBow" }
+    local fine = RadArchery.BowArrows.fine
+    local prevShots = nil
+    for _, bowName in ipairs(bowOrder) do
+        local bmin, bmax = readBowDamage(bowName .. ".txt")
+        local bscaling = RadArchery.BowArcheryScaling[bowName]
+        if bmin == nil or bmax == nil then
+            fail(bowName .. ".txt Min/MaxDamage", "not found -- the bow ladder cannot be checked")
+        elseif bscaling == nil then
+            fail(bowName .. " scaling", "missing from the registry")
+        else
+            local shots = RadArchery.shotsToKill(bmin, bmax, bscaling.crit, 0,
+                                                 fine.damageMulti, fine.critMulti, HP)
+            if prevShots ~= nil and shots >= prevShots then
+                fail(bowName .. " fewer shots than the previous bow tier",
+                     string.format("%.2f is not < previous %.2f", shots, prevShots))
+            else
+                print(string.format("      %-46s %.4f", bowName .. " shots to kill", shots))
+            end
+            prevShots = shots
+        end
+    end
+
+    checkNear("RadHornBow ties CompoundBowRed (deliberate tie, bow-damage-model.md)",
+        (function()
+            local hmin, hmax = readBowDamage("RadHornBow.txt")
+            local hscaling = RadArchery.BowArcheryScaling.RadHornBow
+            return RadArchery.shotsToKill(hmin, hmax, hscaling.crit, 0,
+                                          fine.damageMulti, fine.critMulti, HP)
+        end)(),
+        (function()
+            local cmin, cmax = readBowDamage("CompoundBowRed.txt")
+            local cscaling = RadArchery.BowArcheryScaling.CompoundBowRed
+            return RadArchery.shotsToKill(cmin, cmax, cscaling.crit, 0,
+                                          fine.damageMulti, fine.critMulti, HP)
+        end)())
+end
+
 print("The engine's 2.0 crit floor, tested on the function rather than on today's data:")
 checkNear("expectedCritFactor floors a sub-2.0 multiplier at 2.0",
     RadArchery.expectedCritFactor(20, 0, 1.5),

@@ -9,9 +9,18 @@ paths:
 
 > **Retired audits.** `archery-skill-audit.py`, `nocked-arrow-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
-**Nineteen bow items, but only five distinct bows** -- the two compound tiers each ship in eight
+**Twenty-one bow items, but only seven distinct bows** -- the two compound tiers each ship in eight
 colors. Plus **ten arrows**, each with a **Broken counterpart** since 2026-09-20 — twenty arrow
 items in all.
+
+**New `Base.*` ids are prefixed `Rad`** since 2026-09-22 — `Base.RadHornBow`, not `Base.HornBow`.
+Ids still live in `module Base`; only the identifier gains the prefix. The reason is that an id
+collision with another installed mod is **silent** — no parse error, no warning, just the wrong
+item or a lost one — and nothing sweeps for it (`mod-conflict-explorer` only inspects mods you name
+explicitly). **This applies to new items only.** The 19 pre-existing bows and the whole arrow
+roster keep their unprefixed ids; renaming a shipped id breaks existing saves. **Recipe names are
+NOT prefixed** — `CraftHornBow`, not `CraftRadHornBow`. See the invariant at the foot of this page
+for the full rename surface, which is wider than it looks.
 
 **The last two arrived on 2026-09-21** (`2026-09-21-arrow-tip-packs-plan.md`):
 `Base.BodkinArrowMFD` and `Base.BroadheadArrowMFD`, manufactured heads on a manufactured carbon
@@ -34,9 +43,28 @@ arrow render lodged exactly as a whole one does. `Type = Normal`, not `Weapon` �
 to fire.
 
 Three bows are the **carved line** -- Crude Carved Bow, Carved Bow, Fine Carved Bow -- crafted
-with the vanilla **Carving** skill at levels 1 / 4 / 9 and craft-only, in no loot table. The other
-two are the **compound line** -- Compound Bow and Heavy Compound Bow -- loot-only, and the only
-lootable bows. Each compound tier exists in Red, Blue, Green, Tan, White, Black, Yellow and Pink
+with the vanilla **Carving** skill at **no gate / 3 / 5** and craft-only, in no loot table.
+**Two more are the craftable line above it** -- `Base.RadRecurveBow` and `Base.RadHornBow`, added
+2026-09-22 (`2026-09-21-craftable-bow-ladder-plan.md`), each behind a two-step chain whose final
+assembly is gated on **Fletching** (4 and 7) rather than Carving. They are the first non-arrow
+payoff Fletching has ever had, and they sit in the **Fletching** crafting tab: `category` on a
+`craftRecipe` is a free-form string with no cross-validation against `SkillRequired`
+(`CraftRecipe.java:217-219`, `:483-484`), which is the same gap `MakeArrowheadBone` already
+exploits. The other two are the **compound line** -- Compound Bow and Heavy Compound Bow --
+loot-only, and the only lootable bows.
+
+**The two new chains never share materials**, which is the whole point of having two:
+`Base.RadFiberglassBowStave` is **loot-sourced** (fiberglass tape + epoxy on a sapling, Carving 3),
+while `Base.RadCarvedHornLimb` is **butchery-sourced** (a horn carved off a skull, Carving 5). The
+skull row is an **explicit id list** — `Base.Ram_Skull;Base.Bull_Skull;Base.Cow_Skull` — and must
+never become `tags[base:animalskull]`: that tag sits on every adult skull including deer, and deer
+grow antler, not horn, so the tag would silently accept the wrong material with no error.
+
+**`RadHornBow` deliberately ties the light Compound on every offensive number** and pays for it in
+strain rather than damage — see `bow-damage-model.md`. **`RadRecurveBow` is reachable before the
+Fine Carved Bow** (Carving 3 + Fletching 4 against Carving 5); that inversion is deliberate and
+held in place by material scarcity, since Recurve needs loot-only tape and epoxy while Fine needs
+only wood and cordage. Do not "fix" it by raising the stave gate. Each compound tier exists in Red, Blue, Green, Tan, White, Black, Yellow and Pink
 (`CompoundBow<Color>` and `CompoundBowHeavy<Color>`). **The colors are purely cosmetic** -- every
 color within a tier is mechanically identical, sharing one mesh and differing only by texture.
 When rebalancing a tier, change every one of its eight scripts and eight registry rows together;
@@ -159,6 +187,16 @@ animation.
 
 ## Invariants
 
+- **Renaming an item id touches far more than the `item` line, and every miss is silent.** When the
+  `Rad` prefix went on the four 2026-09-22 items the surface was: the `item` declaration, the
+  `model` block name plus its `WeaponSprite`/`StaticModel`/`WorldStaticModel` references, every
+  `Base.*` in `fixing` `Require` and `craftRecipe` inputs/outputs, **all six
+  `RadArcheryRegistry.lua` tables** (they are keyed by item type name), the `StrainBowFamilyStems`
+  string literals, `ItemName.json` in all six languages, and `tools/bow-balance-test.lua` — which
+  loads a bow script as `<itemName>.txt`, so **the script filename must match the item id**. Two
+  things that must NOT be renamed: **recipe names**, which contain the item names as substrings
+  (`CraftRecurveBow` would become `CraftRadRecurveBow`), and `Tooltip_*` keys. Anchor any
+  find-replace on word boundaries — `(?<![A-Za-z0-9_])Name(?![A-Za-z0-9_])` — or it mangles them.
 - **A packed item weighs less than its loose contents, and that is vanilla's convention, not a
   bonus.** It is the only thing that makes re-packing worth doing: 50x `Bullets9mm` = 1.0 against
   `Bullets9mmBox` 0.8, 100x `Nails` = 5.0 against `NailsBox` 2.0. Twelve loose carbon arrows weigh

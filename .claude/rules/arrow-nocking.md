@@ -177,6 +177,11 @@ is likewise exactly `return true` (`:47-49`).
 - **`initVars` must run before `setActionAnim` (`:56-57`)**, because
   `AnimLayer.startLiveNodeTracks` samples `ReloadSpeed` when the track starts (`:913`), not
   continuously.
+- **The nock's `animEvent` copies vanilla's `loadFinished` branch (`:198-210`) for the same
+  reason the un-nock copies its own**: vanilla awards the **Reloading** perk there and a bow
+  trains Archery, and an award taken back afterwards is a phantom level-up. Faithful otherwise —
+  `loadAmmo` under the same `if not isClient()`, and the client-side `isLoading` clear the
+  section above requires. See [[archery-skill-xp]] for the rate.
 - **The un-nock's `animEvent` copies vanilla's body (`:60-87`) rather than delegating and
   correcting**, because delegating would add the *wrong* item first and there is no clean way to
   take it back. Its `count` logic is kept faithful to vanilla even though every bow is

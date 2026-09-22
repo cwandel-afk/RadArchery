@@ -9,6 +9,18 @@ require "RadArcheryQuiverStow"
 
 RadArcheryNockAction = ISReloadWeaponAction:derive("RadArcheryNockAction")
 
+-- What LANDS per nock, not what is passed to addXp -- a token award (archery-skill-xp.md).
+local NOCK_ARCHERY_XP = 0.25
+
+-- Called only where addXp dispatches; nil Perks means perks.txt failed and XP.lua already said so.
+local function awardNockXp(character)
+    if not (Perks and Perks.Archery) then return end
+    local archery = character:getPerkLevel(Perks.Archery)
+    local boostZero = character:getXp():getPerkBoost(Perks.Archery) == 0
+    addXp(character, Perks.Archery,
+          RadArchery.archeryXpAmount(archery, boostZero, 1, NOCK_ARCHERY_XP))
+end
+
 function RadArcheryNockAction:new(character, gun, arrowType)
     local o = ISReloadWeaponAction.new(self, character, gun)
     o.arrowType = arrowType
@@ -75,12 +87,22 @@ function RadArcheryNockAction:start()
     end
 end
 
--- STOPS THE NOCK CLIP PLAYING TWICE ON A SERVER: an MP client never clears isLoading itself.
+-- loadFinished COPIED, not delegated: vanilla awards RELOADING there (archery-skill-xp.md).
 function RadArcheryNockAction:animEvent(event, parameter)
-    ISReloadWeaponAction.animEvent(self, event, parameter)
-    if event == 'loadFinished' and isClient() then
-        self.character:clearVariable("isLoading")
+    if event ~= 'loadFinished' then
+        ISReloadWeaponAction.animEvent(self, event, parameter)
+        return
     end
+
+    -- STOPS THE NOCK CLIP PLAYING TWICE ON A SERVER: an MP client never clears isLoading itself.
+    if isClient() then
+        self.character:clearVariable("isLoading")
+        return
+    end
+
+    -- Vanilla's own guard: single-player and the server load the ammo, an MP client never does.
+    self:loadAmmo()
+    awardNockXp(self.character)
 end
 
 -- Completes on the CLIP, and NOT through getReloadTime, which would divide a real duration.

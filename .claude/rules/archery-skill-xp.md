@@ -1,6 +1,7 @@
 ---
 paths:
   - "42/media/lua/server/RadArcheryXP.lua"
+  - "42/media/lua/shared/TimedActions/RadArcheryNockAction.lua"
   - "42/media/perks.txt"
   - "42/media/sandbox-options.txt"
 ---
@@ -192,6 +193,29 @@ that CONNECTS while vanilla awards only on arrows passing the hit-chance roll, s
 rate per arrow *fired* equal to a firearm's. At 0.8 it is about 0.59× vanilla. That is a chosen
 balance decision. Player-facing rate tuning belongs in the `MultiplierConfig.Archery` sandbox
 slider.
+
+## Nocking an arrow awards Archery, not Reloading
+
+Added and verified in game 2026-09-22. **The award is not in this file.**
+`RadArcheryNockAction:animEvent` owns it, because what it displaces is vanilla's Reloading award
+inside `ISReloadWeaponAction:animEvent`'s `loadFinished` branch (`:198-210`) — and that same
+branch is the one that calls `loadAmmo`.
+
+**The branch is COPIED rather than delegated-and-corrected**, the choice `RadArcheryUnnockAction`
+already makes for its own: delegating would award Reloading first, and vanilla's award can cross a
+level threshold and fire `LevelPerk` plus the level-up sound, so taking it back afterwards is the
+phantom level-up banned two sections up.
+
+- **`NOCK_ARCHERY_XP = 0.25` is the LANDED value**, routed through `RadArchery.archeryXpAmount`
+  like every other award here, so the ×4 boost cancellation and the ÷2.7 above Archery 5 are
+  shared rather than restated. Deliberately under a connecting hit's 0.8 and the target's 0.5:
+  nocking risks nothing and happens once per shot, so hits stay the real training.
+- **Vanilla's `ZombRand(chance)` roll is dropped, not overlooked.** It exists to make an integer
+  1-XP award granular at Reloading 5+; ours is already fractional, so every nock pays.
+- **No `awardRunsHere()` guard, because the branch already is one.** The award sits under
+  vanilla's own `if not isClient()`, which is that function's condition exactly. In MP it is the
+  server's copy of the action, replayed through `NetTimedAction`, that pays.
+- **Un-nocking awards nothing**, as vanilla's `ISUnloadBulletsFromFirearm` awards nothing.
 
 ## `sandbox-options.txt` is load-bearing
 

@@ -329,7 +329,7 @@ def _shape_b_non_last_closer_removed(root):
     the plan (that already happened once to this file's first case). `module Base`
     and the back-attachment block are executing code no task in this plan touches.
     """
-    path = root / "scripts" / "bows" / "CarvedBow.txt"
+    path = root / "scripts" / "bows" / "Bow_Carved.txt"
     _sub(path, "module Base", "module Base\n/* synthetic-a */", count=1)
     _sub(path, "        attachment rifle_back_bag",
          "/* synthetic-b */\n        attachment rifle_back_bag", count=1)
@@ -338,15 +338,15 @@ def _shape_b_non_last_closer_removed(root):
 
 CASES = [
     ("an unterminated /* in a bow script",
-     lambda root: _sub(root / "scripts" / "bows" / "CarvedBow.txt",
+     lambda root: _sub(root / "scripts" / "bows" / "Bow_Carved.txt",
                         "        attachment rifle_back_bag",
                         "/* no closer\n        attachment rifle_back_bag", count=1)),
     ("an unterminated /* before the first block",
-     lambda root: _sub(root / "scripts" / "bows" / "CarvedBow.txt",
+     lambda root: _sub(root / "scripts" / "bows" / "Bow_Carved.txt",
                         "module Base", "/* no closer\nmodule Base", count=1)),
     ("a closer removed from a non-last block", _shape_b_non_last_closer_removed),
     ("a // comment in a bow script",
-     lambda root: _sub(root / "scripts" / "bows" / "CarvedBow.txt",
+     lambda root: _sub(root / "scripts" / "bows" / "Bow_Carved.txt",
                         "item CarvedBow", "// a note\n    item CarvedBow", count=1)),
     ("a comment line over 100 characters",
      lambda root: _sub(root / "lua" / "shared" / "RadArcheryStrain.lua",
@@ -441,7 +441,7 @@ def scope_tests():
     print("scope tests (the release gate reads this split):")
     cases = [
         ("a // in a bow script blocks", "script",
-         lambda root: _sub(root / "scripts" / "bows" / "CarvedBow.txt",
+         lambda root: _sub(root / "scripts" / "bows" / "Bow_Carved.txt",
                            "\titem CarvedBow", "// a note\n\titem CarvedBow", count=1)),
         ("a multi-line lua comment does not", "lua",
          lambda root: _sub(root / "lua" / "shared" / "RadArcheryStrain.lua",

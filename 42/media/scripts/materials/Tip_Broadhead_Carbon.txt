@@ -1,0 +1,30 @@
+module Base
+{
+    /* Loot-only manufactured head -- only ever found inside a pack, never loose. Tipped
+       onto a Carbon Arrow Shaft by TipArrowBroadheadMFD. arrow-crafting.md,
+       2026-09-21-arrow-tip-packs-plan.md. */
+
+    item RadBroadheadCarbonArrowhead
+    {
+        DisplayCategory  = Material,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Broadhead Carbon Arrowhead,
+        Icon             = Tip_Broadhead_Carbon,
+        Tooltip          = Tooltip_BroadheadArrowheadMFD,
+        Weight           = 0.05,
+        WorldStaticModel = RadBroadheadCarbonArrowhead,
+    }
+    model RadBroadheadCarbonArrowhead
+    {
+        mesh    = Tip_Broadhead_Carbon,
+        texture = Tip_Broadhead_Carbon,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0110 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+}

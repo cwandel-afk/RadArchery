@@ -181,6 +181,17 @@ Four things the pipeline is built around, all of them earned:
   behaved. Testing first also folds what the session taught into the page, instead of
   leaving it to be rediscovered. This is why an implementation plan puts its documentation
   task after its verification task, not before.
+- **Asset and script files are named `<Class>_<Identity>[_<Variant>]`, and deliberately do NOT
+  match their item IDs** (2026-09-23). The classes are `Arrow_`, `Tip_`, `Shaft_`, `Bow_`,
+  `Pack_`, `Quiver_`, and one stem covers the script, mesh, world texture and icon —
+  `Bow_Carved_Crude.txt` defines `Base.CrudeCarvedBow`. The `Rad` prefix belongs to new **item
+  IDs** only, never to a filename. A file holding many items keeps the `RadArchery` namespace
+  instead (`RadArcheryArrowPacks.txt`). **Never build a path by concatenating an item ID** — two
+  audits assumed stem == ID and broke; `bow-balance-test.lua:54-76` carries an explicit map, which
+  is the pattern to copy. Model block names, `StaticModel`/`WorldStaticModel`/`WeaponSprite`,
+  registry keys, AmmoType strings, recipe names and translation keys all still follow the **item
+  ID**, so a sweep for an old filename stem is mostly false positives by design
+  (`models-and-icons.md`, `mod-inventory.md`).
 - **Ground every engine claim in the decompiled engine or shipped vanilla scripts**, never in
   another mod. Cite `File.java:line` when you rely on a behaviour. The decompile at
   `~/OneDrive/Documents/ZomboidModStuff/DecompiledZomboid` is older than the install — for

@@ -1,0 +1,29 @@
+module Base
+{
+    /* Loose forged head, hafted onto a Fine Carved Arrow by TipArrowBroadhead. Art copied
+       from MetalArrowhead pending real forged-head art. arrow-crafting.md */
+
+    item BroadheadArrowhead
+    {
+        DisplayCategory  = Material,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Broadhead Arrowhead,
+        Icon             = Tip_Broadhead,
+        Tooltip          = Tooltip_BroadheadArrowhead,
+        Weight           = 0.05,
+        WorldStaticModel = BroadheadArrowhead,
+    }
+    model BroadheadArrowhead
+    {
+        mesh    = Tip_Broadhead,
+        texture = Tip_Broadhead,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0110 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+}

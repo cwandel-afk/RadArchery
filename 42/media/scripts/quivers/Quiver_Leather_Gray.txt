@@ -1,0 +1,37 @@
+module Base
+{
+    /* The Leather Quiver. Capacity is a WEIGHT budget and is the only arrow limit -- a count
+       rule is unenforceable in MP. The model block here is the GROUND item only; the worn
+       model is a separate path. See mod-inventory.md and models-and-icons.md. */
+
+	item LeatherQuiver_Gray
+    {
+        DisplayCategory    = Container,
+        Type               = Container,
+        ItemType           = base:container,
+        DisplayName        = Leather Quiver Gray,
+        Icon               = Quiver_Leather_Gray,
+        Tooltip            = Tooltip_LeatherQuiver,
+        Weight             = 0.8,
+        Capacity           = 1,
+        WeightReduction    = 70,
+        BodyLocation       = base:satchel,
+        CanBeEquipped      = base:satchel,
+        ClothingItem       = RadArchery_LeatherQuiver_Gray,
+        AcceptItemFunction = AcceptItemFunction.RadArchery_Quiver,
+        RunSpeedModifier   = 1.0,
+        WorldStaticModel   = LeatherQuiver,
+    }
+	model LeatherQuiver_Gray
+    {
+        mesh    = Quiver_Leather,
+        texture = Quiver_Leather_Gray,
+        scale   = 1,
+
+        attachment world
+        {
+            offset = 0.0118 0.0000 -0.0454,
+            rotate = -180.0000 -75.4 -90.0000,
+        }
+    }
+}

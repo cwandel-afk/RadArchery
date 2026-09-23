@@ -49,7 +49,36 @@ local function fail(label, why)
     failures = failures + 1
 end
 
-local function readBowDamage(bowFile)
+-- Item id -> script filename. Filenames follow the Class_Identity_Variant convention and
+-- deliberately no longer match the ids, so this cannot be a concat. See models-and-icons.md.
+local BOW_FILE = {
+    CarvedBow              = "Bow_Carved.txt",
+    CrudeCarvedBow         = "Bow_Carved_Crude.txt",
+    FineCarvedBow          = "Bow_Carved_Fine.txt",
+    CompoundBowBlack       = "Bow_Compound_Black.txt",
+    CompoundBowBlue        = "Bow_Compound_Blue.txt",
+    CompoundBowGreen       = "Bow_Compound_Green.txt",
+    CompoundBowHeavyBlack  = "Bow_Compound_Heavy_Black.txt",
+    CompoundBowHeavyBlue   = "Bow_Compound_Heavy_Blue.txt",
+    CompoundBowHeavyGreen  = "Bow_Compound_Heavy_Green.txt",
+    CompoundBowHeavyPink   = "Bow_Compound_Heavy_Pink.txt",
+    CompoundBowHeavyRed    = "Bow_Compound_Heavy_Red.txt",
+    CompoundBowHeavyTan    = "Bow_Compound_Heavy_Tan.txt",
+    CompoundBowHeavyWhite  = "Bow_Compound_Heavy_White.txt",
+    CompoundBowHeavyYellow = "Bow_Compound_Heavy_Yellow.txt",
+    CompoundBowPink        = "Bow_Compound_Pink.txt",
+    CompoundBowRed         = "Bow_Compound_Red.txt",
+    CompoundBowTan         = "Bow_Compound_Tan.txt",
+    CompoundBowWhite       = "Bow_Compound_White.txt",
+    CompoundBowYellow      = "Bow_Compound_Yellow.txt",
+    RadHornBow             = "Bow_Horn.txt",
+    RadRecurveBow          = "Bow_Recurve.txt",
+}
+
+-- Takes an item id, not a filename -- an unmapped id reads as "not found" and fails loudly.
+local function readBowDamage(bowId)
+    local bowFile = BOW_FILE[bowId]
+    if bowFile == nil then return nil, nil end
     local f = io.open(here .. "/../42/media/scripts/bows/" .. bowFile, "r")
     if f == nil then return nil, nil end
     local text = f:read("*a")
@@ -62,11 +91,11 @@ end
 local HP = 150
 
 print("Corner 1 -- Crude Carved Bow + Fletched arrow, Archery 0:")
-local min, max = readBowDamage("CrudeCarvedBow.txt")
+local min, max = readBowDamage("CrudeCarvedBow")
 local scaling = RadArchery.BowArcheryScaling.CrudeCarvedBow
 local fine = RadArchery.BowArrows.fine
 if min == nil or max == nil then
-    fail("CrudeCarvedBow.txt Min/MaxDamage", "not found -- the corners cannot run")
+    fail("Bow_Carved_Crude.txt Min/MaxDamage", "not found -- the corners cannot run")
 elseif scaling == nil or fine == nil then
     fail("CrudeCarvedBow scaling / fine arrow", "missing from the registry")
 else
@@ -76,11 +105,11 @@ else
 end
 
 print("Corner 2 -- Heavy Compound + Carbon arrow, Archery 10:")
-local hmin, hmax = readBowDamage("CompoundBowHeavyBlack.txt")
+local hmin, hmax = readBowDamage("CompoundBowHeavyBlack")
 local hscaling = RadArchery.BowArcheryScaling.CompoundBowHeavyBlack
 local hunting = RadArchery.BowArrows.hunting
 if hmin == nil or hmax == nil then
-    fail("CompoundBowHeavyBlack.txt Min/MaxDamage", "not found -- the corner cannot run")
+    fail("Bow_Compound_Heavy_Black.txt Min/MaxDamage", "not found -- the corner cannot run")
 elseif hscaling == nil or hunting == nil then
     fail("CompoundBowHeavyBlack scaling / hunting arrow", "missing from the registry")
 else
@@ -149,10 +178,10 @@ do
     local fine = RadArchery.BowArrows.fine
     local prevShots = nil
     for _, bowName in ipairs(bowOrder) do
-        local bmin, bmax = readBowDamage(bowName .. ".txt")
+        local bmin, bmax = readBowDamage(bowName)
         local bscaling = RadArchery.BowArcheryScaling[bowName]
         if bmin == nil or bmax == nil then
-            fail(bowName .. ".txt Min/MaxDamage", "not found -- the bow ladder cannot be checked")
+            fail((BOW_FILE[bowName] or bowName) .. " Min/MaxDamage", "not found -- the bow ladder cannot be checked")
         elseif bscaling == nil then
             fail(bowName .. " scaling", "missing from the registry")
         else
@@ -170,13 +199,13 @@ do
 
     checkNear("RadHornBow ties CompoundBowRed (deliberate tie, bow-damage-model.md)",
         (function()
-            local hmin, hmax = readBowDamage("RadHornBow.txt")
+            local hmin, hmax = readBowDamage("RadHornBow")
             local hscaling = RadArchery.BowArcheryScaling.RadHornBow
             return RadArchery.shotsToKill(hmin, hmax, hscaling.crit, 0,
                                           fine.damageMulti, fine.critMulti, HP)
         end)(),
         (function()
-            local cmin, cmax = readBowDamage("CompoundBowRed.txt")
+            local cmin, cmax = readBowDamage("CompoundBowRed")
             local cscaling = RadArchery.BowArcheryScaling.CompoundBowRed
             return RadArchery.shotsToKill(cmin, cmax, cscaling.crit, 0,
                                           fine.damageMulti, fine.critMulti, HP)

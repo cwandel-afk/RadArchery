@@ -13,12 +13,15 @@ paths:
 single `textureName` (`scripting/objects/ModelScript.java:27`) -- there is no texture-choice
 list -- so one color means one `model` block, and one `model` block means one `item`. Colors
 within a tier share a mesh and differ only by texture, and are mechanically identical;
-**`tools/archery-skill-audit.py` requires each bow's script file to be named `<ItemID>.txt`**
-(it globs `scripts/bows/*.txt` and fails on any stem missing from `RadArchery.Bows`, :380-387),
-so never put two bow items in one file.
+**Never put two bow items in one file.** `archery-skill-audit.py` used to enforce this by
+requiring each bow's script to be named `<ItemID>.txt`; it was retired on 2026-09-01 and the
+filenames stopped matching IDs on 2026-09-23, so **nothing checks this any more** — the rule is
+now yours to keep. Bow scripts are named `Bow_<Identity>[_<Variant>].txt`
+(`models-and-icons.md`).
 
-Naming: item `CompoundBow[Heavy]<Color>`, mesh `CompoundBow[_Heavy]`, texture
-`CompoundBow[_Heavy]_<Color>`, icon field the same as the texture, display name
+Naming: item id `CompoundBow[Heavy]<Color>` (an ID, unchanged by the filename convention);
+script file `Bow_Compound[_Heavy]_<Color>.txt`, mesh `Bow_Compound[_Heavy]`, texture
+`Bow_Compound[_Heavy]_<Color>`, icon field the same as the texture, display name
 "`<Color>` \[Heavy\] Compound Bow". Eight colors ship per tier: Red, Blue, Green, Tan, White,
 Black, Yellow, Pink.
 
@@ -30,7 +33,7 @@ changes — see below). Copy the tuned attachment offsets from the tier's existi
 re-derive them.
 
 - **The two PNGs are not the same kind of image, and only one of them is bow art.** The
-  world texture (`CompoundBow[_Heavy]_<Color>.png`, 256×256) is a **palette atlas**, not a
+  world texture (`Bow_Compound[_Heavy]_<Color>.png`, 256×256) is a **palette atlas**, not a
   picture of a bow: exactly five flat colours. The whole field is the colour the bow is named
   for, and four 26px chips run down the left edge, 1px apart. Chip 1 is an accent; chips 2-4
   are a grey ramp (RGB 38 / 64 / 89) identical in all sixteen textures. The accent is **not**

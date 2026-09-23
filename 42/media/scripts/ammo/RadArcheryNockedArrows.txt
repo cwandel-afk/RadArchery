@@ -10,7 +10,7 @@ module Base
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Nocked Arrow,
-        Icon             = HuntingArrow,
+        Icon             = Arrow_Hunting,
         Weight           = 0.0,
         WeaponSprite     = NockedArrowCarved,
         StaticModel      = NockedArrowCarved,
@@ -21,8 +21,8 @@ module Base
     }
 	model NockedArrowCarved
     {
-        mesh    = CarvedArrow,
-        texture = CarvedArrow,
+        mesh    = Arrow_Carved,
+        texture = Arrow_Carved,
         scale   = 0.01,
 
         attachment world
@@ -45,7 +45,7 @@ module Base
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Nocked Arrow,
-        Icon             = HuntingArrow,
+        Icon             = Arrow_Hunting,
         Weight           = 0.0,
         WeaponSprite     = NockedArrowHunting,
         StaticModel      = NockedArrowHunting,
@@ -56,8 +56,288 @@ module Base
     }
 	model NockedArrowHunting
     {
-        mesh    = HuntingArrow,
-        texture = HuntingArrow,
+        mesh    = Arrow_Hunting,
+        texture = Arrow_Fletched,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0069,
+            rotate = 90.0000 0.0000 0.0000,
+        }
+
+        attachment Bip01_Prop2
+        {
+            /* Intentionally zero -- alignment is baked into the clips. nocked-arrow-display.md */
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+
+	item NockedArrowBodkin
+    {
+        DisplayCategory  = Ammo,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Nocked Arrow,
+        Icon             = Arrow_Bodkin,
+        Weight           = 0.0,
+        WeaponSprite     = NockedArrowBodkin,
+        StaticModel      = NockedArrowBodkin,
+        WorldStaticModel = NockedArrowBodkin,
+        SwingAnim        = Rifle,
+        Ranged           = FALSE,
+        TwoHandWeapon    = FALSE,
+    }
+	model NockedArrowBodkin
+    {
+        mesh    = Arrow_Bodkin,
+        texture = Arrow_Bodkin,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0069,
+            rotate = 89.9072 0.0073 0.0000,
+        }
+
+        attachment Bip01_Prop2
+        {
+            /* Intentionally zero -- alignment is baked into the clips. nocked-arrow-display.md */
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+
+	item NockedArrowBroadhead
+    {
+        DisplayCategory  = Ammo,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Nocked Arrow,
+        Icon             = Arrow_Broadhead,
+        Weight           = 0.0,
+        WeaponSprite     = NockedArrowBroadhead,
+        StaticModel      = NockedArrowBroadhead,
+        WorldStaticModel = NockedArrowBroadhead,
+        SwingAnim        = Rifle,
+        Ranged           = FALSE,
+        TwoHandWeapon    = FALSE,
+    }
+	model NockedArrowBroadhead
+    {
+        mesh    = Arrow_Broadhead,
+        texture = Arrow_Broadhead,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0069,
+            rotate = 89.9072 0.0073 0.0000,
+        }
+
+        attachment Bip01_Prop2
+        {
+            /* Intentionally zero -- alignment is baked into the clips. nocked-arrow-display.md */
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+
+	item NockedArrowStoneTipped
+    {
+        DisplayCategory  = Ammo,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Nocked Arrow,
+        Icon             = Arrow_Hunting,
+        Weight           = 0.0,
+        WeaponSprite     = NockedArrowStoneTipped,
+        StaticModel      = NockedArrowStoneTipped,
+        WorldStaticModel = NockedArrowStoneTipped,
+        SwingAnim        = Rifle,
+        Ranged           = FALSE,
+        TwoHandWeapon    = FALSE,
+    }
+	model NockedArrowStoneTipped
+    {
+        mesh    = Arrow_Stone,
+        texture = Arrow_Stone,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0069,
+            rotate = 89.9072 0.0073 0.0000,
+        }
+
+        attachment Bip01_Prop2
+        {
+            /* Intentionally zero -- alignment is baked into the clips. nocked-arrow-display.md */
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+
+	item NockedArrowBoneTipped
+    {
+        DisplayCategory  = Ammo,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Nocked Arrow,
+        Icon             = Arrow_Hunting,
+        Weight           = 0.0,
+        WeaponSprite     = NockedArrowBoneTipped,
+        StaticModel      = NockedArrowBoneTipped,
+        WorldStaticModel = NockedArrowBoneTipped,
+        SwingAnim        = Rifle,
+        Ranged           = FALSE,
+        TwoHandWeapon    = FALSE,
+    }
+	model NockedArrowBoneTipped
+    {
+        mesh    = Arrow_Bone,
+        texture = Arrow_Bone,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0069,
+            rotate = 89.9072 0.0073 0.0000,
+        }
+
+        attachment Bip01_Prop2
+        {
+            /* Intentionally zero -- alignment is baked into the clips. nocked-arrow-display.md */
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+
+	item NockedArrowTippedCarved
+    {
+        DisplayCategory  = Ammo,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Nocked Arrow,
+        Icon             = Arrow_Hunting,
+        Weight           = 0.0,
+        WeaponSprite     = NockedArrowTippedCarved,
+        StaticModel      = NockedArrowTippedCarved,
+        WorldStaticModel = NockedArrowTippedCarved,
+        SwingAnim        = Rifle,
+        Ranged           = FALSE,
+        TwoHandWeapon    = FALSE,
+    }
+	model NockedArrowTippedCarved
+    {
+        mesh    = Arrow_Metal,
+        texture = Arrow_Carved_Tipped,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0069,
+            rotate = 89.9072 0.0073 0.0000,
+        }
+
+        attachment Bip01_Prop2
+        {
+            /* Intentionally zero -- alignment is baked into the clips. nocked-arrow-display.md */
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+
+	item NockedArrowCarbon
+    {
+        DisplayCategory  = Ammo,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Nocked Arrow,
+        Icon             = Arrow_Hunting,
+        Weight           = 0.0,
+        WeaponSprite     = NockedArrowCarbon,
+        StaticModel      = NockedArrowCarbon,
+        WorldStaticModel = NockedArrowCarbon,
+        SwingAnim        = Rifle,
+        Ranged           = FALSE,
+        TwoHandWeapon    = FALSE,
+    }
+	model NockedArrowCarbon
+    {
+        mesh    = Arrow_Carbon_Pinpoint,
+        texture = Arrow_Carbon,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0069,
+            rotate = 90.0000 0.0000 0.0000,
+        }
+
+        attachment Bip01_Prop2
+        {
+            /* Intentionally zero -- alignment is baked into the clips. nocked-arrow-display.md */
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+
+	item RadNockedArrowCarbonBulletPoint
+    {
+        DisplayCategory  = Ammo,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Nocked Arrow,
+        Icon             = Arrow_Hunting,
+        Weight           = 0.0,
+        WeaponSprite     = RadNockedArrowCarbonBulletPoint,
+        StaticModel      = RadNockedArrowCarbonBulletPoint,
+        WorldStaticModel = RadNockedArrowCarbonBulletPoint,
+        SwingAnim        = Rifle,
+        Ranged           = FALSE,
+        TwoHandWeapon    = FALSE,
+    }
+	model RadNockedArrowCarbonBulletPoint
+    {
+        mesh    = Arrow_Carbon_BulletPoint,
+        texture = Arrow_Carbon,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0069,
+            rotate = 90.0000 0.0000 0.0000,
+        }
+
+        attachment Bip01_Prop2
+        {
+            /* Intentionally zero -- alignment is baked into the clips. nocked-arrow-display.md */
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+
+	item RadNockedArrowCarbonBroadhead
+    {
+        DisplayCategory  = Ammo,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Nocked Arrow,
+        Icon             = Arrow_Hunting,
+        Weight           = 0.0,
+        WeaponSprite     = RadNockedArrowCarbonBroadhead,
+        StaticModel      = RadNockedArrowCarbonBroadhead,
+        WorldStaticModel = RadNockedArrowCarbonBroadhead,
+        SwingAnim        = Rifle,
+        Ranged           = FALSE,
+        TwoHandWeapon    = FALSE,
+    }
+	model RadNockedArrowCarbonBroadhead
+    {
+        mesh    = Arrow_Carbon_Broadhead,
+        texture = Arrow_Carbon,
         scale   = 0.01,
 
         attachment world

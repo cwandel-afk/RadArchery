@@ -1,0 +1,19 @@
+module Base
+{
+    /* Pre-fletched manufactured shaft: a tip attaches directly, no ArrowShaft/FletchShaft
+       step. Art copied from Base.CarbonHuntingArrow pending real manufactured-shaft art.
+       arrow-crafting.md, 2026-09-21-arrow-tip-packs-plan.md. */
+
+    item RadCarbonArrowShaft
+    {
+        DisplayCategory  = Material,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Carbon Arrow Shaft,
+        Icon             = Shaft_Carbon,
+        Tooltip          = Tooltip_CarbonArrowShaft,
+        Weight           = 0.05,
+        StaticModel      = CarbonArrow,
+        WorldStaticModel = CarbonArrow,
+    }
+}

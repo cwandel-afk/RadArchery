@@ -61,7 +61,7 @@ multiplayer and its one-sided enforcement was itself the bug**:
   honoured a cap the drag path ignored: once overfilled by dragging, every returned arrow was
   refused and went to the main inventory — exactly the symptom the quiver was built to remove.
 
-Capacity is now the container's own `Capacity =` weight budget in `LeatherQuiver.txt`, which the
+Capacity is now the container's own `Capacity =` weight budget in `quivers/Quiver_Leather.txt`, which the
 engine applies on every path that respects any limit at all. `RadArchery.Quivers` remains the
 registry of **which** worn items are quivers; it no longer carries a count.
 
@@ -144,7 +144,7 @@ container answers that, because `getCharacter()` walks `containingItem` to `getC
 
 ## `RadArchery.wornQuiver` has one definition
 
-The slot (`base:satchel`, declared `BodyLocation = base:satchel` in `LeatherQuiver.txt`) is a fact
+The slot (`base:satchel`, declared `BodyLocation = base:satchel` in `quivers/Quiver_Leather.txt`) is a fact
 about the **item**, so a second copy is a second place to forget when a quiver ships on another
 slot. `RadArcheryQuiverDisplay.lua` carried its own identical copy until 2026-08-22; the symptom of a
 stale one is a quiver that is worn, visible, and simply never shows its arrows. Matching against

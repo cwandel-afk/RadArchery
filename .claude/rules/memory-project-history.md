@@ -69,10 +69,19 @@ item render with it:
 | `CrossbowBolt.fbx` / `.png`, `Item_CrossbowBolt.png` | `HuntingArrow.*` | `CarbonHuntingArrow`, `NockedArrowHunting`, and the `Icon` on all three arrows |
 | `MakeshiftArrow.fbx` / `.png` | `CarvedArrow.*` | `CarvedArrow`, `TippedCarvedArrow`, `NockedArrowCarved` |
 
+**Both "is now" names above were renamed again on 2026-09-23** by the `Class_Identity_Variant`
+convention (`models-and-icons.md`): `HuntingArrow.*` → `Arrow_Hunting.*`, `CarvedArrow.*` →
+`Arrow_Carved.*`. The **item IDs in the "used by" column did not change** and must not be — the
+whole convention moves filenames only. That rename pass renamed 149 files across both trees; if
+you are chasing a name from before 2026-09-23, expect it to have moved and check the plan's
+appendices (`2026-09-22-asset-filename-convention-plan.md`) rather than assuming it was deleted.
+
 ### When the crossbow comes back
 
-**It needs new art** — `Crossbow.fbx`, `Crossbow.png` and `Item_Crossbow.png` were deleted, and
-the bolt art was renamed to `HuntingArrow` because the arrows render with it. **Do not expect to
+**It needs new art** — `Crossbow.fbx` and `Item_Crossbow.png` went on 2026-08-07, and the last
+piece, `Crossbow.png`, was deleted on 2026-09-23 after surviving that sweep unreferenced for six
+weeks (it was still tracked, so it is recoverable from history). The bolt art was renamed to
+`HuntingArrow`, and again to `Arrow_Hunting`, because the arrows render with it. **Do not expect to
 revert a commit and have a crossbow.** It was iron-sighted by design; the firearm scopes it once
 mounted stayed in RadGunMod, so do not add `ModelWeaponPart … Scope` lines unless building an
 archery-native optic system. Give it its own fire sound rather than reusing `BowRelease`, and

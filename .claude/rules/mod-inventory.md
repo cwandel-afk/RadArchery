@@ -22,6 +22,20 @@ roster keep their unprefixed ids; renaming a shipped id breaks existing saves. *
 NOT prefixed** — `CraftHornBow`, not `CraftRadHornBow`. See the invariant at the foot of this page
 for the full rename surface, which is wider than it looks.
 
+**Filenames do NOT match item IDs, by design, since 2026-09-23.** Script, mesh, texture and icon
+files are named `<Class>_<Identity>[_<Variant>]` — `Bow_Carved_Crude.txt` defines
+`Base.CrudeCarvedBow`, `Tip_Metal.txt` defines `Base.MetalArrowhead`, `Quiver_Leather.txt` defines
+`Base.LeatherQuiver`. The full convention lives in `models-and-icons.md`. **State this before
+touching any tool that walks a script directory**: two audits assumed stem == item ID and broke on
+the rename, and a third had to grow an explicit map (`bow-balance-test.lua:54-76`). To go from an
+ID to its file, look the mapping up or grep for the `item <Id>` line — never concatenate.
+
+**Nothing about the ID surface below changed.** `model` block names, `StaticModel`,
+`WorldStaticModel`, `WeaponSprite`, the `RadArchery.*` registry keys, AmmoType strings,
+`craftRecipe` names and `ItemName_Base.*` translation keys all still follow the **item ID**. A
+sweep for a renamed filename stem will therefore hit mostly these, and **almost every hit is one to
+leave alone** — that is the expected result, not evidence of a missed rename.
+
 **The last two arrived on 2026-09-21** (`2026-09-21-arrow-tip-packs-plan.md`):
 `Base.BodkinArrowMFD` and `Base.BroadheadArrowMFD`, manufactured heads on a manufactured carbon
 shaft, and now the strongest arrows in the mod. Neither is craftable from raw material and

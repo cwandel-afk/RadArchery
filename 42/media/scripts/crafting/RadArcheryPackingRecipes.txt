@@ -83,11 +83,11 @@ module Base
         Tags          = InHandCraft;CanBeDoneInDark,
         inputs
         {
-            item 1 [Base.CarbonArrowShaftPack] flags[AllowFavorite;InheritFavorite],
+            item 1 [Base.RadCarbonArrowShaftPack] flags[AllowFavorite;InheritFavorite],
         }
         outputs
         {
-            item 12 Base.CarbonArrowShaft,
+            item 12 Base.RadCarbonArrowShaft,
         }
     }
 
@@ -100,11 +100,11 @@ module Base
         Tags          = InHandCraft;CanBeDoneInDark,
         inputs
         {
-            item 12 [Base.CarbonArrowShaft] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
+            item 12 [Base.RadCarbonArrowShaft] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
         }
         outputs
         {
-            item 1 Base.CarbonArrowShaftPack,
+            item 1 Base.RadCarbonArrowShaftPack,
         }
     }
 }

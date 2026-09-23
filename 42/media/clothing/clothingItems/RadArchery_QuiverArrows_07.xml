@@ -9,5 +9,5 @@
 	<m_AllowRandomHue>false</m_AllowRandomHue>
 	<m_AllowRandomTint>false</m_AllowRandomTint>
 	<m_AttachBone>Bip01_Pelvis</m_AttachBone>
-	<textureChoices>QuiverArrows</textureChoices>
+	<textureChoices>Quiver_Bundle</textureChoices>
 </clothingItem>

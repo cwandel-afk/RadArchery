@@ -220,10 +220,10 @@ local MFD_PACK_BASE_LISTS = {
 -- A bigger pack is rarer, and Broadhead is the rarer tier -- CRATE_LISTS' own halving logic.
 
 local MFD_PACK_SCALE = {
-    BodkinArrowheadMFDPack5     = 1.0,
-    BodkinArrowheadMFDPack10    = 0.5,
-    BroadheadArrowheadMFDPack5  = 0.7,
-    BroadheadArrowheadMFDPack10 = 0.35,
+    RadBulletPointArrowheadPack5      = 1.0,
+    RadBulletPointArrowheadPack10     = 0.5,
+    RadBroadheadCarbonArrowheadPack5  = 0.7,
+    RadBroadheadCarbonArrowheadPack10 = 0.35,
 }
 
 local function addMFDPacks()
@@ -438,8 +438,8 @@ local function injectLoot()
     addFlat("CarbonArrowPack", PACK_LISTS, "arrows")
     addFlat("CarbonArrowCrate", CRATE_LISTS, "arrows")
     addMFDPacks()
-    addFlat("CarbonArrowShaft", CARBON_ARROW_SHAFT_LISTS, "arrows")
-    addFlat("CarbonArrowShaftPack", MFD_PACK_BASE_LISTS, "arrows")
+    addFlat("RadCarbonArrowShaft", CARBON_ARROW_SHAFT_LISTS, "arrows")
+    addFlat("RadCarbonArrowShaftPack", MFD_PACK_BASE_LISTS, "arrows")
     addQuivers(QUIVER_LISTS)
 
     addVehicleBows(VEHICLE_BOWS)

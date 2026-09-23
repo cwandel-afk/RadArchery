@@ -14,11 +14,11 @@ module Base
         Tags          = InHandCraft;CanBeDoneInDark,
         inputs
         {
-            item 1 [Base.BodkinArrowheadMFDPack5] flags[AllowFavorite;InheritFavorite],
+            item 1 [Base.RadBulletPointArrowheadPack5] flags[AllowFavorite;InheritFavorite],
         }
         outputs
         {
-            item 5 Base.BodkinArrowheadMFD,
+            item 5 Base.RadBulletPointArrowhead,
         }
     }
 
@@ -32,11 +32,11 @@ module Base
         Tags          = InHandCraft;CanBeDoneInDark,
         inputs
         {
-            item 1 [Base.BodkinArrowheadMFDPack10] flags[AllowFavorite;InheritFavorite],
+            item 1 [Base.RadBulletPointArrowheadPack10] flags[AllowFavorite;InheritFavorite],
         }
         outputs
         {
-            item 10 Base.BodkinArrowheadMFD,
+            item 10 Base.RadBulletPointArrowhead,
         }
     }
 
@@ -50,11 +50,11 @@ module Base
         Tags          = InHandCraft;CanBeDoneInDark,
         inputs
         {
-            item 1 [Base.BroadheadArrowheadMFDPack5] flags[AllowFavorite;InheritFavorite],
+            item 1 [Base.RadBroadheadCarbonArrowheadPack5] flags[AllowFavorite;InheritFavorite],
         }
         outputs
         {
-            item 5 Base.BroadheadArrowheadMFD,
+            item 5 Base.RadBroadheadCarbonArrowhead,
         }
     }
 
@@ -68,11 +68,11 @@ module Base
         Tags          = InHandCraft;CanBeDoneInDark,
         inputs
         {
-            item 1 [Base.BroadheadArrowheadMFDPack10] flags[AllowFavorite;InheritFavorite],
+            item 1 [Base.RadBroadheadCarbonArrowheadPack10] flags[AllowFavorite;InheritFavorite],
         }
         outputs
         {
-            item 10 Base.BroadheadArrowheadMFD,
+            item 10 Base.RadBroadheadCarbonArrowhead,
         }
     }
 
@@ -85,11 +85,11 @@ module Base
         Tags          = InHandCraft;CanBeDoneInDark,
         inputs
         {
-            item 5 [Base.BodkinArrowheadMFD] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
+            item 5 [Base.RadBulletPointArrowhead] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
         }
         outputs
         {
-            item 1 Base.BodkinArrowheadMFDPack5,
+            item 1 Base.RadBulletPointArrowheadPack5,
         }
     }
 
@@ -102,11 +102,11 @@ module Base
         Tags          = InHandCraft;CanBeDoneInDark,
         inputs
         {
-            item 10 [Base.BodkinArrowheadMFD] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
+            item 10 [Base.RadBulletPointArrowhead] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
         }
         outputs
         {
-            item 1 Base.BodkinArrowheadMFDPack10,
+            item 1 Base.RadBulletPointArrowheadPack10,
         }
     }
 
@@ -119,11 +119,11 @@ module Base
         Tags          = InHandCraft;CanBeDoneInDark,
         inputs
         {
-            item 5 [Base.BroadheadArrowheadMFD] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
+            item 5 [Base.RadBroadheadCarbonArrowhead] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
         }
         outputs
         {
-            item 1 Base.BroadheadArrowheadMFDPack5,
+            item 1 Base.RadBroadheadCarbonArrowheadPack5,
         }
     }
 
@@ -136,11 +136,11 @@ module Base
         Tags          = InHandCraft;CanBeDoneInDark,
         inputs
         {
-            item 10 [Base.BroadheadArrowheadMFD] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
+            item 10 [Base.RadBroadheadCarbonArrowhead] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
         }
         outputs
         {
-            item 1 Base.BroadheadArrowheadMFDPack10,
+            item 1 Base.RadBroadheadCarbonArrowheadPack10,
         }
     }
 }

@@ -9,8 +9,8 @@ module Base
         DisplayCategory   = Ammo,
         Type              = Normal,
         ItemType          = base:normal,
-        DisplayName       = Pack of Carbon Hunting Arrows,
-        Icon              = CarbonArrowPack,
+        DisplayName       = Pack of Pinpoint Carbon Arrows,
+        Icon              = Pack_Arrow_Carbon,
         Tooltip           = Tooltip_CarbonArrowPack,
         Weight            = 0.5,
         MetalValue        = 3.6,
@@ -23,8 +23,8 @@ module Base
         DisplayCategory   = Ammo,
         Type              = Normal,
         ItemType          = base:normal,
-        DisplayName       = Crate of Carbon Hunting Arrows,
-        Icon              = CarbonArrowCrate,
+        DisplayName       = Crate of Pinpoint Carbon Arrows,
+        Icon              = Pack_Tip_Crate,
         Tooltip           = Tooltip_CarbonArrowCrate,
         Weight            = 2.0,
         MetalValue        = 18.0,
@@ -34,13 +34,13 @@ module Base
 
     /* Borrows CarbonArrowPack's art by name -- never a second block of it. models-and-icons.md */
 
-    item CarbonArrowShaftPack
+    item RadCarbonArrowShaftPack
     {
         DisplayCategory   = Ammo,
         Type              = Normal,
         ItemType          = base:normal,
         DisplayName       = Pack of Carbon Arrow Shafts,
-        Icon              = CarbonArrowPack,
+        Icon              = Pack_Arrow_Carbon,
         Tooltip           = Tooltip_CarbonArrowShaftPack,
         Weight            = 0.5,
         WorldStaticModel  = CarbonArrowPack,
@@ -48,8 +48,8 @@ module Base
     }
 	model CarbonArrowPack
     {
-        mesh    = CarbonArrowPack,
-        texture = CarbonArrowPack,
+        mesh    = Pack_Arrow_Carbon,
+        texture = Pack_Arrow_Carbon,
         scale   = 0.01,
 
         attachment world
@@ -60,8 +60,8 @@ module Base
     }
 	model CarbonArrowCrate
     {
-        mesh    = CarbonArrowCrate,
-        texture = CarbonArrowCrate,
+        mesh    = Pack_Tip_Crate,
+        texture = Pack_Tip_Crate,
         scale   = 0.01,
 
         attachment world

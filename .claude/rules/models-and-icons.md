@@ -7,6 +7,44 @@ paths:
   - "tools/resize-icons.ps1"
 ---
 
+# Asset and script filenames — `Class_Identity_Variant`
+
+**Since 2026-09-23 every asset and script file this mod ships is named
+`<Class>_<Identity>[_<Variant>]`**, where the class is one of `Arrow_`, `Tip_`, `Shaft_`, `Bow_`,
+`Pack_` or `Quiver_`: `Arrow_Carved_Fine.txt`, `Tip_Broadhead_Carbon.fbx`,
+`Item_Bow_Compound_Heavy_Red.png`. The same stem is used for the script, the mesh, the world
+texture and the icon, so one identity is one name across all four trees.
+
+**Filenames deliberately no longer match item IDs.** `Bow_Carved_Crude.txt` defines
+`Base.CrudeCarvedBow`; `Tip_Metal.txt` defines `Base.MetalArrowhead`. The `Rad` prefix belongs to
+**new item IDs only** (`mod-inventory.md`) and must never appear in a filename. Do not "restore"
+a filename to match its ID — that is the old scheme, and it sorted the roster by adjective rather
+than by kind.
+
+**One item per file gets the class prefix; many items per file keep the `RadArchery` namespace.**
+`RadArcheryArrowPacks.txt`, `RadArcheryTipPacks.txt`, `RadArcheryNockedArrows.txt` and
+`RadArcheryQuiverArrows.txt` hold several items each and are named for what they contain, not for
+one item inside them. `Fletching.txt` is the deliberate exception at the other end: feathers are
+not an arrow, tip, shaft, bow, pack or quiver, and forcing a class on it would be a lie.
+
+**Never assume ID == filename in a tool.** Two audits did and broke on this rename;
+`bow-balance-test.lua:54-76` now carries an explicit `BOW_FILE` id→filename map, which is the
+pattern to copy. A tool that globs a directory and expects each stem to be an item ID will fail
+silently or loudly here — both have happened.
+
+**Frozen against this convention**, because renaming them breaks something that does not announce
+itself: the 8 vanilla icons this mod borrows (`AntlerFlint`, `Shaft`, `Sword_Crude_Tip`,
+`WoodenStick_Broken`, `ProtectiveCase_SmallBlack`, `Book13`, `MagazineHunting`,
+`MagazineHunting2`); `QuiverArrows_1..10.fbx`, which resolve through three hops and whose broken
+link crashes remote clients on the wearer; `RadArcheryTarget.glb`, `ArcheryTarget.png` and
+`Build_RadArcheryTarget.png`, since the engine builds the `Build_` prefix itself; all `lua/`; and
+every `Base.*` item ID, AmmoType string, `craftRecipe` name and `Tooltip_*` key.
+
+**`model` block names, `StaticModel`, `WorldStaticModel`, `WeaponSprite` and the Lua registry keys
+follow the ITEM ID, not the filename.** They were not touched by the rename and must not be
+"corrected" to match a file. This is why `model HuntingArrow` below still reads that way while the
+mesh it loads is `Arrow_Hunting.fbx`.
+
 # Model blocks
 
 > **Retired audits.** `quiver-audit.py`, `icon-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
@@ -14,20 +52,22 @@ paths:
 **One shared arrow model block:** `model HuntingArrow` lives in
 `scripts/models/RadArcheryModels.txt` because two scripts reference it — `CarbonHuntingArrow`
 (as `WorldStaticModel`) and `RadArcheryNockedArrows.txt`. Everything else declares its model
-beside its item. `model CarvedArrow` stays in `ammo/CarvedArrow.txt` even though the nocked arrow
+beside its item. `model CarvedArrow` stays in `ammo/Arrow_Carved.txt` even though the nocked arrow
 shares its mesh, because the *block* has one consumer.
 
 **Two files must never declare a `model` block of the same name** -- the five carved-line
-arrows are visually identical and all reuse `model CarvedArrow`, so `FineCarvedArrow.txt`,
-`TippedCarvedArrow.txt`, `StoneTippedArrow.txt` and `BoneTippedArrow.txt` deliberately declare no
+arrows are visually identical and all reuse `model CarvedArrow`, so `Arrow_Carved_Fine.txt`,
+`Arrow_Carved_Tipped.txt`, `Arrow_Stone.txt` and `Arrow_Bone.txt` deliberately declare no
 model block at all. Adding one "for completeness" collides with the block they already share.
 
-The three carved bows are the exception: they carry their own meshes (`CarvedBow_Crude` /
-`CarvedBow` / `CarvedBow_Fine`) and, since 2026-08-06, their own icons.
+The three carved bows are the exception: they carry their own meshes (`Bow_Carved_Crude` /
+`Bow_Carved` / `Bow_Carved_Fine`) and, since 2026-08-06, their own icons.
 
-**`Icon = X` resolves to `textures/Item_X.png`**, so `Icon = CarvedBow_Crude` reads
-`Item_CarvedBow_Crude.png` — the `Item_` prefix belongs to the filename only and must never
+**`Icon = X` resolves to `textures/Item_X.png`**, so `Icon = Bow_Carved_Crude` reads
+`Item_Bow_Carved_Crude.png` — the `Item_` prefix belongs to the filename only and must never
 appear in the field. A missing icon file is silent: the item shows a blank slot, no error.
+**`Build_*` icons are the exception and resolve WITHOUT the `Item_` prefix**, which is why
+`Build_RadArcheryTarget.png` is named as it is.
 
 ## A model block with no `texture =` falls back to the MESH name — usually fine, silently not here
 
@@ -111,7 +151,7 @@ is craftable, not after.
 is the **file**, not the `model` block being edited. It has already destroyed the header comment
 of `ammo/RadArcheryArrowPacks.txt` on a pass that tuned only `CarbonArrowPack`, and the `muzzle`
 and `rifle_back` documentation before that (`muzzle-attachment.md`, `bow-back-attachment.md`).
-**It did it again on 2026-09-01**, eating `materials/MetalArrowhead.txt`'s header comment on the
+**It did it again on 2026-09-01**, eating `materials/Tip_Metal.txt`'s header comment on the
 pass that tuned the three arrowheads' ground placement; the comment was restored by hand. The
 functional fields survived that rewrite intact — `Icon`, `WorldStaticModel`, the mesh name's
 casing and the texture's — so a diff that looks clean on the fields is not evidence the comments
@@ -199,11 +239,11 @@ GUID identical to the `<m_GUID>` in the XML it points at.
 
 ## The model path is rooted at `media/models_x` already
 
-`<m_MaleModel>models_x\LeatherQuiver.fbx</m_MaleModel>` loads nothing.
+`<m_MaleModel>models_x\Quiver_Leather.fbx</m_MaleModel>` loads nothing.
 `FileTask_AbstractLoadModel.checkExtensionType:67-73` prepends `media/models_x/` to any value
 that does not already contain `media/`, so naming the directory again yields
 `media/models_x/models_x/...`; every extension fallback at `:90-105` doubles it too, and the
-loader returns `None` without a word. Write `LeatherQuiver.fbx` or bare `LeatherQuiver`. Vanilla's
+loader returns `None` without a word. Write `Quiver_Leather.fbx` or bare `Quiver_Leather`. Vanilla's
 full `media\models_X\...` form also works, via the `contains("media/")` branch, but no mod needs
 it. Textures are `media/textures/<textureChoices>.png` (`Model.java:92`).
 

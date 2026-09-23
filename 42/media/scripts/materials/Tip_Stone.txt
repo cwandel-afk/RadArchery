@@ -1,0 +1,29 @@
+module Base
+{
+    /* Loose head, hafted onto a Fine Carved Arrow by TipArrowStone. arrow-crafting.md */
+
+    item StoneArrowhead
+    {
+        DisplayCategory  = Material,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Stone Arrowhead,
+        Icon             = Tip_Stone,
+        Tooltip          = Tooltip_StoneArrowhead,
+        Weight           = 0.05,
+        WorldStaticModel = StoneArrowhead,
+    }
+
+    model StoneArrowhead
+    {
+        mesh    = Tip_Stone,
+        texture = Tip_Stone,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0110 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+}

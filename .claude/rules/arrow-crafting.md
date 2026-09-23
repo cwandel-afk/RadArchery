@@ -149,7 +149,7 @@ identity -- a pre-collapse factory made these, and nobody is making more.
 ```
 BodkinArrowheadMFDPack5/10     -[double-click]-> 5 or 10 BodkinArrowheadMFD    \
 BroadheadArrowheadMFDPack5/10  -[double-click]-> 5 or 10 BroadheadArrowheadMFD  >- + CarbonArrowShaft
-CarbonArrowShaftPack           -[double-click]-> 12 CarbonArrowShaft           /     + cordage
+CarbonArrowShaftPack           -[double-click]-> 12 CarbonArrowShaft           /
                                                                                     -> Bodkin/Broadhead (MFD) Arrow
 ```
 
@@ -157,9 +157,11 @@ CarbonArrowShaftPack           -[double-click]-> 12 CarbonArrowShaft           /
   `Base.CarbonArrowShaft` arrives **pre-fletched**. It plays `Base.FletchedArrowShaft`'s role,
   not `Base.ArrowShaft`'s, so it needs no `FletchShaft` step of its own. `TipArrowBodkin`
   already takes `[Base.FletchedArrowShaft]` as its shaft input, which is the precedent.
-- **`TipArrowBodkinMFD`/`TipArrowBroadheadMFD` take the NARROW cordage row**, copied verbatim
-  from `TipArrowBodkin` -- no `Base.DuctTape`. Only the *repair* recipes get the grab-bag row.
-  The two are deliberately different; see *Repairing a broken arrow*.
+- **`TipArrowBodkinMFD`/`TipArrowBroadheadMFD` take NO binder at all** (2026-09-23) -- a
+  manufactured tip screws onto a manufactured shaft, so the cordage row every other tipping
+  recipe carries was dropped from all four (slow + Fast). They are the only tipping recipes
+  whose inputs are just shaft + head. The *repair* recipes still take the grab-bag row; see
+  *Repairing a broken arrow*.
 - **`RepairBrokenBodkinArrowMFD`/`RepairBrokenBroadheadArrowMFD` bring the repair file to ten**,
   and like the other eight they stay outside the bowyer-magazine system: no gate pair, no
   `SkillRequired`, no Fast twin, no `LearnedRecipes` entry.

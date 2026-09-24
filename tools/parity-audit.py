@@ -46,6 +46,13 @@ ALLOW = {
     'tools/sync-workshop.ps1':
         "uploads to a DIFFERENT workshop item id. Porting this file between the "
         "twins would publish one mod over the other.",
+    'preview.png':
+        "the Steam listing thumbnail. sync-workshop.ps1 uploads it to a DIFFERENT "
+        "workshop item id in each twin, so the two must look different or the test "
+        "build would advertise itself with the real mod's art -- the same reason "
+        "workshop.txt and sync-workshop.ps1 are already allowed.",
+    '42/preview.png':
+        "same thumbnail for the build 42 folder.",
     '.claude/settings.local.json':
         "per-machine Claude Code permissions, not mod content.",
     'CLAUDE.md':

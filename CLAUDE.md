@@ -262,6 +262,7 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `release-and-workshop.md` | Workshop staging and git facts |
 | `skill-books.md` | the five Archery books -- the string join, the ladder, and why they ship no art |
 | `bowyer-magazines.md` | the two recipe magazines -- why every Fletching recipe carries a gate pair, the Fast-recipe generator, and testing with Know All Recipes off |
+| `archery-handbook.md` | the in-game reference panel -- live stats, the uncached `require`, and the keybind |
 | `memory-project-history.md` | what was removed/renamed/rebuilt, and why |
 
 The vault's `Documentation/archive/workspace-CLAUDE.md` is the old shared multi-mod workspace

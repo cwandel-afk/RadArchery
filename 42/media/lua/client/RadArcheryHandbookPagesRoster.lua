@@ -32,12 +32,7 @@ local function banner(name)
     return "media/textures/Handbook/Handbook_" .. name .. ".png"
 end
 
--- The icon the SCRIPT declares, not one guessed from the id -- Icon = X resolves to Item_X
--- (models-and-icons.md), and the two diverge on purpose since the filename convention landed.
-
--- Passed as a BARE name, never a path: getTexture strips to the basename and hits the atlas
--- (Texture.java:551-561), which is the only way the books and tip cases reach the eight vanilla
--- icons this mod borrows -- those have no file under our own textures/ at all.
+-- The SCRIPT's own Icon, passed as a BARE name -- both rules and why: models-and-icons.md.
 local function iconTag(itemKey)
     local script = getScriptManager():getItem(itemKey)
     local icon = script and script:getIcon()

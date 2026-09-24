@@ -1,0 +1,90 @@
+---
+paths:
+  - "42/media/lua/client/RadArcheryHandbook*.lua"
+  - "42/media/lua/shared/RadArcheryHandbook*.lua"
+  - "42/media/textures/Handbook/**"
+---
+
+# The Archery Handbook
+
+A 12-page in-game reference panel, shipped 2026-09-24 and verified in game. An
+`ISCollapsableWindow` with an `ISScrollingListBox` of pages on the left and one `ISRichTextPanel`
+body on the right, modelled on vanilla's `SurvivalGuide.lua` minus the video panel and the joypad
+machinery. Six files:
+
+| File | Holds |
+|---|---|
+| `shared/RadArcheryHandbookData.lua` | pure data and pure functions — tier bands, the keybind's two string values |
+| `shared/RadArcheryHandbookKeybind.lua` | the one keybind's `keyBinding` rows |
+| `client/RadArcheryHandbookPanel.lua` | the window, `registerPage`, banner sizing |
+| `client/RadArcheryHandbookPagesRoster.lua` | the five "what exists" pages |
+| `client/RadArcheryHandbookPagesSystems.lua` | the seven "how it works" pages |
+| `client/RadArcheryHandbookAccess.lua` | the two entry points — keybind and context menu |
+
+**Nothing here is networked and nothing draws while the panel is closed.** `lua/client` is
+checksum-only on a dedicated server (`GameServer.java:1453`), and other players see nothing when
+one player opens it.
+
+## Every number on a page is generated at build time, never hand-typed
+
+`build()` re-runs on each page selection rather than being snapshotted, and reads from the
+registry or from the **SCRIPT template** via `getScriptManager():getItem(id)` — never from an
+equipped instance, whose condition and modData would make the stat wrong. That is the whole
+contract: a rebalance in `RadArcheryRegistry.lua` or a `scripts/` retune cannot leave a stat on a
+Handbook page stale, so **never hard-code a number into a page body**. Prose with a placeholder
+substituted in is the pattern; a literal is a bug waiting for the next retune.
+
+Two supporting rules that follow from it:
+
+- **Never build a display name or an asset path from an item id.** Asset stems and display names
+  both diverge from the id on purpose (`mod-inventory.md`, `models-and-icons.md`). Names come from
+  `script:getDisplayName()`, icons from `script:getIcon()`.
+- **A missing item is MARKED, not an error.** `notInstalled()` renders a row saying so, because the
+  page enumerates a roster that a future edit can outlive.
+
+## `require` has NO cache, so `registerPage` must be idempotent
+
+`require` (`LuaManager.java:4944-4959`) resolves the name against `LuaManager.paths` and calls
+`RunLua` **every time** — there is no `package.loaded` equivalent and the file body re-runs on each
+call. `PagesRoster` requires `PagesSystems`, and the loader also runs `PagesSystems` on its own, so
+a `registerPage` built on `table.insert` would register those seven pages **twice**. It matches on
+`id` and overwrites instead.
+
+**The `require` is load-bearing, not tidiness.** `LoadDirBase` sorts its file list
+`String.CASE_INSENSITIVE_ORDER` (`LuaManager.java:1186`), so `PagesRoster` loads *before*
+`PagesSystems` on name order alone. Without the explicit require, "Start here" — a Systems page —
+would not be first in the list box. Adding a page file whose name sorts earlier re-opens this;
+require what must precede it rather than renaming files to game the sort.
+
+## The keybind: press edge, unbound by default, and never reassign `keyBinding`
+
+- **`OnKeyStartPressed` is the press edge** — `down[n] && !lastDown[n]`
+  (`GameKeyboard.java:72-81`). Despite the names, `OnKeyPressed` is the **release** edge and
+  `OnKeyKeepPressed` is the repeating one. A toggle belongs on the press edge or it fires on
+  key-up.
+- **Shipped UNBOUND (`Keyboard.KEY_NONE`)**, the convention vanilla uses for `PanCamera` and
+  `Toggle UI`, which removes any default-key collision with another mod outright. This is safe
+  because an unbound name resolves to `KEYBINDING_EMPTY`, whose `keyValue()` is **0**
+  (`Core.java:388`, `:2855-2861`), and the key loop starts at `n = 1` — so the handler can never
+  fire until the player binds it under Options > Key Bindings.
+- **NEVER write `keyBinding = {}`.** Only vanilla may, and it loads first
+  (`LuaManager.java:1180-1182`). A copy of that line in a mod wipes every other mod's bindings
+  with **nothing in `console.txt`** — use `keyBinding = keyBinding or {}`.
+- A row with a `value` in brackets and **no `key` field** is a section header, not a bind
+  (`MainOptions.lua:2170`); ours is `[RadArchery]`.
+- `keyBinding` parses at startup only. `MainOptions.loadKeys()` will not see a change without a
+  **full restart** — `/reloadlua` is no help here.
+
+## Banners are sized from the texture, and a missing one is skipped
+
+Banner art lives in `textures/Handbook/` so twelve files do not bury the 108 item icons. A banner
+is sized from **its own dimensions against the live body width**, so neither a window resize nor a
+banner authored at a different height can push it past the margin and get clipped. A missing
+banner renders as nothing rather than throwing, because `getTexture` returns `nil`
+(`models-and-icons.md`) — which is what lets an unfinished art pass still ship a readable page.
+
+Item icons on a page are passed to `<IMAGE:>` as **bare names**, never constructed paths; that is
+the only form that reaches the eight vanilla atlas icons this mod borrows, which have no file under
+our own `textures/`. The mechanism is in `models-and-icons.md`.
+
+Related: [[models-and-icons]], [[mod-inventory]], [[archery-skill-xp]], [[muscle-strain]].

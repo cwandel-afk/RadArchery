@@ -1,0 +1,264 @@
+-- The Archery Handbook's five "what exists" pages. Every number on them is generated at
+-- page-build time from the registry or the SCRIPT item, never hand-typed, so a rebalance can
+-- never leave a stat here stale. Systems pages live in RadArcheryHandbookPagesSystems.lua.
+
+require "RadArcheryHandbookPagesSystems"
+require "RadArcheryHandbookPanel"
+
+local function tierText(word)
+    return getText("IGUI_RadArcheryHandbook_Tier_" .. word)
+end
+
+local function fieldText(fieldKey)
+    return getText("IGUI_RadArcheryHandbook_Field_" .. fieldKey)
+end
+
+-- A nil tier degrades to the raw number rather than asking getText for a "_Tier_nil" key.
+local function statLine(fieldKey, tierWord, rawText)
+    if tierWord == nil then
+        return fieldText(fieldKey) .. " (" .. rawText .. ")"
+    end
+    return fieldText(fieldKey) .. " " .. tierText(tierWord) .. " (" .. rawText .. ")"
+end
+
+-- NEVER build a name from the id: asset stems and display names both diverge from it on purpose.
+local function displayName(itemKey)
+    local script = getScriptManager():getItem(itemKey)
+    return script and script:getDisplayName() or itemKey
+end
+
+-- Banner art sits in its own folder so 12 files do not bury the 108 item icons.
+local function banner(name)
+    return "media/textures/Handbook/Handbook_" .. name .. ".png"
+end
+
+-- The icon the SCRIPT declares, not one guessed from the id -- Icon = X resolves to Item_X
+-- (models-and-icons.md), and the two diverge on purpose since the filename convention landed.
+
+-- Passed as a BARE name, never a path: getTexture strips to the basename and hits the atlas
+-- (Texture.java:551-561), which is the only way the books and tip cases reach the eight vanilla
+-- icons this mod borrows -- those have no file under our own textures/ at all.
+local function iconTag(itemKey)
+    local script = getScriptManager():getItem(itemKey)
+    local icon = script and script:getIcon()
+    if icon == nil or icon == "" then return "" end
+
+    local name = "Item_" .. icon
+    if getTexture(name) == nil then return "" end
+    return "<IMAGE:" .. name .. ",32,32> "
+end
+
+-- A missing item is MARKED, never an error: the panel must survive a stale enumeration.
+local function notInstalled(itemKey)
+    return displayName(itemKey) .. " " .. getText("IGUI_RadArcheryHandbook_NotInstalled") .. "\n"
+end
+
+-- The bow roster in a FIXED order: carved line, the two craftable bows, then the two loot tiers.
+
+-- Never sort by a computed score -- broadhead/hunting and Horn/light-Compound are DELIBERATE ties.
+local BOW_ORDER = {
+    "CrudeCarvedBow", "CarvedBow", "FineCarvedBow", "RadRecurveBow", "RadHornBow",
+    "CompoundBowRed", "CompoundBowBlue", "CompoundBowGreen", "CompoundBowTan",
+    "CompoundBowWhite", "CompoundBowBlack", "CompoundBowYellow", "CompoundBowPink",
+    "CompoundBowHeavyRed", "CompoundBowHeavyBlue", "CompoundBowHeavyGreen",
+    "CompoundBowHeavyTan", "CompoundBowHeavyWhite", "CompoundBowHeavyBlack",
+    "CompoundBowHeavyYellow", "CompoundBowHeavyPink",
+}
+
+-- Craft gates read off RadArcheryBowRecipes.txt; ANY bow absent from this table is loot only.
+local BOW_SOURCE = {
+    CrudeCarvedBow = "Crafted: Carving, no skill gate",
+    CarvedBow      = "Crafted: Carving 3",
+    FineCarvedBow  = "Crafted: Carving 5",
+    RadRecurveBow  = "Crafted: Fletching 4",
+    RadHornBow     = "Crafted: Fletching 7",
+}
+
+-- RadArchery.BowArrows is a hash, so the reading order is pinned here (bow-damage-model.md).
+local ARROW_ORDER = {
+    "carved", "fine", "stone", "bone", "tipped",
+    "hunting", "bodkin", "broadhead", "bodkinMFD", "broadheadMFD",
+}
+
+-- ONE definition, shared by the Bows page and the Muscle strain page, so they cannot disagree.
+local function strainRows(bowType)
+    local strainBase = RadArchery.BowStrain[bowType]
+    local family = RadArchery.strainBowFamily(bowType)
+    local hasLetOff = family ~= nil and RadArchery.StrainLetOffFamilies[family] == true
+
+    local rows = statLine("MuscleStrain",
+        RadArchery.tierByMin(strainBase, RadArchery.HandbookBowStrainTiers),
+        string.format("%.2f", strainBase or 0)) .. "\n"
+    return rows .. fieldText("LetOff") .. " " .. tierText(hasLetOff and "Yes" or "No") .. "\n"
+end
+
+-- Called by the muscleStrain page in RadArcheryHandbookPagesSystems.lua.
+function RadArchery.HandbookRosterBowStrainTable()
+    local out = ""
+    for _, bowType in ipairs(BOW_ORDER) do
+        local itemKey = "Base." .. bowType
+        if getScriptManager():getItem(itemKey) == nil then
+            out = out .. notInstalled(itemKey)
+        else
+            out = out .. iconTag(itemKey) .. displayName(itemKey) .. "\n"
+                .. strainRows(bowType) .. "\n"
+        end
+    end
+    return out
+end
+
+-- Read off the SCRIPT template: RadArcheryBow/RadArcheryAiming mutate a live bow every tick.
+local function bowRows(bowType)
+    local itemKey = "Base." .. bowType
+    local scriptItem = getScriptManager():getItem(itemKey)
+    if scriptItem == nil then return notInstalled(itemKey) end
+
+    local scaling = RadArchery.BowArcheryScaling[bowType] or {}
+    local nockMs = RadArchery.BowNockMs[bowType]
+    local avgDamage = (scriptItem:getMinDamage() + scriptItem:getMaxDamage()) / 2
+
+    local out = iconTag(itemKey) .. displayName(itemKey) .. "\n"
+    out = out .. fieldText("Source") .. " " .. (BOW_SOURCE[bowType] or "Loot only") .. "\n"
+    out = out .. statLine("Damage",
+        RadArchery.tierByMin(avgDamage, RadArchery.HandbookBowDamageTiers),
+        string.format("%.2f", avgDamage)) .. "\n"
+    out = out .. statLine("HitChance",
+        RadArchery.tierByMin(scaling.hitChance, RadArchery.HandbookBowHitChanceTiers),
+        string.format("%d%%", scaling.hitChance or 0)) .. "\n"
+    out = out .. statLine("CritChance",
+        RadArchery.tierByMin(scaling.crit, RadArchery.HandbookBowCritTiers),
+        string.format("%d%%", scaling.crit or 0)) .. "\n"
+    out = out .. statLine("Range",
+        RadArchery.tierByMin(scaling.maxRange, RadArchery.HandbookBowRangeTiers),
+        string.format("%.0f tiles", scaling.maxRange or 0)) .. "\n"
+    out = out .. statLine("NockSpeed",
+        RadArchery.tierByMax(nockMs, RadArchery.HandbookBowNockSpeedTiers),
+        string.format("%.2fs", (nockMs or 0) / 1000)) .. "\n"
+    out = out .. strainRows(bowType)
+    out = out .. statLine("Condition",
+        RadArchery.tierByMin(scriptItem:getConditionMax(), RadArchery.HandbookBowConditionTiers),
+        string.format("%d", scriptItem:getConditionMax())) .. "\n"
+    return out .. fieldText("Weight") .. " "
+        .. string.format("%.1f", scriptItem:getActualWeight()) .. "\n"
+end
+
+local function buildBows()
+    local out = getText("IGUI_RadArcheryHandbook_Body_Bows") .. " <BR> "
+    for _, bowType in ipairs(BOW_ORDER) do
+        out = out .. bowRows(bowType) .. "\n"
+    end
+    return out
+end
+
+RadArchery.HandbookPanel.registerPage("bows", "IGUI_RadArcheryHandbook_Page_Bows", buildBows,
+    banner("Bows"))
+
+-- Recovery is the LIVE sandbox-aware percent, so a server's own slider is what the player reads.
+local function arrowRows(arrowKey)
+    local entry = RadArchery.BowArrows[arrowKey]
+    if entry == nil then return "" end
+    if getScriptManager():getItem(entry.item) == nil then return notInstalled(entry.item) end
+
+    local recover = RadArchery.getRecoverChance(entry)
+    local out = iconTag(entry.item) .. displayName(entry.item) .. "\n"
+    out = out .. statLine("Damage",
+        RadArchery.tierByMin(entry.damageMulti, RadArchery.HandbookArrowDamageTiers),
+        string.format("x%.1f", entry.damageMulti)) .. "\n"
+    out = out .. statLine("CritMulti",
+        RadArchery.tierByMin(entry.critMulti, RadArchery.HandbookArrowCritTiers),
+        string.format("x%.1f", entry.critMulti)) .. "\n"
+    out = out .. statLine("RangeMulti",
+        RadArchery.tierByMin(entry.rangeMulti, RadArchery.HandbookArrowRangeTiers),
+        string.format("x%.1f", entry.rangeMulti)) .. "\n"
+    out = out .. statLine("Recovery",
+        RadArchery.tierByMin(recover, RadArchery.HandbookArrowRecoverTiers),
+        string.format("%d%%", recover)) .. "\n"
+    out = out .. statLine("HitBonus",
+        RadArchery.tierByMin(entry.hitBonus, RadArchery.HandbookArrowHitBonusTiers),
+        string.format("+%d", entry.hitBonus)) .. "\n"
+    return out .. fieldText("BreaksOnLoss") .. " "
+        .. tierText(entry.broken and "Yes" or "No") .. "\n"
+end
+
+local function buildArrows()
+    local out = getText("IGUI_RadArcheryHandbook_Body_Arrows") .. " <BR> "
+    for _, arrowKey in ipairs(ARROW_ORDER) do
+        out = out .. arrowRows(arrowKey) .. "\n"
+    end
+    return out
+end
+
+RadArchery.HandbookPanel.registerPage("arrows", "IGUI_RadArcheryHandbook_Page_Arrows", buildArrows,
+    banner("Arrows"))
+
+local function buildArrowheadsShafts()
+    local out = fieldText("Arrowheads") .. "\n\n"
+    for _, row in ipairs(RadArchery.HandbookArrowheads) do
+        if getScriptManager():getItem(row.item) == nil then
+            out = out .. notInstalled(row.item) .. "\n"
+        else
+            local arrow = RadArchery.BowArrows[row.arrowKey]
+            out = out .. iconTag(row.item) .. displayName(row.item) .. "\n"
+            out = out .. fieldText("Gate") .. " " .. row.gateText .. "\n"
+            out = out .. fieldText("HaftsFrom") .. " "
+                .. (arrow and displayName(arrow.item) or row.arrowKey) .. "\n\n"
+        end
+    end
+
+    out = out .. " <BR> " .. fieldText("Shafts") .. "\n\n"
+    for _, row in ipairs(RadArchery.HandbookShafts) do
+        if getScriptManager():getItem(row.item) == nil then
+            out = out .. notInstalled(row.item) .. "\n"
+        else
+            out = out .. iconTag(row.item) .. displayName(row.item) .. "\n" .. row.note .. "\n\n"
+        end
+    end
+
+    out = out .. " <BR> " .. fieldText("Packs") .. "\n\n"
+    for _, row in ipairs(RadArchery.HandbookPacks) do
+        if getScriptManager():getItem(row.item) == nil then
+            out = out .. notInstalled(row.item) .. "\n"
+        else
+            out = out .. iconTag(row.item) .. displayName(row.item) .. "\n" .. row.note .. "\n\n"
+        end
+    end
+    return out
+end
+
+RadArchery.HandbookPanel.registerPage("arrowheadsShafts",
+    "IGUI_RadArcheryHandbook_Page_ArrowheadsShafts", buildArrowheadsShafts, banner("Tips"))
+
+-- The SHAPE of the chain only: exact yields stay in arrow-crafting.md, so there is one ledger.
+local function buildArrowCrafting()
+    return getText("IGUI_RadArcheryHandbook_Body_ArrowCrafting")
+end
+
+RadArchery.HandbookPanel.registerPage("arrowCrafting",
+    "IGUI_RadArcheryHandbook_Page_ArrowCrafting", buildArrowCrafting, banner("Crafting"))
+
+-- NumLevelsTrained is 2 on every tier, so a book covers its own rung and the one above it.
+local function buildSkillBooksMagazines()
+    local out = getText("IGUI_RadArcheryHandbook_Body_SkillBooksMagazines") .. " <BR> "
+    for _, row in ipairs(RadArchery.HandbookBooks) do
+        if getScriptManager():getItem(row.item) == nil then
+            out = out .. notInstalled(row.item)
+        else
+            out = out .. iconTag(row.item) .. displayName(row.item) .. " -- " .. row.skill .. " "
+                .. row.trains .. "-" .. (row.trains + 1) .. "\n"
+        end
+    end
+
+    out = out .. " <BR> "
+    for _, row in ipairs(RadArchery.HandbookMagazines) do
+        if getScriptManager():getItem(row.item) == nil then
+            out = out .. notInstalled(row.item) .. "\n"
+        else
+            out = out .. iconTag(row.item) .. displayName(row.item) .. "\n" .. row.note .. "\n\n"
+        end
+    end
+    return out
+end
+
+RadArchery.HandbookPanel.registerPage("skillBooksMagazines",
+    "IGUI_RadArcheryHandbook_Page_SkillBooksMagazines", buildSkillBooksMagazines,
+    banner("Books"))

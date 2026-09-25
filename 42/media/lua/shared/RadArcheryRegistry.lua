@@ -51,6 +51,16 @@ function RadArchery.loadedArrow(weapon)
     return RadArchery.BowArrows.fine
 end
 
+-- Matched by both doors -- rename this and RadArcheryNockAction's derive() string together.
+RadArchery.NockActionType = "RadArcheryNockAction"
+RadArchery.UnnockActionType = "RadArcheryUnnockAction"
+
+-- CALL ONLY from inside a closure -- ISTimedActionQueue is a lua/client global, nil on a server.
+function RadArchery.actionQueued(character, actionType)
+    return character ~= nil and ISTimedActionQueue ~= nil
+        and ISTimedActionQueue.hasActionType(character, actionType)
+end
+
 -- The ladder is deliberately NOT ascending, and every value must match its sandbox default.
 
 -- carved and tipped SHARE a mesh; carved is the weakest row in the table (bow-damage-model.md).

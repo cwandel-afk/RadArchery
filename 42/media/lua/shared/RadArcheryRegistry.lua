@@ -403,6 +403,54 @@ function RadArchery.arrowRepairChance(fletchingLevel)
     return chance
 end
 
+-- The Arrow Repair modal's numbers. Flat XP per attempt, win or lose -- ISRepairClothing's shape.
+RadArchery.ArrowRepairXpPerAttempt = 6
+RadArchery.ArrowRepairTimePerArrow = 50
+-- ISEntityUI.FindCraftSurface's own radius at its call site, ISHandCraftPanel.lua:153.
+RadArchery.ArrowRepairSurfaceRadius = 2
+
+-- ORDERED. `material`, never `item`: arrow-selection-audit.py reads every item = as an arrow.
+RadArchery.ArrowRepairMaterials = {
+    { material = "Base.Twine",        costPerArrow = 1 },
+    { material = "Base.DentalFloss",  costPerArrow = 1 },
+    { material = "Base.Thread_Sinew", costPerArrow = 1 },
+    { material = "Base.Thread",       costPerArrow = 2 },
+    { material = "Base.Glue",         costPerArrow = 1 },
+    { material = "Base.DuctTape",     costPerArrow = 1 },
+}
+
+-- PURE. Uses per arrow for a material, nil for anything the modal does not offer.
+function RadArchery.arrowRepairMaterialCost(itemType)
+    if type(itemType) ~= "string" then return nil end
+    for _, row in ipairs(RadArchery.ArrowRepairMaterials) do
+        if row.material == itemType then return row.costPerArrow end
+    end
+    return nil
+end
+
+-- PURE. Arrows a pool of uses pays for; a bad cost is 0, never a divide by zero.
+function RadArchery.arrowRepairMaxFromUses(totalUses, costPerArrow)
+    if type(totalUses) ~= "number" or type(costPerArrow) ~= "number" then return 0 end
+    if totalUses <= 0 or costPerArrow <= 0 then return 0 end
+    return math.floor(totalUses / costPerArrow)
+end
+
+-- PURE. The stack button's count: whichever runs out first, broken arrows or material.
+function RadArchery.arrowRepairCappedCount(brokenCount, maxFromMaterial)
+    if type(brokenCount) ~= "number" or type(maxFromMaterial) ~= "number" then return 0 end
+    local n = math.min(brokenCount, maxFromMaterial)
+    if n < 0 then return 0 end
+    return n
+end
+
+-- The ONLY roster of broken ids -- the context menu and the action both look an item up here.
+RadArchery.BrokenToArrowKey = {}
+for key, entry in pairs(RadArchery.BowArrows) do
+    if entry.broken ~= nil then
+        RadArchery.BrokenToArrowKey[entry.broken] = key
+    end
+end
+
 -- Flat per-level Archery bonuses, added AFTER the arrow's own range multiplier is applied.
 
 -- Index = Archery level 1..10; level 0 is always +0, handled in the helpers below.

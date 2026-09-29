@@ -1,7 +1,8 @@
 ---
 paths:
   - "42/media/scripts/crafting/**/*.txt"
-  - "42/media/lua/server/RadArcheryArrowRepair.lua"
+  - "42/media/lua/shared/TimedActions/RadArcheryArrowRepairAction.lua"
+  - "42/media/lua/client/RadArcheryArrowRepair*.lua"
   - "42/media/lua/shared/Translate/**/Recipes.json"
 ---
 
@@ -160,11 +161,8 @@ CarbonArrowShaftPack           -[double-click]-> 12 CarbonArrowShaft           /
 - **`TipArrowBodkinMFD`/`TipArrowBroadheadMFD` take NO binder at all** (2026-09-23) -- a
   manufactured tip screws onto a manufactured shaft, so the cordage row every other tipping
   recipe carries was dropped from all four (slow + Fast). They are the only tipping recipes
-  whose inputs are just shaft + head. The *repair* recipes still take the grab-bag row; see
+  whose inputs are just shaft + head. Repair still accepts the grab-bag of materials; see
   *Repairing a broken arrow*.
-- **`RepairBrokenBodkinArrowMFD`/`RepairBrokenBroadheadArrowMFD` bring the repair file to ten**,
-  and like the other eight they stay outside the bowyer-magazine system: no gate pair, no
-  `SkillRequired`, no Fast twin, no `LearnedRecipes` entry.
 - **The ten packing recipes are the one place a gate is actively forbidden.** Eight open/re-pack
   the tip cases (`RadArcheryTipPackingRecipes.txt`) and two the shaft pack
   (`RadArcheryPackingRecipes.txt`). All ten carry `NeedToBeLearn = false` and **no
@@ -232,55 +230,94 @@ that is how the three shipped without one for a task and what the in-game pass c
 
 ## Repairing a broken arrow
 
-**Added 2026-09-20, verified in single player.** A lost recovery roll now lodges
-`Base.Broken<Arrow>` in the zombie instead of destroying the arrow (`arrow-recovery.md`), and
-`RadArcheryArrowRepairRecipes.txt` is the ten recipes — one per arrow — that turn one back into
-the whole item.
+**The Arrow Repair Modal, shipped 2026-09-29 and verified in single player and on a dedicated
+server with a second player watching** (`2026-09-29-arrow-repair-modal-plan.md`). A lost recovery
+roll lodges `Base.Broken<Arrow>` in the zombie instead of destroying the arrow
+(`arrow-recovery.md`). Right-click a broken arrow, choose **Repair**, and a window offers one or
+the whole stack. **Repair is no longer a crafting recipe anywhere.** The ten `RepairBroken*`
+recipes of 2026-09-20 and their `OnCreate` roll were deleted with their files and their
+`Recipes.json` keys. Do not bring them back: `OnCreate` cannot veto a craft, so the old roll had to
+destroy an item the engine had just handed over.
 
-**They sit deliberately OUTSIDE the bowyer-magazine system.** No `OnAddToMenu`/`OnTest` gate pair,
-no `SkillRequired`, `NeedToBeLearn = false` — a player who has never seen a magazine can still
-un-break an arrow, because the alternative is arrows that accumulate as junk with no route back.
-**Never move them into `RadArcheryFletchingRecipes.txt` or `RadArcheryBowRecipes.txt`:**
-`generate-bowyer-fast-recipes.py` hardcodes **23** source singles across those two files (21
-until 2026-09-21), so an eleventh or twenty-fourth recipe appearing there makes the generator
-wrong about its own input. The repair file is a third file precisely so that count stays true,
-and the ten get **no Fast twin**
-— speeding up a repair is not what a magazine teaches.
+| File | Deployment | Does |
+|---|---|---|
+| `lua/shared/TimedActions/RadArcheryArrowRepairAction.lua` | all three | the action, the surface scan, and the roll in `complete()` |
+| `lua/client/RadArcheryArrowRepairModal.lua` | clients | the window: icon, material combo, chance, "can repair N", buttons, result |
+| `lua/client/RadArcheryArrowRepairAccess.lua` | clients | the context option, the queue, the batch tally, the `OnServerCommand` listener |
 
-- **The material row is a grab-bag on purpose** — twine, dental floss, sinew, thread, glue and
-  duct tape, `item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;
-  1:Base.Glue;1:Base.DuctTape]`. Any part of an arrow could be the break, so any of those could
-  plausibly be the fix. **Do not narrow it** to the cordage-only row the other recipes use.
-- **`Base.DuctTape` is drainable at `UseDelta = 0.25`** (4 uses a roll) and is priced `1:`, one use
-  — under the row amount of `2`, which `Base.Thread` sets. That is the ceiling rule from *Recipe
-  grammar traps* above: an entry priced **above** its row is silently charged the row amount, so
-  every alternative must scale down from the dearest one.
-- **`xpAward = Fletching:3`, flat, win or lose.** A 2-on-failure / 6-on-success split was built and
-  rejected: `xpAward` cannot express a conditional award, and the `AddXP` top-up it needed has an
-  arity-2 form colliding with `AddXP(HandWeapon, int)` — the Kahlua overload trap in `CLAUDE.md`.
-  Do not re-propose it; the flat award is the settled answer, not a placeholder.
+**The action is a plain `ISBaseTimedAction` that the engine replicates. There is no command pair.**
+Three requirements, all learned from the nock actions (`arrow-nocking.md`):
 
-**The roll is in `OnCreate`, and `OnCreate` CANNOT VETO A CRAFT.** `RadArchery.repairArrowOnCreate`
-runs after the engine has already created the output and put it in the crafter's inventory
-(`CraftRecipeData.luaCallOnCreate`), so a failed roll **removes the item it was just handed** —
-`data:getFirstCreatedItem()` then `created:Remove()`. The broken arrow and the material were spent
-by then, so a failure leaves nothing behind, which is the intended outcome.
+- **It lives in `lua/shared`.** `NetTimedAction.parse` resolves the class server-side by name
+  (`NetTimedAction.java:143-172`). From `lua/client` the server finds nothing, and the repair
+  silently never happens.
+- **It defines `complete()` on its own class.** `LuaTimedActionNew.java:77-79` looks for it with a
+  RAW lookup that does not walk `__index`. If the method is only inherited,
+  `useCustomRemoteTimedActionSync` flips on and generic MP replication is skipped.
+- **`new()`'s parameter names are the wire format.** `NetTimedAction.java:37-56` serialises the
+  field with each parameter's name, so `new(character, brokenItem, materialType, batchId)` stores
+  each one verbatim.
 
-- **The chance is `20 + 4.5 x Fletching`, 20..65%,** from `ArrowRepairChanceBase` and
-  `ArrowRepairChancePerLevel` in `RadArcheryRegistry.lua`. **Deliberately not a sandbox option**,
-  and deliberately **not reaching 100** — a maxed fletcher must still be able to lose an arrow.
-  `recover-chance-test.lua` asserts the ceiling stays under 100. Never re-spell 20 or 4.5 as
-  literals anywhere else.
-- **`ZombRand(100)` is 0..99**, matching the recovery roll, so the two read the same way.
-- **The handler needs no `isClient()`/`isServer()` guard and must not grow one.**
-  `luaCallOnCreate` already runs only on the host that owns the craft — the same gate
-  `recoveryRunsHere()` applies. A second guard here would be dead code implying the deployment
-  split is something other than it is.
-- **`luaCallOnCreate` passes no `character` on one path** (`CraftRecipeData.java:460` takes the
-  null overload), reached only by the unattended workstation systems — `CraftLogicSystem.java:148`,
-  `DryingLogicSystem.java:279`, `FurnaceLogicSystem.java:259`. An `AnySurfaceCraft` recipe never
-  takes it, but the handler falls back to `data:getCharacter()` rather than rolling at Fletching 0,
-  because rolling at 0 would be a silent 20% for a level-10 fletcher.
+**`complete()` runs exactly once, on the authoritative host.** On a client,
+`LuaTimedActionNew.java:161-168` skips it, and the server's `NetTimedAction.perform()` calls it.
+The host re-validates everything and trusts nothing the client sent: the arrow is still in the
+character's inventory, it is still a broken type, the host's own material uses still cover the
+cost, and a surface is in reach. A refusal spends nothing, prints
+`[RadArchery] arrow repair refused:`, and reports `refused` back. The roll uses the host's own
+Fletching level. `getDuration()` returns a real number (50 per arrow), so no `serverStart` is
+needed, the same as `ISRepairClothing`.
+
+**The result comes back over two routes, and exactly one of them fires.** When `isServer()`:
+`sendServerCommand` with the 4-argument player-targeted form. When neither client nor server (true
+single player only): a direct call to the client-only `RadArchery.reportArrowRepairResult`.
+**Never gate the direct call on "the client global exists"** — a hosting player has `lua/client`
+loaded too and would see every result twice. A game started with the in-game Host button was tested
+and shows the result once. The module and command strings live once, in the action file.
+
+**Any interruption ends the batch.** Walking away, Escape, losing the surface and the Cancel button
+all reach the Lua `stop()` (`LuaTimedActionNew.java:144`). The override calls vanilla's `stop()`,
+which already resets the queue, then the client-only `RadArchery.onArrowRepairStopped`, which
+shows the summary and re-enables the buttons. This was added during SP testing: without it, walking
+away left the window stuck until Cancel was pressed. Cancel removes the batch's queued actions one
+by one, but it has to `forceStop` the running one, and vanilla's `stop()` then resets the rest of
+the queue — so an unrelated action queued behind a repair is cancelled too. That was accepted.
+
+**The surface check reproduces vanilla's general crafting window, not a workbench.**
+`RadArchery.arrowRepairHasSurface` is `ISEntityUI.FindCraftSurface`'s ring scan
+(`ISEntityUI.lua:589-620`) at radius `ArrowRepairSurfaceRadius = 2`, the radius
+`ISHandCraftPanel.lua:153` uses. It skips object index 0, the floor, and asks
+`canUseAsGenericCraftingSurface` (`IsoGameCharacter.java:16909-16911`). Every call it makes is a
+world method, so the identical scan runs on the client (to disable the buttons, with a reason) and
+on the host (to refuse). The replaced recipes were `AnySurfaceCraft`, and
+`BaseCraftingLogic.java:920-933` enforced the same range check on them.
+
+- **Materials are `RadArchery.ArrowRepairMaterials`,** an ordered grab-bag: twine, dental floss,
+  sinew, glue and duct tape at 1 use each, and thread at 2. Any part of an arrow could be the break,
+  so any of those could plausibly be the fix — **do not narrow it**. Rows are keyed `material`, not
+  `item`, because `arrow-selection-audit.py` treats every `item = "Base.X"` in the registry as an
+  arrow. Uses are spent one `UseAndSync()` at a time, moving to the next item when one runs dry.
+- **The chosen material decides only what is spent, never the chance.**
+- **The chance is `20 + 4.5 x Fletching`, 20..65%** (`ArrowRepairChanceBase`,
+  `ArrowRepairChancePerLevel`), unchanged from the recipe era. **It is deliberately not a sandbox
+  option and deliberately never reaches 100.** `recover-chance-test.lua` asserts the ceiling, the
+  three material helpers and the `BrokenToArrowKey` round trip for all ten arrows. `ZombRand(100)`
+  is 0..99.
+- **XP is a flat `ArrowRepairXpPerAttempt = 6` Fletching per arrow, win or lose.** It is awarded
+  with arity-3 `addXp`, which dodges the `AddXP(HandWeapon, int)` overload. The recipe era's
+  `xpAward = Fletching:3` is gone.
+- **`RadArchery.BrokenToArrowKey` is the only roster.** It is built from `BowArrows[*].broken`, and
+  both the context menu and the action look an item up there. Never write a second list of the ten
+  ids.
+- **Repair is offered only on arrows in the player's own inventory, bags included**, because the
+  host re-finds the arrow there. A stack's `items[1]` duplicates `items[2]`
+  (`ISInventoryPane.lua:2180-2184`), so the queue counts the clicked item's own container and
+  **never** `#items`.
+- **Known gap, accepted:** the window counts material in open loot containers
+  (`ISInventoryPaneContextMenu.getContainers`), but the host counts only the character's own
+  inventory. Material in a floor crate reads as available, and the repair is then refused with
+  nothing spent.
+- **In MP, a result arriving after Cancel is dropped from the tally.** The repair itself still
+  happened on the host.
 
 ## The quiver and the packing recipes
 
@@ -306,18 +343,17 @@ because a single recipe serves eleven calibres, and each of these has exactly on
 
 ## The Fletching tab
 
-**The arrow chain is one crafting tab.** All 23 singles read `category = Fletching` -- the six
+**The arrow chain is one crafting tab.** All 27 singles read `category = Fletching` -- the six
 arrowhead recipes included -- and so do their generated Fast twins.
 `BaseCraftingLogic.getCategoryList()` lists every loaded recipe's category with no hook of its own
 (`BaseCraftingLogic.java:98-110`), so a tab exists exactly as long as one recipe names it. A
 category moves the tab and nothing else: the forge filters on `Tags` alone, so Bodkin and Broadhead
-stay forge-only. A typo is a silent extra tab, so `grep -c "category = Fletching,"` must sum to 23
-over the two singles files — **23 since the 2026-09-21 manufactured pair**, and unmoved by the
-2026-09-20 repair recipes, which live in a third file and bring the tab to 33 singles without
-touching the number the Fast generator asserts.
+stay forge-only. A typo is a silent extra tab, so `grep -c "category = Fletching,"` must sum to 27
+over the two singles files (6 + 21) — **27 since the 2026-09-22 craftable bow ladder**, 23 before
+it. `generate-bowyer-fast-recipes.py`'s `EXPECTED_COUNTS` holds the same split. Repair is a modal, not
+a recipe, since 2026-09-29, so it adds nothing to the tab.
 
-**Every recipe in the tab carries an `OnAddToMenu`/`OnTest` gate pair** — every recipe **but the
-ten repairs**, which are ungated by design (*Repairing a broken arrow* below). It decides whether the
+**Every recipe in the tab carries an `OnAddToMenu`/`OnTest` gate pair.** It decides whether the
 slow, Fast or Shortcut version is shown -- `bowyer-magazines.md`. `OnAddToMenu` only hides the row,
 and only the engine's client recipe lists read it (`ISRecipeScrollingListBox.lua:344-348`,
 `ISTiledIconPanel.lua:193-198`). `OnTest` is the enforcement: `CraftRecipeManager.consumeInputItem`

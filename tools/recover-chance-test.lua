@@ -295,6 +295,38 @@ for _, name in ipairs(ORDER) do
     end
 end
 
+-- ARROW REPAIR MODAL (2026-09-29-arrow-repair-modal-plan.md). The action's complete() needs a real
+-- InventoryItem, so only the spend arithmetic and the roster map are pinned offline.
+print("arrowRepairMaterialCost -- the per-arrow spend:")
+check("Thread costs 2",                  RadArchery.arrowRepairMaterialCost("Base.Thread"), 2)
+check("Twine costs 1",                   RadArchery.arrowRepairMaterialCost("Base.Twine"), 1)
+check("an unknown material -> nil",      RadArchery.arrowRepairMaterialCost("Base.NotAMaterial"), nil)
+check("nil -> nil",                      RadArchery.arrowRepairMaterialCost(nil), nil)
+
+print("arrowRepairMaxFromUses -- how many arrows a pool of uses pays for:")
+check("5 uses at 1 -> 5",                RadArchery.arrowRepairMaxFromUses(5, 1), 5)
+check("5 uses at 2 -> 2 (floors)",       RadArchery.arrowRepairMaxFromUses(5, 2), 2)
+check("0 uses -> 0",                     RadArchery.arrowRepairMaxFromUses(0, 1), 0)
+check("a zero cost -> 0, not a divide",  RadArchery.arrowRepairMaxFromUses(5, 0), 0)
+check("a nil cost -> 0",                 RadArchery.arrowRepairMaxFromUses(5, nil), 0)
+
+print("arrowRepairCappedCount -- broken arrows or material, whichever runs out first:")
+check("10 broken, material for 3 -> 3",  RadArchery.arrowRepairCappedCount(10, 3), 3)
+check("2 broken, material for 999 -> 2", RadArchery.arrowRepairCappedCount(2, 999), 2)
+check("a nil count -> 0",                RadArchery.arrowRepairCappedCount(nil, 3), 0)
+
+-- The context menu offers Repair ONLY on a key of this map, so a missing row is an unrepairable arrow.
+print("BrokenToArrowKey -- every broken id round-trips to its own arrow:")
+for _, name in ipairs(ORDER) do
+    local entry = arrows[name]
+    if entry then
+        check(name .. " round trip", RadArchery.BrokenToArrowKey[entry.broken], name)
+    end
+end
+local brokenKeys = 0
+for _ in pairs(RadArchery.BrokenToArrowKey) do brokenKeys = brokenKeys + 1 end
+check("one row per arrow, no extras",    brokenKeys, #ORDER)
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

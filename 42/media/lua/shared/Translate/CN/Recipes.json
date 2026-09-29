@@ -68,8 +68,6 @@
     "PackBodkinArrowheadMFDPack10": "打包 10 枚量产锥形箭鏃",
     "PackBroadheadArrowheadMFDPack5": "打包 5 枚量产宽刃箭鏃",
     "PackBroadheadArrowheadMFDPack10": "打包 10 枚量产宽刃箭鏃",
-    "RepairBrokenBodkinArrowMFD": "修复损坏的量产锥鏃箭矢",
-    "RepairBrokenBroadheadArrowMFD": "修复损坏的量产宽刃鏃箭矢",
     "TipArrowBroadheadFast": "安装宽刃箭镞（熟练）",
     "MakeArrowheadStone": "打制石制箭镞",
     "MakeArrowheadStoneFast": "打制石制箭镞（熟练）",
@@ -80,14 +78,6 @@
     "RadArcheryOpenArrowCrate": "打开碳素箭箱",
     "RadArcheryPackArrows": "打包碳素箭",
     "RadArcheryPackArrowCrate": "将碳素箭装箱",
-    "RepairBrokenCarvedArrow": "修复损坏的雕刻箭矢",
-    "RepairBrokenFineCarvedArrow": "修复损坏的带羽箭矢",
-    "RepairBrokenStoneTippedArrow": "修复损坏的石镞箭矢",
-    "RepairBrokenBoneTippedArrow": "修复损坏的骨镞箭矢",
-    "RepairBrokenTippedCarvedArrow": "修复损坏的金属箭镞雕刻箭矢",
-    "RepairBrokenCarbonHuntingArrow": "修复损坏的碳素狩猎箭",
-    "RepairBrokenBodkinArrow": "修复损坏的锥镞箭矢",
-    "RepairBrokenBroadheadArrow": "修复损坏的宽刃镞箭矢",
     "RadArcheryOpenShaftPack": "打开碳素箭杆包",
     "RadArcheryPackShafts": "打包碳素箭杆"
 }

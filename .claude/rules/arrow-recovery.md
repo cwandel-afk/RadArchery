@@ -1,7 +1,6 @@
 ---
 paths:
   - "42/media/lua/server/RadArcheryRecovery.lua"
-  - "42/media/lua/server/RadArcheryArrowRepair.lua"
   - "42/media/lua/client/RadArcheryBow.lua"
   - "42/media/lua/shared/RadArcheryRegistry.lua"
   - "42/media/sandbox-options.txt"
@@ -246,7 +245,7 @@ item id differs. `arrow-recovery-test.lua` asserts exactly that: a lost roll mus
 slot a won one would.
 
 - **`broken` is a field on every `RadArchery.BowArrows` row** (`Base.Broken<Arrow>`), and it is
-  read **only** by this branch. An entry whose `broken` is nil still falls through to the old
+  read only by this branch and by `RadArchery.BrokenToArrowKey`, the repair roster built from it. An entry whose `broken` is nil still falls through to the old
   lose-it behaviour rather than erroring, which is the safe shape for a new arrow added without
   a counterpart — but ship the counterpart.
 - **The 8 Broken items are not ammo.** No `radarchery:arrow` tag, absent from `BowArrows` as
@@ -255,8 +254,9 @@ slot a won one would.
 - They carry **no model block of their own** — `StaticModel` and `WorldStaticModel` both point at
   the whole arrow's model, which is why a broken arrow renders lodged exactly as the whole one
   does and why the four hip-transform blocks above cover all 16 items.
-- **Repair is a Fletching roll in the recipe's own `OnCreate`** — `RadArcheryArrowRepair.lua`, 8
-  recipes, chance `20 + 4.5/level` (20..65%). `arrow-crafting.md` holds that half.
+- **Repair is the Arrow Repair Modal** (2026-09-29): right-click a broken arrow and choose Repair.
+  A timed action rolls Fletching on the host at `20 + 4.5/level` (20..65%). It replaced the
+  recipes and their `OnCreate` roll. `arrow-crafting.md` holds that half.
 
 ## The chance is player-configurable
 

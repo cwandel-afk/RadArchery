@@ -47,8 +47,8 @@ list. Each has **two** bare-global wrappers:
 
 | Condition | Recipes | Visible when |
 |---|---|---|
-| `bowyerSlowSingleVisible` | 21 slow singles | magazine 1 not known |
-| `bowyerFastSingleVisible` | 21 Fast singles | magazine 1 known |
+| `bowyerSlowSingleVisible` | 27 slow singles | magazine 1 not known |
+| `bowyerFastSingleVisible` | 27 Fast singles | magazine 1 known |
 | `bowyerShortcutSlowVisible` | 4 slow Shortcuts | magazine 2 known **and** magazine 1 not known |
 | `bowyerShortcutFastVisible` | 4 Fast Shortcuts | both magazines known |
 

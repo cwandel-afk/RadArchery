@@ -68,8 +68,6 @@
     "PackBodkinArrowheadMFDPack10": "Emballer 10 pointes perce-armure industrielles",
     "PackBroadheadArrowheadMFDPack5": "Emballer 5 pointes à lame large industrielles",
     "PackBroadheadArrowheadMFDPack10": "Emballer 10 pointes à lame large industrielles",
-    "RepairBrokenBodkinArrowMFD": "Réparer une flèche perce-armure industrielle cassée",
-    "RepairBrokenBroadheadArrowMFD": "Réparer une flèche à lame large industrielle cassée",
     "TipArrowBroadheadFast": "Fixer une pointe de flèche à lame large (expérimenté)",
     "MakeArrowheadStone": "Tailler une pointe de flèche en pierre",
     "MakeArrowheadStoneFast": "Tailler une pointe de flèche en pierre (expérimenté)",
@@ -80,14 +78,6 @@
     "RadArcheryOpenArrowCrate": "Ouvrir une caisse de flèches en carbone",
     "RadArcheryPackArrows": "Emballer des flèches en carbone",
     "RadArcheryPackArrowCrate": "Emballer une caisse de flèches en carbone",
-    "RepairBrokenCarvedArrow": "Réparer une flèche taillée cassée",
-    "RepairBrokenFineCarvedArrow": "Réparer une flèche à plumes cassée",
-    "RepairBrokenStoneTippedArrow": "Réparer une flèche cassée à pointe de pierre",
-    "RepairBrokenBoneTippedArrow": "Réparer une flèche cassée à pointe en os",
-    "RepairBrokenTippedCarvedArrow": "Réparer une flèche taillée cassée à pointe",
-    "RepairBrokenCarbonHuntingArrow": "Réparer une flèche de chasse en carbone cassée",
-    "RepairBrokenBodkinArrow": "Réparer une flèche perce-armure cassée",
-    "RepairBrokenBroadheadArrow": "Réparer une flèche cassée à lame large",
     "RadArcheryOpenShaftPack": "Ouvrir un paquet de tiges en carbone",
     "RadArcheryPackShafts": "Emballer des tiges en carbone"
 }

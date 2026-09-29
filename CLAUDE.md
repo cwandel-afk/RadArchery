@@ -5,8 +5,8 @@ crafting and a custom Archery skill. No dependency on RadGunMod. Item IDs stay i
 
 Ships 21 bow items (7 distinct bows: 3 carved, 2 craftable Fletching-gated, 2 compound × 8
 cosmetic colors), 10 arrows plus
-their 10 Broken counterparts and the 10 Fletching repair recipes that undo them (2026-09-20 — a
-lost recovery roll now breaks an arrow rather than losing it), seven
+their 10 Broken counterparts (2026-09-20 — a lost recovery roll now breaks an arrow rather than
+losing it), repaired through the right-click Arrow Repair Modal rather than a recipe (2026-09-29), seven
 arrowhead crafting materials (stone/bone/metal added 2026-09-01; bodkin/broadhead added
 2026-09-02 behind a forge-gated Blacksmithing tier; the two manufactured MFD heads added
 2026-09-21), the loot-only pre-fletched Carbon Arrow Shaft and the five sealed packs that carry
@@ -262,6 +262,7 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `release-and-workshop.md` | Workshop staging and git facts |
 | `skill-books.md` | the five Archery books -- the string join, the ladder, and why they ship no art |
 | `bowyer-magazines.md` | the two recipe magazines -- why every Fletching recipe carries a gate pair, the Fast-recipe generator, and testing with Know All Recipes off |
+| `archery-handbook.md` | the in-game reference panel -- live stats, the uncached `require`, and the keybind |
 | `memory-project-history.md` | what was removed/renamed/rebuilt, and why |
 
 The vault's `Documentation/archive/workspace-CLAUDE.md` is the old shared multi-mod workspace

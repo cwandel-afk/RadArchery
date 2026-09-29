@@ -5,17 +5,7 @@ require 'Vehicles/VehicleDistributions'
 if _G.__RADARCHERY_LOOT_DONE then return end
 _G.__RADARCHERY_LOOT_DONE = true
 
--- A continued SP save has SandboxVars reset to DEFAULTS before world init (MainScreen.lua:938).
-
--- The chosen values only land one event later, at SandboxOptions.load (IsoWorld.java:1895).
-
--- OnInitWorld (:1892) injects before that, so the sliders would read 100% every later session.
-
--- Front-running it with the engine's own idempotent call closes that (SandboxOptions.java:968).
-
--- A dedicated server is skipped: doMinimumInit already loaded the live config (GameServer:1467).
-
--- Why each deployment differs, checkpoint by checkpoint: 2026-09-08-sandbox-loot-settings-plan.md
+-- Without this a continued SP save reads every loot slider back as 100% -- loot.md has the chain.
 local function refreshSandboxVarsForContinuedSave()
     if isServer() then return end
     getSandboxOptions():load()

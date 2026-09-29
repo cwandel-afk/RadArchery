@@ -5,15 +5,13 @@
 require "RadArcheryHandbookPanel"
 require "RadArcheryHandbookData"
 
--- OnKeyStartPressed fires ONCE on the press edge, down[n] && !lastDown[n] (GameKeyboard.java:80).
-
--- OnKeyPressed is the RELEASE edge despite its name, and OnKeyKeepPressed is the repeating one.
+-- The PRESS edge; OnKeyPressed is the release edge despite its name (archery-handbook.md).
 local function onKeyStartPressed(key)
     if key ~= getCore():getKey(RadArchery.HandbookKeyBindingValue) then return end
     RadArchery.HandbookPanel.toggle()
 end
 
--- Unbound resolves to 0 (Core.java:2855-2861) and the key loop starts at n = 1, so it never fires.
+-- Shipped unbound, which resolves to 0 and can never fire until bound (archery-handbook.md).
 Events.OnKeyStartPressed.Add(onKeyStartPressed)
 
 -- SCOPED to our items: handbookPageForItem returns nil for anything else, so a knife shows none.

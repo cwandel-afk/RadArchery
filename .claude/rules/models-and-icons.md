@@ -353,6 +353,26 @@ RadGunMod still ships 64×64 icons and has a milder form of the same bug (half a
 in a 60px slot) — unfixed, its own change. The workspace `CLAUDE.md`'s "typically 64×64" line is
 wrong and is where that came from.
 
+## `getTexture` takes a BARE name, strips to the basename, and never throws
+
+Two engine facts that any UI drawing our art depends on, both in `Texture.getSharedTextureInternal`:
+
+- **A name is reduced to its basename before the atlas lookup** (`Texture.java:551-561`): the
+  string is slashes-normalised, a trailing `.png` is cut, everything up to the last `/` is
+  dropped, and what remains is handed to `TexturePackPage.getTexture`. So `Item_Bow_Horn` and
+  `media/textures/Item_Bow_Horn.png` resolve to the **same** atlas entry. Passing a bare name is
+  therefore not a shortcut — it is the only form that reaches an atlas entry with **no file under
+  our own `textures/`**, which is how the skill books and tip cases borrow eight vanilla icons.
+  A constructed path works for our own PNGs and silently returns nothing for those eight.
+- **A missing texture returns `nil` rather than throwing** (`Texture.java:479-484`):
+  `getSharedTexture` wraps the load in a try/catch, logs to `DebugType.FileIO` and returns null.
+  A `nil` check is enough; there is nothing to `pcall`. This is what lets a half-finished art pass
+  leave every Handbook page readable instead of erroring (`archery-handbook.md`).
+
+**Icons are declared by the SCRIPT, never guessed from the id.** `Icon = X` resolves to `Item_X`,
+and since the filename convention landed the two diverge on purpose — read `getIcon()` off
+`getScriptManager():getItem(id)` and prefix `Item_`.
+
 ## Audit
 
 `python tools/icon-audit.py` checks that every `Icon = X` field resolves to a

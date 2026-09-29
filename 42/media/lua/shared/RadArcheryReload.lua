@@ -74,7 +74,9 @@ local function installReloadHook()
 
         -- Un-nocking sets isUnloading, never isLoading -- both must be swallowed the same way.
         local loading = player:getVariableBoolean("isLoading")
+            or RadArchery.actionQueued(player, RadArchery.NockActionType)
         local unloading = player:getVariableBoolean("isUnloading")
+            or RadArchery.actionQueued(player, RadArchery.UnnockActionType)
         if not (loading or unloading) then
             return vanilla(player, gun)
         end

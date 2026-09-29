@@ -83,7 +83,9 @@ local function installRackHook()
 
         -- MID-NOCK/UN-NOCK swallow: x must do nothing visible while ours runs (arrow-nocking.md).
         local loading = player:getVariableBoolean("isLoading")
+            or RadArchery.actionQueued(player, RadArchery.NockActionType)
         local unloading = player:getVariableBoolean("isUnloading")
+            or RadArchery.actionQueued(player, RadArchery.UnnockActionType)
         if loading or unloading then
             reassertBowAnim(player, gun)
             return

@@ -68,8 +68,6 @@
     "PackBodkinArrowheadMFDPack10": "Empacotar 10 Pontas Bodkin Industriais",
     "PackBroadheadArrowheadMFDPack5": "Empacotar 5 Pontas Largas Industriais",
     "PackBroadheadArrowheadMFDPack10": "Empacotar 10 Pontas Largas Industriais",
-    "RepairBrokenBodkinArrowMFD": "Reparar Flecha Industrial Quebrada com Ponta Bodkin",
-    "RepairBrokenBroadheadArrowMFD": "Reparar Flecha Industrial Quebrada com Ponta Larga",
     "TipArrowBroadheadFast": "Encaixar uma Ponta Larga (Experiente)",
     "MakeArrowheadStone": "Lascar uma Ponta de Pedra",
     "MakeArrowheadStoneFast": "Lascar uma Ponta de Pedra (Experiente)",
@@ -80,14 +78,6 @@
     "RadArcheryOpenArrowCrate": "Abrir Caixa de Flechas de Carbono",
     "RadArcheryPackArrows": "Empacotar Flechas de Carbono",
     "RadArcheryPackArrowCrate": "Encaixotar Flechas de Carbono",
-    "RepairBrokenCarvedArrow": "Reparar Flecha Entalhada Quebrada",
-    "RepairBrokenFineCarvedArrow": "Reparar Flecha Empenada Quebrada",
-    "RepairBrokenStoneTippedArrow": "Reparar Flecha Quebrada com Ponta de Pedra",
-    "RepairBrokenBoneTippedArrow": "Reparar Flecha Quebrada com Ponta de Osso",
-    "RepairBrokenTippedCarvedArrow": "Reparar Flecha Entalhada Afiada Quebrada",
-    "RepairBrokenCarbonHuntingArrow": "Reparar Flecha de Caça de Carbono Quebrada",
-    "RepairBrokenBodkinArrow": "Reparar Flecha Quebrada com Ponta Bodkin",
-    "RepairBrokenBroadheadArrow": "Reparar Flecha Quebrada com Ponta Larga",
     "RadArcheryOpenShaftPack": "Abrir Pacote de Hastes de Carbono",
     "RadArcheryPackShafts": "Empacotar Hastes de Carbono"
 }

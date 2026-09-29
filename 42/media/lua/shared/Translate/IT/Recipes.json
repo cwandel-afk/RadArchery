@@ -68,8 +68,6 @@
     "PackBodkinArrowheadMFDPack10": "Impacchetta 10 punte bodkin industriali",
     "PackBroadheadArrowheadMFDPack5": "Impacchetta 5 punte a lama larga industriali",
     "PackBroadheadArrowheadMFDPack10": "Impacchetta 10 punte a lama larga industriali",
-    "RepairBrokenBodkinArrowMFD": "Ripara freccia industriale rotta con punta bodkin",
-    "RepairBrokenBroadheadArrowMFD": "Ripara freccia industriale rotta con punta a lama larga",
     "TipArrowBroadheadFast": "Monta una punta a lama larga (esperto)",
     "MakeArrowheadStone": "Scheggia una punta di freccia in pietra",
     "MakeArrowheadStoneFast": "Scheggia una punta di freccia in pietra (esperto)",
@@ -80,14 +78,6 @@
     "RadArcheryOpenArrowCrate": "Apri cassa di frecce in carbonio",
     "RadArcheryPackArrows": "Impacchetta frecce in carbonio",
     "RadArcheryPackArrowCrate": "Imballa una cassa di frecce in carbonio",
-    "RepairBrokenCarvedArrow": "Ripara freccia intagliata rotta",
-    "RepairBrokenFineCarvedArrow": "Ripara freccia impennata rotta",
-    "RepairBrokenStoneTippedArrow": "Ripara freccia rotta con punta di pietra",
-    "RepairBrokenBoneTippedArrow": "Ripara freccia rotta con punta di osso",
-    "RepairBrokenTippedCarvedArrow": "Ripara freccia intagliata rotta con punta",
-    "RepairBrokenCarbonHuntingArrow": "Ripara freccia da caccia in carbonio rotta",
-    "RepairBrokenBodkinArrow": "Ripara freccia rotta con punta bodkin",
-    "RepairBrokenBroadheadArrow": "Ripara freccia rotta con punta a lama larga",
     "RadArcheryOpenShaftPack": "Apri confezione di aste in carbonio",
     "RadArcheryPackShafts": "Impacchetta aste in carbonio"
 }

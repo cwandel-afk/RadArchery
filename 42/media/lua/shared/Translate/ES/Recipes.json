@@ -68,8 +68,6 @@
     "PackBodkinArrowheadMFDPack10": "Empaquetar 10 puntas perforantes industriales",
     "PackBroadheadArrowheadMFDPack5": "Empaquetar 5 puntas de hoja ancha industriales",
     "PackBroadheadArrowheadMFDPack10": "Empaquetar 10 puntas de hoja ancha industriales",
-    "RepairBrokenBodkinArrowMFD": "Reparar flecha industrial rota con punta perforante",
-    "RepairBrokenBroadheadArrowMFD": "Reparar flecha industrial rota con punta de hoja ancha",
     "TipArrowBroadheadFast": "Hacer una flecha con punta de hoja ancha (experto)",
     "MakeArrowheadStone": "Tallar una punta de flecha de piedra",
     "MakeArrowheadStoneFast": "Tallar una punta de flecha de piedra (experto)",
@@ -80,14 +78,6 @@
     "RadArcheryOpenArrowCrate": "Abrir una caja de flechas de carbono",
     "RadArcheryPackArrows": "Empaquetar flechas de carbono",
     "RadArcheryPackArrowCrate": "Poner flechas de carbono en una caja",
-    "RepairBrokenCarvedArrow": "Reparar flecha tallada rota",
-    "RepairBrokenFineCarvedArrow": "Reparar flecha reforzada rota",
-    "RepairBrokenStoneTippedArrow": "Reparar flecha rota con punta de piedra",
-    "RepairBrokenBoneTippedArrow": "Reparar flecha rota con punta de hueso",
-    "RepairBrokenTippedCarvedArrow": "Reparar flecha tallada rota con punta",
-    "RepairBrokenCarbonHuntingArrow": "Reparar flecha de carbono rota",
-    "RepairBrokenBodkinArrow": "Reparar flecha rota con punta perforante",
-    "RepairBrokenBroadheadArrow": "Reparar flecha rota con punta de hoja ancha",
     "RadArcheryOpenShaftPack": "Abrir un paquete de astiles de carbono",
     "RadArcheryPackShafts": "Empaquetar astiles de carbono"
 }

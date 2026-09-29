@@ -53,7 +53,7 @@ COLOUR_TIERS = {
 # edited here without the test's corners moving with it is a silent retune.
 REQUIRED_CONSTANTS = {
     "StrainImpulseScale": 0.4615,
-    "StrainHoldScale": 0.6505,
+    "StrainHoldScale": 3.5587,
     "StrainCompoundLetOff": 0.30,
     "StrainMultiplierPerSecond": 48,
     "StrainHoldReportMs": 1000,

@@ -48,10 +48,11 @@ players while nocked (`nocked-arrow-display.md`).
 
 **The ten `Base.Broken<Arrow>` items are wreckage, not ammo.** They are what a lost recovery roll
 lodges in the zombie instead of destroying the arrow (`arrow-recovery.md`), and the only thing to
-do with one is repair it (`arrow-crafting.md`). They carry **no `radarchery:arrow` tag**, so
+do with one is repair it through the Arrow Repair Modal (right-click → Repair,
+`arrow-crafting.md`). They carry **no `radarchery:arrow` tag**, so
 nothing can nock one and no quiver accepts one; they are **not rows in `RadArchery.BowArrows`** and
 not in `ArrowByItemKey` — they appear there only as the `broken` **field** of the whole arrow's
-row, read by the loss branch and nowhere else. They declare **no model block of their own**: both
+row, read by the loss branch and by `RadArchery.BrokenToArrowKey`, the repair roster. They declare **no model block of their own**: both
 `StaticModel` and `WorldStaticModel` point at the whole arrow's model, which is what makes a broken
 arrow render lodged exactly as a whole one does. `Type = Normal`, not `Weapon` — there is nothing
 to fire.

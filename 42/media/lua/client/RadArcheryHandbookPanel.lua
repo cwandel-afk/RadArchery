@@ -13,9 +13,7 @@ RadArcheryHandbookPanel = ISCollapsableWindow:derive("RadArcheryHandbookPanel")
 RadArchery.HandbookPanel = RadArchery.HandbookPanel or {}
 RadArchery.HandbookPanel.pages = RadArchery.HandbookPanel.pages or {}
 
--- IDEMPOTENT BY id: PZ's require has NO cache and re-runs the file (LuaManager.java:4943-4959).
-
--- The Roster file requires Systems AND the loader runs it, so table.insert would double 7 pages.
+-- IDEMPOTENT BY id: require has no cache, so insert would double 7 pages (archery-handbook.md).
 function RadArchery.HandbookPanel.registerPage(id, titleKey, build, banner)
     for _, page in ipairs(RadArchery.HandbookPanel.pages) do
         if page.id == id then
@@ -75,11 +73,7 @@ function RadArcheryHandbookPanel:createChildren()
     self:onClickList()
 end
 
--- A MISSING banner is skipped, never an error: getTexture returns nil rather than throwing
--- (Texture.java:479-484), so a half-finished art pass still leaves every page readable.
-
--- Sized from the texture's OWN dimensions against the live body width, so neither a resize nor a
--- banner authored at a different height can push it past the margin and get clipped.
+-- Sized from the texture itself; a missing one is skipped, never an error (archery-handbook.md).
 function RadArcheryHandbookPanel:bannerTag(path)
     if path == nil then return "" end
 

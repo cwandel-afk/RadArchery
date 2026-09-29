@@ -6,9 +6,7 @@ require "RadArcheryHandbookData"
 
 -- lua/shared, like vanilla's own copy -- inert on a dedicated server, where Options never opens.
 
--- NEVER REASSIGN keyBinding: only vanilla may, loading first (LuaManager.java:1180-1182).
-
--- A copy of that line here would wipe every other mod's bindings, with nothing in console.txt.
+-- NEVER reassign keyBinding -- it silently wipes every other mod's (archery-handbook.md).
 keyBinding = keyBinding or {}
 
 -- A value in brackets and no key field is a SECTION HEADER, not a bind (MainOptions.lua:2170).

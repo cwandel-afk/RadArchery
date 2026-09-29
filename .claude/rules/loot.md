@@ -231,8 +231,9 @@ arrive via `SandboxOptions.load()` at `IsoWorld.java:1895` — one event *after*
 (`:1892`), where `injectLoot()` runs, and `ItemPickerJava.Parse()` (`:1900`) snapshots the tables
 once and never re-reads them (`ItemPickerJava.java:302-312`). So the injection would read
 defaults. Front-running the engine's own call at `OnPreDistributionMerge` (`:1885`) closes it;
-`applySettings()` (`SandboxOptions.java:456-473`) is pure deterministic setters, so calling it
-twice is idempotent, and a brand-new save's `FileNotFoundException` is swallowed at `:988`.
+`SandboxOptions.load()` (`SandboxOptions.java:968`) is safe to call a second time because
+`applySettings()` (`:456-473`) is pure deterministic setters, and a brand-new save's
+`FileNotFoundException` is swallowed at `:988`.
 
 **The `isServer()` guard is load-bearing, not defensive.** `GameServer.doMinimumInit()` already
 reads `<servername>_SandboxVars.lua` into `SandboxVars` before `IsoWorld.instance.init()` is

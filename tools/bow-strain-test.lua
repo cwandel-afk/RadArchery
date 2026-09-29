@@ -281,7 +281,7 @@ for bow in pairs(RadArchery.BowStrain) do
         check(bow .. " family stem", family, heavy and "CompoundBowHeavy" or "CompoundBow")
     end
 end
-check("every bow on the roster was resolved", roster, 19)
+check("every bow on the roster was resolved", roster, 21)
 
 print("")
 if failures > 0 then

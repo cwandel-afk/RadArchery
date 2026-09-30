@@ -24,6 +24,9 @@ registry tables). No
 crossbow — it was removed and cannot be restored by reverting a commit.
 Quivers were also cut before v1; the Leather Quiver added 2026-08-19 is a **rebuild**, not that
 code revived — see `memory-project-history.md`.
+**2026-09-30 added a load-time notice** (shipping in 1.9.1, ahead of 2.0) telling players that
+main RadArchery now takes save-breaking changes and pointing an existing save at the frozen
+`RadArchery19` mod, dismissible per install (`save-breaking-notice.md`).
 
 ## Layout
 
@@ -263,6 +266,7 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `skill-books.md` | the five Archery books -- the string join, the ladder, and why they ship no art |
 | `bowyer-magazines.md` | the two recipe magazines -- why every Fletching recipe carries a gate pair, the Fast-recipe generator, and testing with Know All Recipes off |
 | `archery-handbook.md` | the in-game reference panel -- live stats, the uncached `require`, and the keybind |
+| `save-breaking-notice.md` | the load-time notice pointing existing saves at RadArchery19 -- the OK-button rebind, the per-frame layout, and rich-text markup |
 | `memory-project-history.md` | what was removed/renamed/rebuilt, and why |
 
 The vault's `Documentation/archive/workspace-CLAUDE.md` is the old shared multi-mod workspace

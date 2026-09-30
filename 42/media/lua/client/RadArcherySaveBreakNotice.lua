@@ -67,7 +67,7 @@ local function buildNoticeText()
 
     -- isClient() is false only in true SP: it adds the MP line, never gates the notice.
     if isClient() then
-        text = text .. "<LINE> <LINE>" .. getText("IGUI_RadArchery_SaveBreakNoticeMP")
+        text = text .. " <LINE> <LINE> " .. getText("IGUI_RadArchery_SaveBreakNoticeMP")
     end
     return text
 end

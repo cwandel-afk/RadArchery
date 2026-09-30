@@ -5,8 +5,12 @@ description=Adds archery to Project Zomboid Build 42. Seven bows, ten arrows, a 
 description=
 description=A bow is quiet. When a gunshot would bring the whole street down on you, a drawn bow is a real alternative - and every arrow you loose is one you can go pick back up.
 description=
-description=PLEASE READ - UPDATING TO 1.9
-description=This is a large update, and Steam is not great at validating files on an automatic download. If anything looks broken after it lands - missing items, checkerboard textures, errors in console.txt - please UNSUBSCRIBE and then RESUBSCRIBE before reporting it. If that does not fix it, come tell me on the Discord rather than uninstalling over it.
+description=PLEASE READ - VERSION 2.0 WILL BREAK SAVES
+description=From 2.0 onwards, this mod will take changes that an existing save cannot safely follow. If you have a save you want to keep, switch it to "RadArchery [OLD v1.9 - FROZEN, for old saves only]" (https://steamcommunity.com/sharedfiles/filedetails/?id=3810857130) BEFORE 2.0 lands. Never enable the two together - they define the same items. A save started on 2.0 or later is fine to stay on this mod and keep getting every update. On a multiplayer server, the host decides which version everyone plays on.
+description=
+description=NEW IN 1.9.1
+description=- A one-time notice on loading, explaining the above. Tick "Don't show this again" to dismiss it for good.
+description=- Nothing else changed: no content, no balance, and nothing that touches an existing save.
 description=
 description=NEW IN 1.9
 description=

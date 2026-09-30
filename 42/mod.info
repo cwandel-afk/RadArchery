@@ -1,7 +1,7 @@
 name=RadArchery
 id=RadArchery
 author=cwand
-modversion=1.9
+modversion=1.9.1
 versionMin=42.12.13
 pack=radarchery
 tiledef=radarchery 4729

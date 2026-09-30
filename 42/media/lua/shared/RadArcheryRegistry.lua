@@ -344,6 +344,24 @@ RadArchery.AnimHealthCheckRequiredFailures = 5
 -- Session verdict. RadArcheryAnimHealthCheck.lua is the only writer; BowAnim only reads it.
 RadArchery.animClipsUnavailable = false
 
+-- SAVE-BREAK NOTICE: main takes save-breaking changes from 2.0 (radarchery19-legacy-split).
+RadArchery.SaveBreakNoticeMainVersion = "2.0"
+RadArchery.SaveBreakNoticeSplitDate = "2026-09-30"
+
+-- RadArchery19's Workshop id, NEVER main's 3775407541 -- backwards sends a save to the breaker.
+RadArchery.SaveBreakNoticeFrozenModName = "RadArchery [OLD v1.9 - FROZEN, for old saves only]"
+RadArchery.SaveBreakNoticeFrozenWorkshopId = "3810857130"
+
+-- Per install, in the Lua cache dir: outside every mod folder, so a Workshop update keeps it.
+RadArchery.SaveBreakNoticeFile = "RadArcherySaveBreakNotice.ini"
+RadArchery.SaveBreakNoticeDismissedLine = "dismissed=true"
+
+-- Fixed and non-zero: ISModalRichText mouse-centres on 0, where the anim-health modal spawns.
+RadArchery.SaveBreakNoticeX = 40
+RadArchery.SaveBreakNoticeY = 40
+RadArchery.SaveBreakNoticeWidth = 560
+RadArchery.SaveBreakNoticeHeight = 320
+
 -- THE AMMO COUNT ONE SHOT LATER, or nil. A MIRROR of vanilla's guard block (arrow-nocking.md).
 function RadArchery.ammoAfterShot(current, perShot, rackAfterShoot)
     if rackAfterShoot then return nil end

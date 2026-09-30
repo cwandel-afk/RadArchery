@@ -179,6 +179,47 @@ traps). In face mode, it then:
     `models-and-icons.md` does **not** apply to it.
   - A missing file logs `Could not find icon` (`XuiSkin.java:469`) and shows a question mark.
 
+## Moving, rotating and scrapping: tile properties only, no Lua of ours
+
+Since 2026-09-30 (2.0), the target is a vanilla moveable, like the Wood Crate. The only change
+is in `RadArchery.tiles`. Each of the four `radarchery_target_01_*` tiles carries
+`IsMoveAble`, `Material = Wood`, `CanScrap`, `CustomName = Archery Target` and, for one-click
+Rotate, `N/E/S/Woffset`. Vanilla's `ISMoveableSpriteProps.lua` (shared, so it runs on every
+host) derives everything else from those properties (`:85-206`). The record is the
+`## Verification` section of `2026-09-29-movable-archery-target-plan.md`. It passed in SP and
+on a dedicated server with a second player watching.
+
+- **The marker survives a move.** Our object is always an `IsoThumpable`, so pick-up calls
+  `saveThumpableParameters`, which copies the whole modData onto the item
+  (`ISMoveableSpriteProps.lua:1330-1331`). Place then calls `restoreThumpableParameters`, which
+  writes it back (`:1346-1348`). Both keys come back every time.
+- **Facing needs nothing.** Placing picks which of the four tiles goes down, and
+  `targetFacing` reads that tile's own `Facing` (see Facing, above).
+- **Rotate is pick-up plus place, run in one action** (`rotateMoveable`, `:2881-2902`), so the
+  proof above covers it too. `hasFaces()` resolves the other facings from the
+  `N/E/S/Woffset` properties (`:151-154`, `:284-293`). Each value is a **spriteID delta from
+  this tile**, not an absolute index: `_0` (N) carries `E=1 S=2 W=3`, and `_3` (W) carries
+  `N=-3 E=-2 S=-1`. No shipped vanilla tile uses these properties, but they worked in game.
+  - TileZed's `~/.TileZed/TileProperties.txt` does not list the offset properties. Add them
+    there before editing.
+  - **Never set `CustomItem`.** A first save set `CustomItem = Archery Target` by mistake,
+    which breaks pick-up. `CustomName` is the one that names the carried item.
+- **Scrap** is vanilla's `"Wood"` definition (`ISMoveableDefinitions.lua:348-352`): a hammer,
+  Woodwork, and a roll for up to 6 Planks and 4 Nails. The mod registers nothing.
+- **Repair is registered but has nothing to do.** `Material = Wood` also registers a repair
+  (`:656`). The target is built at 0/0 health, like the crate (`SpriteConfigScript.java:29`,
+  `ISBuildIsoEntity.lua:659`), and a move keeps 0/0 (`:1339-1342`).
+- **A moved target becomes `setIsThumpable(true)`** (`ISMoveableSpriteProps.lua:2383-2384`),
+  which the build path never calls. It has no visible effect: in testing, zombies did not bash
+  a target, moved or not.
+- **Lodged arrows stay on the old square when the target moves.** The user accepted this. They
+  keep counting toward the 20 on that square, and a target placed over leftovers counts them.
+
+**A tile can belong to only one entity.** A second build entity (a Grass Bag route) pointing at
+the same four tiles failed a new game with `Sprite 'radarchery_target_01_0' is duplicate`
+(`SpriteConfigManager.java:504`), then `World loading could not proceed`. An alternative
+recipe needs its own tiles or a different lever.
+
 ## Aim highlight: the target lights up, and it is the engine's own per-player bitmask
 
 Verified 2026-09-16 in SP and on an MP client. The record is the `## Verification` section of

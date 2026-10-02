@@ -9,12 +9,12 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Fletched Arrow,
-        Icon             = Arrow_Carved_Fine,
+        Icon             = Arrow_Fletched,
         Tooltip          = Tooltip_FineCarvedArrow,
         Weight           = 0.05,
         count            = 1,
-        StaticModel      = HuntingArrow,
-        WorldStaticModel = HuntingArrow,
+        StaticModel      = RadFletchedArrow,
+        WorldStaticModel = RadFletchedArrow,
         Tags             = radarchery:arrow,
     }
 }

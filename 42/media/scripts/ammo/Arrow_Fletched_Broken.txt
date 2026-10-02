@@ -10,11 +10,11 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Broken Fletched Arrow,
-        Icon             = Arrow_Carved_Fine_Broken,
+        Icon             = Arrow_Fletched_Broken,
         Tooltip          = Tooltip_BrokenArrow,
         Weight           = 0.05,
         count            = 1,
-        StaticModel      = HuntingArrow,
-        WorldStaticModel = HuntingArrow,
+        StaticModel      = RadFletchedArrow,
+        WorldStaticModel = RadFletchedArrow,
     }
 }

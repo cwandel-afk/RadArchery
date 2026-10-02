@@ -13,7 +13,7 @@ module Base
         Icon             = Shaft_Carbon,
         Tooltip          = Tooltip_CarbonArrowShaft,
         Weight           = 0.05,
-        StaticModel      = CarbonArrow,
-        WorldStaticModel = CarbonArrow,
+        StaticModel      = RadCarbonArrowShaft,
+        WorldStaticModel = RadCarbonArrowShaft,
     }
 }

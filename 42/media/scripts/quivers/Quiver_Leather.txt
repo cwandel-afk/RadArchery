@@ -17,7 +17,7 @@ module Base
         WeightReduction    = 70,
         BodyLocation       = base:satchel,
         CanBeEquipped      = base:satchel,
-        ClothingItem       = RadArchery_LeatherQuiver,
+        ClothingItem       = RadLeatherQuiver,
         AcceptItemFunction = AcceptItemFunction.RadArchery_Quiver,
         RunSpeedModifier   = 1.0,
         WorldStaticModel   = RadLeatherQuiver,

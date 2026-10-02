@@ -12,7 +12,7 @@ module Base
         DisplayName     = Quiver Arrows,
         Weight          = 0.0,
         BodyLocation    = radarchery:quiverarrows,
-        ClothingItem    = RadArchery_QuiverArrows_01,
+        ClothingItem    = RadQuiverArrows01,
         Cosmetic        = true,
     }
 
@@ -24,7 +24,7 @@ module Base
         DisplayName     = Quiver Arrows,
         Weight          = 0.0,
         BodyLocation    = radarchery:quiverarrows,
-        ClothingItem    = RadArchery_QuiverArrows_02,
+        ClothingItem    = RadQuiverArrows02,
         Cosmetic        = true,
     }
 
@@ -36,7 +36,7 @@ module Base
         DisplayName     = Quiver Arrows,
         Weight          = 0.0,
         BodyLocation    = radarchery:quiverarrows,
-        ClothingItem    = RadArchery_QuiverArrows_03,
+        ClothingItem    = RadQuiverArrows03,
         Cosmetic        = true,
     }
 
@@ -48,7 +48,7 @@ module Base
         DisplayName     = Quiver Arrows,
         Weight          = 0.0,
         BodyLocation    = radarchery:quiverarrows,
-        ClothingItem    = RadArchery_QuiverArrows_04,
+        ClothingItem    = RadQuiverArrows04,
         Cosmetic        = true,
     }
 
@@ -60,7 +60,7 @@ module Base
         DisplayName     = Quiver Arrows,
         Weight          = 0.0,
         BodyLocation    = radarchery:quiverarrows,
-        ClothingItem    = RadArchery_QuiverArrows_05,
+        ClothingItem    = RadQuiverArrows05,
         Cosmetic        = true,
     }
 
@@ -72,7 +72,7 @@ module Base
         DisplayName     = Quiver Arrows,
         Weight          = 0.0,
         BodyLocation    = radarchery:quiverarrows,
-        ClothingItem    = RadArchery_QuiverArrows_07,
+        ClothingItem    = RadQuiverArrows07,
         Cosmetic        = true,
     }
 
@@ -84,7 +84,7 @@ module Base
         DisplayName     = Quiver Arrows,
         Weight          = 0.0,
         BodyLocation    = radarchery:quiverarrows,
-        ClothingItem    = RadArchery_QuiverArrows_10,
+        ClothingItem    = RadQuiverArrows10,
         Cosmetic        = true,
     }
 }

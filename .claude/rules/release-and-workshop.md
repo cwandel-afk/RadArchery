@@ -11,12 +11,22 @@ paths:
 # Staging a Workshop upload
 
 `powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1` stages the Steam Workshop
-upload. **Run it before every upload.** The Workshop item lives at `Zomboid/Workshop/RadArchery/`
-(outside this repo; id `3775407541`), and the layout is deliberate:
+upload. **Run it before every upload.** The Workshop item lives at
+`Zomboid/Workshop/RadArcheryReforged/` (outside this repo; mod id `RadArcheryReforged`). Its
+Workshop id does not exist until the **first** upload: `workshop.txt` deliberately has no `id=`
+line, so the uploader creates a new item and writes the id into the **staged** `workshop.txt` only
+(`SteamWorkshopItem.java:577-655`) — copy it back into this repo's `workshop.txt` and the README's
+Workshop link by hand.
 
-- `Contents/mods/RadArchery/42` is a **junction** to this repo's `42/`, so all game content is
+**`Zomboid/Workshop/RadArchery/` is the FROZEN original** (id `3775407541`, 1.9.1). Since 2026-10-01
+it is a plain `git archive 9cee394` copy with no junctions; never point `sync-workshop.ps1` at it
+again — the script's junction check throws there by design (`memory-project-history.md`).
+
+The Reforged layout is deliberate:
+
+- `Contents/mods/RadArcheryReforged/42` is a **junction** to this repo's `42/`, so all game content is
   always live and can never be stale.
-- `Contents/mods/RadArchery/common` is a **junction** too, since 2026-09-14. `spriteModels.txt`
+- `Contents/mods/RadArcheryReforged/common` is a **junction** too, since 2026-09-14. `spriteModels.txt`
   lives under `common/media/`, not `42/media/`, and without it the archery target reaches
   subscribers as a flat sprite with no error (`archery-target.md`).
 - `mod.info`, `preview.png` and `README.md` are **copies**, because the folder can no

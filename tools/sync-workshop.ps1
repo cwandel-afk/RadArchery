@@ -1,4 +1,4 @@
-# Stage RadArchery into the Steam Workshop upload folder.
+# Stage RadArcheryReforged into the Steam Workshop upload folder.
 #
 # WHY THIS EXISTS. The upload folder used to be one junction pointing at the whole mod
 # directory, which meant the then-existing `planning/` and `tools/` shipped to subscribers. It
@@ -19,8 +19,8 @@
 $ErrorActionPreference = "Stop"
 
 $repo     = Split-Path $PSScriptRoot -Parent
-$workshop = Join-Path $repo "..\..\Workshop\RadArchery"
-$dest     = Join-Path $workshop "Contents\mods\RadArchery"
+$workshop = Join-Path $repo "..\..\Workshop\RadArcheryReforged"
+$dest     = Join-Path $workshop "Contents\mods\RadArcheryReforged"
 
 # Root files that ship. Everything not listed here (tools/, omcp/, and anything an editor
 # leaves behind such as preview.png~) is deliberately excluded from the upload.
@@ -29,7 +29,7 @@ $dest     = Join-Path $workshop "Contents\mods\RadArchery"
 # subscriber. README.md is the player-facing one.
 $rootFiles = @("mod.info", "preview.png", "README.md")
 
-# Files that ship to the WORKSHOP ROOT rather than into Contents\mods\RadArchery. Steam reads
+# Files that ship to the WORKSHOP ROOT rather than into Contents\mods\RadArcheryReforged. Steam reads
 # both of these from there: `preview.png` is the listing thumbnail and `workshop.txt` is the
 # listing DESCRIPTION, title and tags. Neither is under the `42` junction, so both drift.
 # `workshop.txt` was authored only in the Workshop folder until 2026-08-13 and went stale
@@ -198,7 +198,7 @@ $bad = @()
 foreach ($f in $rootFiles) {
     $a = (Get-FileHash (Join-Path $repo $f) -Algorithm MD5).Hash
     $b = (Get-FileHash (Join-Path $dest $f) -Algorithm MD5).Hash
-    if ($a -ne $b) { $bad += "Contents\mods\RadArchery\$f" }
+    if ($a -ne $b) { $bad += "Contents\mods\RadArcheryReforged\$f" }
 }
 foreach ($f in $workshopRootFiles) {
     $a = (Get-FileHash (Join-Path $repo $f) -Algorithm MD5).Hash

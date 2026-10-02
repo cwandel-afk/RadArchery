@@ -1,17 +1,23 @@
-# RadArchery
+# RadArchery Reforged
 
 A standalone Project Zomboid (Build 42) archery mod. Adds bows with recoverable
 arrows and a full set of custom animations. No dependency on any other mod.
+
+**This mod is for new games.** It picks up where RadArchery
+(https://steamcommunity.com/sharedfiles/filedetails/?id=3775407541) left off at its last update,
+1.9.1, and will take changes an existing save cannot safely follow. If you have a save on
+RadArchery, stay there - it is frozen at 1.9.1 and keeps working exactly as it does today. Never
+enable the two together: they define the same items.
 
 Arrows that survive a hit **lodge in the zombie** rather than falling on the floor, so you
 recover them by looting the corpse — and a zombie that walks away from the shot is still
 carrying yours. Recovery chance is per arrow type — 25% carved, 40% fine carved, 50% stone and
 bone, 55% scrap-metal tipped, 90% carbon hunting — and every one of them is a sandbox slider.
 
-**Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3775407541
+**Steam Workshop:** (added after the first upload - see release-and-workshop.md)
 **Discord:** https://discord.gg/EgNPzTQzH7
 
-Version 1.9.1. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it
+Version 2.0. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it
 from the Workshop folder root, and `tools/sync-workshop.ps1` copies and verifies it there. Keep
 it in sync with the Contents section below when items change; it went stale for a whole release
 back when it existed only in the Workshop folder.

@@ -110,8 +110,27 @@ different pose for a female-posed character is ever wanted, re-derive a fresh no
 base rather than reviving a deleted one. See `.claude/rules/animation-nodes.md` for the full
 mechanism.
 
+## RadArchery became RadArchery Reforged (2026-10-01)
+
+This repo's mod id changed from `RadArchery` to **`RadArcheryReforged`** (name "RadArchery
+Reforged", `modversion=2.0`); the folder, the Lua global `RadArchery`, the `CommandModule` strings,
+every `Base.*` id and `pack=`/`tiledef=radarchery 4729` did **not** change. The original mod —
+Workshop `3775407541` — is **frozen forever at 1.9.1**, commit `9cee394` on local branch
+`release/1.9.x`. Its staging folder `Zomboid/Workshop/RadArchery/` was turned from junctions into
+this repo into a plain `git archive 9cee394` copy, so nothing here can ever ship into it again.
+
+The 1.9.1 save-break notice (`RadArcherySaveBreakNotice.lua`, the `SaveBreakNotice*` registry
+block, three `IGUI_RadArchery_SaveBreakNotice*` keys per language, and its rule page) was **removed
+by design**: the Workshop listing's "this mod is for new games" text replaced it. Do not restore it
+by reverting a commit without re-deciding whether a notice is wanted at all.
+
+Neither staging folder ever shows in the in-game mod list — the engine scans only Steam
+subscriptions and `Zomboid/mods/` (`ZomboidFileSystem.java:477`). To play the frozen mod locally,
+subscribe to `3775407541`; never enable it alongside this one (same ids, globals, tile sheet).
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.
 - `RadArcheryBowReload.lua` / `RadArcheryBowUnload.lua` — absorbed 2026-08-13 into the two
   timed-action classes' `start` methods. See `arrow-nocking.md`.
+- `RadArcherySaveBreakNotice.lua` — removed 2026-10-01 with the move to RadArchery Reforged (above).

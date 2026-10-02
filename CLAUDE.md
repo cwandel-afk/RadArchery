@@ -1,6 +1,6 @@
-# CLAUDE.md — RadArchery
+# CLAUDE.md — RadArchery Reforged
 
-Standalone Project Zomboid **Build 42** archery mod (id: `RadArchery`) — bows, arrows, arrow
+Standalone Project Zomboid **Build 42** archery mod (id: `RadArcheryReforged`, folder still `RadArchery`) — bows, arrows, arrow
 crafting and a custom Archery skill. No dependency on RadGunMod. Item IDs stay in `module Base`.
 
 Ships 21 bow items (7 distinct bows: 3 carved, 2 craftable Fletching-gated, 2 compound × 8
@@ -24,9 +24,10 @@ registry tables). No
 crossbow — it was removed and cannot be restored by reverting a commit.
 Quivers were also cut before v1; the Leather Quiver added 2026-08-19 is a **rebuild**, not that
 code revived — see `memory-project-history.md`.
-**2026-09-30 added a load-time notice** (shipping in 1.9.1, ahead of 2.0) telling players that
-main RadArchery now takes save-breaking changes and pointing an existing save at the frozen
-`RadArchery19` mod, dismissible per install (`save-breaking-notice.md`).
+**2026-10-01 this repo became RadArchery Reforged** (`RadArcheryReforged`, 2.0, new saves only).
+The original `RadArchery` (Workshop `3775407541`) is frozen forever at 1.9.1 (`9cee394`) as a static
+copy with no link to this repo, and the 1.9.1 load-time notice was removed rather than reworded —
+the Workshop listing carries that message now (`memory-project-history.md`).
 
 ## Layout
 
@@ -266,7 +267,6 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `skill-books.md` | the five Archery books -- the string join, the ladder, and why they ship no art |
 | `bowyer-magazines.md` | the two recipe magazines -- why every Fletching recipe carries a gate pair, the Fast-recipe generator, and testing with Know All Recipes off |
 | `archery-handbook.md` | the in-game reference panel -- live stats, the uncached `require`, and the keybind |
-| `save-breaking-notice.md` | the load-time notice pointing existing saves at RadArchery19 -- the OK-button rebind, the per-frame layout, and rich-text markup |
 | `memory-project-history.md` | what was removed/renamed/rebuilt, and why |
 
 The vault's `Documentation/archive/workspace-CLAUDE.md` is the old shared multi-mod workspace

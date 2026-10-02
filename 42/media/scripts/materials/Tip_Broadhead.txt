@@ -10,7 +10,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Broadhead Arrowhead,
         Icon             = Tip_Broadhead,
-        Tooltip          = Tooltip_BroadheadArrowhead,
+        Tooltip          = Tooltip_RadBroadheadArrowhead,
         Weight           = 0.05,
         WorldStaticModel = RadBroadheadArrowhead,
     }

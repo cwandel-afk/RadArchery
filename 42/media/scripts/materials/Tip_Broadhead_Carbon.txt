@@ -11,7 +11,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Broadhead Carbon Arrowhead,
         Icon             = Tip_Broadhead_Carbon,
-        Tooltip          = Tooltip_BroadheadArrowheadMFD,
+        Tooltip          = Tooltip_RadBroadheadCarbonArrowhead,
         Weight           = 0.05,
         WorldStaticModel = RadBroadheadCarbonArrowhead,
     }

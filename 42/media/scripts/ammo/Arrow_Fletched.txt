@@ -10,7 +10,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Fletched Arrow,
         Icon             = Arrow_Fletched,
-        Tooltip          = Tooltip_FineCarvedArrow,
+        Tooltip          = Tooltip_RadFletchedArrow,
         Weight           = 0.05,
         count            = 1,
         StaticModel      = RadFletchedArrow,

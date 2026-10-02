@@ -11,7 +11,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Broadhead Carbon Arrow,
         Icon             = Arrow_Carbon_Broadhead,
-        Tooltip          = Tooltip_BroadheadArrowMFD,
+        Tooltip          = Tooltip_RadBroadheadCarbonArrow,
         Weight           = 0.05,
         count            = 1,
         MetalValue       = 0.2,

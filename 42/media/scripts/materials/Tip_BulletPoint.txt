@@ -11,7 +11,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Bullet Point Arrowhead,
         Icon             = Tip_BulletPoint,
-        Tooltip          = Tooltip_BodkinArrowheadMFD,
+        Tooltip          = Tooltip_RadBulletPointArrowhead,
         Weight           = 0.05,
         WorldStaticModel = RadBulletPointArrowhead,
     }

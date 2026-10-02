@@ -9,7 +9,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Stone Arrowhead,
         Icon             = Tip_Stone,
-        Tooltip          = Tooltip_StoneArrowhead,
+        Tooltip          = Tooltip_RadStoneArrowhead,
         Weight           = 0.05,
         WorldStaticModel = RadStoneArrowhead,
     }

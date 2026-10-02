@@ -9,7 +9,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Metal Arrowhead,
         Icon             = Tip_Metal,
-        Tooltip          = Tooltip_MetalArrowhead,
+        Tooltip          = Tooltip_RadMetalArrowhead,
         Weight           = 0.05,
         WorldStaticModel = RadMetalArrowhead,
     }

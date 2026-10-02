@@ -10,7 +10,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Fiberglass Bow Stave,
         Icon             = Shaft,
-        Tooltip          = Tooltip_FiberglassBowStave,
+        Tooltip          = Tooltip_RadFiberglassBowStave,
         Weight           = 1.0,
     }
 }

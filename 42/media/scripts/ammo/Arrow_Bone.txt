@@ -11,7 +11,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Bone-Tipped Arrow,
         Icon             = Arrow_Bone,
-        Tooltip          = Tooltip_BoneTippedArrow,
+        Tooltip          = Tooltip_RadBoneTippedArrow,
         Weight           = 0.05,
         count            = 1,
         StaticModel      = RadBoneTippedArrow,

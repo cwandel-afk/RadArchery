@@ -10,7 +10,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Bodkin Arrowhead,
         Icon             = Tip_Bodkin,
-        Tooltip          = Tooltip_BodkinArrowhead,
+        Tooltip          = Tooltip_RadBodkinArrowhead,
         Weight           = 0.05,
         WorldStaticModel = RadBodkinArrowhead,
     }

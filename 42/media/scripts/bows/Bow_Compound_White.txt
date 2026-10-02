@@ -12,7 +12,7 @@ module Base
         WeaponSprite     = RadCompoundBowWhite,
         StaticModel      = RadCompoundBowWhite,
         WorldStaticModel = RadCompoundBowWhite,
-        Tooltip          = Tooltip_CompoundBow,
+        Tooltip          = Tooltip_RadCompoundBow,
         Weight           = 2.1,
 
         AmmoType         = radarchery:carved_arrow,

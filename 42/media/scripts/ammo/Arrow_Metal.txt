@@ -11,7 +11,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Metal-Tipped Arrow,
         Icon             = Arrow_Metal,
-        Tooltip          = Tooltip_TippedCarvedArrow,
+        Tooltip          = Tooltip_RadMetalTippedArrow,
         Weight           = 0.05,
         count            = 1,
         MetalValue       = 0.2,

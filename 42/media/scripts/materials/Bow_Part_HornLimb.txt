@@ -10,7 +10,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Carved Horn Limb,
         Icon             = AntlerFlint,
-        Tooltip          = Tooltip_CarvedHornLimb,
+        Tooltip          = Tooltip_RadCarvedHornLimb,
         Weight           = 0.4,
     }
 }

@@ -10,7 +10,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Fletched Arrow Shaft,
         Icon             = Shaft_Fletched,
-        Tooltip          = Tooltip_FletchedArrowShaft,
+        Tooltip          = Tooltip_RadFletchedArrowShaft,
         Weight           = 0.05,
         StaticModel      = RadCarvedArrow,
         WorldStaticModel = RadCarvedArrow,

@@ -10,7 +10,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Arrow Shaft,
         Icon             = WoodenStick_Broken,
-        Tooltip          = Tooltip_ArrowShaft,
+        Tooltip          = Tooltip_RadArrowShaft,
         Weight           = 0.05,
         WorldStaticModel = WoodenStick_Broken,
     }

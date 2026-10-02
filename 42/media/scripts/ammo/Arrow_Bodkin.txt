@@ -7,7 +7,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Bodkin Arrow,
         Icon             = Arrow_Bodkin,
-        Tooltip          = Tooltip_BodkinArrow,
+        Tooltip          = Tooltip_RadBodkinArrow,
         Weight           = 0.05,
         count            = 1,
         MetalValue       = 0.2,

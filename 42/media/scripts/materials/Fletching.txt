@@ -10,7 +10,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Fletching,
         Icon             = Sword_Crude_Tip,
-        Tooltip          = Tooltip_Fletching,
+        Tooltip          = Tooltip_RadFletching,
         Weight           = 0.05,
         WorldStaticModel = Sword_Scrap_Shard,
     }

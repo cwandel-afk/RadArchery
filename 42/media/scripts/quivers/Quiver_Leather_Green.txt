@@ -11,7 +11,7 @@ module Base
         ItemType           = base:container,
         DisplayName        = Leather Quiver Green,
         Icon               = Quiver_Leather_Green,
-        Tooltip            = Tooltip_LeatherQuiver,
+        Tooltip            = Tooltip_RadLeatherQuiver,
         Weight             = 0.8,
         Capacity           = 1,
         WeightReduction    = 70,

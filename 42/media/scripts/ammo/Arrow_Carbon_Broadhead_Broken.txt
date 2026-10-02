@@ -11,7 +11,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Broken Broadhead Carbon Arrow,
         Icon             = Arrow_Carbon_Broadhead_Broken,
-        Tooltip          = Tooltip_BrokenArrow,
+        Tooltip          = Tooltip_RadBrokenArrow,
         Weight           = 0.05,
         count            = 1,
         StaticModel      = RadBroadheadCarbonArrow,

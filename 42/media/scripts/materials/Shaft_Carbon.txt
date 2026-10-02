@@ -11,7 +11,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Carbon Arrow Shaft,
         Icon             = Shaft_Carbon,
-        Tooltip          = Tooltip_CarbonArrowShaft,
+        Tooltip          = Tooltip_RadCarbonArrowShaft,
         Weight           = 0.05,
         StaticModel      = RadCarbonArrowShaft,
         WorldStaticModel = RadCarbonArrowShaft,

@@ -93,7 +93,7 @@ local HP = 150
 print("Corner 1 -- Crude Carved Bow + Fletched arrow, Archery 0:")
 local min, max = readBowDamage("RadCrudeCarvedBow")
 local scaling = RadArchery.BowArcheryScaling.RadCrudeCarvedBow
-local fine = RadArchery.BowArrows.fine
+local fine = RadArchery.BowArrows.fletched
 if min == nil or max == nil then
     fail("Bow_Carved_Crude.txt Min/MaxDamage", "not found -- the corners cannot run")
 elseif scaling == nil or fine == nil then
@@ -107,7 +107,7 @@ end
 print("Corner 2 -- Heavy Compound + Carbon arrow, Archery 10:")
 local hmin, hmax = readBowDamage("RadHeavyCompoundBowBlack")
 local hscaling = RadArchery.BowArcheryScaling.RadHeavyCompoundBowBlack
-local hunting = RadArchery.BowArrows.hunting
+local hunting = RadArchery.BowArrows.pinpointCarbon
 if hmin == nil or hmax == nil then
     fail("Bow_Compound_Heavy_Black.txt Min/MaxDamage", "not found -- the corner cannot run")
 elseif hscaling == nil or hunting == nil then
@@ -121,7 +121,7 @@ end
 
 print("A rising arrow tier means falling shots, same bow, same level:")
 if min ~= nil and scaling ~= nil then
-    local order = { "fine", "tipped", "stone", "bodkin", "broadhead" }
+    local order = { "fletched", "metalTipped", "stoneTipped", "bodkin", "broadhead" }
     local prevShots = nil
     for _, key in ipairs(order) do
         local a = RadArchery.BowArrows[key]
@@ -144,9 +144,9 @@ if min ~= nil and scaling ~= nil then
         RadArchery.shotsToKill(min, max, scaling.crit, 0,
             RadArchery.BowArrows.broadhead.damageMulti, RadArchery.BowArrows.broadhead.critMulti, HP),
         RadArchery.shotsToKill(min, max, scaling.crit, 0,
-            RadArchery.BowArrows.hunting.damageMulti, RadArchery.BowArrows.hunting.critMulti, HP))
+            RadArchery.BowArrows.pinpointCarbon.damageMulti, RadArchery.BowArrows.pinpointCarbon.critMulti, HP))
 
-    local mfdOrder = { "hunting", "bodkinMFD", "broadheadMFD" }
+    local mfdOrder = { "pinpointCarbon", "bulletPointCarbon", "broadheadCarbon" }
     local prevMfdShots = nil
     for _, key in ipairs(mfdOrder) do
         local a = RadArchery.BowArrows[key]
@@ -167,15 +167,15 @@ if min ~= nil and scaling ~= nil then
 
     checkNear("stone and bone are equal (shared tier)",
         RadArchery.shotsToKill(min, max, scaling.crit, 0,
-            RadArchery.BowArrows.stone.damageMulti, RadArchery.BowArrows.stone.critMulti, HP),
+            RadArchery.BowArrows.stoneTipped.damageMulti, RadArchery.BowArrows.stoneTipped.critMulti, HP),
         RadArchery.shotsToKill(min, max, scaling.crit, 0,
-            RadArchery.BowArrows.bone.damageMulti, RadArchery.BowArrows.bone.critMulti, HP))
+            RadArchery.BowArrows.boneTipped.damageMulti, RadArchery.BowArrows.boneTipped.critMulti, HP))
 end
 
 print("A rising CRAFTABLE bow tier means falling shots, same arrow, same level:")
 do
     local bowOrder = { "RadCrudeCarvedBow", "RadCarvedBow", "RadFineCarvedBow", "RadRecurveBow", "RadHornBow" }
-    local fine = RadArchery.BowArrows.fine
+    local fine = RadArchery.BowArrows.fletched
     local prevShots = nil
     for _, bowName in ipairs(bowOrder) do
         local bmin, bmax = readBowDamage(bowName)

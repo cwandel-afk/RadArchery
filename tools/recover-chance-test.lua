@@ -46,8 +46,8 @@ local function fail(label, why)
 end
 
 -- Fixed order so the output is stable; BowArrows itself is a hash.
-local ORDER = { "carved", "fine", "stone", "bone", "tipped", "hunting", "bodkin", "broadhead",
-                "bodkinMFD", "broadheadMFD" }
+local ORDER = { "carved", "fletched", "stoneTipped", "boneTipped", "metalTipped", "pinpointCarbon", "bodkin", "broadhead",
+                "bulletPointCarbon", "broadheadCarbon" }
 
 local arrows = {}
 for _, name in ipairs(ORDER) do
@@ -129,13 +129,13 @@ print("Player-set values are honoured, including both extremes:")
 SandboxVars = { RadArchery = {
     CarvedArrowRecovery = 0, TippedCarvedArrowRecovery = 100, HuntingArrowRecovery = 73 } }
 check("carved 0",   RadArchery.getRecoverChance(arrows.carved),  0)
-check("tipped 100", RadArchery.getRecoverChance(arrows.tipped),  100)
-check("hunting 73", RadArchery.getRecoverChance(arrows.hunting), 73)
+check("tipped 100", RadArchery.getRecoverChance(arrows.metalTipped),  100)
+check("hunting 73", RadArchery.getRecoverChance(arrows.pinpointCarbon), 73)
 
 print("Out-of-range values are clamped, never passed through:")
 SandboxVars = { RadArchery = { CarvedArrowRecovery = -20, TippedCarvedArrowRecovery = 1000 } }
 check("carved -20 -> 0",    RadArchery.getRecoverChance(arrows.carved), 0)
-check("tipped 1000 -> 100", RadArchery.getRecoverChance(arrows.tipped), 100)
+check("tipped 1000 -> 100", RadArchery.getRecoverChance(arrows.metalTipped), 100)
 
 print("A non-numeric value falls back rather than erroring or comparing wrongly:")
 SandboxVars = { RadArchery = { CarvedArrowRecovery = "45" } }

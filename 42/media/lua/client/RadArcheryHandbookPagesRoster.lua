@@ -71,8 +71,8 @@ local BOW_SOURCE = {
 
 -- RadArchery.BowArrows is a hash, so the reading order is pinned here (bow-damage-model.md).
 local ARROW_ORDER = {
-    "carved", "fine", "stone", "bone", "tipped",
-    "hunting", "bodkin", "broadhead", "bodkinMFD", "broadheadMFD",
+    "carved", "fletched", "stoneTipped", "boneTipped", "metalTipped",
+    "pinpointCarbon", "bodkin", "broadhead", "bulletPointCarbon", "broadheadCarbon",
 }
 
 -- ONE definition, shared by the Bows page and the Muscle strain page, so they cannot disagree.

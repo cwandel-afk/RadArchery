@@ -52,23 +52,23 @@ print("RadArchery.loadedArrow:")
 check("nil weapon returns nil",
       RadArchery.loadedArrow(nil), nil)
 check("modData names the arrow",
-      RadArchery.loadedArrow(weapon("Base.RadPinpointCarbonArrow", nil)), A.hunting)
+      RadArchery.loadedArrow(weapon("Base.RadPinpointCarbonArrow", nil)), A.pinpointCarbon)
 check("modData outranks the live AmmoType",
-      RadArchery.loadedArrow(weapon("Base.RadPinpointCarbonArrow", "Base.RadCarvedArrow")), A.hunting)
+      RadArchery.loadedArrow(weapon("Base.RadPinpointCarbonArrow", "Base.RadCarvedArrow")), A.pinpointCarbon)
 check("no modData falls back to AmmoType",
-      RadArchery.loadedArrow(weapon(nil, "Base.RadStoneTippedArrow")), A.stone)
+      RadArchery.loadedArrow(weapon(nil, "Base.RadStoneTippedArrow")), A.stoneTipped)
 check("no modData and no AmmoType falls back to fine",
-      RadArchery.loadedArrow(weapon(nil, nil)), A.fine)
+      RadArchery.loadedArrow(weapon(nil, nil)), A.fletched)
 check("unknown modData key falls through to AmmoType",
-      RadArchery.loadedArrow(weapon("Base.NotAnArrow", "Base.RadBoneTippedArrow")), A.bone)
+      RadArchery.loadedArrow(weapon("Base.NotAnArrow", "Base.RadBoneTippedArrow")), A.boneTipped)
 check("both unknown falls back to fine",
-      RadArchery.loadedArrow(weapon("Base.Nope", "Base.AlsoNope")), A.fine)
+      RadArchery.loadedArrow(weapon("Base.Nope", "Base.AlsoNope")), A.fletched)
 check("non-string modData key is ignored",
-      RadArchery.loadedArrow(weapon(42, "Base.RadFletchedArrow")), A.fine)
+      RadArchery.loadedArrow(weapon(42, "Base.RadFletchedArrow")), A.fletched)
 check("weapon with no getModData does not error",
-      RadArchery.loadedArrow({ getAmmoType = function() return nil end }), A.fine)
+      RadArchery.loadedArrow({ getAmmoType = function() return nil end }), A.fletched)
 check("weapon with neither accessor does not error",
-      RadArchery.loadedArrow({}), A.fine)
+      RadArchery.loadedArrow({}), A.fletched)
 
 -- Every arrow must be reachable by its own item key, or an arrow added later silently resolves
 -- to the fallback everywhere -- the same gap that left fine/stone/bone untested for two days in

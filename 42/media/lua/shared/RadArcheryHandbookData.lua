@@ -138,19 +138,19 @@ RadArchery.HandbookArrowHitBonusTiers = {
 
 -- arrowKey indexes RadArchery.BowArrows for the arrow this head hafts into (arrow-crafting.md).
 RadArchery.HandbookArrowheads = {
-    { item = "Base.RadStoneArrowhead", arrowKey = "tipped",
+    { item = "Base.RadStoneArrowhead", arrowKey = "metalTipped",
       gateText = "Flint Knapping 1" },
-    { item = "Base.RadBoneArrowhead", arrowKey = "tipped",
+    { item = "Base.RadBoneArrowhead", arrowKey = "metalTipped",
       gateText = "Carving 1" },
-    { item = "Base.RadMetalArrowhead", arrowKey = "tipped",
+    { item = "Base.RadMetalArrowhead", arrowKey = "metalTipped",
       gateText = "No gate (scrap metal or an empty can), or Metal Welding 1 (sheet metal)" },
     { item = "Base.RadBodkinArrowhead", arrowKey = "bodkin",
       gateText = "Blacksmithing 2, at a forge" },
     { item = "Base.RadBroadheadArrowhead", arrowKey = "broadhead",
       gateText = "Blacksmithing 3, at a forge" },
-    { item = "Base.RadBulletPointArrowhead", arrowKey = "bodkinMFD",
+    { item = "Base.RadBulletPointArrowhead", arrowKey = "bulletPointCarbon",
       gateText = "Not craftable -- loot only, from a sealed case" },
-    { item = "Base.RadBroadheadCarbonArrowhead", arrowKey = "broadheadMFD",
+    { item = "Base.RadBroadheadCarbonArrowhead", arrowKey = "broadheadCarbon",
       gateText = "Not craftable -- loot only, from a sealed case" },
 }
 

@@ -178,13 +178,13 @@ end
 -- Re-resolve now that the registry is loaded (bow() closed over it before the require).
 bowType = next(RadArchery.Bows)
 
-local HUNTING = RadArchery.BowArrows.hunting.item
+local HUNTING = RadArchery.BowArrows.pinpointCarbon.item
 local CARVED  = RadArchery.BowArrows.carved.item
 local PART    = TORSO_UPPER
 
 -- Since 2026-09-19 a LOST roll is not a lost arrow: it lodges the broken counterpart down the
 -- very same path, so "none" now means only that a guard refused the hit.
-local HUNTING_BROKEN = RadArchery.BowArrows.hunting.broken
+local HUNTING_BROKEN = RadArchery.BowArrows.pinpointCarbon.broken
 
 -- The three try-order tables are file-locals, so they are read out of the module's own TEXT
 -- rather than restated here -- restating them is how a re-audition of the attach locations
@@ -333,13 +333,13 @@ check("a broken arrow takes the first FREE slot, not the first slot",
 
 -- Restored on the next line: BowArrows and ArrowByItemKey share one entry table, so leaving
 -- this nil would silently rewrite every assertion after it.
-local savedBroken = RadArchery.BowArrows.hunting.broken
-RadArchery.BowArrows.hunting.broken = nil
+local savedBroken = RadArchery.BowArrows.pinpointCarbon.broken
+RadArchery.BowArrows.pinpointCarbon.broken = nil
 check("an arrow with no broken counterpart is still simply lost",
     fire(player{ localPlayer = true }, bow(HUNTING), 99), "none")
-RadArchery.BowArrows.hunting.broken = savedBroken
+RadArchery.BowArrows.pinpointCarbon.broken = savedBroken
 check("... and the counterpart was put back",
-    RadArchery.BowArrows.hunting.broken, HUNTING_BROKEN)
+    RadArchery.BowArrows.pinpointCarbon.broken, HUNTING_BROKEN)
 
 -- ---------------------------------------------------------------------------------------
 -- Multiplayer server -- THE REGRESSION. This is the only host whose zombie becomes the corpse

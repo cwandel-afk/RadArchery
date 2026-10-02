@@ -397,10 +397,10 @@ check("MP client never broadcasts either (recoveryRunsHere blocks it first)",
 -- ---------------------------------------------------------------------------------------
 print("Chance source, on the server:")
 asMpServer()
-SandboxVars = { RadArchery = { HuntingArrowRecovery = 0 } }
+SandboxVars = { RadArchery = { PinpointCarbonArrowRecovery = 0 } }
 check("sandbox 0% always breaks",               fire(player{ localPlayer = false }, bow(HUNTING), 0),
     FIRST .. HUNTING_BROKEN)
-SandboxVars = { RadArchery = { HuntingArrowRecovery = 100 } }
+SandboxVars = { RadArchery = { PinpointCarbonArrowRecovery = 100 } }
 check("sandbox 100% always recovers",           fire(player{ localPlayer = false }, bow(HUNTING), 99), FIRST .. HUNTING)
 SandboxVars = nil
 check("no SandboxVars falls back to registry",  fire(player{ localPlayer = false }, bow(HUNTING), 89), FIRST .. HUNTING)

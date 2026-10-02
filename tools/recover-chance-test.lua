@@ -127,13 +127,13 @@ end
 
 print("Player-set values are honoured, including both extremes:")
 SandboxVars = { RadArchery = {
-    CarvedArrowRecovery = 0, TippedCarvedArrowRecovery = 100, HuntingArrowRecovery = 73 } }
+    CarvedArrowRecovery = 0, MetalTippedArrowRecovery = 100, PinpointCarbonArrowRecovery = 73 } }
 check("carved 0",   RadArchery.getRecoverChance(arrows.carved),  0)
 check("tipped 100", RadArchery.getRecoverChance(arrows.metalTipped),  100)
 check("hunting 73", RadArchery.getRecoverChance(arrows.pinpointCarbon), 73)
 
 print("Out-of-range values are clamped, never passed through:")
-SandboxVars = { RadArchery = { CarvedArrowRecovery = -20, TippedCarvedArrowRecovery = 1000 } }
+SandboxVars = { RadArchery = { CarvedArrowRecovery = -20, MetalTippedArrowRecovery = 1000 } }
 check("carved -20 -> 0",    RadArchery.getRecoverChance(arrows.carved), 0)
 check("tipped 1000 -> 100", RadArchery.getRecoverChance(arrows.metalTipped), 100)
 

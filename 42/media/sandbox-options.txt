@@ -91,7 +91,7 @@ option RadArchery.CarvedArrowRecovery
     page    = RadArchery,
 }
 
-option RadArchery.FineCarvedArrowRecovery
+option RadArchery.FletchedArrowRecovery
 {
     type    = integer,
     min     = 0,
@@ -118,7 +118,7 @@ option RadArchery.BoneTippedArrowRecovery
     page    = RadArchery,
 }
 
-option RadArchery.TippedCarvedArrowRecovery
+option RadArchery.MetalTippedArrowRecovery
 {
     type    = integer,
     min     = 0,
@@ -127,7 +127,7 @@ option RadArchery.TippedCarvedArrowRecovery
     page    = RadArchery,
 }
 
-option RadArchery.HuntingArrowRecovery
+option RadArchery.PinpointCarbonArrowRecovery
 {
     type    = integer,
     min     = 0,
@@ -154,7 +154,7 @@ option RadArchery.BroadheadArrowRecovery
     page    = RadArchery,
 }
 
-option RadArchery.BodkinArrowMFDRecovery
+option RadArchery.BulletPointCarbonArrowRecovery
 {
     type    = integer,
     min     = 0,
@@ -163,7 +163,7 @@ option RadArchery.BodkinArrowMFDRecovery
     page    = RadArchery,
 }
 
-option RadArchery.BroadheadArrowMFDRecovery
+option RadArchery.BroadheadCarbonArrowRecovery
 {
     type    = integer,
     min     = 0,

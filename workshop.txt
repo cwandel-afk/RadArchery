@@ -1,4 +1,5 @@
 version=1
+id=3811905927
 title=RadArchery Reforged
 description=RadArchery Reforged
 description=
@@ -36,4 +37,4 @@ description=USING RADARCHERY REFORGED IN YOUR OWN MOD
 description=If you take anything from this mod for another mod - code, animations, models, textures, sounds or recipes - please credit RadArchery Reforged in your mod's description and link back to this page.
 description=
 tags=Build 42;Items;Models;Weapons
-visibility=public
+visibility=unlisted

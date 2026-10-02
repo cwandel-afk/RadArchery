@@ -12,11 +12,11 @@ paths:
 
 `powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1` stages the Steam Workshop
 upload. **Run it before every upload.** The Workshop item lives at
-`Zomboid/Workshop/RadArcheryReforged/` (outside this repo; mod id `RadArcheryReforged`). Its
-Workshop id does not exist until the **first** upload: `workshop.txt` deliberately has no `id=`
-line, so the uploader creates a new item and writes the id into the **staged** `workshop.txt` only
-(`SteamWorkshopItem.java:577-655`) — copy it back into this repo's `workshop.txt` and the README's
-Workshop link by hand.
+`Zomboid/Workshop/RadArcheryReforged/` (outside this repo; mod id `RadArcheryReforged`, Workshop id `3811905927`, first uploaded
+**unlisted** 2026-10-02 — `visibility=unlisted` in `workshop.txt` is what keeps a re-sync from
+flipping it public). A Workshop id is assigned only at an item's first upload: with no `id=` line
+the uploader creates a new item and writes the id into the **staged** `workshop.txt` only
+(`SteamWorkshopItem.java:577-655`), so it had to be copied back into this repo by hand.
 
 **`Zomboid/Workshop/RadArchery/` is the FROZEN original** (id `3775407541`, 1.9.1). Since 2026-10-01
 it is a plain `git archive 9cee394` copy with no junctions; never point `sync-workshop.ps1` at it

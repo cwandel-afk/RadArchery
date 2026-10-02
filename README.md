@@ -14,7 +14,7 @@ recover them by looting the corpse — and a zombie that walks away from the sho
 carrying yours. Recovery chance is per arrow type — 25% carved, 40% fine carved, 50% stone and
 bone, 55% scrap-metal tipped, 90% carbon hunting — and every one of them is a sandbox slider.
 
-**Steam Workshop:** (added after the first upload - see release-and-workshop.md)
+**Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3811905927
 **Discord:** https://discord.gg/EgNPzTQzH7
 
 Version 2.0. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it

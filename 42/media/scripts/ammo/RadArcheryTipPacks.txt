@@ -14,7 +14,7 @@ module Base
         Tooltip           = Tooltip_BodkinArrowheadMFDPack5,
         Weight            = 0.2,
         WorldStaticModel  = ArrowheadMFDCase_Ground,
-        DoubleClickRecipe = OpenBodkinArrowheadMFDPack5,
+        DoubleClickRecipe = OpenBulletPointArrowheadPack5,
     }
 
     item RadBulletPointArrowheadPack10
@@ -27,7 +27,7 @@ module Base
         Tooltip           = Tooltip_BodkinArrowheadMFDPack10,
         Weight            = 0.35,
         WorldStaticModel  = ArrowheadMFDCase_Ground,
-        DoubleClickRecipe = OpenBodkinArrowheadMFDPack10,
+        DoubleClickRecipe = OpenBulletPointArrowheadPack10,
     }
 
     item RadBroadheadCarbonArrowheadPack5
@@ -40,7 +40,7 @@ module Base
         Tooltip           = Tooltip_BroadheadArrowheadMFDPack5,
         Weight            = 0.2,
         WorldStaticModel  = ArrowheadMFDCase_Ground,
-        DoubleClickRecipe = OpenBroadheadArrowheadMFDPack5,
+        DoubleClickRecipe = OpenBroadheadCarbonArrowheadPack5,
     }
 
     item RadBroadheadCarbonArrowheadPack10
@@ -53,7 +53,7 @@ module Base
         Tooltip           = Tooltip_BroadheadArrowheadMFDPack10,
         Weight            = 0.35,
         WorldStaticModel  = ArrowheadMFDCase_Ground,
-        DoubleClickRecipe = OpenBroadheadArrowheadMFDPack10,
+        DoubleClickRecipe = OpenBroadheadCarbonArrowheadPack10,
     }
 
     /* Vanilla's case block names no texture, so it falls back to the mesh: models-and-icons.md */

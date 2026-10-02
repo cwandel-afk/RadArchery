@@ -415,7 +415,7 @@ module Base
         }
     }
 
-    craftRecipe TipArrowBodkinMFD
+    craftRecipe TipArrowBulletPointCarbon
     {
         time = 34,
         SkillRequired = Fletching:1,
@@ -437,7 +437,7 @@ module Base
         }
     }
 
-    craftRecipe TipArrowBroadheadMFD
+    craftRecipe TipArrowBroadheadCarbon
     {
         time = 34,
         SkillRequired = Fletching:1,

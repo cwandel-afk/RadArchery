@@ -1,7 +1,7 @@
 module Base
 {
     /* Loot-only manufactured head -- only ever found inside a pack, never loose. Tipped
-       onto a Carbon Arrow Shaft by TipArrowBroadheadMFD. arrow-crafting.md,
+       onto a Carbon Arrow Shaft by TipArrowBroadheadCarbon. arrow-crafting.md,
        2026-09-21-arrow-tip-packs-plan.md. */
 
     item RadBroadheadCarbonArrowhead

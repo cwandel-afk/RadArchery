@@ -9,8 +9,8 @@ module Base
         DisplayCategory  = Ammo,
         Type             = Normal,
         ItemType         = base:normal,
-        DisplayName      = Tipped Carved Arrow,
-        Icon             = Arrow_Carved_Tipped,
+        DisplayName      = Metal-Tipped Arrow,
+        Icon             = Arrow_Metal,
         Tooltip          = Tooltip_TippedCarvedArrow,
         Weight           = 0.05,
         count            = 1,
@@ -22,7 +22,7 @@ module Base
     model RadMetalTippedArrow
     {
         mesh    = Arrow_Metal,
-        texture = Arrow_Carved_Tipped,
+        texture = Arrow_Metal,
         scale   = 0.01,
 
         attachment world

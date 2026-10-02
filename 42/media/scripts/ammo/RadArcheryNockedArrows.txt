@@ -232,7 +232,7 @@ module Base
 	model RadNockedArrowMetalTipped
     {
         mesh    = Arrow_Metal,
-        texture = Arrow_Carved_Tipped,
+        texture = Arrow_Metal,
         scale   = 0.01,
 
         attachment world

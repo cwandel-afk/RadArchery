@@ -1,10 +1,10 @@
 module Base
 {
     /* Broadhead-forged carved arrow -- best craftable arrow, high damage. Art copied from
-       CarvedArrow/HuntingArrow pending real forged-arrow art. Stats live in
+       RadCarvedArrow/HuntingArrow pending real forged-arrow art. Stats live in
        RadArchery.BowArrows. Rules: mod-inventory.md, models-and-icons.md, arrow-crafting.md */
 
-    item BroadheadArrow
+    item RadBroadheadArrow
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
@@ -15,11 +15,11 @@ module Base
         Weight           = 0.05,
         count            = 1,
         MetalValue       = 0.2,
-        StaticModel      = BroadheadArrow,
-        WorldStaticModel = BroadheadArrow,
+        StaticModel      = RadBroadheadArrow,
+        WorldStaticModel = RadBroadheadArrow,
         Tags             = radarchery:arrow,
     }
-    model BroadheadArrow
+    model RadBroadheadArrow
     {
         mesh    = Arrow_Broadhead,
         texture = Arrow_Broadhead,

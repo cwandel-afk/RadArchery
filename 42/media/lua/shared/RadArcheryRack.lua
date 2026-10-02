@@ -43,7 +43,7 @@ local function removeBulletBow(callThrough, self)
     end
 
     local arrow = RadArchery.loadedArrow(self.gun)
-    RadArchery.stowArrow(self.character, arrow and arrow.item or "Base.CarvedArrow")
+    RadArchery.stowArrow(self.character, arrow and arrow.item or "Base.RadCarvedArrow")
 end
 
 RadArchery.installTableHook("removeBullet", ISRackFirearm, "removeBullet", removeBulletBow)

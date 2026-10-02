@@ -1,7 +1,7 @@
 module Base
 {
-    /* Pre-fletched manufactured shaft: a tip attaches directly, no ArrowShaft/FletchShaft
-       step. Art copied from Base.CarbonHuntingArrow pending real manufactured-shaft art.
+    /* Pre-fletched manufactured shaft: a tip attaches directly, no RadArrowShaft/FletchShaft
+       step. Art copied from Base.RadPinpointCarbonArrow pending real manufactured-shaft art.
        arrow-crafting.md, 2026-09-21-arrow-tip-packs-plan.md. */
 
     item RadCarbonArrowShaft

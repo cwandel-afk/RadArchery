@@ -1,6 +1,6 @@
 module Base
 {
-	item BodkinArrow
+	item RadBodkinArrow
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
@@ -11,11 +11,11 @@ module Base
         Weight           = 0.05,
         count            = 1,
         MetalValue       = 0.2,
-        StaticModel      = BodkinArrow,
-        WorldStaticModel = BodkinArrow,
+        StaticModel      = RadBodkinArrow,
+        WorldStaticModel = RadBodkinArrow,
         Tags             = radarchery:arrow,
     }
-	model BodkinArrow
+	model RadBodkinArrow
     {
         mesh    = Arrow_Bodkin,
         texture = Arrow_Bodkin,

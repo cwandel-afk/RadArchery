@@ -80,7 +80,7 @@ function RadArcheryUnnockAction:animEvent(event, parameter)
 
     if not isClient() then
         local arrow = RadArchery.loadedArrow(self.gun)
-        local itemKey = arrow and arrow.item or "Base.CarvedArrow"
+        local itemKey = arrow and arrow.item or "Base.RadCarvedArrow"
         while self.gun:getCurrentAmmoCount() > 0 do
             -- stowArrow owns create, destination and sync; the count drops even if it did not land.
             RadArchery.stowArrow(self.character, itemKey)

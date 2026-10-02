@@ -1,9 +1,9 @@
 module Base
 {
     /* Loose forged head, hafted onto a Fine Carved Arrow by TipArrowBodkin. Art copied
-       from MetalArrowhead pending real forged-head art. arrow-crafting.md */
+       from RadMetalArrowhead pending real forged-head art. arrow-crafting.md */
 
-    item BodkinArrowhead
+    item RadBodkinArrowhead
     {
         DisplayCategory  = Material,
         Type             = Normal,
@@ -12,9 +12,9 @@ module Base
         Icon             = Tip_Bodkin,
         Tooltip          = Tooltip_BodkinArrowhead,
         Weight           = 0.05,
-        WorldStaticModel = BodkinArrowhead,
+        WorldStaticModel = RadBodkinArrowhead,
     }
-    model BodkinArrowhead
+    model RadBodkinArrowhead
     {
         mesh    = Tip_Bodkin,
         texture = Tip_Bodkin,

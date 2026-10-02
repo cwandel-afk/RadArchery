@@ -52,19 +52,19 @@ end
 
 -- Never sort by a computed score -- broadhead/hunting and Horn/light-Compound are DELIBERATE ties.
 local BOW_ORDER = {
-    "CrudeCarvedBow", "CarvedBow", "FineCarvedBow", "RadRecurveBow", "RadHornBow",
-    "CompoundBowRed", "CompoundBowBlue", "CompoundBowGreen", "CompoundBowTan",
-    "CompoundBowWhite", "CompoundBowBlack", "CompoundBowYellow", "CompoundBowPink",
-    "CompoundBowHeavyRed", "CompoundBowHeavyBlue", "CompoundBowHeavyGreen",
-    "CompoundBowHeavyTan", "CompoundBowHeavyWhite", "CompoundBowHeavyBlack",
-    "CompoundBowHeavyYellow", "CompoundBowHeavyPink",
+    "RadCrudeCarvedBow", "RadCarvedBow", "RadFineCarvedBow", "RadRecurveBow", "RadHornBow",
+    "RadCompoundBowRed", "RadCompoundBowBlue", "RadCompoundBowGreen", "RadCompoundBowTan",
+    "RadCompoundBowWhite", "RadCompoundBowBlack", "RadCompoundBowYellow", "RadCompoundBowPink",
+    "RadHeavyCompoundBowRed", "RadHeavyCompoundBowBlue", "RadHeavyCompoundBowGreen",
+    "RadHeavyCompoundBowTan", "RadHeavyCompoundBowWhite", "RadHeavyCompoundBowBlack",
+    "RadHeavyCompoundBowYellow", "RadHeavyCompoundBowPink",
 }
 
 -- Craft gates read off RadArcheryBowRecipes.txt; ANY bow absent from this table is loot only.
 local BOW_SOURCE = {
-    CrudeCarvedBow = "Crafted: Carving, no skill gate",
-    CarvedBow      = "Crafted: Carving 3",
-    FineCarvedBow  = "Crafted: Carving 5",
+    RadCrudeCarvedBow = "Crafted: Carving, no skill gate",
+    RadCarvedBow      = "Crafted: Carving 3",
+    RadFineCarvedBow  = "Crafted: Carving 5",
     RadRecurveBow  = "Crafted: Fletching 4",
     RadHornBow     = "Crafted: Fletching 7",
 }

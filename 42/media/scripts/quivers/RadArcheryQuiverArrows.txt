@@ -4,7 +4,7 @@ module Base
        Type = Clothing, no Tags, and each needs a resolvable ClothingItem or remote clients
        CRASH on the wearer. See mod-inventory.md and models-and-icons.md. */
 
-    item RadArcheryQuiverArrows_01
+    item RadQuiverArrows01
     {
         DisplayCategory = Container,
         Type            = Clothing,
@@ -16,7 +16,7 @@ module Base
         Cosmetic        = true,
     }
 
-    item RadArcheryQuiverArrows_02
+    item RadQuiverArrows02
     {
         DisplayCategory = Container,
         Type            = Clothing,
@@ -28,7 +28,7 @@ module Base
         Cosmetic        = true,
     }
 
-    item RadArcheryQuiverArrows_03
+    item RadQuiverArrows03
     {
         DisplayCategory = Container,
         Type            = Clothing,
@@ -40,7 +40,7 @@ module Base
         Cosmetic        = true,
     }
 
-    item RadArcheryQuiverArrows_04
+    item RadQuiverArrows04
     {
         DisplayCategory = Container,
         Type            = Clothing,
@@ -52,7 +52,7 @@ module Base
         Cosmetic        = true,
     }
 
-    item RadArcheryQuiverArrows_05
+    item RadQuiverArrows05
     {
         DisplayCategory = Container,
         Type            = Clothing,
@@ -64,7 +64,7 @@ module Base
         Cosmetic        = true,
     }
 
-    item RadArcheryQuiverArrows_07
+    item RadQuiverArrows07
     {
         DisplayCategory = Container,
         Type            = Clothing,
@@ -76,7 +76,7 @@ module Base
         Cosmetic        = true,
     }
 
-    item RadArcheryQuiverArrows_10
+    item RadQuiverArrows10
     {
         DisplayCategory = Container,
         Type            = Clothing,

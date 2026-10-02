@@ -2,16 +2,16 @@ module Base
 {
     /* Carved bow -- craft-only, in no loot table. Roster and stats: mod-inventory.md.
        Rules: muzzle-attachment.md, bow-back-attachment.md, muscle-strain.md */
-	item CarvedBow
+	item RadCarvedBow
     {
         DisplayCategory  = Weapon,
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Carved Bow,
         Icon             = Bow_Carved,
-        WeaponSprite     = CarvedBow,
-        StaticModel      = CarvedBow,
-        WorldStaticModel = CarvedBow,
+        WeaponSprite     = RadCarvedBow,
+        StaticModel      = RadCarvedBow,
+        WorldStaticModel = RadCarvedBow,
         Tooltip          = Tooltip_CarvedBow,
         Weight           = 1.6,
 
@@ -80,7 +80,7 @@ module Base
         HitSound         = BulletImpact,
         ImpactSound      = null,
     }
-	model CarvedBow
+	model RadCarvedBow
     {
         mesh    = Bow_Carved,
         texture = Bow_Carved,

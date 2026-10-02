@@ -85,7 +85,7 @@ module Base
         texture = Bow_Horn,
         scale   = 0.01,
 
-        /* STARTING VALUES from FineCarvedBow -- re-tune in-game. bow-back-attachment.md */
+        /* STARTING VALUES from RadFineCarvedBow -- re-tune in-game. bow-back-attachment.md */
         attachment world
         {
             offset = 0.0219 -0.0190 0.0000,

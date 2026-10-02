@@ -7,7 +7,7 @@ workflow has exactly one failure mode, and it is silent: the two trees drift, an
 the NEXT bug fix gets developed against a stale baseline. It has already
 happened. The muzzle-attachment fix was ported here for all 19 bows while
 RadArcheryMPTest kept the broken offsets on 18 of them, so any bow other than
-CompoundBowBlack would have been "tested" in MP with hits still being culled.
+RadCompoundBowBlack would have been "tested" in MP with hits still being culled.
 
 This walks both trees and fails on any file that differs, is missing from one
 side, or is new on one side -- unless it is in ALLOW below, which is the explicit

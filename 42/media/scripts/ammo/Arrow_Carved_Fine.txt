@@ -3,7 +3,7 @@ module Base
     /* Fletched carved shaft -- an ACCURACY upgrade, applied by RadArcheryAiming.lua.
        No model block; stats in RadArchery.BowArrows. See arrow-crafting.md, models-and-icons.md */
 
-    item FineCarvedArrow
+    item RadFletchedArrow
     {
         DisplayCategory  = Ammo,
         Type             = Normal,

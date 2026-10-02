@@ -4,7 +4,7 @@ module Base
        (item-tags.md) and no model block of its own (models-and-icons.md). Repaired by
        RepairBrokenCarbonHuntingArrow (arrow-crafting.md). */
 
-    item BrokenCarbonHuntingArrow
+    item RadBrokenPinpointCarbonArrow
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
@@ -14,7 +14,7 @@ module Base
         Tooltip          = Tooltip_BrokenArrow,
         Weight           = 0.05,
         count            = 1,
-        StaticModel      = CarbonHuntingArrow,
-        WorldStaticModel = CarbonHuntingArrow,
+        StaticModel      = RadPinpointCarbonArrow,
+        WorldStaticModel = RadPinpointCarbonArrow,
     }
 }

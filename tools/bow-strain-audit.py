@@ -586,7 +586,7 @@ def audit(paths):
 
 CASES = [
     ("check_roster: a bow dropped from BowStrain",
-     lambda p: _sub(p["registry"], "    CompoundBowHeavyPink   = 1.70,\n", "")),
+     lambda p: _sub(p["registry"], "    RadHeavyCompoundBowPink   = 1.70,\n", "")),
     ("check_roster: StrainModifier raised off zero",
      lambda p: _sub(p["bows_dir"] / "Bow_Carved.txt",
                     "StrainModifier   = 0,", "StrainModifier   = 1,")),
@@ -594,8 +594,8 @@ CASES = [
      lambda p: _sub(p["bows_dir"] / "Bow_Carved_Fine.txt",
                     "        StrainModifier   = 0,\n", "")),
     ("check_colour_tiers: one colour retuned on its own",
-     lambda p: _sub(p["registry"], "CompoundBowBlue        = 1.50,",
-                    "CompoundBowBlue        = 1.90,")),
+     lambda p: _sub(p["registry"], "RadCompoundBowBlue        = 1.50,",
+                    "RadCompoundBowBlue        = 1.90,")),
     ("check_constants: the impulse scale silently retuned",
      lambda p: _sub(p["registry"], "RadArchery.StrainImpulseScale = 0.4615",
                     "RadArchery.StrainImpulseScale = 0.9000")),
@@ -606,7 +606,7 @@ CASES = [
                     "RadArchery.StrainLetOffFamilies = { CompoundBow = true, "
                     "CompoundBowHeavy = true }",
                     "RadArchery.StrainLetOffFamilies = { CompoundBow = true, "
-                    "CompoundBowHeavy = true, CarvedBow = true }")),
+                    "CompoundBowHeavy = true, RadCarvedBow = true }")),
     ("check_constants: the family stems reordered shortest-first",
      lambda p: _sub(p["registry"],
                     '    "CompoundBowHeavy",\n    "CompoundBow",\n',

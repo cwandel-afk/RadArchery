@@ -20,7 +20,7 @@ module Base
         }
         outputs
         {
-            item 1 Base.CrudeCarvedBow,
+            item 1 Base.RadCrudeCarvedBow,
         }
     }
 
@@ -41,7 +41,7 @@ module Base
         }
         outputs
         {
-            item 1 Base.CarvedBow,
+            item 1 Base.RadCarvedBow,
         }
     }
 
@@ -64,7 +64,7 @@ module Base
         }
         outputs
         {
-            item 1 Base.FineCarvedBow,
+            item 1 Base.RadFineCarvedBow,
         }
     }
 
@@ -89,7 +89,7 @@ module Base
         }
         outputs
         {
-            item 4 Base.ArrowShaft,
+            item 4 Base.RadArrowShaft,
         }
     }
 
@@ -110,7 +110,7 @@ module Base
         }
         outputs
         {
-            item 4 Base.ArrowShaft,
+            item 4 Base.RadArrowShaft,
         }
     }
 
@@ -132,7 +132,7 @@ module Base
         }
         outputs
         {
-            item 3 Base.ArrowShaft,
+            item 3 Base.RadArrowShaft,
         }
     }
 
@@ -154,7 +154,7 @@ module Base
         }
         outputs
         {
-            item 1 Base.ArrowShaft,
+            item 1 Base.RadArrowShaft,
         }
     }
 
@@ -173,13 +173,13 @@ module Base
         OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
-            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
-            item 1 [Base.StoneArrowhead] mode:destroy,
+            item 1 [Base.RadFletchedArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.RadStoneArrowhead] mode:destroy,
             item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
         }
         outputs
         {
-            item 1 Base.StoneTippedArrow,
+            item 1 Base.RadStoneTippedArrow,
         }
     }
 
@@ -196,13 +196,13 @@ module Base
         OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
-            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
-            item 1 [Base.BoneArrowhead] mode:destroy,
+            item 1 [Base.RadFletchedArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.RadBoneArrowhead] mode:destroy,
             item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
         }
         outputs
         {
-            item 1 Base.BoneTippedArrow,
+            item 1 Base.RadBoneTippedArrow,
         }
     }
 
@@ -219,13 +219,13 @@ module Base
         OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
-            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
-            item 1 [Base.MetalArrowhead] mode:destroy,
+            item 1 [Base.RadFletchedArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.RadMetalArrowhead] mode:destroy,
             item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
         }
         outputs
         {
-            item 1 Base.TippedCarvedArrow,
+            item 1 Base.RadMetalTippedArrow,
         }
     }
 
@@ -249,7 +249,7 @@ module Base
         }
         outputs
         {
-            item 2 Base.StoneArrowhead,
+            item 2 Base.RadStoneArrowhead,
         }
     }
 
@@ -271,7 +271,7 @@ module Base
         }
         outputs
         {
-            item 2 Base.BoneArrowhead,
+            item 2 Base.RadBoneArrowhead,
         }
     }
 
@@ -293,7 +293,7 @@ module Base
         }
         outputs
         {
-            item 2 Base.MetalArrowhead,
+            item 2 Base.RadMetalArrowhead,
         }
     }
 
@@ -317,7 +317,7 @@ module Base
         }
         outputs
         {
-            item 10 Base.MetalArrowhead,
+            item 10 Base.RadMetalArrowhead,
         }
     }
 
@@ -341,7 +341,7 @@ module Base
         }
         outputs
         {
-            item 5 Base.BodkinArrowhead,
+            item 5 Base.RadBodkinArrowhead,
         }
     }
 
@@ -365,7 +365,7 @@ module Base
         }
         outputs
         {
-            item 5 Base.BroadheadArrowhead,
+            item 5 Base.RadBroadheadArrowhead,
         }
     }
 
@@ -382,13 +382,13 @@ module Base
         OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
-            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
-            item 1 [Base.BodkinArrowhead] mode:destroy,
+            item 1 [Base.RadFletchedArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.RadBodkinArrowhead] mode:destroy,
             item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
         }
         outputs
         {
-            item 1 Base.BodkinArrow,
+            item 1 Base.RadBodkinArrow,
         }
     }
 
@@ -405,13 +405,13 @@ module Base
         OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
-            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
-            item 1 [Base.BroadheadArrowhead] mode:destroy,
+            item 1 [Base.RadFletchedArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.RadBroadheadArrowhead] mode:destroy,
             item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
         }
         outputs
         {
-            item 1 Base.BroadheadArrow,
+            item 1 Base.RadBroadheadArrow,
         }
     }
 

@@ -1,13 +1,13 @@
 -- Custom AmmoType registrations for RadArchery. Runs at mod-load before scripts parse.
 -- Namespaced id -> loose-rounds item key. base: namespace is blocked for mod types.
-AmmoType.register("radarchery:carved_arrow", "Base.CarvedArrow")
-AmmoType.register("radarchery:tipped_carved_arrow", "Base.TippedCarvedArrow")
-AmmoType.register("radarchery:hunting_arrow", "Base.CarbonHuntingArrow")
-AmmoType.register("radarchery:fine_carved_arrow", "Base.FineCarvedArrow")
-AmmoType.register("radarchery:stone_tipped_arrow", "Base.StoneTippedArrow")
-AmmoType.register("radarchery:bone_tipped_arrow", "Base.BoneTippedArrow")
-AmmoType.register("radarchery:bodkin_arrow", "Base.BodkinArrow")
-AmmoType.register("radarchery:broadhead_arrow", "Base.BroadheadArrow")
+AmmoType.register("radarchery:carved_arrow", "Base.RadCarvedArrow")
+AmmoType.register("radarchery:tipped_carved_arrow", "Base.RadMetalTippedArrow")
+AmmoType.register("radarchery:hunting_arrow", "Base.RadPinpointCarbonArrow")
+AmmoType.register("radarchery:fine_carved_arrow", "Base.RadFletchedArrow")
+AmmoType.register("radarchery:stone_tipped_arrow", "Base.RadStoneTippedArrow")
+AmmoType.register("radarchery:bone_tipped_arrow", "Base.RadBoneTippedArrow")
+AmmoType.register("radarchery:bodkin_arrow", "Base.RadBodkinArrow")
+AmmoType.register("radarchery:broadhead_arrow", "Base.RadBroadheadArrow")
 AmmoType.register("radarchery:bodkin_mfd_arrow", "Base.RadBulletPointCarbonArrow")
 AmmoType.register("radarchery:broadhead_mfd_arrow", "Base.RadBroadheadCarbonArrow")
 

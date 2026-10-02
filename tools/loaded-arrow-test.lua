@@ -52,19 +52,19 @@ print("RadArchery.loadedArrow:")
 check("nil weapon returns nil",
       RadArchery.loadedArrow(nil), nil)
 check("modData names the arrow",
-      RadArchery.loadedArrow(weapon("Base.CarbonHuntingArrow", nil)), A.hunting)
+      RadArchery.loadedArrow(weapon("Base.RadPinpointCarbonArrow", nil)), A.hunting)
 check("modData outranks the live AmmoType",
-      RadArchery.loadedArrow(weapon("Base.CarbonHuntingArrow", "Base.CarvedArrow")), A.hunting)
+      RadArchery.loadedArrow(weapon("Base.RadPinpointCarbonArrow", "Base.RadCarvedArrow")), A.hunting)
 check("no modData falls back to AmmoType",
-      RadArchery.loadedArrow(weapon(nil, "Base.StoneTippedArrow")), A.stone)
+      RadArchery.loadedArrow(weapon(nil, "Base.RadStoneTippedArrow")), A.stone)
 check("no modData and no AmmoType falls back to fine",
       RadArchery.loadedArrow(weapon(nil, nil)), A.fine)
 check("unknown modData key falls through to AmmoType",
-      RadArchery.loadedArrow(weapon("Base.NotAnArrow", "Base.BoneTippedArrow")), A.bone)
+      RadArchery.loadedArrow(weapon("Base.NotAnArrow", "Base.RadBoneTippedArrow")), A.bone)
 check("both unknown falls back to fine",
       RadArchery.loadedArrow(weapon("Base.Nope", "Base.AlsoNope")), A.fine)
 check("non-string modData key is ignored",
-      RadArchery.loadedArrow(weapon(42, "Base.FineCarvedArrow")), A.fine)
+      RadArchery.loadedArrow(weapon(42, "Base.RadFletchedArrow")), A.fine)
 check("weapon with no getModData does not error",
       RadArchery.loadedArrow({ getAmmoType = function() return nil end }), A.fine)
 check("weapon with neither accessor does not error",

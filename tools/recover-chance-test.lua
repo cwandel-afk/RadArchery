@@ -241,22 +241,22 @@ for _, pair in ipairs(rates) do
 end
 
 print("effectiveBowRange -- the fold RadArcheryAiming.lua and the target share:")
-local carved = RadArchery.BowArcheryScaling.CarvedBow
+local carved = RadArchery.BowArcheryScaling.RadCarvedBow
 if carved == nil then
-    fail("BowArcheryScaling.CarvedBow", "missing -- the range corners cannot run")
+    fail("BowArcheryScaling.RadCarvedBow", "missing -- the range corners cannot run")
 else
-    checkNear("CarvedBow A0, arrow x1.0 is the base range",
-              RadArchery.effectiveBowRange("CarvedBow", 0, 1.0), carved.maxRange)
-    checkNear("CarvedBow A10, arrow x1.0",
-              RadArchery.effectiveBowRange("CarvedBow", 10, 1.0),
+    checkNear("RadCarvedBow A0, arrow x1.0 is the base range",
+              RadArchery.effectiveBowRange("RadCarvedBow", 0, 1.0), carved.maxRange)
+    checkNear("RadCarvedBow A10, arrow x1.0",
+              RadArchery.effectiveBowRange("RadCarvedBow", 10, 1.0),
               carved.maxRange + RadArchery.archeryRangeBonus(10))
-    checkNear("CarvedBow A99 clamps to the A10 value",
-              RadArchery.effectiveBowRange("CarvedBow", 99, 1.0),
-              RadArchery.effectiveBowRange("CarvedBow", 10, 1.0))
+    checkNear("RadCarvedBow A99 clamps to the A10 value",
+              RadArchery.effectiveBowRange("RadCarvedBow", 99, 1.0),
+              RadArchery.effectiveBowRange("RadCarvedBow", 10, 1.0))
 end
 print("effectiveBowRange -- the 40-tile cap fires (Heavy Compound + a 1.1x arrow, Archery 10):")
-checkNear("CompoundBowHeavyRed A10, arrow x1.1 hits the cap",
-          RadArchery.effectiveBowRange("CompoundBowHeavyRed", 10, 1.1),
+checkNear("RadHeavyCompoundBowRed A10, arrow x1.1 hits the cap",
+          RadArchery.effectiveBowRange("RadHeavyCompoundBowRed", 10, 1.1),
           RadArchery.MaxEffectiveRange)
 check("unknown bow type -> nil", RadArchery.effectiveBowRange("NotABow", 0, 1.0), nil)
 check("nil bow type -> nil", RadArchery.effectiveBowRange(nil, 0, 1.0), nil)

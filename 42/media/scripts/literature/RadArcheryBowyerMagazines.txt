@@ -3,7 +3,7 @@ module Base
     /* The American Bowyer series. Reused vanilla magazine art -- no asset dependency. Each also
        teaches a synthetic marker the recipe gates read: bowyer-magazines.md */
 
-    item MagazineBowyerNockFletch
+    item RadMagazineBowyerNockFletch
     {
         DisplayCategory = RecipeResource,
         ItemType = base:literature,
@@ -19,7 +19,7 @@ module Base
         OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,
     }
 
-    item MagazineBowyerSkipShaft
+    item RadMagazineBowyerSkipShaft
     {
         DisplayCategory = RecipeResource,
         ItemType = base:literature,

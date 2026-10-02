@@ -4,7 +4,7 @@ module Base
        on fire. One per ammo type, never tagged fake_weapon, never Type = Weapon.
        Full derivation and the audit that guards it: ammo-types.md */
 
-    item RadArcheryTracerRegistrarCarved
+    item RadTracerCarved
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
@@ -14,7 +14,7 @@ module Base
         AmmoType         = radarchery:carved_arrow,
     }
 
-    item RadArcheryTracerRegistrarTipped
+    item RadTracerMetalTipped
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
@@ -24,7 +24,7 @@ module Base
         AmmoType         = radarchery:tipped_carved_arrow,
     }
 
-    item RadArcheryTracerRegistrarHunting
+    item RadTracerPinpointCarbon
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
@@ -34,7 +34,7 @@ module Base
         AmmoType         = radarchery:hunting_arrow,
     }
 
-    item RadArcheryTracerRegistrarFineCarved
+    item RadTracerFletched
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
@@ -44,7 +44,7 @@ module Base
         AmmoType         = radarchery:fine_carved_arrow,
     }
 
-    item RadArcheryTracerRegistrarStoneTipped
+    item RadTracerStoneTipped
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
@@ -54,7 +54,7 @@ module Base
         AmmoType         = radarchery:stone_tipped_arrow,
     }
 
-    item RadArcheryTracerRegistrarBoneTipped
+    item RadTracerBoneTipped
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
@@ -64,7 +64,7 @@ module Base
         AmmoType         = radarchery:bone_tipped_arrow,
     }
 
-    item RadArcheryTracerRegistrarBodkin
+    item RadTracerBodkin
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
@@ -74,7 +74,7 @@ module Base
         AmmoType         = radarchery:bodkin_arrow,
     }
 
-    item RadArcheryTracerRegistrarBroadhead
+    item RadTracerBroadhead
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
@@ -84,7 +84,7 @@ module Base
         AmmoType         = radarchery:broadhead_arrow,
     }
 
-    item RadArcheryTracerRegistrarBodkinMFD
+    item RadTracerBulletPointCarbon
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
@@ -94,7 +94,7 @@ module Base
         AmmoType         = radarchery:bodkin_mfd_arrow,
     }
 
-    item RadArcheryTracerRegistrarBroadheadMFD
+    item RadTracerBroadheadCarbon
     {
         DisplayCategory  = Ammo,
         Type             = Normal,

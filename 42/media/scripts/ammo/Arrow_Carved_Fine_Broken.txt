@@ -4,7 +4,7 @@ module Base
        (item-tags.md) and no model block of its own (models-and-icons.md). Repaired by
        RepairBrokenFineCarvedArrow (arrow-crafting.md). */
 
-    item BrokenFineCarvedArrow
+    item RadBrokenFletchedArrow
     {
         DisplayCategory  = Ammo,
         Type             = Normal,

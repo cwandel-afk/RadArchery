@@ -90,8 +90,8 @@ print("Completeness: every category reaches every root it should, and no other:"
 -- addItem/addOutfit/addVehicle already write to _G.__RADARCHERY_LOOT_LOG.
 local PATTERN = {
     bows   = "^Base%.CompoundBow",
-    arrows = "^Base%.CarbonHuntingArrow$",
-    quiver = "^Base%.LeatherQuiver",
+    arrows = "^Base%.RadPinpointCarbonArrow$",
+    quiver = "^Base%.RadLeatherQuiver",
     books  = "^Base%.BookArchery%d$",
 }
 

@@ -36,7 +36,7 @@ local NEVER_LOOTABLE = {
 
 -- Colours are mechanically identical, so none may be easier to find than another.
 local BOW_COLORS = { "Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink" }
-local BOW_TIERS = { normal = "CompoundBow", heavy = "CompoundBowHeavy" }
+local BOW_TIERS = { normal = "RadCompoundBow", heavy = "RadHeavyCompoundBow" }
 
 -- GunStoreCases holds no weapon of any kind; putting bows back is the easy mistake.
 local NO_WEAPONS_LIST = "GunStoreCases"
@@ -463,8 +463,8 @@ function RadArchery.auditLoot()
     say("bow colour fairness checked: " .. (#BOW_COLORS * 2) .. " variants across 2 tiers")
 
     -- Negative check: the heavy tier is the rarer find, everywhere and overall.
-    local normalTotal = totalWeightEverywhere("CompoundBow" .. BOW_COLORS[1])
-    local heavyTotal = totalWeightEverywhere("CompoundBowHeavy" .. BOW_COLORS[1])
+    local normalTotal = totalWeightEverywhere("RadCompoundBow" .. BOW_COLORS[1])
+    local heavyTotal = totalWeightEverywhere("RadHeavyCompoundBow" .. BOW_COLORS[1])
     if heavyTotal >= normalTotal then
         fail(string.format("heavy compound bows are not rarer than normal ones"
             .. " (heavy %.3f vs normal %.3f total weight)", heavyTotal, normalTotal))

@@ -148,7 +148,7 @@ for name, l in pairs(ProceduralDistributions.list) do vanillaTotal[name] = total
 -- ---------------------------------------------------------------------------
 -- Every book family injectBooks() ships. Fletching added 2026-09-09, sharing BOOK_LISTS/
 -- BOOK_TIER_SCALE at a reduced share -- loot.md.
-local BOOK_PREFIXES = { "BookArchery", "BookFletching" }
+local BOOK_PREFIXES = { "RadBookArchery", "RadBookFletching" }
 
 -- Vanilla's own thinning curve across the five tiers; BOOK_LISTS holds tier 1 and scales.
 -- Every vanilla list carrying a full set uses this shape: GunStoreLiterature 10/8/6/4/2,
@@ -574,7 +574,7 @@ local function withLog(mutateCopy)
 end
 
 local function isBookEntry(e)
-    return e.item:match("^Base%.BookArchery[1-5]$") ~= nil
+    return e.item:match("^Base%.RadBookArchery[1-5]$") ~= nil
 end
 
 print("")

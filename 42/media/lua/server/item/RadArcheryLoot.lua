@@ -65,7 +65,7 @@ local COLORS = { "Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pin
 
 -- Heavy is half the normal bow's weight everywhere -- the mod's 2:1 tier ratio.
 local TIER_SCALE = { normal = 1, heavy = 0.5 }
-local TIER_PREFIX = { normal = "CompoundBow", heavy = "CompoundBowHeavy" }
+local TIER_PREFIX = { normal = "RadCompoundBow", heavy = "RadHeavyCompoundBow" }
 
 -- Each number is the WHOLE normal tier's weight; addBows splits it across the colours.
 local function addBows(lists)
@@ -358,8 +358,8 @@ end
 local FLETCHING_BOOK_SHARE = 0.40
 
 local BOOK_FAMILIES = {
-    { prefix = "BookArchery",   share = 1.0 },
-    { prefix = "BookFletching", share = FLETCHING_BOOK_SHARE },
+    { prefix = "RadBookArchery",   share = 1.0 },
+    { prefix = "RadBookFletching", share = FLETCHING_BOOK_SHARE },
 }
 
 -- Vanilla's thinning curve, verbatim: every base list carrying a full set uses this shape.

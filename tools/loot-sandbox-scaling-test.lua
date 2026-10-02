@@ -89,10 +89,10 @@ print("Completeness: every category reaches every root it should, and no other:"
 -- A representative item-type PATTERN per category, matched against the log this mod's own
 -- addItem/addOutfit/addVehicle already write to _G.__RADARCHERY_LOOT_LOG.
 local PATTERN = {
-    bows   = "^Base%.CompoundBow",
+    bows   = "^Base%.Rad%a*CompoundBow",
     arrows = "^Base%.RadPinpointCarbonArrow$",
     quiver = "^Base%.RadLeatherQuiver",
-    books  = "^Base%.BookArchery%d$",
+    books  = "^Base%.RadBookArchery%d$",
 }
 
 local function autoVivifying()

@@ -603,12 +603,12 @@ RadArchery.StrainHoldScale = 3.5587
 RadArchery.StrainCompoundLetOff = 0.30
 
 -- Keyed by FAMILY STEM, so sixteen compound colours need two entries and a new colour needs none.
-RadArchery.StrainLetOffFamilies = { CompoundBow = true, CompoundBowHeavy = true }
+RadArchery.StrainLetOffFamilies = { RadCompoundBow = true, RadHeavyCompoundBow = true }
 
 -- LONGEST FIRST, and load-bearing: "CompoundBow" also prefixes every heavy one (muscle-strain.md).
 RadArchery.StrainBowFamilyStems = {
-    "CompoundBowHeavy",
-    "CompoundBow",
+    "RadHeavyCompoundBow",
+    "RadCompoundBow",
     "RadFineCarvedBow",
     "RadRecurveBow",
     "RadHornBow",

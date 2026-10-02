@@ -30,8 +30,8 @@ REGISTRY_FILE = MEDIA / "lua" / "shared" / "RadArcheryRegistry.lua"
 # Bows whose nock time must be identical, because the members of each group differ only by
 # texture. The same rule applies to BowStrain, which section C below cross-checks.
 COLOUR_TIERS = {
-    "CompoundBow": ["Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink"],
-    "CompoundBowHeavy": ["Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink"],
+    "RadCompoundBow": ["Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink"],
+    "RadHeavyCompoundBow": ["Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink"],
 }
 
 # Constants that must exist and be positive numbers. Value ranges are asserted by

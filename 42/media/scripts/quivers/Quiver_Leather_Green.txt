@@ -20,7 +20,7 @@ module Base
         ClothingItem       = RadArchery_LeatherQuiver_Green,
         AcceptItemFunction = AcceptItemFunction.RadArchery_Quiver,
         RunSpeedModifier   = 1.0,
-        WorldStaticModel   = LeatherQuiver,
+        WorldStaticModel   = LeatherQuiver_Green,
     }
 	model LeatherQuiver_Green
     {

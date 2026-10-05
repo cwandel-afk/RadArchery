@@ -115,7 +115,7 @@ when DEST differed. Report every result.
       `luajit tools/bow-reload-test.lua`, `reload-timing-audit.py`.
 - [ ] **Arrows:** `tracer-config-audit.py`, `arrow-selection-audit.py`.
       **Loot:** `luajit tools/loot-audit-offline.lua`.
-- [ ] **An AnimSet XML:** `grep -rn "x_extends\|x_include" 42/media/AnimSets/` must print nothing
+- [ ] **An AnimSet XML:** `grep -rn "<x_extends\|<x_include" 42/media/AnimSets/` must print nothing
       (`animation-nodes.md`; no audit checks this any more).
 - [ ] **Translations:** no audit checks them. Parse every touched `.json` by hand
       (`python -c "import json,sys; json.load(open(sys.argv[1],encoding='utf-8'))" <file>`) and

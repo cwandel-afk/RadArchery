@@ -23,7 +23,7 @@ module Base
         }
         outputs
         {
-            item 1 Base.LeatherQuiver,
+            item 1 Base.RadLeatherQuiver,
         }
     }
 }

@@ -1,24 +1,24 @@
 module Base
 {
-    /* Stone-tipped carved arrow. Own model block -- the CarvedArrow mesh has no head
+    /* Stone-tipped carved arrow. Own model block -- the RadCarvedArrow mesh has no head
        region to paint. Stats live in RadArchery.BowArrows.
        Rules: mod-inventory.md, models-and-icons.md */
 
-    item StoneTippedArrow
+    item RadStoneTippedArrow
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Stone-Tipped Arrow,
         Icon             = Arrow_Stone,
-        Tooltip          = Tooltip_StoneTippedArrow,
+        Tooltip          = Tooltip_RadStoneTippedArrow,
         Weight           = 0.05,
         count            = 1,
-        StaticModel      = StoneTippedArrow,
-        WorldStaticModel = StoneTippedArrow,
+        StaticModel      = RadStoneTippedArrow,
+        WorldStaticModel = RadStoneTippedArrow,
         Tags             = radarchery:arrow,
     }
-    model StoneTippedArrow
+    model RadStoneTippedArrow
     {
         mesh    = Arrow_Stone,
         texture = Arrow_Stone,

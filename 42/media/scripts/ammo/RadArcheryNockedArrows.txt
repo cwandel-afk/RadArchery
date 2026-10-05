@@ -4,22 +4,22 @@ module Base
        RadArcheryNockedArrow.lua. Never lootable or craftable.
        Type = Weapon and WeaponSprite are both mandatory: nocked-arrow-display.md */
 
-	item NockedArrowCarved
+	item RadNockedArrowCarved
     {
         DisplayCategory  = Ammo,
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Nocked Arrow,
-        Icon             = Arrow_Hunting,
+        Icon             = Arrow_Fletched,
         Weight           = 0.0,
-        WeaponSprite     = NockedArrowCarved,
-        StaticModel      = NockedArrowCarved,
-        WorldStaticModel = NockedArrowCarved,
+        WeaponSprite     = RadNockedArrowCarved,
+        StaticModel      = RadNockedArrowCarved,
+        WorldStaticModel = RadNockedArrowCarved,
         SwingAnim        = Rifle,
         Ranged           = FALSE,
         TwoHandWeapon    = FALSE,
     }
-	model NockedArrowCarved
+	model RadNockedArrowCarved
     {
         mesh    = Arrow_Carved,
         texture = Arrow_Carved,
@@ -39,24 +39,24 @@ module Base
         }
     }
 
-	item NockedArrowHunting
+	item RadNockedArrowFletched
     {
         DisplayCategory  = Ammo,
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Nocked Arrow,
-        Icon             = Arrow_Hunting,
+        Icon             = Arrow_Fletched,
         Weight           = 0.0,
-        WeaponSprite     = NockedArrowHunting,
-        StaticModel      = NockedArrowHunting,
-        WorldStaticModel = NockedArrowHunting,
+        WeaponSprite     = RadNockedArrowFletched,
+        StaticModel      = RadNockedArrowFletched,
+        WorldStaticModel = RadNockedArrowFletched,
         SwingAnim        = Rifle,
         Ranged           = FALSE,
         TwoHandWeapon    = FALSE,
     }
-	model NockedArrowHunting
+	model RadNockedArrowFletched
     {
-        mesh    = Arrow_Hunting,
+        mesh    = Arrow_Fletched,
         texture = Arrow_Fletched,
         scale   = 0.01,
 
@@ -74,7 +74,7 @@ module Base
         }
     }
 
-	item NockedArrowBodkin
+	item RadNockedArrowBodkin
     {
         DisplayCategory  = Ammo,
         Type             = Weapon,
@@ -82,14 +82,14 @@ module Base
         DisplayName      = Nocked Arrow,
         Icon             = Arrow_Bodkin,
         Weight           = 0.0,
-        WeaponSprite     = NockedArrowBodkin,
-        StaticModel      = NockedArrowBodkin,
-        WorldStaticModel = NockedArrowBodkin,
+        WeaponSprite     = RadNockedArrowBodkin,
+        StaticModel      = RadNockedArrowBodkin,
+        WorldStaticModel = RadNockedArrowBodkin,
         SwingAnim        = Rifle,
         Ranged           = FALSE,
         TwoHandWeapon    = FALSE,
     }
-	model NockedArrowBodkin
+	model RadNockedArrowBodkin
     {
         mesh    = Arrow_Bodkin,
         texture = Arrow_Bodkin,
@@ -109,7 +109,7 @@ module Base
         }
     }
 
-	item NockedArrowBroadhead
+	item RadNockedArrowBroadhead
     {
         DisplayCategory  = Ammo,
         Type             = Weapon,
@@ -117,14 +117,14 @@ module Base
         DisplayName      = Nocked Arrow,
         Icon             = Arrow_Broadhead,
         Weight           = 0.0,
-        WeaponSprite     = NockedArrowBroadhead,
-        StaticModel      = NockedArrowBroadhead,
-        WorldStaticModel = NockedArrowBroadhead,
+        WeaponSprite     = RadNockedArrowBroadhead,
+        StaticModel      = RadNockedArrowBroadhead,
+        WorldStaticModel = RadNockedArrowBroadhead,
         SwingAnim        = Rifle,
         Ranged           = FALSE,
         TwoHandWeapon    = FALSE,
     }
-	model NockedArrowBroadhead
+	model RadNockedArrowBroadhead
     {
         mesh    = Arrow_Broadhead,
         texture = Arrow_Broadhead,
@@ -144,22 +144,22 @@ module Base
         }
     }
 
-	item NockedArrowStoneTipped
+	item RadNockedArrowStoneTipped
     {
         DisplayCategory  = Ammo,
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Nocked Arrow,
-        Icon             = Arrow_Hunting,
+        Icon             = Arrow_Fletched,
         Weight           = 0.0,
-        WeaponSprite     = NockedArrowStoneTipped,
-        StaticModel      = NockedArrowStoneTipped,
-        WorldStaticModel = NockedArrowStoneTipped,
+        WeaponSprite     = RadNockedArrowStoneTipped,
+        StaticModel      = RadNockedArrowStoneTipped,
+        WorldStaticModel = RadNockedArrowStoneTipped,
         SwingAnim        = Rifle,
         Ranged           = FALSE,
         TwoHandWeapon    = FALSE,
     }
-	model NockedArrowStoneTipped
+	model RadNockedArrowStoneTipped
     {
         mesh    = Arrow_Stone,
         texture = Arrow_Stone,
@@ -179,22 +179,22 @@ module Base
         }
     }
 
-	item NockedArrowBoneTipped
+	item RadNockedArrowBoneTipped
     {
         DisplayCategory  = Ammo,
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Nocked Arrow,
-        Icon             = Arrow_Hunting,
+        Icon             = Arrow_Fletched,
         Weight           = 0.0,
-        WeaponSprite     = NockedArrowBoneTipped,
-        StaticModel      = NockedArrowBoneTipped,
-        WorldStaticModel = NockedArrowBoneTipped,
+        WeaponSprite     = RadNockedArrowBoneTipped,
+        StaticModel      = RadNockedArrowBoneTipped,
+        WorldStaticModel = RadNockedArrowBoneTipped,
         SwingAnim        = Rifle,
         Ranged           = FALSE,
         TwoHandWeapon    = FALSE,
     }
-	model NockedArrowBoneTipped
+	model RadNockedArrowBoneTipped
     {
         mesh    = Arrow_Bone,
         texture = Arrow_Bone,
@@ -214,25 +214,25 @@ module Base
         }
     }
 
-	item NockedArrowTippedCarved
+	item RadNockedArrowMetalTipped
     {
         DisplayCategory  = Ammo,
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Nocked Arrow,
-        Icon             = Arrow_Hunting,
+        Icon             = Arrow_Fletched,
         Weight           = 0.0,
-        WeaponSprite     = NockedArrowTippedCarved,
-        StaticModel      = NockedArrowTippedCarved,
-        WorldStaticModel = NockedArrowTippedCarved,
+        WeaponSprite     = RadNockedArrowMetalTipped,
+        StaticModel      = RadNockedArrowMetalTipped,
+        WorldStaticModel = RadNockedArrowMetalTipped,
         SwingAnim        = Rifle,
         Ranged           = FALSE,
         TwoHandWeapon    = FALSE,
     }
-	model NockedArrowTippedCarved
+	model RadNockedArrowMetalTipped
     {
         mesh    = Arrow_Metal,
-        texture = Arrow_Carved_Tipped,
+        texture = Arrow_Metal,
         scale   = 0.01,
 
         attachment world
@@ -249,22 +249,22 @@ module Base
         }
     }
 
-	item NockedArrowCarbon
+	item RadNockedArrowPinpointCarbon
     {
         DisplayCategory  = Ammo,
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Nocked Arrow,
-        Icon             = Arrow_Hunting,
+        Icon             = Arrow_Fletched,
         Weight           = 0.0,
-        WeaponSprite     = NockedArrowCarbon,
-        StaticModel      = NockedArrowCarbon,
-        WorldStaticModel = NockedArrowCarbon,
+        WeaponSprite     = RadNockedArrowPinpointCarbon,
+        StaticModel      = RadNockedArrowPinpointCarbon,
+        WorldStaticModel = RadNockedArrowPinpointCarbon,
         SwingAnim        = Rifle,
         Ranged           = FALSE,
         TwoHandWeapon    = FALSE,
     }
-	model NockedArrowCarbon
+	model RadNockedArrowPinpointCarbon
     {
         mesh    = Arrow_Carbon_Pinpoint,
         texture = Arrow_Carbon,
@@ -284,22 +284,22 @@ module Base
         }
     }
 
-	item RadNockedArrowCarbonBulletPoint
+	item RadNockedArrowBulletPointCarbon
     {
         DisplayCategory  = Ammo,
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Nocked Arrow,
-        Icon             = Arrow_Hunting,
+        Icon             = Arrow_Fletched,
         Weight           = 0.0,
-        WeaponSprite     = RadNockedArrowCarbonBulletPoint,
-        StaticModel      = RadNockedArrowCarbonBulletPoint,
-        WorldStaticModel = RadNockedArrowCarbonBulletPoint,
+        WeaponSprite     = RadNockedArrowBulletPointCarbon,
+        StaticModel      = RadNockedArrowBulletPointCarbon,
+        WorldStaticModel = RadNockedArrowBulletPointCarbon,
         SwingAnim        = Rifle,
         Ranged           = FALSE,
         TwoHandWeapon    = FALSE,
     }
-	model RadNockedArrowCarbonBulletPoint
+	model RadNockedArrowBulletPointCarbon
     {
         mesh    = Arrow_Carbon_BulletPoint,
         texture = Arrow_Carbon,
@@ -319,22 +319,22 @@ module Base
         }
     }
 
-	item RadNockedArrowCarbonBroadhead
+	item RadNockedArrowBroadheadCarbon
     {
         DisplayCategory  = Ammo,
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Nocked Arrow,
-        Icon             = Arrow_Hunting,
+        Icon             = Arrow_Fletched,
         Weight           = 0.0,
-        WeaponSprite     = RadNockedArrowCarbonBroadhead,
-        StaticModel      = RadNockedArrowCarbonBroadhead,
-        WorldStaticModel = RadNockedArrowCarbonBroadhead,
+        WeaponSprite     = RadNockedArrowBroadheadCarbon,
+        StaticModel      = RadNockedArrowBroadheadCarbon,
+        WorldStaticModel = RadNockedArrowBroadheadCarbon,
         SwingAnim        = Rifle,
         Ranged           = FALSE,
         TwoHandWeapon    = FALSE,
     }
-	model RadNockedArrowCarbonBroadhead
+	model RadNockedArrowBroadheadCarbon
     {
         mesh    = Arrow_Carbon_Broadhead,
         texture = Arrow_Carbon,

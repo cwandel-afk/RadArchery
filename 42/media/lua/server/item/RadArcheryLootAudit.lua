@@ -14,38 +14,38 @@ RadArchery = RadArchery or {}
 
 -- Craft-only: finding one in a container would make the whole crafting tier pointless.
 local NEVER_LOOTABLE = {
-    "CrudeCarvedBow", "CarvedBow", "FineCarvedBow",
-    "CarvedArrow", "FineCarvedArrow", "StoneTippedArrow", "BoneTippedArrow",
-    "TippedCarvedArrow",
-    "BodkinArrow", "BroadheadArrow",
+    "RadCrudeCarvedBow", "RadCarvedBow", "RadFineCarvedBow",
+    "RadCarvedArrow", "RadFletchedArrow", "RadStoneTippedArrow", "RadBoneTippedArrow",
+    "RadMetalTippedArrow",
+    "RadBodkinArrow", "RadBroadheadArrow",
     -- Craft-only finished arrows, and loose MFD heads that must only ever appear via a pack.
     "RadBulletPointCarbonArrow", "RadBroadheadCarbonArrow",
     "RadBulletPointArrowhead", "RadBroadheadCarbonArrowhead",
     -- Render-only off-hand items; they must never reach an inventory as loot.
-    "NockedArrowCarved", "NockedArrowHunting",
-    "NockedArrowBodkin", "NockedArrowBroadhead", "NockedArrowStoneTipped",
-    "NockedArrowBoneTipped", "NockedArrowTippedCarved", "NockedArrowCarbon",
-    "RadNockedArrowCarbonBulletPoint", "RadNockedArrowCarbonBroadhead",
+    "RadNockedArrowCarved", "RadNockedArrowFletched",
+    "RadNockedArrowBodkin", "RadNockedArrowBroadhead", "RadNockedArrowStoneTipped",
+    "RadNockedArrowBoneTipped", "RadNockedArrowMetalTipped", "RadNockedArrowPinpointCarbon",
+    "RadNockedArrowBulletPointCarbon", "RadNockedArrowBroadheadCarbon",
     -- Parser-only tracer registrars -- no art, and meaningless in an inventory. ammo-types.md
-    "RadArcheryTracerRegistrarCarved", "RadArcheryTracerRegistrarTipped",
-    "RadArcheryTracerRegistrarHunting", "RadArcheryTracerRegistrarFineCarved",
-    "RadArcheryTracerRegistrarStoneTipped", "RadArcheryTracerRegistrarBoneTipped",
-    "RadArcheryTracerRegistrarBodkin", "RadArcheryTracerRegistrarBroadhead",
-    "RadArcheryTracerRegistrarBodkinMFD", "RadArcheryTracerRegistrarBroadheadMFD",
+    "RadTracerCarved", "RadTracerMetalTipped",
+    "RadTracerPinpointCarbon", "RadTracerFletched",
+    "RadTracerStoneTipped", "RadTracerBoneTipped",
+    "RadTracerBodkin", "RadTracerBroadhead",
+    "RadTracerBulletPointCarbon", "RadTracerBroadheadCarbon",
 }
 
 -- Colours are mechanically identical, so none may be easier to find than another.
 local BOW_COLORS = { "Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink" }
-local BOW_TIERS = { normal = "CompoundBow", heavy = "CompoundBowHeavy" }
+local BOW_TIERS = { normal = "RadCompoundBow", heavy = "RadHeavyCompoundBow" }
 
 -- GunStoreCases holds no weapon of any kind; putting bows back is the easy mistake.
 local NO_WEAPONS_LIST = "GunStoreCases"
 
 -- Arrow payload per item, for the supply invariant -- written out, not imported.
 local ARROW_PAYLOAD = {
-    CarbonHuntingArrow = 1,
-    CarbonArrowPack    = 12,
-    CarbonArrowCrate   = 60,
+    RadPinpointCarbonArrow = 1,
+    RadPinpointCarbonArrowPack    = 12,
+    RadPinpointCarbonArrowCrate   = 60,
     -- Manufactured tip chain: the shaft is the loose half, the cases carry their head count.
     RadCarbonArrowShaft               = 1,
     RadCarbonArrowShaftPack           = 12,
@@ -463,8 +463,8 @@ function RadArchery.auditLoot()
     say("bow colour fairness checked: " .. (#BOW_COLORS * 2) .. " variants across 2 tiers")
 
     -- Negative check: the heavy tier is the rarer find, everywhere and overall.
-    local normalTotal = totalWeightEverywhere("CompoundBow" .. BOW_COLORS[1])
-    local heavyTotal = totalWeightEverywhere("CompoundBowHeavy" .. BOW_COLORS[1])
+    local normalTotal = totalWeightEverywhere("RadCompoundBow" .. BOW_COLORS[1])
+    local heavyTotal = totalWeightEverywhere("RadHeavyCompoundBow" .. BOW_COLORS[1])
     if heavyTotal >= normalTotal then
         fail(string.format("heavy compound bows are not rarer than normal ones"
             .. " (heavy %.3f vs normal %.3f total weight)", heavyTotal, normalTotal))

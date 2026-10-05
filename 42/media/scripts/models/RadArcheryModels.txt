@@ -3,9 +3,9 @@ module Base
     /* Shared model blocks. A block lives here once more than one script references it;
        everything else declares its model beside its item. See models-and-icons.md. */
 
-	model HuntingArrow
+	model RadFletchedArrow
     {
-        mesh    = Arrow_Hunting,
+        mesh    = Arrow_Fletched,
         texture = Arrow_Fletched,
         scale   = 0.01,
 
@@ -34,11 +34,11 @@ module Base
         }
     }
 
-    /* HuntingArrow's mesh with Arrow_Carbon.png; only Shaft_Carbon.txt now. models-and-icons.md */
+    /* RadFletchedArrow's mesh with Arrow_Carbon.png; only Shaft_Carbon.txt. models-and-icons.md */
 
-    model CarbonArrow
+    model RadCarbonArrowShaft
     {
-        mesh    = Arrow_Hunting,
+        mesh    = Arrow_Fletched,
         texture = Arrow_Carbon,
         scale   = 0.01,
 

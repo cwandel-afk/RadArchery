@@ -1,8 +1,8 @@
 module Base
 {
     /* Inert wreckage of a lost recovery roll -- NOT ammo, so no radarchery:arrow tag
-       (item-tags.md) and no model block of its own (models-and-icons.md). Repaired by
-       RepairBrokenBroadheadArrowMFD. 2026-09-21-arrow-tip-packs-plan.md. */
+       (item-tags.md) and no model block of its own (models-and-icons.md). Repaired through
+       the Arrow Repair window (arrow-crafting.md). */
 
     item RadBrokenBroadheadCarbonArrow
     {
@@ -11,7 +11,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Broken Broadhead Carbon Arrow,
         Icon             = Arrow_Carbon_Broadhead_Broken,
-        Tooltip          = Tooltip_BrokenArrow,
+        Tooltip          = Tooltip_RadBrokenArrow,
         Weight           = 0.05,
         count            = 1,
         StaticModel      = RadBroadheadCarbonArrow,

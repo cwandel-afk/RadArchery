@@ -20,7 +20,7 @@ module Base
         }
         outputs
         {
-            item 2 Base.Fletching,
+            item 2 Base.RadFletching,
         }
     }
 
@@ -41,7 +41,7 @@ module Base
         }
         outputs
         {
-            item 4 Base.Fletching,
+            item 4 Base.RadFletching,
         }
     }
 
@@ -63,7 +63,7 @@ module Base
         }
         outputs
         {
-            item 3 Base.Fletching,
+            item 3 Base.RadFletching,
         }
     }
 
@@ -85,7 +85,7 @@ module Base
         }
         outputs
         {
-            item 13 Base.Fletching,
+            item 13 Base.RadFletching,
         }
     }
 
@@ -102,13 +102,13 @@ module Base
         OnTest = RadArcheryBowyerSlowSingleTestGate,
         inputs
         {
-            item 1 [Base.ArrowShaft] mode:destroy flags[Prop2],
-            item 3 [Base.Fletching] mode:destroy,
+            item 1 [Base.RadArrowShaft] mode:destroy flags[Prop2],
+            item 3 [Base.RadFletching] mode:destroy,
             item 1 [Base.Twine;Base.DentalFloss;Base.Thread_Sinew;Base.Thread;Base.Glue],
         }
         outputs
         {
-            item 1 Base.FletchedArrowShaft,
+            item 1 Base.RadFletchedArrowShaft,
         }
     }
 
@@ -126,11 +126,11 @@ module Base
         inputs
         {
             item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
-            item 1 [Base.FletchedArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.RadFletchedArrowShaft] mode:destroy flags[Prop2],
         }
         outputs
         {
-            item 1 Base.FineCarvedArrow,
+            item 1 Base.RadFletchedArrow,
         }
     }
 }

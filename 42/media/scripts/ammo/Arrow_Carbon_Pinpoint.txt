@@ -1,22 +1,22 @@
 module Base
 {
-	item CarbonHuntingArrow
+	item RadPinpointCarbonArrow
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Pinpoint Carbon Arrow,
         Icon             = Arrow_Carbon_Pinpoint,
-        Tooltip          = Tooltip_CarbonHuntingArrow,
+        Tooltip          = Tooltip_RadPinpointCarbonArrow,
         Weight           = 0.05,
         count            = 1,
         MetalValue       = 0.3,
-        StaticModel      = CarbonHuntingArrow,
-        WorldStaticModel = CarbonHuntingArrow,
+        StaticModel      = RadPinpointCarbonArrow,
+        WorldStaticModel = RadPinpointCarbonArrow,
         Tags             = radarchery:arrow,
     }
     /* Own mesh, CarbonArrow's texture -- mesh and texture are independent fields. */
-    model CarbonHuntingArrow
+    model RadPinpointCarbonArrow
     {
         mesh    = Arrow_Carbon_Pinpoint,
         texture = Arrow_Carbon,

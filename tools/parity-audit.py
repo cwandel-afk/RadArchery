@@ -7,7 +7,7 @@ workflow has exactly one failure mode, and it is silent: the two trees drift, an
 the NEXT bug fix gets developed against a stale baseline. It has already
 happened. The muzzle-attachment fix was ported here for all 19 bows while
 RadArcheryMPTest kept the broken offsets on 18 of them, so any bow other than
-CompoundBowBlack would have been "tested" in MP with hits still being culled.
+RadCompoundBowBlack would have been "tested" in MP with hits still being culled.
 
 This walks both trees and fails on any file that differs, is missing from one
 side, or is new on one side -- unless it is in ALLOW below, which is the explicit
@@ -60,6 +60,11 @@ ALLOW = {
         "mod, its layout and its rule-page table, so the twin's copy describes the "
         "twin; mirroring it would make a disposable MP test harness claim to be the "
         "real mod. Deliberate since 2026-09-04.",
+    'README.md':
+        "mod identity. RadArchery became RadArchery Reforged on 2026-10-01 -- its own "
+        "name, Workshop id 3811905927, version 2.0 and a new-games-only notice -- while "
+        "the twin's README still names the original mod. Same reason as mod.info and "
+        "workshop.txt: mirroring it would make the test harness describe the real mod.",
 }
 
 # Whole subtrees that are meant to differ, matched by path prefix. Same contract as

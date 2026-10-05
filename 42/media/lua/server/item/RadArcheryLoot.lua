@@ -65,7 +65,7 @@ local COLORS = { "Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pin
 
 -- Heavy is half the normal bow's weight everywhere -- the mod's 2:1 tier ratio.
 local TIER_SCALE = { normal = 1, heavy = 0.5 }
-local TIER_PREFIX = { normal = "CompoundBow", heavy = "CompoundBowHeavy" }
+local TIER_PREFIX = { normal = "RadCompoundBow", heavy = "RadHeavyCompoundBow" }
 
 -- Each number is the WHOLE normal tier's weight; addBows splits it across the colours.
 local function addBows(lists)
@@ -240,7 +240,7 @@ local CARBON_ARROW_SHAFT_LISTS = {
 -- Quivers -- deliberately narrower than the bows, and craftable anyway.
 
 -- Colour variants, mechanically identical: each number is the WHOLE quiver's, split evenly.
-local QUIVER_TYPES = { "LeatherQuiver", "LeatherQuiver_Gray", "LeatherQuiver_Green" }
+local QUIVER_TYPES = { "RadLeatherQuiver", "RadLeatherQuiverGray", "RadLeatherQuiverGreen" }
 
 local QUIVER_LISTS = {
     Hunter = 6.5, HuntingLockers = 6.5,
@@ -358,8 +358,8 @@ end
 local FLETCHING_BOOK_SHARE = 0.40
 
 local BOOK_FAMILIES = {
-    { prefix = "BookArchery",   share = 1.0 },
-    { prefix = "BookFletching", share = FLETCHING_BOOK_SHARE },
+    { prefix = "RadBookArchery",   share = 1.0 },
+    { prefix = "RadBookFletching", share = FLETCHING_BOOK_SHARE },
 }
 
 -- Vanilla's thinning curve, verbatim: every base list carrying a full set uses this shape.
@@ -408,8 +408,8 @@ end
 local MAGAZINE_SHARE = 0.03
 
 local MAGAZINES = {
-    "MagazineBowyerNockFletch",
-    "MagazineBowyerSkipShaft",
+    "RadMagazineBowyerNockFletch",
+    "RadMagazineBowyerSkipShaft",
 }
 
 local function injectMagazines()
@@ -424,22 +424,22 @@ end
 
 local function injectLoot()
     addBows(BOW_LISTS)
-    addFlat("CarbonHuntingArrow", ARROW_LISTS, "arrows")
-    addFlat("CarbonArrowPack", PACK_LISTS, "arrows")
-    addFlat("CarbonArrowCrate", CRATE_LISTS, "arrows")
+    addFlat("RadPinpointCarbonArrow", ARROW_LISTS, "arrows")
+    addFlat("RadPinpointCarbonArrowPack", PACK_LISTS, "arrows")
+    addFlat("RadPinpointCarbonArrowCrate", CRATE_LISTS, "arrows")
     addMFDPacks()
     addFlat("RadCarbonArrowShaft", CARBON_ARROW_SHAFT_LISTS, "arrows")
     addFlat("RadCarbonArrowShaftPack", MFD_PACK_BASE_LISTS, "arrows")
     addQuivers(QUIVER_LISTS)
 
     addVehicleBows(VEHICLE_BOWS)
-    addVehicleFlat("CarbonHuntingArrow", VEHICLE_ARROWS, "arrows")
-    addVehicleFlat("CarbonArrowPack", VEHICLE_PACKS, "arrows")
-    addVehicleFlat("CarbonArrowCrate", VEHICLE_CRATES, "arrows")
+    addVehicleFlat("RadPinpointCarbonArrow", VEHICLE_ARROWS, "arrows")
+    addVehicleFlat("RadPinpointCarbonArrowPack", VEHICLE_PACKS, "arrows")
+    addVehicleFlat("RadPinpointCarbonArrowCrate", VEHICLE_CRATES, "arrows")
     addVehicleQuivers(VEHICLE_QUIVERS)
 
     addOutfitBows(OUTFIT_BOWS)
-    addOutfitFlat("CarbonHuntingArrow", OUTFIT_ARROWS, "arrows")
+    addOutfitFlat("RadPinpointCarbonArrow", OUTFIT_ARROWS, "arrows")
 
     injectBooks()
     injectMagazines()

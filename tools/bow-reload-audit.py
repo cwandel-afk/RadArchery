@@ -30,8 +30,8 @@ REGISTRY_FILE = MEDIA / "lua" / "shared" / "RadArcheryRegistry.lua"
 # Bows whose nock time must be identical, because the members of each group differ only by
 # texture. The same rule applies to BowStrain, which section C below cross-checks.
 COLOUR_TIERS = {
-    "CompoundBow": ["Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink"],
-    "CompoundBowHeavy": ["Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink"],
+    "RadCompoundBow": ["Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink"],
+    "RadHeavyCompoundBow": ["Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink"],
 }
 
 # Constants that must exist and be positive numbers. Value ranges are asserted by
@@ -224,11 +224,11 @@ CASES = [
      lambda p: _sub(p, "RadArchery.NockClipMs = 1133",
                     "RadArchery.NockClipMs = 2033")),
     ("a bow dropped from the table",
-     lambda p: _sub(p, "    CompoundBowHeavyPink   = 1550,\n", "")),
+     lambda p: _sub(p, "    RadHeavyCompoundBowPink   = 1550,\n", "")),
     ("one colour retuned on its own",
-     lambda p: _sub(p, "CompoundBowBlue        = 1486,", "CompoundBowBlue        = 1350,")),
+     lambda p: _sub(p, "RadCompoundBowBlue        = 1486,", "RadCompoundBowBlue        = 1350,")),
     ("the ladder inverted against BowStrain",
-     lambda p: _sub(p, "CrudeCarvedBow         = 1368,", "CrudeCarvedBow         = 2000,")),
+     lambda p: _sub(p, "RadCrudeCarvedBow         = 1368,", "RadCrudeCarvedBow         = 2000,")),
     ("a constant deleted",
      lambda p: _sub(p, "RadArchery.NockQuiverBonus = 1.15", "")),
     ("a constant set to zero",

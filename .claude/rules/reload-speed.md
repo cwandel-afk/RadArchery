@@ -232,7 +232,7 @@ one: the nock **failed**, and no arrow should appear to have been spent.
 
 **`RadArchery.NockWatchdogMarginMs = 3000`**, in `RadArcheryRegistry.lua` — never re-spelled as a
 literal in either action class; `reload-timing-audit.py` fails the build if it is. 3000 ms on top
-of the slowest bow in `RadArchery.BowNockMs` (`CompoundBowHeavy*`, 1550 ms) leaves room for an MP
+of the slowest bow in `RadArchery.BowNockMs` (`RadHeavyCompoundBow*`, 1550 ms) leaves room for an MP
 client waiting on the server's real completion. **Do not lower it without re-checking that entry.**
 
 **Accepted MP timing difference.** The watchdog ends only the client's local action bookkeeping. If

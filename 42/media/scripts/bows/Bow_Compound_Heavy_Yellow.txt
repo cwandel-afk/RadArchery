@@ -2,17 +2,17 @@ module Base
 {
     /* Heavy Compound Bow. Colours of a tier are mechanically identical -- bow-color-variants.md.
        Rules: muzzle-attachment.md, bow-back-attachment.md, muscle-strain.md */
-	item CompoundBowHeavyYellow
+	item RadHeavyCompoundBowYellow
     {
         DisplayCategory  = Weapon,
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Heavy Compound Bow Yellow,
         Icon             = Bow_Compound_Heavy_Yellow,
-        WeaponSprite     = CompoundBowHeavyYellow,
-        StaticModel      = CompoundBowHeavyYellow,
-        WorldStaticModel = CompoundBowHeavyYellow,
-        Tooltip          = Tooltip_CompoundBowHeavy,
+        WeaponSprite     = RadHeavyCompoundBowYellow,
+        StaticModel      = RadHeavyCompoundBowYellow,
+        WorldStaticModel = RadHeavyCompoundBowYellow,
+        Tooltip          = Tooltip_RadHeavyCompoundBow,
         Weight           = 2.5,
 
         AmmoType         = radarchery:carved_arrow,
@@ -79,7 +79,7 @@ module Base
         HitSound         = BulletImpact,
         ImpactSound      = null,
     }
-	model CompoundBowHeavyYellow
+	model RadHeavyCompoundBowYellow
     {
         mesh    = Bow_Compound_Heavy,
         texture = Bow_Compound_Heavy_Yellow,

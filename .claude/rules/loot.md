@@ -68,9 +68,9 @@ Rules, all enforced by the audit:
   combined share. `PawnShopGuns` is the tightest at ~23%; lower a weight in one of the mods
   before it crosses 25%.
 - **Craft-only and render-only items must appear in no list** — 26 of them as of 2026-09-21: the
-  three carved bows, all five carved-line arrows (`CarvedArrow`, `FineCarvedArrow`,
-  `StoneTippedArrow`, `BoneTippedArrow`, `TippedCarvedArrow`), `BodkinArrow`/`BroadheadArrow`,
-  the two finished MFD arrows and their two loose MFD heads, the two `NockedArrow*` display items
+  three carved bows, all five carved-line arrows (`RadCarvedArrow`, `RadFletchedArrow`,
+  `RadStoneTippedArrow`, `RadBoneTippedArrow`, `RadMetalTippedArrow`), `RadBodkinArrow`/`RadBroadheadArrow`,
+  the two finished carbon arrows (Bullet Point / Broadhead Carbon) and their two loose manufactured heads, the `RadNockedArrow*` display items
   and the ten tracer registrars. **Add a registrar here whenever you add an AmmoType** — the
   enumeration is the only thing asserting they stay out of loot.
 - **Weight is not supply.** A weight is a per-roll percent chance for *one* spawn of that
@@ -99,15 +99,15 @@ a color.
 ## The manufactured tip chain — and the pricing trap that shipped twice
 
 **Added 2026-09-21** (`2026-09-21-arrow-tip-packs-plan.md`). Four sealed tip cases, one
-`CarbonArrowShaftPack` and loose `CarbonArrowShaft` inject on **`CRATE_LISTS`' own 18-list set**,
+`RadCarbonArrowShaftPack` and loose `RadCarbonArrowShaft` inject on **`CRATE_LISTS`' own 18-list set**,
 reused verbatim because every one of those lists is already a subset of `ARROW_LISTS` — so
 packaging always rides alongside loose arrows and the audit's "packaging with no loose arrows"
-check is satisfied without inventing a loose-MFD-head entry. **No loose MFD head and neither
-finished MFD arrow is ever injected**; all four are in `NEVER_LOOTABLE`, and a head is reachable
+check is satisfied without inventing a loose-manufactured-head entry. **No loose manufactured head and neither
+finished carbon arrow is ever injected**; all four are in `NEVER_LOOTABLE`, and a head is reachable
 only by opening a case.
 
 **`ARROW_PAYLOAD` in `RadArcheryLootAudit.lua` must gain a row for every new packaging item**
-(tip cases 5/10, `CarbonArrowShaftPack` 12). Miss it and the item counts as supply **zero** — the
+(tip cases 5/10, `RadCarbonArrowShaftPack` 12). Miss it and the item counts as supply **zero** — the
 5× ceiling check goes blind to it and passes while the list is genuinely over-stocked.
 
 **The trap, which cost two passes to get right:** *"Weight is not supply"* above says packaging
@@ -116,7 +116,7 @@ weights are derived from a supply target. The tip packs were first priced off `C
 precisely because a crate holds 60 arrows**, and a tip case holds 5 or 10 heads. Pricing a 5-head
 case as if it were a 60-arrow crate made it ~12× too rare for its contents, and a real store run
 turned up **none**. Re-derived as **half `PACK_LISTS`' weight** on the same list-set, which lifted
-all four cases combined in `Hunter` from 0.49% to ~2.75% per container against `CarbonArrowPack`'s
+all four cases combined in `Hunter` from 0.49% to ~2.75% per container against `RadPinpointCarbonArrowPack`'s
 2.14%.
 
 **A second, quieter version of the same mistake:** the shaft was first weighted "well above the

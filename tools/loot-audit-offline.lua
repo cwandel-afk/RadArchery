@@ -148,7 +148,7 @@ for name, l in pairs(ProceduralDistributions.list) do vanillaTotal[name] = total
 -- ---------------------------------------------------------------------------
 -- Every book family injectBooks() ships. Fletching added 2026-09-09, sharing BOOK_LISTS/
 -- BOOK_TIER_SCALE at a reduced share -- loot.md.
-local BOOK_PREFIXES = { "BookArchery", "BookFletching" }
+local BOOK_PREFIXES = { "RadBookArchery", "RadBookFletching" }
 
 -- Vanilla's own thinning curve across the five tiers; BOOK_LISTS holds tier 1 and scales.
 -- Every vanilla list carrying a full set uses this shape: GunStoreLiterature 10/8/6/4/2,
@@ -458,32 +458,32 @@ local function withExtraLogEntry(entry)
 end
 
 allOk = check("craft-only carved bow made lootable",
-    appendThenRemove(pdl.ShelfGeneric.items, "Base.FineCarvedBow", 2)) and allOk
+    appendThenRemove(pdl.ShelfGeneric.items, "Base.RadFineCarvedBow", 2)) and allOk
 allOk = check("render-only nocked arrow made lootable",
-    appendThenRemove(pdl.ShelfGeneric.items, "Base.NockedArrowHunting", 2)) and allOk
+    appendThenRemove(pdl.ShelfGeneric.items, "Base.RadNockedArrowFletched", 2)) and allOk
 allOk = check("bow put back into the bag-and-case rack",
-    appendThenRemove(pdl.GunStoreCases.items, "Base.CompoundBowBlue", 2)) and allOk
+    appendThenRemove(pdl.GunStoreCases.items, "Base.RadCompoundBowBlue", 2)) and allOk
 allOk = check("one colour made commoner than its siblings",
-    appendThenRemove(pdl.Hunter.items, "Base.CompoundBowRed", 2)) and allOk
+    appendThenRemove(pdl.Hunter.items, "Base.RadCompoundBowRed", 2)) and allOk
 allOk = check("double injection (re-entry guard broken)",
-    appendThenRemove(pdl.Hunter.items, "Base.CarbonHuntingArrow", 5)) and allOk
+    appendThenRemove(pdl.Hunter.items, "Base.RadPinpointCarbonArrow", 5)) and allOk
 allOk = check("zombie outfit injection lost",
-    appendThenRemove(outfits.Outfit_Hunter.items, "Base.CompoundBowRed", 2)) and allOk
+    appendThenRemove(outfits.Outfit_Hunter.items, "Base.RadCompoundBowRed", 2)) and allOk
 allOk = check("misspelled distribution list name", withExtraLogEntry({
-    scope = "container", list = "HuntingLockerz", item = "Base.CarbonHuntingArrow",
+    scope = "container", list = "HuntingLockerz", item = "Base.RadPinpointCarbonArrow",
     weight = 5, listExists = false })) and allOk
 allOk = check("misspelled zombie outfit name", withExtraLogEntry({
-    scope = "outfit", list = "Outfit_Huntr", item = "Base.CarbonHuntingArrow",
+    scope = "outfit", list = "Outfit_Huntr", item = "Base.RadPinpointCarbonArrow",
     weight = 5, listExists = false })) and allOk
 allOk = check("injected item that has no script", withExtraLogEntry({
     scope = "container", list = "Hunter", item = "Base.NoSuchItem",
     weight = 5, listExists = true })) and allOk
 allOk = check("a list swamped past 25% mod content",
-    appendThenRemove(pdl.Hunter.items, "Base.CarbonHuntingArrow", 500)) and allOk
+    appendThenRemove(pdl.Hunter.items, "Base.RadPinpointCarbonArrow", 500)) and allOk
 allOk = check("packaged arrows flooding a list's ammo supply",
-    appendThenRemove(pdl.ShelfGeneric.items, "Base.CarbonArrowPack", 3)) and allOk
+    appendThenRemove(pdl.ShelfGeneric.items, "Base.RadPinpointCarbonArrowPack", 3)) and allOk
 allOk = check("packaged arrows in a list holding no loose arrows",
-    appendThenRemove(pdl.GunStoreCases.items, "Base.CarbonArrowPack", 1)) and allOk
+    appendThenRemove(pdl.GunStoreCases.items, "Base.RadPinpointCarbonArrowPack", 1)) and allOk
 
 -- REACHABILITY. These two are the checks that would have caught the 2026-08-26 defect, where
 -- every list name was spelled correctly and camping stores still had a zero chance.
@@ -491,12 +491,12 @@ allOk = check("packaged arrows in a list holding no loose arrows",
 -- check in this file passes on it: the name is spelled correctly, the list exists, the item
 -- exists, the weight is sane. Only the room map can tell that nothing can ever open it.
 allOk = check("injection into a list no room draws from", function()
-    pdl.RadArcheryOrphanList = { rolls = 4, items = { "Base.CarbonHuntingArrow", 5 } }
+    pdl.RadArcheryOrphanList = { rolls = 4, items = { "Base.RadPinpointCarbonArrow", 5 } }
     local saved = _G.__RADARCHERY_LOOT_LOG
     local copy = {}
     for i, e in ipairs(saved) do copy[i] = e end
     table.insert(copy, { scope = "container", list = "RadArcheryOrphanList",
-        item = "Base.CarbonHuntingArrow", weight = 5, listExists = true })
+        item = "Base.RadPinpointCarbonArrow", weight = 5, listExists = true })
     _G.__RADARCHERY_LOOT_LOG = copy
     return function()
         pdl.RadArcheryOrphanList = nil
@@ -516,7 +516,7 @@ end) and allOk
 -- Vehicle loot must be audited on the same terms as container loot. Flooding a truck bed
 -- with packaged arrows is invisible to every check that only walks ProceduralDistributions.
 allOk = check("a vehicle part flooded with packaged arrows",
-    appendThenRemove(VehicleDistributions.HunterTruckBed.items, "Base.CarbonArrowCrate", 3))
+    appendThenRemove(VehicleDistributions.HunterTruckBed.items, "Base.RadPinpointCarbonArrowCrate", 3))
     and allOk
 
 -- LockerArmyBedroomHome is defined in ProceduralDistributions and referenced by no room's
@@ -530,13 +530,13 @@ allOk = check("a vehicle part flooded with packaged arrows",
 -- wrong reason.
 allOk = check("a bow placed in a list no room draws from", function()
     local items = pdl.LockerArmyBedroomHome.items
-    table.insert(items, "Base.CompoundBowRed")
+    table.insert(items, "Base.RadCompoundBowRed")
     table.insert(items, 2)
     local saved = _G.__RADARCHERY_LOOT_LOG
     local copy = {}
     for i, e in ipairs(saved) do copy[i] = e end
     table.insert(copy, { scope = "container", list = "LockerArmyBedroomHome",
-        item = "Base.CompoundBowRed", weight = 2, listExists = true })
+        item = "Base.RadCompoundBowRed", weight = 2, listExists = true })
     _G.__RADARCHERY_LOOT_LOG = copy
     return function()
         table.remove(items)
@@ -574,7 +574,7 @@ local function withLog(mutateCopy)
 end
 
 local function isBookEntry(e)
-    return e.item:match("^Base%.BookArchery[1-5]$") ~= nil
+    return e.item:match("^Base%.RadBookArchery[1-5]$") ~= nil
 end
 
 print("")
@@ -595,14 +595,14 @@ end) and allOk
 allOk = bookCheck("a book list that no room draws from", function()
     return withLog(function(copy)
         table.insert(copy, { scope = "container", list = "LockerArmyBedroomHome",
-            item = "Base.BookArchery1", weight = 10, listExists = true })
+            item = "Base.RadBookArchery1", weight = 10, listExists = true })
     end)
 end) and allOk
 
 allOk = bookCheck("a misspelled book list name", function()
     return withLog(function(copy)
         table.insert(copy, { scope = "container", list = "LibraryOutdoorz",
-            item = "Base.BookArchery1", weight = 10, listExists = false })
+            item = "Base.RadBookArchery1", weight = 10, listExists = false })
     end)
 end) and allOk
 
@@ -610,7 +610,7 @@ end) and allOk
 allOk = bookCheck("a tier missing from one list's ladder", function()
     return withLog(function(copy)
         for i = #copy, 1, -1 do
-            if copy[i].item == "Base.BookArchery5" and copy[i].list == "LibraryOutdoors" then
+            if copy[i].item == "Base.RadBookArchery5" and copy[i].list == "LibraryOutdoors" then
                 table.remove(copy, i)
             end
         end
@@ -629,7 +629,7 @@ end) and allOk
 allOk = bookCheck("one book injected twice into a list", function()
     return withLog(function(copy)
         table.insert(copy, { scope = "container", list = "LibraryOutdoors",
-            item = "Base.BookArchery1", weight = 10, listExists = true })
+            item = "Base.RadBookArchery1", weight = 10, listExists = true })
     end)
 end) and allOk
 
@@ -637,7 +637,7 @@ end) and allOk
 allOk = bookCheck("a book injected into the vehicle scope", function()
     return withLog(function(copy)
         table.insert(copy, { scope = "vehicle", list = "HunterTruckBed",
-            item = "Base.BookArchery1", weight = 10, listExists = true })
+            item = "Base.RadBookArchery1", weight = 10, listExists = true })
     end)
 end) and allOk
 

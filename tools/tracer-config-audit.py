@@ -20,8 +20,8 @@ populates that map. RadArcheryBow.lua rebinds the live AmmoType to whichever arr
 player carries, so any type reachable through RadArchery.BowArrows can reach the fire
 path -- and every one of them therefore needs a static declaration somewhere.
 
-This is exactly how CarbonHuntingArrow and TippedCarvedArrow crashed the game while
-CarvedArrow worked: all 17 bows declare AmmoType = radarchery:carved_arrow, so carved was
+This is exactly how RadPinpointCarbonArrow and RadMetalTippedArrow crashed the game while
+RadCarvedArrow worked: all 17 bows declare AmmoType = radarchery:carved_arrow, so carved was
 the only type the parser ever registered.
 
 Checks:

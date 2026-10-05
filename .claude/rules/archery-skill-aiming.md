@@ -106,9 +106,9 @@ rows *and* every one of its scripts.
 
 `CombatManager.java:2651` clamps `min(getHitChance(), 95)` — `MAXIMUM_START_TO_HIT_CHANCE`,
 `combat/CombatConfigKey.java:28` — *before* adding the perk modifier, so a base-folded bonus
-saturates where vanilla's would not; CompoundBowRed reaches it at Archery 9 and CompoundBowHeavyRed
+saturates where vanilla's would not; RadCompoundBowRed reaches it at Archery 9 and RadHeavyCompoundBowRed
 reaches it at Archery 8. Each stops improving there while crit and range keep climbing.
-`getHitChance()` still reads the raw `105` (`HandWeapon.java:1543`) for a maxed CompoundBowHeavyRed,
+`getHitChance()` still reads the raw `105` (`HandWeapon.java:1543`) for a maxed RadHeavyCompoundBowRed,
 which is expected, not a bug to fix.
 
 ## Writing the three fields

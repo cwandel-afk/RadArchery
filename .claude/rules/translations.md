@@ -35,7 +35,7 @@ The loader is `Translator.tryFillMapFromFile`, verified against the shipped jar
   in the map where nothing reads it while the correct key falls back to English — the string
   just stays English in-game with no error anywhere. Same for a category filename EN does not
   have (`Tooltips.json`): the engine only asks for the names it knows.
-- **`ItemName` keys are the item's FULL TYPE and nothing else — `Base.CarvedArrow`.** This is the
+- **`ItemName` keys are the item's FULL TYPE and nothing else — `Base.RadCarvedArrow`.** This is the
   one category the mod does not get to name its own keys in.
   `Translator.getItemNameFromFullType(fullType)` demands a `.`, then does a bare
   `itemName.get(fullType)` (verified in the shipped jar). **On a miss it falls back to

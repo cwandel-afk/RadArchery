@@ -14,7 +14,7 @@ end
 -- Empties `bow` and gives the arrow back, but ONLY zeroes the count if the arrow landed.
 function RadArchery.unnockNow(character, bow)
     local arrow = RadArchery.loadedArrow(bow)
-    local landed = RadArchery.stowArrow(character, arrow and arrow.item or "Base.CarvedArrow")
+    local landed = RadArchery.stowArrow(character, arrow and arrow.item or "Base.RadCarvedArrow")
     if landed == nil then
         print("[RadArchery] unnockNow: could not rebuild the nocked arrow for "
             .. tostring(bow:getType()) .. ", so the bow was left nocked rather than eating it")

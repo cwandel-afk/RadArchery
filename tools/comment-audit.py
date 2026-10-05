@@ -347,7 +347,7 @@ CASES = [
     ("a closer removed from a non-last block", _shape_b_non_last_closer_removed),
     ("a // comment in a bow script",
      lambda root: _sub(root / "scripts" / "bows" / "Bow_Carved.txt",
-                        "item CarvedBow", "// a note\n    item CarvedBow", count=1)),
+                        "item RadCarvedBow", "// a note\n    item RadCarvedBow", count=1)),
     ("a comment line over 100 characters",
      lambda root: _sub(root / "lua" / "shared" / "RadArcheryStrain.lua",
                        "\n    return amount\nend",
@@ -442,7 +442,7 @@ def scope_tests():
     cases = [
         ("a // in a bow script blocks", "script",
          lambda root: _sub(root / "scripts" / "bows" / "Bow_Carved.txt",
-                           "\titem CarvedBow", "// a note\n\titem CarvedBow", count=1)),
+                           "\titem RadCarvedBow", "// a note\n\titem RadCarvedBow", count=1)),
         ("a multi-line lua comment does not", "lua",
          lambda root: _sub(root / "lua" / "shared" / "RadArcheryStrain.lua",
                            "\n    return amount\nend",

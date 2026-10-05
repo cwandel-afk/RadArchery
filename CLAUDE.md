@@ -8,12 +8,12 @@ cosmetic colors), 10 arrows plus
 their 10 Broken counterparts (2026-09-20 — a lost recovery roll now breaks an arrow rather than
 losing it), repaired through the right-click Arrow Repair Modal rather than a recipe (2026-09-29), seven
 arrowhead crafting materials (stone/bone/metal added 2026-09-01; bodkin/broadhead added
-2026-09-02 behind a forge-gated Blacksmithing tier; the two manufactured MFD heads added
-2026-09-21), the loot-only pre-fletched Carbon Arrow Shaft and the five sealed packs that carry
+2026-09-02 behind a forge-gated Blacksmithing tier; the two manufactured heads, Bullet Point and
+Broadhead Carbon, added 2026-09-21), the loot-only pre-fletched Carbon Arrow Shaft and the five sealed packs that carry
 that chain (4 tip cases + the Carbon Arrow Shaft Pack), the Leather Quiver and two recipe
-magazines (The American Bowyer, 2026-09-16). The 2026-09-21 MFD pair are the strongest arrows in
-the mod, craftable only from loot, and `hunting` was nerfed to 2.0/2.6 to seat them — leaving
-`broadhead` and `hunting` a deliberate tie (`bow-damage-model.md`).
+magazines (The American Bowyer, 2026-09-16). The 2026-09-21 carbon pair are the strongest arrows in
+the mod, craftable only from loot, and `pinpointCarbon` was nerfed to 2.0/2.6 to seat them — leaving
+`broadhead` and `pinpointCarbon` a deliberate tie (`bow-damage-model.md`).
 **2026-09-22 added the craftable bow ladder** — `Base.RadRecurveBow` and `Base.RadHornBow` plus
 their two intermediates, the first bows gated on **Fletching** (4 and 7) and the first to sit in
 the Fletching tab. Horn deliberately ties the light Compound on damage and pays for it in strain.
@@ -28,6 +28,14 @@ code revived — see `memory-project-history.md`.
 The original `RadArchery` (Workshop `3775407541`) is frozen forever at 1.9.1 (`9cee394`) as a static
 copy with no link to this repo, and the 1.9.1 load-time notice was removed rather than reworded —
 the Workshop listing carries that message now (`memory-project-history.md`).
+**2026-10-02 the Reforged naming cleanup put `Rad` on every `Base.*` id**, along with their
+AmmoType strings, sandbox keys, `BowArrows` keys and `Tooltip_<Id>` keys. `TippedCarvedArrow`
+became `RadMetalTippedArrow` ("Metal-Tipped Arrow"), the one display-name change. The
+`CarbonHuntingArrow` id freeze is lifted **here only** (it is now `RadPinpointCarbonArrow`); the
+frozen 1.9.1 mod keeps every old id. This was free only because Reforged had no saves yet: a
+`Base.*` id has no alias, so **any id rename after release breaks saves**
+(`2026-10-02-reforged-naming-cleanup-plan.md`, `mod-inventory.md`). The same change deleted the
+retired `bow-strain-audit.py`/`bow-strain-test.lua` from `tools/`.
 
 ## Layout
 
@@ -188,7 +196,7 @@ Four things the pipeline is built around, all of them earned:
 - **Asset and script files are named `<Class>_<Identity>[_<Variant>]`, and deliberately do NOT
   match their item IDs** (2026-09-23). The classes are `Arrow_`, `Tip_`, `Shaft_`, `Bow_`,
   `Pack_`, `Quiver_`, and one stem covers the script, mesh, world texture and icon —
-  `Bow_Carved_Crude.txt` defines `Base.CrudeCarvedBow`. The `Rad` prefix belongs to new **item
+  `Bow_Carved_Crude.txt` defines `Base.RadCrudeCarvedBow`. The `Rad` prefix belongs to **item
   IDs** only, never to a filename. A file holding many items keeps the `RadArchery` namespace
   instead (`RadArcheryArrowPacks.txt`). **Never build a path by concatenating an item ID** — two
   audits assumed stem == ID and broke; `bow-balance-test.lua:54-76` carries an explicit map, which

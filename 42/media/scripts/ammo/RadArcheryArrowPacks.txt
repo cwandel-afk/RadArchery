@@ -4,35 +4,35 @@ module Base
        No Tags line and packed-is-lighter are both deliberate -- mod-inventory.md.
        In-game attachment passes eat this comment: see models-and-icons.md. */
 
-    item CarbonArrowPack
+    item RadPinpointCarbonArrowPack
     {
         DisplayCategory   = Ammo,
         Type              = Normal,
         ItemType          = base:normal,
         DisplayName       = Pack of Pinpoint Carbon Arrows,
         Icon              = Pack_Arrow_Carbon,
-        Tooltip           = Tooltip_CarbonArrowPack,
+        Tooltip           = Tooltip_RadPinpointCarbonArrowPack,
         Weight            = 0.5,
         MetalValue        = 3.6,
-        WorldStaticModel  = CarbonArrowPack,
+        WorldStaticModel  = RadPinpointCarbonArrowPack,
         DoubleClickRecipe = RadArcheryOpenArrowPack,
     }
 
-    item CarbonArrowCrate
+    item RadPinpointCarbonArrowCrate
     {
         DisplayCategory   = Ammo,
         Type              = Normal,
         ItemType          = base:normal,
         DisplayName       = Crate of Pinpoint Carbon Arrows,
         Icon              = Pack_Tip_Crate,
-        Tooltip           = Tooltip_CarbonArrowCrate,
+        Tooltip           = Tooltip_RadPinpointCarbonArrowCrate,
         Weight            = 2.0,
         MetalValue        = 18.0,
-        WorldStaticModel  = CarbonArrowCrate,
+        WorldStaticModel  = RadPinpointCarbonArrowCrate,
         DoubleClickRecipe = RadArcheryOpenArrowCrate,
     }
 
-    /* Borrows CarbonArrowPack's art by name -- never a second block of it. models-and-icons.md */
+    /* Borrows RadPinpointCarbonArrowPack's art by name -- no second block. models-and-icons.md */
 
     item RadCarbonArrowShaftPack
     {
@@ -41,12 +41,12 @@ module Base
         ItemType          = base:normal,
         DisplayName       = Pack of Carbon Arrow Shafts,
         Icon              = Pack_Arrow_Carbon,
-        Tooltip           = Tooltip_CarbonArrowShaftPack,
+        Tooltip           = Tooltip_RadCarbonArrowShaftPack,
         Weight            = 0.5,
-        WorldStaticModel  = CarbonArrowPack,
+        WorldStaticModel  = RadPinpointCarbonArrowPack,
         DoubleClickRecipe = RadArcheryOpenShaftPack,
     }
-	model CarbonArrowPack
+	model RadPinpointCarbonArrowPack
     {
         mesh    = Pack_Arrow_Carbon,
         texture = Pack_Arrow_Carbon,
@@ -58,7 +58,7 @@ module Base
             rotate = -89.5941 -0.0000 -0.0000,
         }
     }
-	model CarbonArrowCrate
+	model RadPinpointCarbonArrowCrate
     {
         mesh    = Pack_Tip_Crate,
         texture = Pack_Tip_Crate,

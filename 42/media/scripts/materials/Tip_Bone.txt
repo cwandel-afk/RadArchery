@@ -2,19 +2,19 @@ module Base
 {
     /* Loose head, hafted onto a Fine Carved Arrow by TipArrowBone. arrow-crafting.md */
 
-	item BoneArrowhead
+	item RadBoneArrowhead
     {
         DisplayCategory  = Material,
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Bone Arrowhead,
         Icon             = Tip_Bone,
-        Tooltip          = Tooltip_BoneArrowhead,
+        Tooltip          = Tooltip_RadBoneArrowhead,
         Weight           = 0.05,
-        WorldStaticModel = BoneArrowhead,
+        WorldStaticModel = RadBoneArrowhead,
     }
 
-	model BoneArrowhead
+	model RadBoneArrowhead
     {
         mesh    = Tip_Bone,
         texture = Tip_Bone,

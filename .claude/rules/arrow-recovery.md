@@ -84,9 +84,8 @@ the belt anchors are built to hang **a knife, handle-up**. An arrow declaring on
   is always `false` and the item-side block applies un-inverted. Do not reason about the
   composition as though the self transform were inverted; it is not.
 - The fix is a per-anchor `attachment belt_right` / `belt_left` / `wrench_right` block on the item
-  model. Four model blocks cover all 16 arrow items — `CarvedArrow`, `BodkinArrow`,
-  `BroadheadArrow` and `HuntingArrow` — because the 8 Broken counterparts reuse the whole arrow's
-  `StaticModel`.
+  model. Ten model blocks, one per arrow, cover all 20 arrow items, because the 10 Broken
+  counterparts reuse the whole arrow's `StaticModel`.
 - **AUTHOR THESE IN THE IN-GAME ATTACHMENT VIEWER.** Two computed attempts failed — one by hand,
   one by solving the Euler angles from the composition above — and the viewer produced usable
   numbers in a single pass. **It strips comments from the file it writes**, so re-add the header
@@ -115,7 +114,7 @@ was on the corpse and lootable — and nothing rendered, in any deployment.
   zombie and looking.
 - **Side effect, expected and benign:** `CraftRecipeData.getModel()`
   (`CraftRecipeData.java:1766-1783`) reads `getStaticModel()` directly for a recipe input flagged
-  `Prop2`. `CarvedArrow` and `FineCarvedArrow` are held props in several recipes, so they are now
+  `Prop2`. `RadCarvedArrow` and `RadFletchedArrow` are held props in several recipes, so they are now
   visible in the off-hand during crafting where before nothing showed. That is an improvement, not
   a regression; do not "fix" it by removing the field.
 

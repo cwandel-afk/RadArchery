@@ -60,8 +60,8 @@ local function checkNear(label, got, want, tol)
     end
 end
 
-local SLOW = "CompoundBowHeavyBlack"   -- heaviest draw
-local FAST = "CrudeCarvedBow"          -- lightest draw
+local SLOW = "RadHeavyCompoundBowBlack"   -- heaviest draw
+local FAST = "RadCrudeCarvedBow"          -- lightest draw
 
 print("corners -- the two figures the feature was specified against")
 checkNear("heavy compound, Archery 0, calm, no quiver",
@@ -90,8 +90,8 @@ print(string.format("      Archery 0 -> 10 falls %.0f ms to %.0f ms",
                     RadArchery.bowNockMs(SLOW, 0, 0, false), previous))
 
 print("\nmonotonic in tier (heavier draw is never quicker)")
-local ladder = { "CrudeCarvedBow", "CarvedBow", "FineCarvedBow",
-                 "CompoundBowBlack", "CompoundBowHeavyBlack" }
+local ladder = { "RadCrudeCarvedBow", "RadCarvedBow", "RadFineCarvedBow",
+                 "RadCompoundBowBlack", "RadHeavyCompoundBowBlack" }
 previous = nil
 for _, bow in ipairs(ladder) do
     local ms = RadArchery.bowNockMs(bow, 0, 0, false)

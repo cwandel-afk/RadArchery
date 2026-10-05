@@ -114,7 +114,8 @@ mechanism.
 
 This repo's mod id changed from `RadArchery` to **`RadArcheryReforged`** (name "RadArchery
 Reforged", `modversion=2.0`); the folder, the Lua global `RadArchery`, the `CommandModule` strings,
-every `Base.*` id and `pack=`/`tiledef=radarchery 4729` did **not** change. The original mod —
+every `Base.*` id and `pack=`/`tiledef=radarchery 4729` did **not** change (the ids changed the
+next day — see the naming cleanup below). The original mod —
 Workshop `3775407541` — is **frozen forever at 1.9.1**, commit `9cee394` on local branch
 `release/1.9.x`. Its staging folder `Zomboid/Workshop/RadArchery/` was turned from junctions into
 this repo into a plain `git archive 9cee394` copy, so nothing here can ever ship into it again.
@@ -127,6 +128,44 @@ by reverting a commit without re-deciding whether a notice is wanted at all.
 Neither staging folder ever shows in the in-game mod list — the engine scans only Steam
 subscriptions and `Zomboid/mods/` (`ZomboidFileSystem.java:477`). To play the frozen mod locally,
 subscribe to `3775407541`; never enable it alongside this one (same ids, globals, tile sheet).
+
+## The Reforged naming cleanup (2026-10-02)
+
+**Every `Base.*` id gained the `Rad` prefix** — 87 of the 103 items. Until then the prefix applied
+only to items added from 2026-09-22 on. These followed the new ids:
+- the model blocks and their `StaticModel`/`WorldStaticModel` references;
+- the `RadArchery.BowArrows` row keys (`fine` → `fletched`, `hunting` → `pinpointCarbon`, …);
+- five AmmoType strings and five sandbox keys;
+- the quiver `ClothingItem` XMLs and their meshes (`Quiver_Bundle_NN.fbx`);
+- the two sound files;
+- the twelve MFD recipe names, in all five locales' `Recipes.json`;
+- every `Tooltip_<Id>` key.
+
+**The mechanism:** a `Base.*` id has no alias, so a renamed id is a missing item in any save that
+held it. **It was free only because Reforged was unlisted with no saves.** After release, the ids
+are frozen again. That includes `RadPinpointCarbonArrow`, which was the frozen `CarbonHuntingArrow`.
+The frozen 1.9.1 mod keeps every old id.
+
+**One display name changed on purpose:** `TippedCarvedArrow` → `RadMetalTippedArrow`,
+"Metal-Tipped Arrow", to match Stone- and Bone-Tipped. Every other visible name stayed.
+
+**A precedent was reversed:** `Tooltip_*` keys used to be exempt from an id rename. They now
+follow the id. Recipe names still do not, apart from the twelve MFD ones.
+
+**`bow-strain-audit.py` and `bow-strain-test.lua` were deleted from `tools/`**, not renamed. Both
+had been retired on 2026-09-01, and both hard-coded every bow id, so keeping them meant porting
+dead code through the whole rename.
+
+**The traps the sweep could not see:** two sets of id-shaped stems built by concatenation, both
+found and fixed. They were the strain family stems, and the loot module's `TIER_PREFIX` and
+skill-book prefixes; a miss there means loot that never spawns. `mod-inventory.md` has the full
+rename surface.
+
+**A planned AnimSet filename casing pass (Task 14) was dropped.** Those filenames feed only a debug
+log, and `reload-timing-audit.py` hard-codes two of them, so any future casing plan must cover it.
+
+Verified in SP on 2026-10-03, and on an MP server with a second player watching on 2026-10-05.
+Ported to the twin as `73045fc`. Plan: `2026-10-02-reforged-naming-cleanup-plan.md`.
 
 ## Deleted handlers
 

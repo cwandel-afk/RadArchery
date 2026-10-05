@@ -1,43 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <fileGuidTable>
 	<files>
-		<path>media/clothing/clothingItems/RadArchery_LeatherQuiver.xml</path>
+		<path>media/clothing/clothingItems/RadLeatherQuiver.xml</path>
 		<guid>5edbcdd3-bae9-4bde-ae04-f7210ae0f8b9</guid>
 	</files>
 	<files>
-		<path>media/clothing/clothingItems/RadArchery_LeatherQuiver_Green.xml</path>
+		<path>media/clothing/clothingItems/RadLeatherQuiverGreen.xml</path>
 		<guid>d0853f8c-3c3f-44b0-af60-833a05b2620e</guid>
 	</files>
 	<files>
-		<path>media/clothing/clothingItems/RadArchery_LeatherQuiver_Gray.xml</path>
+		<path>media/clothing/clothingItems/RadLeatherQuiverGray.xml</path>
 		<guid>fc48b213-fcbe-4685-935a-2cca41ff1bbe</guid>
 	</files>
 	<files>
-		<path>media/clothing/clothingItems/RadArchery_QuiverArrows_01.xml</path>
+		<path>media/clothing/clothingItems/RadQuiverArrows01.xml</path>
 		<guid>1f6eb324-f1b9-43ad-af13-a50f82580d3f</guid>
 	</files>
 	<files>
-		<path>media/clothing/clothingItems/RadArchery_QuiverArrows_02.xml</path>
+		<path>media/clothing/clothingItems/RadQuiverArrows02.xml</path>
 		<guid>ff92ab4f-45fb-496f-b601-f4c0f3bc3f26</guid>
 	</files>
 	<files>
-		<path>media/clothing/clothingItems/RadArchery_QuiverArrows_03.xml</path>
+		<path>media/clothing/clothingItems/RadQuiverArrows03.xml</path>
 		<guid>9226c257-b95c-4954-a275-113d833e71ec</guid>
 	</files>
 	<files>
-		<path>media/clothing/clothingItems/RadArchery_QuiverArrows_04.xml</path>
+		<path>media/clothing/clothingItems/RadQuiverArrows04.xml</path>
 		<guid>6a798cf7-af15-47ca-bd58-353a49f4fe68</guid>
 	</files>
 	<files>
-		<path>media/clothing/clothingItems/RadArchery_QuiverArrows_05.xml</path>
+		<path>media/clothing/clothingItems/RadQuiverArrows05.xml</path>
 		<guid>0f4a787f-6c72-4266-9447-54c25c178838</guid>
 	</files>
 	<files>
-		<path>media/clothing/clothingItems/RadArchery_QuiverArrows_07.xml</path>
+		<path>media/clothing/clothingItems/RadQuiverArrows07.xml</path>
 		<guid>71807a30-a163-429c-866c-0ca35cb413d6</guid>
 	</files>
 	<files>
-		<path>media/clothing/clothingItems/RadArchery_QuiverArrows_10.xml</path>
+		<path>media/clothing/clothingItems/RadQuiverArrows10.xml</path>
 		<guid>376ee6f4-54e6-4da2-95ab-9e46847049fb</guid>
 	</files>
 </fileGuidTable>

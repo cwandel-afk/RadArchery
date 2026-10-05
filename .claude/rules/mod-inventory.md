@@ -13,19 +13,23 @@ paths:
 colors. Plus **ten arrows**, each with a **Broken counterpart** since 2026-09-20 — twenty arrow
 items in all.
 
-**New `Base.*` ids are prefixed `Rad`** since 2026-09-22 — `Base.RadHornBow`, not `Base.HornBow`.
-Ids still live in `module Base`; only the identifier gains the prefix. The reason is that an id
-collision with another installed mod is **silent** — no parse error, no warning, just the wrong
-item or a lost one — and nothing sweeps for it (`mod-conflict-explorer` only inspects mods you name
-explicitly). **This applies to new items only.** The 19 pre-existing bows and the whole arrow
-roster keep their unprefixed ids; renaming a shipped id breaks existing saves. **Recipe names are
-NOT prefixed** — `CraftHornBow`, not `CraftRadHornBow`. See the invariant at the foot of this page
-for the full rename surface, which is wider than it looks.
+**Every `Base.*` id is prefixed `Rad`** — `Base.RadHornBow`, not `Base.HornBow`. Ids still live in
+`module Base`; only the identifier gains the prefix. The reason is that an id collision with
+another installed mod is **silent** — no parse error, no warning, just the wrong item or a lost one —
+and nothing sweeps for it (`mod-conflict-explorer` only inspects mods you name explicitly).
+**2026-10-02 — the Reforged naming cleanup put `Rad` on every id** (until then it applied to items
+added from 2026-09-22 on), lifted the `CarbonHuntingArrow` freeze for Reforged, and renamed
+`TippedCarvedArrow` to **`RadMetalTippedArrow` / "Metal-Tipped Arrow"** to match the Stone- and
+Bone-Tipped pattern — the one display-name change. It was free **only** because Reforged had no
+saves yet: a `Base.*` id has no alias, so **any rename after release breaks every save holding the
+item**. The frozen 1.9.1 mod keeps its unprefixed ids. **Recipe names are NOT prefixed** —
+`CraftHornBow`, not `CraftRadHornBow`. See the invariant at the foot of this page for the full
+rename surface, which is wider than it looks.
 
 **Filenames do NOT match item IDs, by design, since 2026-09-23.** Script, mesh, texture and icon
 files are named `<Class>_<Identity>[_<Variant>]` — `Bow_Carved_Crude.txt` defines
-`Base.CrudeCarvedBow`, `Tip_Metal.txt` defines `Base.MetalArrowhead`, `Quiver_Leather.txt` defines
-`Base.LeatherQuiver`. The full convention lives in `models-and-icons.md`. **State this before
+`Base.RadCrudeCarvedBow`, `Tip_Metal.txt` defines `Base.RadMetalArrowhead`, `Quiver_Leather.txt` defines
+`Base.RadLeatherQuiver`. The full convention lives in `models-and-icons.md`. **State this before
 touching any tool that walks a script directory**: two audits assumed stem == item ID and broke on
 the rename, and a third had to grow an explicit map (`bow-balance-test.lua:54-76`). To go from an
 ID to its file, look the mapping up or grep for the `item <Id>` line — never concatenate.
@@ -37,16 +41,16 @@ sweep for a renamed filename stem will therefore hit mostly these, and **almost 
 leave alone** — that is the expected result, not evidence of a missed rename.
 
 **The last two arrived on 2026-09-21** (`2026-09-21-arrow-tip-packs-plan.md`):
-`Base.BodkinArrowMFD` and `Base.BroadheadArrowMFD`, manufactured heads on a manufactured carbon
+`Base.RadBulletPointCarbonArrow` and `Base.RadBroadheadCarbonArrow`, manufactured heads on a manufactured carbon
 shaft, and now the strongest arrows in the mod. Neither is craftable from raw material and
 **neither is ever loot-injected** — both exist only by fitting a loot-only head to a loot-only
-`Base.CarbonArrowShaft`. Their `nockedDisplay` is `Base.NockedArrowHunting`, **not**
-`NockedArrowCarved`: the display arrow is chosen by what the shaft is made of, and theirs is
+`Base.RadCarbonArrowShaft`. Their `nockedDisplay` is `Base.RadNockedArrowFletched`, **not**
+`RadNockedArrowCarved`: the display arrow is chosen by what the shaft is made of, and theirs is
 carbon, not wood. That is a material match rather than a family convention, so do not "restore
 consistency" with their crafted `bodkin`/`broadhead` cousins — the prop is visible to other
 players while nocked (`nocked-arrow-display.md`).
 
-**The ten `Base.Broken<Arrow>` items are wreckage, not ammo.** They are what a lost recovery roll
+**The ten `Base.RadBroken<Arrow>` items are wreckage, not ammo.** They are what a lost recovery roll
 lodges in the zombie instead of destroying the arrow (`arrow-recovery.md`), and the only thing to
 do with one is repair it through the Arrow Repair Modal (right-click → Repair,
 `arrow-crafting.md`). They carry **no `radarchery:arrow` tag**, so
@@ -80,7 +84,7 @@ strain rather than damage — see `bow-damage-model.md`. **`RadRecurveBow` is re
 Fine Carved Bow** (Carving 3 + Fletching 4 against Carving 5); that inversion is deliberate and
 held in place by material scarcity, since Recurve needs loot-only tape and epoxy while Fine needs
 only wood and cordage. Do not "fix" it by raising the stave gate. Each compound tier exists in Red, Blue, Green, Tan, White, Black, Yellow and Pink
-(`CompoundBow<Color>` and `CompoundBowHeavy<Color>`). **The colors are purely cosmetic** -- every
+(`RadCompoundBow<Color>` and `RadHeavyCompoundBow<Color>`). **The colors are purely cosmetic** -- every
 color within a tier is mechanically identical, sharing one mesh and differing only by texture.
 When rebalancing a tier, change every one of its eight scripts and eight registry rows together;
 the audit fails on any you miss. See `bow-color-variants.md`.
@@ -94,26 +98,26 @@ Data-driven by `RadArchery.Bows` / `RadArchery.BowArrows` / `RadArchery.BowArrow
 
 **Seven arrowhead crafting materials** -- Stone, Bone and Metal Arrowhead (2026-09-01), plus
 Bodkin and Broadhead Arrowhead (2026-09-02), plus the two manufactured heads
-`Base.BodkinArrowheadMFD` and `Base.BroadheadArrowheadMFD` (2026-09-21), in
+`Base.RadBulletPointArrowhead` and `Base.RadBroadheadCarbonArrowhead` (2026-09-21), in
 `42/media/scripts/materials/`. They are components, not ammo: never fired, never nocked, absent
 from `RadArchery.BowArrows` and from every Lua table, and they carry **no `Tags` line** because
 `radarchery:arrow` means exactly the ten arrows above. Each of the first five is shaped from raw
 material at its own skill gate (Flint Knapping / Carving / none for Scrap / Metal Welding /
 Blacksmith 2 and 3 at a forge) and then hafted onto a Fine Carved Arrow by the `TipArrow*`
 recipes, which no longer take raw material. **Bodkin and Broadhead haft into arrows of their own**
-(`Base.BodkinArrow`, `Base.BroadheadArrow`); the other three all feed `Base.TippedCarvedArrow`.
+(`Base.RadBodkinArrow`, `Base.RadBroadheadArrow`); the other three all feed `Base.RadMetalTippedArrow`.
 See `arrow-crafting.md`.
 
-**The two MFD heads are shaped by nobody** -- they have no crafting recipe at all, and are
+**The two manufactured heads are shaped by nobody** -- they have no crafting recipe at all, and are
 **never injected into loot loose**. The only way to get one is to open a sealed case, which is
-the whole point of the feature. `Base.CarbonArrowShaft` is the eighth material and the other
+the whole point of the feature. `Base.RadCarbonArrowShaft` is the eighth material and the other
 half of that recipe: a manufactured shaft that arrives **pre-fletched**, so a tip attaches to it
-directly with no `ArrowShaft`/`FletchShaft` step.
+directly with no `RadArrowShaft`/`FletchShaft` step.
 
 **Five packaging items carry that chain into loot**, all in `NEVER_LOOTABLE`'s shadow rather than
 in it -- the packs *are* lootable, the things inside them are not.
-`Base.BodkinArrowheadMFDPack5`/`Pack10` and the two Broadhead equivalents hold 5 and 10 heads;
-`Base.CarbonArrowShaftPack` (2026-09-21) holds 12 shafts and borrows `CarbonArrowPack`'s art by
+`Base.RadBulletPointArrowheadPack5`/`Pack10` and the two Broadhead equivalents hold 5 and 10 heads;
+`Base.RadCarbonArrowShaftPack` (2026-09-21) holds 12 shafts and borrows `RadPinpointCarbonArrowPack`'s art by
 name. **Four of the five borrow their art rather than shipping any** -- the shaft pack points at
 the carbon pack's existing block, and the four tip cases share one block of our own,
 `ArrowheadMFDCase_Ground`, which wraps vanilla's case mesh **only to name its texture**: pointing
@@ -121,20 +125,20 @@ them straight at vanilla's `ProtectiveCaseSmall_Ground` shipped them untextured
 (`models-and-icons.md`). Like the arrow packs, none carries a `Tags` line: a sealed case must
 never be offered to the quiver or matched by a recipe as a real arrowhead (`item-tags.md`).
 
-**Two recipe magazines** (2026-09-16) -- `Base.MagazineBowyerNockFletch` and
-`Base.MagazineBowyerSkipShaft`, in `42/media/scripts/literature/`. They teach recipe names plus two
+**Two recipe magazines** (2026-09-16) -- `Base.RadMagazineBowyerNockFletch` and
+`Base.RadMagazineBowyerSkipShaft`, in `42/media/scripts/literature/`. They teach recipe names plus two
 synthetic markers the registry's eight `RadArcheryBowyer*Gate` globals read, and those gates
 decide which of the 50 slow/Fast/Shortcut Fletching recipes a player sees. See
 `bowyer-magazines.md` before touching either the magazines or the gates.
 
 **One quiver**, the Leather Quiver -- an arrows-only container worn on `base:satchel`, crafted at
-Tailoring 2 and lootable. It ships with **seven display-only arrow-bundle props** (`RadArcheryQuiverArrows_01`, `_02`,
+Tailoring 2 and lootable. It ships with **seven display-only arrow-bundle props** (`RadQuiverArrows01`, `_02`,
 `_03`, `_04`, `_05`, `_07`, `_10`) that are not real items: they never enter an inventory, never
 craft and never spawn, and the client handler swaps whichever one matches the arrow count into a
 mod-registered body location.
 
 The bundle shown per count is `RadArchery.QuiverArrowTiers`, and **the suffix is the arrow count
-that prop's mesh draws** -- `_07` is the seven-arrow bundle and wears `QuiverArrows_7.fbx`.
+that prop's mesh draws** -- `_07` is the seven-arrow bundle and wears `Quiver_Bundle_07.fbx`.
 Buckets are 1 / 2 / 3 / 4 / 5-6 / 7-9 / 10+, so only `_07` and `_10` ever show at a count above
 their own name. **A new bundle is five files, not one**: the prop item, a
 `clothing/clothingItems/` XML, a `fileGuidTable.xml` row, an `ItemName.json` key and a tier row --
@@ -170,7 +174,7 @@ current quiver is a fresh build, not that code revived.
 | `ammoType` | the registered AmmoType id (see `registries.lua`) |
 | `item` | full item key attached to the zombie on recovery -- visibly stuck in it, then looted off the corpse -- and counted in inventory |
 | `recoverChance` | DEFAULT % the fired arrow lodges **whole** rather than broken -- every hit lodges something. Players override it per arrow in sandbox; this is the option's default **and** the fallback when it cannot be read |
-| `broken` | the `Base.Broken<Arrow>` item lodged when that roll is lost. Read ONLY by the loss branch; a nil here falls back to losing the arrow outright |
+| `broken` | the `Base.RadBroken<Arrow>` item lodged when that roll is lost. Read ONLY by the loss branch; a nil here falls back to losing the arrow outright |
 | `sandboxKey` | shortName of that option — the key under `SandboxVars.RadArchery`. Must match an `option RadArchery.<key>` block in `sandbox-options.txt` |
 | `damageMulti` | MULTIPLIES the bow's damage roll while this arrow is bound (it is not added) |
 | `critMulti` | the weapon's crit damage multiplier for that shot. **Must be >= 2.0** — the engine floors it at `IsoGameCharacter.java:6916` and silently ignores anything lower |
@@ -186,10 +190,10 @@ the perk modifier, so at high Archery the compound bows absorb the bonus in the 
 not a bug.
 
 **`carved` is the weakest row in the table, kept for old-save compatibility.** It is *not* a
-mirror of `fine`, and it is no longer a baseline: under the old flat model its 0.0 bonus was inert,
+mirror of `fletched`, and it is no longer a baseline: under the old flat model its 0.0 bonus was inert,
 but a `0.1` multiplier is not. Arrows now multiply the bow's roll rather than adding to it, so
 there is nothing to make "negative" — rebalance by moving multipliers, and read
-`bow-damage-model.md` before touching any of them. `carved` and `tipped` deliberately **share** a
+`bow-damage-model.md` before touching any of them. `carved` and `metalTipped` deliberately **share** a
 `nockedDisplay`: same mesh and texture, and the display item carries no per-arrow behaviour.
 
 `RadArchery.BowArrowPreference` is the order the handler tries when auto-picking an arrow for an
@@ -207,21 +211,35 @@ animation.
   `model` block name plus its `WeaponSprite`/`StaticModel`/`WorldStaticModel` references, every
   `Base.*` in `fixing` `Require` and `craftRecipe` inputs/outputs, **all six
   `RadArcheryRegistry.lua` tables** (they are keyed by item type name), the `StrainBowFamilyStems`
-  string literals, `ItemName.json` in all six languages, and `tools/bow-balance-test.lua` — which
-  loads a bow script as `<itemName>.txt`, so **the script filename must match the item id**. Two
-  things that must NOT be renamed: **recipe names**, which contain the item names as substrings
-  (`CraftRecurveBow` would become `CraftRadRecurveBow`), and `Tooltip_*` keys. Anchor any
-  find-replace on word boundaries — `(?<![A-Za-z0-9_])Name(?![A-Za-z0-9_])` — or it mangles them.
+  string literals, `ItemName.json` in all six languages, and `tools/bow-balance-test.lua`'s
+  explicit `BOW_FILE` id→filename map. **Recipe names must NOT be renamed** with the id, because
+  they contain item names as substrings (`CraftRecurveBow` would become `CraftRadRecurveBow`).
+  Anchor any find-replace on word boundaries — `(?<![A-Za-z0-9_])Name(?![A-Za-z0-9_])` — or it
+  mangles them.
+- **The 2026-10-02 whole-roster rename found the surface wider still**
+  (`2026-10-02-reforged-naming-cleanup-plan.md`). Beyond the list above, it also covered:
+  - `Tooltip_<Id>` keys (they now follow the id, reversing the rule above for tooltips only);
+  - the `RadArchery.BowArrows` row keys (`fine` → `fletched`, `hunting` → `pinpointCarbon`, …) and
+    every literal list of them (`BowArrowPreference`, the handbook's `ARROW_ORDER`, four tools);
+  - five sandbox keys and five AmmoType strings;
+  - the quiver `ClothingItem` XML names and their `fileGuidTable.xml` rows;
+  - the twelve MFD recipe names, renamed in `Recipes.json` in **all five** locales that carry them.
+
+  **Two id-shaped strings no word-boundary sweep can find**, because they are built by
+  concatenation: the `StrainBowFamilyStems` / `StrainLetOffFamilies` stems (`"RadCompoundBow"`) and
+  the loot module's `TIER_PREFIX` and skill-book prefixes (`"RadCompoundBow"`, `"RadBookArchery"`).
+  Both fail silently — the wrong strain tier, or loot that never spawns. Grep for the bare stem
+  after any rename.
 - **A packed item weighs less than its loose contents, and that is vanilla's convention, not a
   bonus.** It is the only thing that makes re-packing worth doing: 50x `Bullets9mm` = 1.0 against
   `Bullets9mmBox` 0.8, 100x `Nails` = 5.0 against `NailsBox` 2.0. Twelve loose carbon arrows weigh
-  0.60 against `CarbonArrowPack`'s 0.5; sixty weigh 3.00 against the crate's 2.0.
+  0.60 against `RadPinpointCarbonArrowPack`'s 0.5; sixty weigh 3.00 against the crate's 2.0.
 - **The arrow packs carry no `Tags` line on purpose.** `AcceptItemFunction.RadArchery_Quiver`
   admits `radarchery:arrow` and nothing else, so a pack cannot be stuffed into a quiver -- open it
   first. Giving a pack the tag would also offer it to every installed mod's recipes. See
   `item-tags.md`.
 - **The carved-line arrows carrying a `MetalValue` (0.2) are exactly the metal-headed ones** --
-  `TippedCarvedArrow`, and since 2026-09-02 `BodkinArrow` and `BroadheadArrow`, which are
+  `RadMetalTippedArrow`, and since 2026-09-02 `RadBodkinArrow` and `RadBroadheadArrow`, which are
   literally forged from iron or steel. Stone and bone heads have none, and those two are parallel
   options gated on what the world gives you -- flint or carcasses -- not a progression. Damage and recovery live in `RadArchery.BowArrows`.
 - Item IDs stay in `module Base`.

@@ -4,25 +4,25 @@ module Base
        rule is unenforceable in MP. The model block here is the GROUND item only; the worn
        model is a separate path. See mod-inventory.md and models-and-icons.md. */
 
-	item LeatherQuiver_Green
+	item RadLeatherQuiverGreen
     {
         DisplayCategory    = Container,
         Type               = Container,
         ItemType           = base:container,
         DisplayName        = Leather Quiver Green,
         Icon               = Quiver_Leather_Green,
-        Tooltip            = Tooltip_LeatherQuiver,
+        Tooltip            = Tooltip_RadLeatherQuiver,
         Weight             = 0.8,
         Capacity           = 1,
         WeightReduction    = 70,
         BodyLocation       = base:satchel,
         CanBeEquipped      = base:satchel,
-        ClothingItem       = RadArchery_LeatherQuiver_Green,
+        ClothingItem       = RadLeatherQuiverGreen,
         AcceptItemFunction = AcceptItemFunction.RadArchery_Quiver,
         RunSpeedModifier   = 1.0,
-        WorldStaticModel   = LeatherQuiver,
+        WorldStaticModel   = RadLeatherQuiver,
     }
-	model LeatherQuiver_Green
+	model RadLeatherQuiverGreen
     {
         mesh    = Quiver_Leather,
         texture = Quiver_Leather_Green,

@@ -1,21 +1,21 @@
 module Base
 {
-	item CarvedArrow
+	item RadCarvedArrow
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Carved Arrow,
         Icon             = Arrow_Carved,
-        Tooltip          = Tooltip_CarvedArrow,
+        Tooltip          = Tooltip_RadCarvedArrow,
         Weight           = 0.05,
         count            = 1,
-        StaticModel      = CarvedArrow,
-        WorldStaticModel = CarvedArrow,
+        StaticModel      = RadCarvedArrow,
+        WorldStaticModel = RadCarvedArrow,
         Tags             = radarchery:arrow,
     }
     /* Owns the block the whole carved line renders with; the others declare none. */
-	model CarvedArrow
+	model RadCarvedArrow
     {
         mesh    = Arrow_Carved,
         texture = Arrow_Carved,

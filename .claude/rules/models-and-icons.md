@@ -11,12 +11,12 @@ paths:
 
 **Since 2026-09-23 every asset and script file this mod ships is named
 `<Class>_<Identity>[_<Variant>]`**, where the class is one of `Arrow_`, `Tip_`, `Shaft_`, `Bow_`,
-`Pack_` or `Quiver_`: `Arrow_Carved_Fine.txt`, `Tip_Broadhead_Carbon.fbx`,
+`Pack_` or `Quiver_`: `Arrow_Fletched.txt`, `Tip_Broadhead_Carbon.fbx`,
 `Item_Bow_Compound_Heavy_Red.png`. The same stem is used for the script, the mesh, the world
 texture and the icon, so one identity is one name across all four trees.
 
 **Filenames deliberately no longer match item IDs.** `Bow_Carved_Crude.txt` defines
-`Base.CrudeCarvedBow`; `Tip_Metal.txt` defines `Base.MetalArrowhead`. The `Rad` prefix belongs to
+`Base.RadCrudeCarvedBow`; `Tip_Metal.txt` defines `Base.RadMetalArrowhead`. The `Rad` prefix belongs to
 **new item IDs only** (`mod-inventory.md`) and must never appear in a filename. Do not "restore"
 a filename to match its ID — that is the old scheme, and it sorted the roster by adjective rather
 than by kind.
@@ -35,28 +35,33 @@ silently or loudly here — both have happened.
 **Frozen against this convention**, because renaming them breaks something that does not announce
 itself: the 8 vanilla icons this mod borrows (`AntlerFlint`, `Shaft`, `Sword_Crude_Tip`,
 `WoodenStick_Broken`, `ProtectiveCase_SmallBlack`, `Book13`, `MagazineHunting`,
-`MagazineHunting2`); `QuiverArrows_1..10.fbx`, which resolve through three hops and whose broken
-link crashes remote clients on the wearer; `RadArcheryTarget.glb`, `ArcheryTarget.png` and
-`Build_RadArcheryTarget.png`, since the engine builds the `Build_` prefix itself; all `lua/`; and
-every `Base.*` item ID, AmmoType string, `craftRecipe` name and `Tooltip_*` key.
+`MagazineHunting2`); `RadArcheryTarget.glb`, `ArcheryTarget.png` and
+`Build_RadArcheryTarget.png`, since the engine builds the `Build_` prefix itself; and all `lua/`.
+**The 2026-10-02 Reforged naming cleanup lifted the rest of this list once**, because Reforged had no
+saves to break: every `Base.*` id gained `Rad`, the quiver bundle meshes became
+`Quiver_Bundle_01..10.fbx` (with their three-hop `ClothingItem` XML and `fileGuidTable.xml` rows
+moved in step), and five AmmoType strings, the twelve MFD recipe names and every `Tooltip_<Id>` key
+followed the new ids (`memory-project-history.md`). **After release they are frozen again** --
+there is no alias for a `Base.*` id, so a rename then breaks every save holding the item.
 
 **`model` block names, `StaticModel`, `WorldStaticModel`, `WeaponSprite` and the Lua registry keys
-follow the ITEM ID, not the filename.** They were not touched by the rename and must not be
-"corrected" to match a file. This is why `model HuntingArrow` below still reads that way while the
-mesh it loads is `Arrow_Hunting.fbx`.
+follow the ITEM ID, not the filename.** They must not be "corrected" to match a file. Until
+2026-10-02 that left `model HuntingArrow` loading `Arrow_Hunting.fbx` for the Fletched Arrow; the
+Reforged cleanup renamed the block to `model RadFletchedArrow` and the mesh to `Arrow_Fletched.fbx`,
+so the two now agree because the item's name changed, not because a block was matched to a file.
 
 # Model blocks
 
 > **Retired audits.** `quiver-audit.py`, `icon-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
-**One shared arrow model block:** `model HuntingArrow` lives in
-`scripts/models/RadArcheryModels.txt` because two scripts reference it — `CarbonHuntingArrow`
-(as `WorldStaticModel`) and `RadArcheryNockedArrows.txt`. Everything else declares its model
-beside its item. `model CarvedArrow` stays in `ammo/Arrow_Carved.txt` even though the nocked arrow
+**Two shared model blocks** live in `scripts/models/RadArcheryModels.txt`, because more than one
+script references each: `model RadFletchedArrow` (`Arrow_Fletched.txt` and its Broken twin
+`Arrow_Fletched_Broken.txt`) and `model RadCarbonArrowShaft` (the Fletched Arrow's mesh with
+`Arrow_Carbon.png`). Everything else declares its model beside its item. `model RadCarvedArrow` stays in `ammo/Arrow_Carved.txt` even though the nocked arrow
 shares its mesh, because the *block* has one consumer.
 
 **Two files must never declare a `model` block of the same name** -- the five carved-line
-arrows are visually identical and all reuse `model CarvedArrow`, so `Arrow_Carved_Fine.txt`,
+arrows are visually identical and all reuse `model RadCarvedArrow`, so `Arrow_Fletched.txt`,
 `Arrow_Carved_Tipped.txt`, `Arrow_Stone.txt` and `Arrow_Bone.txt` deliberately declare no
 model block at all. Adding one "for completeness" collides with the block they already share.
 
@@ -88,7 +93,7 @@ ground.
 **Borrowing a vanilla model by name inherits that hole.** `ProtectiveCaseSmall_Ground` has no
 texture line and no texture at its mesh path — vanilla's only consumer,
 `Bag_ProtectiveCaseSmall`, is a `base:container` whose `ClothingItem` `textureChoices` supplies
-the skin instead. The four MFD tip cases are `base:normal` with no clothing asset, so they shipped
+the skin instead. The four manufactured tip cases are `base:normal` with no clothing asset, so they shipped
 checkerboard on 2026-09-21 and it went unseen until one was dropped.
 
 The fix is a block of our own, under a **new** name, wrapping the vanilla mesh only to name the
@@ -149,7 +154,7 @@ is craftable, not after.
 
 `AttachmentEditorState.writeScript` deletes every comment in the script it saves -- and the scope
 is the **file**, not the `model` block being edited. It has already destroyed the header comment
-of `ammo/RadArcheryArrowPacks.txt` on a pass that tuned only `CarbonArrowPack`, and the `muzzle`
+of `ammo/RadArcheryArrowPacks.txt` on a pass that tuned only `RadPinpointCarbonArrowPack`, and the `muzzle`
 and `rifle_back` documentation before that (`muzzle-attachment.md`, `bow-back-attachment.md`).
 **It did it again on 2026-09-01**, eating `materials/Tip_Metal.txt`'s header comment on the
 pass that tuned the three arrowheads' ground placement; the comment was restored by hand. The

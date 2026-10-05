@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <clothingItem>
 	<m_GUID>71807a30-a163-429c-866c-0ca35cb413d6</m_GUID>
-	<m_MaleModel>QuiverArrows_7.fbx</m_MaleModel>
-	<m_FemaleModel>QuiverArrows_7.fbx</m_FemaleModel>
+	<m_MaleModel>Quiver_Bundle_07.fbx</m_MaleModel>
+	<m_FemaleModel>Quiver_Bundle_07.fbx</m_FemaleModel>
 	<m_AltMaleModel></m_AltMaleModel>
 	<m_AltFemaleModel></m_AltFemaleModel>
 	<m_Static>false</m_Static>
 	<m_AllowRandomHue>false</m_AllowRandomHue>
 	<m_AllowRandomTint>false</m_AllowRandomTint>
 	<m_AttachBone>Bip01_Pelvis</m_AttachBone>
-	<textureChoices>Quiver_Bundle</textureChoices>
+	<textureChoices>Quiver_Arrows</textureChoices>
 </clothingItem>

@@ -1,7 +1,7 @@
 module Base
 {
     /* Loot-only manufactured head -- only ever found inside a pack, never loose. Tipped
-       onto a Carbon Arrow Shaft by TipArrowBodkinMFD. arrow-crafting.md,
+       onto a Carbon Arrow Shaft by TipArrowBulletPointCarbon. arrow-crafting.md,
        2026-09-21-arrow-tip-packs-plan.md. */
 
     item RadBulletPointArrowhead
@@ -11,7 +11,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Bullet Point Arrowhead,
         Icon             = Tip_BulletPoint,
-        Tooltip          = Tooltip_BodkinArrowheadMFD,
+        Tooltip          = Tooltip_RadBulletPointArrowhead,
         Weight           = 0.05,
         WorldStaticModel = RadBulletPointArrowhead,
     }

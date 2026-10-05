@@ -2,17 +2,17 @@ module Base
 {
     /* Compound Bow. Colours of a tier are mechanically identical -- bow-color-variants.md.
        Rules: muzzle-attachment.md, bow-back-attachment.md, muscle-strain.md */
-	item CompoundBowBlack
+	item RadCompoundBowBlack
     {
         DisplayCategory  = Weapon,
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Compound Bow Black,
         Icon             = Bow_Compound_Black,
-        WeaponSprite     = CompoundBowBlack,
-        StaticModel      = CompoundBowBlack,
-        WorldStaticModel = CompoundBowBlack,
-        Tooltip          = Tooltip_CompoundBow,
+        WeaponSprite     = RadCompoundBowBlack,
+        StaticModel      = RadCompoundBowBlack,
+        WorldStaticModel = RadCompoundBowBlack,
+        Tooltip          = Tooltip_RadCompoundBow,
         Weight           = 2.1,
 
         AmmoType         = radarchery:carved_arrow,
@@ -79,7 +79,7 @@ module Base
         HitSound         = BulletImpact,
         ImpactSound      = null,
     }
-	model CompoundBowBlack
+	model RadCompoundBowBlack
     {
         mesh    = Bow_Compound,
         texture = Bow_Compound_Black,

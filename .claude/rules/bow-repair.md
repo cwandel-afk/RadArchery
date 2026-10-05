@@ -126,7 +126,7 @@ multi-item input row the way a `craftRecipe` does.
   it clears **both hand slots**, returns any weapon parts, and — because a nocked bow has
   `getCurrentAmmoCount() == 1` — spawns `CreateItem(getAmmoType())`. `getAmmoType()` resolves
   through `registries.lua` to **one item key per AmmoType**, so the arrow handed back is always
-  `Base.CarvedArrow` whichever arrow was actually nocked. Engine-owned and identical to the path
+  `Base.RadCarvedArrow` whichever arrow was actually nocked. Engine-owned and identical to the path
   every vanilla firearm takes. The **hand-slot clear** is the half that touches this mod: it is an
   unequip the mod did not initiate, so verify it against the off-hand display arrow and the
   `Weapon` anim variable (`nocked-arrow-display.md`, `animation-variable-sync.md`) rather than

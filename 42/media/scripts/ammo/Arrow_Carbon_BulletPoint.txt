@@ -11,7 +11,7 @@ module Base
         ItemType         = base:normal,
         DisplayName      = Bullet Point Carbon Arrow,
         Icon             = Arrow_Carbon_BulletPoint,
-        Tooltip          = Tooltip_BodkinArrowMFD,
+        Tooltip          = Tooltip_RadBulletPointCarbonArrow,
         Weight           = 0.05,
         count            = 1,
         MetalValue       = 0.2,

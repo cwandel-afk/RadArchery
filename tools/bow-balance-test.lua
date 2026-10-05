@@ -52,25 +52,25 @@ end
 -- Item id -> script filename. Filenames follow the Class_Identity_Variant convention and
 -- deliberately no longer match the ids, so this cannot be a concat. See models-and-icons.md.
 local BOW_FILE = {
-    CarvedBow              = "Bow_Carved.txt",
-    CrudeCarvedBow         = "Bow_Carved_Crude.txt",
-    FineCarvedBow          = "Bow_Carved_Fine.txt",
-    CompoundBowBlack       = "Bow_Compound_Black.txt",
-    CompoundBowBlue        = "Bow_Compound_Blue.txt",
-    CompoundBowGreen       = "Bow_Compound_Green.txt",
-    CompoundBowHeavyBlack  = "Bow_Compound_Heavy_Black.txt",
-    CompoundBowHeavyBlue   = "Bow_Compound_Heavy_Blue.txt",
-    CompoundBowHeavyGreen  = "Bow_Compound_Heavy_Green.txt",
-    CompoundBowHeavyPink   = "Bow_Compound_Heavy_Pink.txt",
-    CompoundBowHeavyRed    = "Bow_Compound_Heavy_Red.txt",
-    CompoundBowHeavyTan    = "Bow_Compound_Heavy_Tan.txt",
-    CompoundBowHeavyWhite  = "Bow_Compound_Heavy_White.txt",
-    CompoundBowHeavyYellow = "Bow_Compound_Heavy_Yellow.txt",
-    CompoundBowPink        = "Bow_Compound_Pink.txt",
-    CompoundBowRed         = "Bow_Compound_Red.txt",
-    CompoundBowTan         = "Bow_Compound_Tan.txt",
-    CompoundBowWhite       = "Bow_Compound_White.txt",
-    CompoundBowYellow      = "Bow_Compound_Yellow.txt",
+    RadCarvedBow              = "Bow_Carved.txt",
+    RadCrudeCarvedBow         = "Bow_Carved_Crude.txt",
+    RadFineCarvedBow          = "Bow_Carved_Fine.txt",
+    RadCompoundBowBlack       = "Bow_Compound_Black.txt",
+    RadCompoundBowBlue        = "Bow_Compound_Blue.txt",
+    RadCompoundBowGreen       = "Bow_Compound_Green.txt",
+    RadHeavyCompoundBowBlack  = "Bow_Compound_Heavy_Black.txt",
+    RadHeavyCompoundBowBlue   = "Bow_Compound_Heavy_Blue.txt",
+    RadHeavyCompoundBowGreen  = "Bow_Compound_Heavy_Green.txt",
+    RadHeavyCompoundBowPink   = "Bow_Compound_Heavy_Pink.txt",
+    RadHeavyCompoundBowRed    = "Bow_Compound_Heavy_Red.txt",
+    RadHeavyCompoundBowTan    = "Bow_Compound_Heavy_Tan.txt",
+    RadHeavyCompoundBowWhite  = "Bow_Compound_Heavy_White.txt",
+    RadHeavyCompoundBowYellow = "Bow_Compound_Heavy_Yellow.txt",
+    RadCompoundBowPink        = "Bow_Compound_Pink.txt",
+    RadCompoundBowRed         = "Bow_Compound_Red.txt",
+    RadCompoundBowTan         = "Bow_Compound_Tan.txt",
+    RadCompoundBowWhite       = "Bow_Compound_White.txt",
+    RadCompoundBowYellow      = "Bow_Compound_Yellow.txt",
     RadHornBow             = "Bow_Horn.txt",
     RadRecurveBow          = "Bow_Recurve.txt",
 }
@@ -91,13 +91,13 @@ end
 local HP = 150
 
 print("Corner 1 -- Crude Carved Bow + Fletched arrow, Archery 0:")
-local min, max = readBowDamage("CrudeCarvedBow")
-local scaling = RadArchery.BowArcheryScaling.CrudeCarvedBow
-local fine = RadArchery.BowArrows.fine
+local min, max = readBowDamage("RadCrudeCarvedBow")
+local scaling = RadArchery.BowArcheryScaling.RadCrudeCarvedBow
+local fine = RadArchery.BowArrows.fletched
 if min == nil or max == nil then
     fail("Bow_Carved_Crude.txt Min/MaxDamage", "not found -- the corners cannot run")
 elseif scaling == nil or fine == nil then
-    fail("CrudeCarvedBow scaling / fine arrow", "missing from the registry")
+    fail("RadCrudeCarvedBow scaling / fine arrow", "missing from the registry")
 else
     checkNear("Crude Carved + Fletched, Archery 0, HP 150",
         RadArchery.shotsToKill(min, max, scaling.crit, 0, fine.damageMulti, fine.critMulti, HP),
@@ -105,13 +105,13 @@ else
 end
 
 print("Corner 2 -- Heavy Compound + Carbon arrow, Archery 10:")
-local hmin, hmax = readBowDamage("CompoundBowHeavyBlack")
-local hscaling = RadArchery.BowArcheryScaling.CompoundBowHeavyBlack
-local hunting = RadArchery.BowArrows.hunting
+local hmin, hmax = readBowDamage("RadHeavyCompoundBowBlack")
+local hscaling = RadArchery.BowArcheryScaling.RadHeavyCompoundBowBlack
+local hunting = RadArchery.BowArrows.pinpointCarbon
 if hmin == nil or hmax == nil then
     fail("Bow_Compound_Heavy_Black.txt Min/MaxDamage", "not found -- the corner cannot run")
 elseif hscaling == nil or hunting == nil then
-    fail("CompoundBowHeavyBlack scaling / hunting arrow", "missing from the registry")
+    fail("RadHeavyCompoundBowBlack scaling / hunting arrow", "missing from the registry")
 else
     checkNear("Heavy Compound + Carbon, Archery 10, HP 150",
         RadArchery.shotsToKill(hmin, hmax, hscaling.crit, 10,
@@ -121,7 +121,7 @@ end
 
 print("A rising arrow tier means falling shots, same bow, same level:")
 if min ~= nil and scaling ~= nil then
-    local order = { "fine", "tipped", "stone", "bodkin", "broadhead" }
+    local order = { "fletched", "metalTipped", "stoneTipped", "bodkin", "broadhead" }
     local prevShots = nil
     for _, key in ipairs(order) do
         local a = RadArchery.BowArrows[key]
@@ -144,9 +144,9 @@ if min ~= nil and scaling ~= nil then
         RadArchery.shotsToKill(min, max, scaling.crit, 0,
             RadArchery.BowArrows.broadhead.damageMulti, RadArchery.BowArrows.broadhead.critMulti, HP),
         RadArchery.shotsToKill(min, max, scaling.crit, 0,
-            RadArchery.BowArrows.hunting.damageMulti, RadArchery.BowArrows.hunting.critMulti, HP))
+            RadArchery.BowArrows.pinpointCarbon.damageMulti, RadArchery.BowArrows.pinpointCarbon.critMulti, HP))
 
-    local mfdOrder = { "hunting", "bodkinMFD", "broadheadMFD" }
+    local mfdOrder = { "pinpointCarbon", "bulletPointCarbon", "broadheadCarbon" }
     local prevMfdShots = nil
     for _, key in ipairs(mfdOrder) do
         local a = RadArchery.BowArrows[key]
@@ -167,15 +167,15 @@ if min ~= nil and scaling ~= nil then
 
     checkNear("stone and bone are equal (shared tier)",
         RadArchery.shotsToKill(min, max, scaling.crit, 0,
-            RadArchery.BowArrows.stone.damageMulti, RadArchery.BowArrows.stone.critMulti, HP),
+            RadArchery.BowArrows.stoneTipped.damageMulti, RadArchery.BowArrows.stoneTipped.critMulti, HP),
         RadArchery.shotsToKill(min, max, scaling.crit, 0,
-            RadArchery.BowArrows.bone.damageMulti, RadArchery.BowArrows.bone.critMulti, HP))
+            RadArchery.BowArrows.boneTipped.damageMulti, RadArchery.BowArrows.boneTipped.critMulti, HP))
 end
 
 print("A rising CRAFTABLE bow tier means falling shots, same arrow, same level:")
 do
-    local bowOrder = { "CrudeCarvedBow", "CarvedBow", "FineCarvedBow", "RadRecurveBow", "RadHornBow" }
-    local fine = RadArchery.BowArrows.fine
+    local bowOrder = { "RadCrudeCarvedBow", "RadCarvedBow", "RadFineCarvedBow", "RadRecurveBow", "RadHornBow" }
+    local fine = RadArchery.BowArrows.fletched
     local prevShots = nil
     for _, bowName in ipairs(bowOrder) do
         local bmin, bmax = readBowDamage(bowName)
@@ -197,7 +197,7 @@ do
         end
     end
 
-    checkNear("RadHornBow ties CompoundBowRed (deliberate tie, bow-damage-model.md)",
+    checkNear("RadHornBow ties RadCompoundBowRed (deliberate tie, bow-damage-model.md)",
         (function()
             local hmin, hmax = readBowDamage("RadHornBow")
             local hscaling = RadArchery.BowArcheryScaling.RadHornBow
@@ -205,8 +205,8 @@ do
                                           fine.damageMulti, fine.critMulti, HP)
         end)(),
         (function()
-            local cmin, cmax = readBowDamage("CompoundBowRed")
-            local cscaling = RadArchery.BowArcheryScaling.CompoundBowRed
+            local cmin, cmax = readBowDamage("RadCompoundBowRed")
+            local cscaling = RadArchery.BowArcheryScaling.RadCompoundBowRed
             return RadArchery.shotsToKill(cmin, cmax, cscaling.crit, 0,
                                           fine.damageMulti, fine.critMulti, HP)
         end)())

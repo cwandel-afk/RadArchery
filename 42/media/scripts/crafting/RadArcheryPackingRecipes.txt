@@ -13,11 +13,11 @@ module Base
         Tags          = InHandCraft;CanBeDoneInDark,
         inputs
         {
-            item 1 [Base.CarbonArrowPack] flags[AllowFavorite;InheritFavorite],
+            item 1 [Base.RadPinpointCarbonArrowPack] flags[AllowFavorite;InheritFavorite],
         }
         outputs
         {
-            item 12 Base.CarbonHuntingArrow,
+            item 12 Base.RadPinpointCarbonArrow,
         }
     }
 
@@ -31,11 +31,11 @@ module Base
         Tags          = InHandCraft;CanBeDoneInDark,
         inputs
         {
-            item 1 [Base.CarbonArrowCrate] flags[AllowFavorite;InheritFavorite],
+            item 1 [Base.RadPinpointCarbonArrowCrate] flags[AllowFavorite;InheritFavorite],
         }
         outputs
         {
-            item 5 Base.CarbonArrowPack,
+            item 5 Base.RadPinpointCarbonArrowPack,
         }
     }
 
@@ -48,11 +48,11 @@ module Base
         Tags          = InHandCraft;CanBeDoneInDark,
         inputs
         {
-            item 12 [Base.CarbonHuntingArrow] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
+            item 12 [Base.RadPinpointCarbonArrow] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
         }
         outputs
         {
-            item 1 Base.CarbonArrowPack,
+            item 1 Base.RadPinpointCarbonArrowPack,
         }
     }
 
@@ -65,11 +65,11 @@ module Base
         Tags          = InHandCraft;CanBeDoneInDark,
         inputs
         {
-            item 5 [Base.CarbonArrowPack] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
+            item 5 [Base.RadPinpointCarbonArrowPack] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
         }
         outputs
         {
-            item 1 Base.CarbonArrowCrate,
+            item 1 Base.RadPinpointCarbonArrowCrate,
         }
     }
 

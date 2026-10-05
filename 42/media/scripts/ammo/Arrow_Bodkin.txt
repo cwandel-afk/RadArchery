@@ -1,21 +1,21 @@
 module Base
 {
-	item BodkinArrow
+	item RadBodkinArrow
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Bodkin Arrow,
         Icon             = Arrow_Bodkin,
-        Tooltip          = Tooltip_BodkinArrow,
+        Tooltip          = Tooltip_RadBodkinArrow,
         Weight           = 0.05,
         count            = 1,
         MetalValue       = 0.2,
-        StaticModel      = BodkinArrow,
-        WorldStaticModel = BodkinArrow,
+        StaticModel      = RadBodkinArrow,
+        WorldStaticModel = RadBodkinArrow,
         Tags             = radarchery:arrow,
     }
-	model BodkinArrow
+	model RadBodkinArrow
     {
         mesh    = Arrow_Bodkin,
         texture = Arrow_Bodkin,

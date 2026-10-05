@@ -1,28 +1,28 @@
 module Base
 {
-    /* Scrap-headed carved arrow. Own model block -- the CarvedArrow mesh has no head
+    /* Scrap-headed carved arrow. Own model block -- the RadCarvedArrow mesh has no head
        region to paint. Stats live in RadArchery.BowArrows.
        Rules: mod-inventory.md, models-and-icons.md */
 
-	item TippedCarvedArrow
+	item RadMetalTippedArrow
     {
         DisplayCategory  = Ammo,
         Type             = Normal,
         ItemType         = base:normal,
-        DisplayName      = Tipped Carved Arrow,
-        Icon             = Arrow_Carved_Tipped,
-        Tooltip          = Tooltip_TippedCarvedArrow,
+        DisplayName      = Metal-Tipped Arrow,
+        Icon             = Arrow_Metal,
+        Tooltip          = Tooltip_RadMetalTippedArrow,
         Weight           = 0.05,
         count            = 1,
         MetalValue       = 0.2,
-        StaticModel      = TippedCarvedArrow,
-        WorldStaticModel = TippedCarvedArrow,
+        StaticModel      = RadMetalTippedArrow,
+        WorldStaticModel = RadMetalTippedArrow,
         Tags             = radarchery:arrow,
     }
-    model TippedCarvedArrow
+    model RadMetalTippedArrow
     {
         mesh    = Arrow_Metal,
-        texture = Arrow_Carved_Tipped,
+        texture = Arrow_Metal,
         scale   = 0.01,
 
         attachment world

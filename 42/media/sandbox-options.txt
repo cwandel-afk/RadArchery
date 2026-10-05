@@ -91,7 +91,7 @@ option RadArchery.CarvedArrowRecovery
     page    = RadArchery,
 }
 
-option RadArchery.FineCarvedArrowRecovery
+option RadArchery.FletchedArrowRecovery
 {
     type    = integer,
     min     = 0,
@@ -118,7 +118,7 @@ option RadArchery.BoneTippedArrowRecovery
     page    = RadArchery,
 }
 
-option RadArchery.TippedCarvedArrowRecovery
+option RadArchery.MetalTippedArrowRecovery
 {
     type    = integer,
     min     = 0,
@@ -127,7 +127,7 @@ option RadArchery.TippedCarvedArrowRecovery
     page    = RadArchery,
 }
 
-option RadArchery.HuntingArrowRecovery
+option RadArchery.PinpointCarbonArrowRecovery
 {
     type    = integer,
     min     = 0,
@@ -154,7 +154,7 @@ option RadArchery.BroadheadArrowRecovery
     page    = RadArchery,
 }
 
-option RadArchery.BodkinArrowMFDRecovery
+option RadArchery.BulletPointCarbonArrowRecovery
 {
     type    = integer,
     min     = 0,
@@ -163,7 +163,7 @@ option RadArchery.BodkinArrowMFDRecovery
     page    = RadArchery,
 }
 
-option RadArchery.BroadheadArrowMFDRecovery
+option RadArchery.BroadheadCarbonArrowRecovery
 {
     type    = integer,
     min     = 0,
@@ -193,8 +193,8 @@ option RadArchery.BroadheadArrowMFDRecovery
    null unless all three are present and the option is then dropped with only a debug-log
    warning, which in game is indistinguishable from a slider that does nothing. The default
    mirrors RadArchery.BowStrainFactorDefault in the registry, which is also the fallback used
-   whenever the option cannot be read; tools/bow-strain-audit.py fails on any drift between
-   the two.
+   whenever the option cannot be read. Nothing checks that the two agree since the strain
+   audit was deleted on 2026-10-02, so keep them in step by hand.
 
    Row label and tooltip come from Translator.getText("Sandbox_BowStrainFactor") and
    "..._tooltip" (SandboxOptions.java:1341-1342, :1367), supplied by

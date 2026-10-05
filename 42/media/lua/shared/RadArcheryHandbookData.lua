@@ -138,26 +138,26 @@ RadArchery.HandbookArrowHitBonusTiers = {
 
 -- arrowKey indexes RadArchery.BowArrows for the arrow this head hafts into (arrow-crafting.md).
 RadArchery.HandbookArrowheads = {
-    { item = "Base.StoneArrowhead", arrowKey = "tipped",
+    { item = "Base.RadStoneArrowhead", arrowKey = "metalTipped",
       gateText = "Flint Knapping 1" },
-    { item = "Base.BoneArrowhead", arrowKey = "tipped",
+    { item = "Base.RadBoneArrowhead", arrowKey = "metalTipped",
       gateText = "Carving 1" },
-    { item = "Base.MetalArrowhead", arrowKey = "tipped",
+    { item = "Base.RadMetalArrowhead", arrowKey = "metalTipped",
       gateText = "No gate (scrap metal or an empty can), or Metal Welding 1 (sheet metal)" },
-    { item = "Base.BodkinArrowhead", arrowKey = "bodkin",
+    { item = "Base.RadBodkinArrowhead", arrowKey = "bodkin",
       gateText = "Blacksmithing 2, at a forge" },
-    { item = "Base.BroadheadArrowhead", arrowKey = "broadhead",
+    { item = "Base.RadBroadheadArrowhead", arrowKey = "broadhead",
       gateText = "Blacksmithing 3, at a forge" },
-    { item = "Base.RadBulletPointArrowhead", arrowKey = "bodkinMFD",
+    { item = "Base.RadBulletPointArrowhead", arrowKey = "bulletPointCarbon",
       gateText = "Not craftable -- loot only, from a sealed case" },
-    { item = "Base.RadBroadheadCarbonArrowhead", arrowKey = "broadheadMFD",
+    { item = "Base.RadBroadheadCarbonArrowhead", arrowKey = "broadheadCarbon",
       gateText = "Not craftable -- loot only, from a sealed case" },
 }
 
 RadArchery.HandbookShafts = {
-    { item = "Base.ArrowShaft",
+    { item = "Base.RadArrowShaft",
       note = "A plain wooden shaft. Needs fletching before any head can be attached." },
-    { item = "Base.FletchedArrowShaft",
+    { item = "Base.RadFletchedArrowShaft",
       note = "A plain shaft with feathers or vanes attached. Every craftable arrowhead "
           .. "recipe takes one of these." },
     { item = "Base.RadCarbonArrowShaft",
@@ -166,8 +166,8 @@ RadArchery.HandbookShafts = {
 }
 
 RadArchery.HandbookPacks = {
-    { item = "Base.CarbonArrowPack", note = "A sealed pack of loose Carbon Hunting Arrows." },
-    { item = "Base.CarbonArrowCrate",
+    { item = "Base.RadPinpointCarbonArrowPack", note = "A sealed pack of loose Carbon Hunting Arrows." },
+    { item = "Base.RadPinpointCarbonArrowCrate",
       note = "A larger sealed crate of Carbon Hunting Arrows." },
     { item = "Base.RadCarbonArrowShaftPack",
       note = "12 Carbon Arrow Shafts, pre-fletched." },
@@ -181,26 +181,26 @@ RadArchery.HandbookPacks = {
       note = "10 manufactured Broadhead (MFD) heads." },
 }
 
--- TEN books, not five: BookArchery1-5 AND BookFletching1-5 both ship.
+-- TEN books, not five: RadBookArchery1-5 AND RadBookFletching1-5 both ship.
 
 -- Fletching needs no custom-perk join, which is why skill-books.md covers only the Archery half.
 RadArchery.HandbookBooks = {
-    { item = "Base.BookArchery1",   skill = "Archery",   trains = 1 },
-    { item = "Base.BookArchery2",   skill = "Archery",   trains = 3 },
-    { item = "Base.BookArchery3",   skill = "Archery",   trains = 5 },
-    { item = "Base.BookArchery4",   skill = "Archery",   trains = 7 },
-    { item = "Base.BookArchery5",   skill = "Archery",   trains = 9 },
-    { item = "Base.BookFletching1", skill = "Fletching", trains = 1 },
-    { item = "Base.BookFletching2", skill = "Fletching", trains = 3 },
-    { item = "Base.BookFletching3", skill = "Fletching", trains = 5 },
-    { item = "Base.BookFletching4", skill = "Fletching", trains = 7 },
-    { item = "Base.BookFletching5", skill = "Fletching", trains = 9 },
+    { item = "Base.RadBookArchery1",   skill = "Archery",   trains = 1 },
+    { item = "Base.RadBookArchery2",   skill = "Archery",   trains = 3 },
+    { item = "Base.RadBookArchery3",   skill = "Archery",   trains = 5 },
+    { item = "Base.RadBookArchery4",   skill = "Archery",   trains = 7 },
+    { item = "Base.RadBookArchery5",   skill = "Archery",   trains = 9 },
+    { item = "Base.RadBookFletching1", skill = "Fletching", trains = 1 },
+    { item = "Base.RadBookFletching2", skill = "Fletching", trains = 3 },
+    { item = "Base.RadBookFletching3", skill = "Fletching", trains = 5 },
+    { item = "Base.RadBookFletching4", skill = "Fletching", trains = 7 },
+    { item = "Base.RadBookFletching5", skill = "Fletching", trains = 9 },
 }
 
 RadArchery.HandbookMagazines = {
-    { item = "Base.MagazineBowyerNockFletch",
+    { item = "Base.RadMagazineBowyerNockFletch",
       note = "Teaches a Fast twin of every Fletching-chain recipe." },
-    { item = "Base.MagazineBowyerSkipShaft",
+    { item = "Base.RadMagazineBowyerSkipShaft",
       note = "Teaches four Shortcut recipes: wood plus fletching material plus binder straight "
           .. "to a Fletched Arrow Shaft." },
 }

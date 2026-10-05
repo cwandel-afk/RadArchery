@@ -11,16 +11,16 @@ RadArchery.Debug = false
 
 -- `broken` is read ONLY by the loss branch; those items are untagged so nothing can nock one.
 RadArchery.BowArrows = {
-    carved  = { ammoType = "radarchery:carved_arrow",        item = "Base.CarvedArrow",        recoverChance = 25, sandboxKey = "CarvedArrowRecovery",       damageMulti = 0.1, critMulti = 2.0, rangeMulti = 0.5, hitBonus = 0, nockedDisplay = "Base.NockedArrowCarved", broken = "Base.BrokenCarvedArrow" },
-    fine    = { ammoType = "radarchery:fine_carved_arrow",   item = "Base.FineCarvedArrow",    recoverChance = 40, sandboxKey = "FineCarvedArrowRecovery",   damageMulti = 0.4, critMulti = 2.0, rangeMulti = 0.7, hitBonus = 3, nockedDisplay = "Base.NockedArrowHunting", broken = "Base.BrokenFineCarvedArrow" },
-    stone   = { ammoType = "radarchery:stone_tipped_arrow",  item = "Base.StoneTippedArrow",   recoverChance = 50, sandboxKey = "StoneTippedArrowRecovery",  damageMulti = 1.4, critMulti = 2.4, rangeMulti = 1.0, hitBonus = 3, nockedDisplay = "Base.NockedArrowStoneTipped", broken = "Base.BrokenStoneTippedArrow" },
-    bone    = { ammoType = "radarchery:bone_tipped_arrow",   item = "Base.BoneTippedArrow",    recoverChance = 50, sandboxKey = "BoneTippedArrowRecovery",   damageMulti = 1.4, critMulti = 2.4, rangeMulti = 1.0, hitBonus = 3, nockedDisplay = "Base.NockedArrowBoneTipped", broken = "Base.BrokenBoneTippedArrow" },
-    tipped  = { ammoType = "radarchery:tipped_carved_arrow", item = "Base.TippedCarvedArrow",  recoverChance = 55, sandboxKey = "TippedCarvedArrowRecovery", damageMulti = 1.0, critMulti = 2.2, rangeMulti = 1.0, hitBonus = 3, nockedDisplay = "Base.NockedArrowTippedCarved", broken = "Base.BrokenTippedCarvedArrow" },
-    hunting = { ammoType = "radarchery:hunting_arrow",       item = "Base.CarbonHuntingArrow", recoverChance = 90, sandboxKey = "HuntingArrowRecovery",      damageMulti = 2.0, critMulti = 2.6, rangeMulti = 1.1, hitBonus = 5, nockedDisplay = "Base.NockedArrowCarbon", broken = "Base.BrokenCarbonHuntingArrow" },
-    bodkin    = { ammoType = "radarchery:bodkin_arrow",    item = "Base.BodkinArrow",    recoverChance = 75, sandboxKey = "BodkinArrowRecovery",    damageMulti = 1.8, critMulti = 2.6, rangeMulti = 1.0, hitBonus = 4, nockedDisplay = "Base.NockedArrowBodkin", broken = "Base.BrokenBodkinArrow" },
-    broadhead = { ammoType = "radarchery:broadhead_arrow", item = "Base.BroadheadArrow", recoverChance = 65, sandboxKey = "BroadheadArrowRecovery", damageMulti = 2.0, critMulti = 2.6, rangeMulti = 1.0, hitBonus = 4, nockedDisplay = "Base.NockedArrowBroadhead", broken = "Base.BrokenBroadheadArrow" },
-    bodkinMFD    = { ammoType = "radarchery:bodkin_mfd_arrow",    item = "Base.RadBulletPointCarbonArrow", recoverChance = 90, sandboxKey = "BodkinArrowMFDRecovery",    damageMulti = 2.1, critMulti = 2.6, rangeMulti = 1.1, hitBonus = 5, nockedDisplay = "Base.RadNockedArrowCarbonBulletPoint", broken = "Base.RadBrokenBulletPointCarbonArrow" },
-    broadheadMFD = { ammoType = "radarchery:broadhead_mfd_arrow", item = "Base.RadBroadheadCarbonArrow", recoverChance = 85, sandboxKey = "BroadheadArrowMFDRecovery", damageMulti = 2.2, critMulti = 2.6, rangeMulti = 1.1, hitBonus = 5, nockedDisplay = "Base.RadNockedArrowCarbonBroadhead", broken = "Base.RadBrokenBroadheadCarbonArrow" },
+    carved  = { ammoType = "radarchery:carved_arrow",        item = "Base.RadCarvedArrow",        recoverChance = 25, sandboxKey = "CarvedArrowRecovery",       damageMulti = 0.1, critMulti = 2.0, rangeMulti = 0.5, hitBonus = 0, nockedDisplay = "Base.RadNockedArrowCarved", broken = "Base.RadBrokenCarvedArrow" },
+    fletched = { ammoType = "radarchery:fletched_arrow",   item = "Base.RadFletchedArrow",    recoverChance = 40, sandboxKey = "FletchedArrowRecovery",   damageMulti = 0.4, critMulti = 2.0, rangeMulti = 0.7, hitBonus = 3, nockedDisplay = "Base.RadNockedArrowFletched", broken = "Base.RadBrokenFletchedArrow" },
+    stoneTipped = { ammoType = "radarchery:stone_tipped_arrow",  item = "Base.RadStoneTippedArrow",   recoverChance = 50, sandboxKey = "StoneTippedArrowRecovery",  damageMulti = 1.4, critMulti = 2.4, rangeMulti = 1.0, hitBonus = 3, nockedDisplay = "Base.RadNockedArrowStoneTipped", broken = "Base.RadBrokenStoneTippedArrow" },
+    boneTipped = { ammoType = "radarchery:bone_tipped_arrow",   item = "Base.RadBoneTippedArrow",    recoverChance = 50, sandboxKey = "BoneTippedArrowRecovery",   damageMulti = 1.4, critMulti = 2.4, rangeMulti = 1.0, hitBonus = 3, nockedDisplay = "Base.RadNockedArrowBoneTipped", broken = "Base.RadBrokenBoneTippedArrow" },
+    metalTipped = { ammoType = "radarchery:metal_tipped_arrow", item = "Base.RadMetalTippedArrow",  recoverChance = 55, sandboxKey = "MetalTippedArrowRecovery", damageMulti = 1.0, critMulti = 2.2, rangeMulti = 1.0, hitBonus = 3, nockedDisplay = "Base.RadNockedArrowMetalTipped", broken = "Base.RadBrokenMetalTippedArrow" },
+    pinpointCarbon = { ammoType = "radarchery:pinpoint_carbon_arrow",       item = "Base.RadPinpointCarbonArrow", recoverChance = 90, sandboxKey = "PinpointCarbonArrowRecovery",      damageMulti = 2.0, critMulti = 2.6, rangeMulti = 1.1, hitBonus = 5, nockedDisplay = "Base.RadNockedArrowPinpointCarbon", broken = "Base.RadBrokenPinpointCarbonArrow" },
+    bodkin    = { ammoType = "radarchery:bodkin_arrow",    item = "Base.RadBodkinArrow",    recoverChance = 75, sandboxKey = "BodkinArrowRecovery",    damageMulti = 1.8, critMulti = 2.6, rangeMulti = 1.0, hitBonus = 4, nockedDisplay = "Base.RadNockedArrowBodkin", broken = "Base.RadBrokenBodkinArrow" },
+    broadhead = { ammoType = "radarchery:broadhead_arrow", item = "Base.RadBroadheadArrow", recoverChance = 65, sandboxKey = "BroadheadArrowRecovery", damageMulti = 2.0, critMulti = 2.6, rangeMulti = 1.0, hitBonus = 4, nockedDisplay = "Base.RadNockedArrowBroadhead", broken = "Base.RadBrokenBroadheadArrow" },
+    bulletPointCarbon = { ammoType = "radarchery:bullet_point_carbon_arrow",    item = "Base.RadBulletPointCarbonArrow", recoverChance = 90, sandboxKey = "BulletPointCarbonArrowRecovery",    damageMulti = 2.1, critMulti = 2.6, rangeMulti = 1.1, hitBonus = 5, nockedDisplay = "Base.RadNockedArrowBulletPointCarbon", broken = "Base.RadBrokenBulletPointCarbonArrow" },
+    broadheadCarbon = { ammoType = "radarchery:broadhead_carbon_arrow", item = "Base.RadBroadheadCarbonArrow", recoverChance = 85, sandboxKey = "BroadheadCarbonArrowRecovery", damageMulti = 2.2, critMulti = 2.6, rangeMulti = 1.1, hitBonus = 5, nockedDisplay = "Base.RadNockedArrowBroadheadCarbon", broken = "Base.RadBrokenBroadheadCarbonArrow" },
 }
 
 -- Keyed by entry.item, NOT ammoType: getAmmoType() returns an OBJECT and would miss silently.
@@ -48,7 +48,7 @@ function RadArchery.loadedArrow(weapon)
     end
 
     -- Fletched, not legacy carved: 0.0 was inert, a 0.4x multiplier is not (bow-damage-model.md).
-    return RadArchery.BowArrows.fine
+    return RadArchery.BowArrows.fletched
 end
 
 -- Matched by both doors -- rename this and RadArcheryNockAction's derive() string together.
@@ -66,7 +66,7 @@ end
 -- carved and tipped SHARE a mesh; carved is the weakest row in the table (bow-damage-model.md).
 
 -- Auto-pick order while the bow is empty; first carried match wins, and the LAST is the fallback.
-RadArchery.BowArrowPreference = { "broadheadMFD", "bodkinMFD", "hunting", "bodkin", "broadhead", "stone", "bone", "tipped", "fine", "carved" }
+RadArchery.BowArrowPreference = { "broadheadCarbon", "bulletPointCarbon", "pinpointCarbon", "bodkin", "broadhead", "stoneTipped", "boneTipped", "metalTipped", "fletched", "carved" }
 
 -- Effective recovery percent. THE FALLBACK IS THE WHOLE POINT -- 0% looks exactly like a bug.
 function RadArchery.getRecoverChance(entry)
@@ -83,27 +83,27 @@ end
 
 -- Every bow item type the handlers gate on. ADD EVERY NEW BOW (mod-inventory.md).
 RadArchery.Bows = {
-    CrudeCarvedBow         = true,
-    CarvedBow              = true,
-    FineCarvedBow          = true,
+    RadCrudeCarvedBow         = true,
+    RadCarvedBow              = true,
+    RadFineCarvedBow          = true,
     RadRecurveBow             = true,
     RadHornBow                = true,
-    CompoundBowRed         = true,
-    CompoundBowBlue        = true,
-    CompoundBowGreen       = true,
-    CompoundBowTan         = true,
-    CompoundBowWhite       = true,
-    CompoundBowBlack       = true,
-    CompoundBowYellow      = true,
-    CompoundBowPink        = true,
-    CompoundBowHeavyRed    = true,
-    CompoundBowHeavyBlue   = true,
-    CompoundBowHeavyGreen  = true,
-    CompoundBowHeavyTan    = true,
-    CompoundBowHeavyWhite  = true,
-    CompoundBowHeavyBlack  = true,
-    CompoundBowHeavyYellow = true,
-    CompoundBowHeavyPink   = true,
+    RadCompoundBowRed         = true,
+    RadCompoundBowBlue        = true,
+    RadCompoundBowGreen       = true,
+    RadCompoundBowTan         = true,
+    RadCompoundBowWhite       = true,
+    RadCompoundBowBlack       = true,
+    RadCompoundBowYellow      = true,
+    RadCompoundBowPink        = true,
+    RadHeavyCompoundBowRed    = true,
+    RadHeavyCompoundBowBlue   = true,
+    RadHeavyCompoundBowGreen  = true,
+    RadHeavyCompoundBowTan    = true,
+    RadHeavyCompoundBowWhite  = true,
+    RadHeavyCompoundBowBlack  = true,
+    RadHeavyCompoundBowYellow = true,
+    RadHeavyCompoundBowPink   = true,
 }
 
 -- Synthetic knowledge markers -- never a real craftRecipe name. bowyer-magazines.md.
@@ -180,55 +180,55 @@ end
 
 -- Bow type -> the WeaponReloadType value the nock action forces, which selects LoadBow.xml.
 RadArchery.BowReloadAnim = {
-    CrudeCarvedBow         = "bownock",
-    CarvedBow              = "bownock",
-    FineCarvedBow          = "bownock",
+    RadCrudeCarvedBow         = "bownock",
+    RadCarvedBow              = "bownock",
+    RadFineCarvedBow          = "bownock",
     RadRecurveBow             = "bownock",
     RadHornBow                = "bownock",
-    CompoundBowRed         = "bownock",
-    CompoundBowBlue        = "bownock",
-    CompoundBowGreen       = "bownock",
-    CompoundBowTan         = "bownock",
-    CompoundBowWhite       = "bownock",
-    CompoundBowBlack       = "bownock",
-    CompoundBowYellow      = "bownock",
-    CompoundBowPink        = "bownock",
-    CompoundBowHeavyRed    = "bownock",
-    CompoundBowHeavyBlue   = "bownock",
-    CompoundBowHeavyGreen  = "bownock",
-    CompoundBowHeavyTan    = "bownock",
-    CompoundBowHeavyWhite  = "bownock",
-    CompoundBowHeavyBlack  = "bownock",
-    CompoundBowHeavyYellow = "bownock",
-    CompoundBowHeavyPink   = "bownock",
+    RadCompoundBowRed         = "bownock",
+    RadCompoundBowBlue        = "bownock",
+    RadCompoundBowGreen       = "bownock",
+    RadCompoundBowTan         = "bownock",
+    RadCompoundBowWhite       = "bownock",
+    RadCompoundBowBlack       = "bownock",
+    RadCompoundBowYellow      = "bownock",
+    RadCompoundBowPink        = "bownock",
+    RadHeavyCompoundBowRed    = "bownock",
+    RadHeavyCompoundBowBlue   = "bownock",
+    RadHeavyCompoundBowGreen  = "bownock",
+    RadHeavyCompoundBowTan    = "bownock",
+    RadHeavyCompoundBowWhite  = "bownock",
+    RadHeavyCompoundBowBlack  = "bownock",
+    RadHeavyCompoundBowYellow = "bownock",
+    RadHeavyCompoundBowPink   = "bownock",
 }
 
 -- BOW NOCK SPEED: target durations in MILLISECONDS, speed derived from them (reload-speed.md).
 RadArchery.BowNockMs = {
-    CrudeCarvedBow         = 1368,
-    CarvedBow              = 1420,
-    FineCarvedBow          = 1438,
+    RadCrudeCarvedBow         = 1368,
+    RadCarvedBow              = 1420,
+    RadFineCarvedBow          = 1438,
 
     RadRecurveBow             = 1460,
     RadHornBow                = 1500,
 
-    CompoundBowRed         = 1486,
-    CompoundBowBlue        = 1486,
-    CompoundBowGreen       = 1486,
-    CompoundBowTan         = 1486,
-    CompoundBowWhite       = 1486,
-    CompoundBowBlack       = 1486,
-    CompoundBowYellow      = 1486,
-    CompoundBowPink        = 1486,
+    RadCompoundBowRed         = 1486,
+    RadCompoundBowBlue        = 1486,
+    RadCompoundBowGreen       = 1486,
+    RadCompoundBowTan         = 1486,
+    RadCompoundBowWhite       = 1486,
+    RadCompoundBowBlack       = 1486,
+    RadCompoundBowYellow      = 1486,
+    RadCompoundBowPink        = 1486,
 
-    CompoundBowHeavyRed    = 1550,
-    CompoundBowHeavyBlue   = 1550,
-    CompoundBowHeavyGreen  = 1550,
-    CompoundBowHeavyTan    = 1550,
-    CompoundBowHeavyWhite  = 1550,
-    CompoundBowHeavyBlack  = 1550,
-    CompoundBowHeavyYellow = 1550,
-    CompoundBowHeavyPink   = 1550,
+    RadHeavyCompoundBowRed    = 1550,
+    RadHeavyCompoundBowBlue   = 1550,
+    RadHeavyCompoundBowGreen  = 1550,
+    RadHeavyCompoundBowTan    = 1550,
+    RadHeavyCompoundBowWhite  = 1550,
+    RadHeavyCompoundBowBlack  = 1550,
+    RadHeavyCompoundBowYellow = 1550,
+    RadHeavyCompoundBowPink   = 1550,
 }
 
 -- Length of Bob_RadReload_Bow; reload-timing-audit.py re-derives it from the .glb.
@@ -355,30 +355,30 @@ end
 
 -- DUPLICATED from each bow script -- those Item fields have no getters. Drift is silent.
 RadArchery.BowArcheryScaling = {
-    CrudeCarvedBow         = { hitChance = 26, hitChancePerLevel = 4, crit = 4,  maxRange = 15.0 },
-    CarvedBow              = { hitChance = 34, hitChancePerLevel = 4, crit = 8,  maxRange = 18.0 },
-    FineCarvedBow          = { hitChance = 40, hitChancePerLevel = 5, crit = 12, maxRange = 19.0 },
+    RadCrudeCarvedBow         = { hitChance = 26, hitChancePerLevel = 4, crit = 4,  maxRange = 15.0 },
+    RadCarvedBow              = { hitChance = 34, hitChancePerLevel = 4, crit = 8,  maxRange = 18.0 },
+    RadFineCarvedBow          = { hitChance = 40, hitChancePerLevel = 5, crit = 12, maxRange = 19.0 },
 
     RadRecurveBow             = { hitChance = 44, hitChancePerLevel = 5, crit = 14, maxRange = 21.0 },
     RadHornBow                = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
 
-    CompoundBowRed         = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
-    CompoundBowBlue        = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
-    CompoundBowGreen       = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
-    CompoundBowTan         = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
-    CompoundBowWhite       = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
-    CompoundBowBlack       = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
-    CompoundBowYellow      = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
-    CompoundBowPink        = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    RadCompoundBowRed         = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    RadCompoundBowBlue        = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    RadCompoundBowGreen       = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    RadCompoundBowTan         = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    RadCompoundBowWhite       = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    RadCompoundBowBlack       = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    RadCompoundBowYellow      = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    RadCompoundBowPink        = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
 
-    CompoundBowHeavyRed    = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
-    CompoundBowHeavyBlue   = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
-    CompoundBowHeavyGreen  = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
-    CompoundBowHeavyTan    = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
-    CompoundBowHeavyWhite  = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
-    CompoundBowHeavyBlack  = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
-    CompoundBowHeavyYellow = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
-    CompoundBowHeavyPink   = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    RadHeavyCompoundBowRed    = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    RadHeavyCompoundBowBlue   = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    RadHeavyCompoundBowGreen  = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    RadHeavyCompoundBowTan    = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    RadHeavyCompoundBowWhite  = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    RadHeavyCompoundBowBlack  = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    RadHeavyCompoundBowYellow = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    RadHeavyCompoundBowPink   = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
 }
 
 -- 0..10 for a perk level; a non-number reads as 0, the same shape as bowNockMs's own clamp.
@@ -389,7 +389,7 @@ local function clampPerkLevel(value)
     return value
 end
 
--- RepairBroken<Arrow>'s success chance. Deliberately NOT a sandbox option (arrow-crafting.md).
+-- The Arrow Repair window's success chance. Deliberately NOT a sandbox option (arrow-crafting.md).
 RadArchery.ArrowRepairChanceBase = 20
 RadArchery.ArrowRepairChancePerLevel = 4.5
 
@@ -565,35 +565,35 @@ end
 
 -- Base per PRIMARY arm part, keyed to DRAW WEIGHT and calibrated in shots-to-Pain-moodle.
 RadArchery.BowStrain = {
-    CrudeCarvedBow         = 1.15,
-    CarvedBow              = 1.30,
-    FineCarvedBow          = 1.35,
+    RadCrudeCarvedBow         = 1.15,
+    RadCarvedBow              = 1.30,
+    RadFineCarvedBow          = 1.35,
 
     RadRecurveBow             = 1.42,
     RadHornBow                = 1.55,
 
-    CompoundBowRed         = 1.50,
-    CompoundBowBlue        = 1.50,
-    CompoundBowGreen       = 1.50,
-    CompoundBowTan         = 1.50,
-    CompoundBowWhite       = 1.50,
-    CompoundBowBlack       = 1.50,
-    CompoundBowYellow      = 1.50,
-    CompoundBowPink        = 1.50,
+    RadCompoundBowRed         = 1.50,
+    RadCompoundBowBlue        = 1.50,
+    RadCompoundBowGreen       = 1.50,
+    RadCompoundBowTan         = 1.50,
+    RadCompoundBowWhite       = 1.50,
+    RadCompoundBowBlack       = 1.50,
+    RadCompoundBowYellow      = 1.50,
+    RadCompoundBowPink        = 1.50,
 
-    CompoundBowHeavyRed    = 1.70,
-    CompoundBowHeavyBlue   = 1.70,
-    CompoundBowHeavyGreen  = 1.70,
-    CompoundBowHeavyTan    = 1.70,
-    CompoundBowHeavyWhite  = 1.70,
-    CompoundBowHeavyBlack  = 1.70,
-    CompoundBowHeavyYellow = 1.70,
-    CompoundBowHeavyPink   = 1.70,
+    RadHeavyCompoundBowRed    = 1.70,
+    RadHeavyCompoundBowBlue   = 1.70,
+    RadHeavyCompoundBowGreen  = 1.70,
+    RadHeavyCompoundBowTan    = 1.70,
+    RadHeavyCompoundBowWhite  = 1.70,
+    RadHeavyCompoundBowBlack  = 1.70,
+    RadHeavyCompoundBowYellow = 1.70,
+    RadHeavyCompoundBowPink   = 1.70,
 }
 
 -- AIM-HOLD RETUNE 2026-09-02: the ladder is unchanged; everything below derives from it.
 
--- Charged once on the draw. Calibrated so a CarvedBow draw costs 0.60 -- snap-shooting is cheap.
+-- Charged once on the draw. Calibrated so a RadCarvedBow draw costs 0.60 -- snap-shooting is cheap.
 RadArchery.StrainImpulseScale = 0.4615
 
 -- Per SECOND of held aim, pre let-off; ~12.5 s to the Pain moodle, measured (muscle-strain.md).
@@ -603,17 +603,17 @@ RadArchery.StrainHoldScale = 3.5587
 RadArchery.StrainCompoundLetOff = 0.30
 
 -- Keyed by FAMILY STEM, so sixteen compound colours need two entries and a new colour needs none.
-RadArchery.StrainLetOffFamilies = { CompoundBow = true, CompoundBowHeavy = true }
+RadArchery.StrainLetOffFamilies = { RadCompoundBow = true, RadHeavyCompoundBow = true }
 
--- LONGEST FIRST, and load-bearing: "CompoundBow" also prefixes every heavy one (muscle-strain.md).
+-- Longest first as a safeguard only: since 2026-10-02 no stem prefixes another (muscle-strain.md).
 RadArchery.StrainBowFamilyStems = {
-    "CompoundBowHeavy",
-    "CompoundBow",
-    "FineCarvedBow",
+    "RadHeavyCompoundBow",
+    "RadCompoundBow",
+    "RadFineCarvedBow",
     "RadRecurveBow",
     "RadHornBow",
-    "CarvedBow",
-    "CrudeCarvedBow",
+    "RadCarvedBow",
+    "RadCrudeCarvedBow",
 }
 
 -- GameTime.getMultiplier() sums to 48 per real second; dividing by it gives a per-frame rate.
@@ -811,20 +811,20 @@ end
 
 -- WHICH WORN ITEMS ARE QUIVERS, and nothing else -- the count came out on 2026-08-21. quiver.md
 RadArchery.Quivers = {
-    LeatherQuiver = {},
-    LeatherQuiver_Gray = {},
-    LeatherQuiver_Green = {},
+    RadLeatherQuiver = {},
+    RadLeatherQuiverGray = {},
+    RadLeatherQuiverGreen = {},
 }
 
 -- Display buckets. THE PROP SUFFIX IS THE COUNT ITS MESH DRAWS; the top tier is open-ended.
 RadArchery.QuiverArrowTiers = {
-    { min = 10, prop = "RadArcheryQuiverArrows_10" },
-    { min = 7,  prop = "RadArcheryQuiverArrows_07" },
-    { min = 5,  prop = "RadArcheryQuiverArrows_05" },
-    { min = 4,  prop = "RadArcheryQuiverArrows_04" },
-    { min = 3,  prop = "RadArcheryQuiverArrows_03" },
-    { min = 2,  prop = "RadArcheryQuiverArrows_02" },
-    { min = 1,  prop = "RadArcheryQuiverArrows_01" },
+    { min = 10, prop = "RadQuiverArrows10" },
+    { min = 7,  prop = "RadQuiverArrows07" },
+    { min = 5,  prop = "RadQuiverArrows05" },
+    { min = 4,  prop = "RadQuiverArrows04" },
+    { min = 3,  prop = "RadQuiverArrows03" },
+    { min = 2,  prop = "RadQuiverArrows02" },
+    { min = 1,  prop = "RadQuiverArrows01" },
 }
 
 -- The display prop for an arrow count, or nil. Pure, so every boundary is checkable offline.

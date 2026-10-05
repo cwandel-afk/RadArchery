@@ -4,3 +4,7 @@
 # the exact bytes uploaded would depend on which checkout staged them. Pin it so every clone
 # ships the same file and no stray CR reaches the listing.
 workshop.txt text eol=lf
+
+# Shell scripts run under Git Bash, which rejects a CR at line end ($'\r': command not found).
+# core.autocrlf=true would check them out CRLF on a fresh clone, so pin them to LF.
+*.sh text eol=lf

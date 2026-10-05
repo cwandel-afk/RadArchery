@@ -92,8 +92,10 @@ carries counts too; check it whenever an item was added (`add-archery-item`).
 **Renamed or retired display names** outlive counts. For each item renamed since the baseline,
 grep its **old display name** across `README.md`, `workshop.txt`, both `mod.info` and all six
 `Translate/` folders (tooltips and sandbox text included). Example: "Tipped Carved" and "Carbon
-Hunting" survive in places after 2026-10-02. A new feature the Handbook pages never mention
-(e.g. moving the target) is the same kind of gap. List these hits for the user; fixing them is
+Hunting" survived in the README and the English tooltips until 2026-10-05. Non-English item
+names were never renamed, so their own tooltips match them; compare a tooltip with the item
+name in the same language. A new feature the Handbook pages never mention is the same kind of
+gap. List these hits for the user; fixing them is
 a separate commit, made before the prep commit and only if the user wants it.
 
 `README.md`'s Contents section is known stale (a 1.8-era roster). Say so in the commit body, as
@@ -200,7 +202,7 @@ Nothing to port: `mod.info`, `42/mod.info`, `README.md` and `workshop.txt` are a
 
 ## Known inconsistencies, so you don't "fix" them unasked
 
-- `README.md` links `discord.gg/EgNPzTQzH7`, while `workshop.txt` and every release note use
-  `discord.gg/5eKgSQFfZa`. Ask which is current before changing either.
+- The Discord invite is `discord.gg/5eKgSQFfZa` (since 1.6). `EgNPzTQzH7` is the old one, in
+  the 1.2-1.5.1 notes only.
 - Git tags exist only for `v1.5` and `v1.9.1`. Tagging is not part of the established flow;
   offer it, don't do it.

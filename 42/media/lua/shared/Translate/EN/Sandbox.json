@@ -32,7 +32,7 @@
     "Sandbox_LootBows": "Bow Loot",
     "Sandbox_LootBows_tooltip": "Scales how often compound bows spawn in containers, vehicles and zombie outfits, on top of the Overall RadArchery Loot slider above. The craft-only carved bows are unaffected -- they never spawn as loot.",
     "Sandbox_LootArrows": "Arrow Loot",
-    "Sandbox_LootArrows_tooltip": "Scales how often loose Carbon Hunting Arrows and their packs and crates spawn, on top of the Overall RadArchery Loot slider above.",
+    "Sandbox_LootArrows_tooltip": "Scales how often loose Pinpoint Carbon Arrows and their packs and crates spawn, on top of the Overall RadArchery Loot slider above.",
     "Sandbox_LootQuiver": "Quiver Loot",
     "Sandbox_LootQuiver_tooltip": "Scales how often the Leather Quiver spawns, on top of the Overall RadArchery Loot slider above. The quiver is also craftable regardless of this setting.",
     "Sandbox_LootBooks": "Archery & Fletching Skill Book Loot",

@@ -74,32 +74,32 @@ bonus is added.
 | arrow | damageMulti | critMulti | rangeMulti |
 |---|---|---|---|
 | `carved` | 0.1 | 2.0 | 0.5 |
-| `fine` (Fletched) | 0.4 | 2.0 | 0.7 |
-| `tipped` | 1.0 | 2.2 | 1.0 |
-| `stone` | 1.4 | 2.4 | 1.0 |
-| `bone` | 1.4 | 2.4 | 1.0 |
+| `fletched` | 0.4 | 2.0 | 0.7 |
+| `metalTipped` | 1.0 | 2.2 | 1.0 |
+| `stoneTipped` | 1.4 | 2.4 | 1.0 |
+| `boneTipped` | 1.4 | 2.4 | 1.0 |
 | `bodkin` | 1.8 | 2.6 | 1.0 |
 | `broadhead` | 2.0 | 2.6 | 1.0 |
-| `hunting` (Carbon) | 2.0 | 2.6 | 1.1 |
-| `bodkinMFD` | 2.1 | 2.6 | 1.1 |
-| `broadheadMFD` | 2.2 | 2.6 | 1.1 |
+| `pinpointCarbon` | 2.0 | 2.6 | 1.1 |
+| `bulletPointCarbon` | 2.1 | 2.6 | 1.1 |
+| `broadheadCarbon` | 2.2 | 2.6 | 1.1 |
 
-`stone` and `bone` are a deliberate **shared tier** — same numbers, two recipes gated on what the
+`stoneTipped` and `boneTipped` are a deliberate **shared tier** — same numbers, two recipes gated on what the
 world gives you. `tools/bow-balance-test.lua` asserts their equality, so changing one alone fails.
 
-**`hunting` was nerfed from 2.2/2.8 on 2026-09-21** to make room above it for the two
-manufactured arrows (`2026-09-21-arrow-tip-packs-plan.md`). That left `broadhead` and `hunting`
+**`pinpointCarbon` was nerfed from 2.2/2.8 on 2026-09-21** to make room above it for the two
+manufactured arrows (`2026-09-21-arrow-tip-packs-plan.md`). That left `broadhead` and `pinpointCarbon`
 with **identical damage and crit** — a second shared tier, reached by two completely different
-routes: `broadhead` is forge-and-Blacksmithing, `hunting` is loot. The test asserts this tie
-explicitly and **drops `hunting` from its strict rising-tier list**, because a tie fails a
+routes: `broadhead` is forge-and-Blacksmithing, `pinpointCarbon` is loot. The test asserts this tie
+explicitly and **drops `pinpointCarbon` from its strict rising-tier list**, because a tie fails a
 `shots >= prevShots` check that is now correct rather than a bug. Do not "restore" the old
 numbers to break the tie.
 
-**`bodkinMFD`/`broadheadMFD` are the strongest arrows in the mod, and rarity is their only
+**`bulletPointCarbon`/`broadheadCarbon` are the strongest arrows in the mod, and rarity is their only
 balance lever.** Damage and recovery are both fixed, and the crafted chain is infinite while
 these are loot-finite, so supply is all that is left — see `loot.md`.
 
-**`carved` is the weakest row in the table, not a mirror of `fine`.** It is kept for old-save
+**`carved` is the weakest row in the table, not a mirror of `fletched`.** It is kept for old-save
 compatibility and as the auto-pick fallback. Under the old flat model `carved` was the 0.0
 baseline every bow's damage was designed against; **that is no longer true** — 0.0 was inert, but a
 0.1x multiplier is not.
@@ -118,25 +118,25 @@ field changes nothing. Its getter scales by sharpness when the weapon `hasSharpn
 ## The craftable ladder, and the deliberate Horn/Compound tie
 
 Added 2026-09-22 (`2026-09-21-craftable-bow-ladder-plan.md`). Shots to kill a 150 HP zombie with a
-`fine` arrow at Archery 0, pinned by `tools/bow-balance-test.lua`'s bow-tier block:
+`fletched` arrow at Archery 0, pinned by `tools/bow-balance-test.lua`'s bow-tier block:
 
 | bow | MinDmg | MaxDmg | MaxRange | HitChance | Crit | ConditionMax | shots to kill |
 |---|---|---|---|---|---|---|---|
-| CrudeCarvedBow | 0.30 | 0.50 | 15.0 | 26 | 4 | 3 | 20.03 |
-| CarvedBow | 0.40 | 0.65 | 18.0 | 34 | 8 | 5 | 14.70 |
-| FineCarvedBow | 0.50 | 0.65 | 19.0 | 40 | 12 | 8 | 12.94 |
+| RadCrudeCarvedBow | 0.30 | 0.50 | 15.0 | 26 | 4 | 3 | 20.03 |
+| RadCarvedBow | 0.40 | 0.65 | 18.0 | 34 | 8 | 5 | 14.70 |
+| RadFineCarvedBow | 0.50 | 0.65 | 19.0 | 40 | 12 | 8 | 12.94 |
 | **RadRecurveBow** | 0.60 | 0.80 | 21.0 | 44 | 14 | 8 | **10.44** |
-| CompoundBow* (light) | 0.70 | 1.00 | 23.0 | 50 | 16 | 8 | 8.45 |
+| RadCompoundBow* (light) | 0.70 | 1.00 | 23.0 | 50 | 16 | 8 | 8.45 |
 | **RadHornBow** | 0.70 | 1.00 | 23.0 | 50 | 16 | **7** | **8.45 (tie)** |
-| CompoundBowHeavy* | 1.00 | 1.40 | 28.0 | 55 | 16 | 9 | 5.99 |
+| RadHeavyCompoundBow* | 1.00 | 1.40 | 28.0 | 55 | 16 | 9 | 5.99 |
 
 **`RadHornBow` ties the light Compound on every offensive number on purpose** — the mod's
 established pattern for a designed tie reached by two different routes, already shipped once for
-`broadhead`/`hunting`. The cost that keeps the loot compound worth finding is **not on the damage
+`broadhead`/`pinpointCarbon`. The cost that keeps the loot compound worth finding is **not on the damage
 line**, and this is the part to not "fix":
 
-- **No let-off.** `RadArchery.StrainLetOffFamilies` contains only `CompoundBow` and
-  `CompoundBowHeavy` (`RadArcheryRegistry.lua:548`). `RadHornBow` is deliberately absent, so
+- **No let-off.** `RadArchery.StrainLetOffFamilies` contains only `RadCompoundBow` and
+  `RadHeavyCompoundBow` (`RadArcheryRegistry.lua`). `RadHornBow` is deliberately absent, so
   `strainHoldPerSecond` charges it the full `BowStrain x StrainHoldScale` with no x0.30 multiplier:
   **5.516/s against the compound's 1.601/s at the shipped `StrainHoldScale = 3.5587`.** More than
   three times the tiring cost for identical damage. This omission is the entire mechanism — adding
@@ -179,7 +179,7 @@ linear terms. See `archery-skill-aiming.md`.
 
 ## The x100 scale convention — the easiest thing to get wrong
 
-**Bow scripts are on a x100 scale versus the design sheet.** `CrudeCarvedBow` ships
+**Bow scripts are on a x100 scale versus the design sheet.** `RadCrudeCarvedBow` ships
 `MinDamage = 0.30` / `MaxDamage = 0.50`, which is sheet `30`/`50` (confirmed against vanilla
 `Pistol2` = 0.9/1.2). `RadArchery.expectedDamagePerShot` does the conversion **itself**.
 
@@ -199,7 +199,7 @@ shots      = 150 / 7.488 = 20.03
 
 ## The nocked-arrow fallback resolves to Fletched
 
-`RadArchery.loadedArrow` returns `BowArrows.fine` when neither the modData key nor the weapon's
+`RadArchery.loadedArrow` returns `BowArrows.fletched` when neither the modData key nor the weapon's
 `AmmoType` resolves — **not** the legacy `carved`. Under the flat model `carved`'s 0.0 bonus made a
 wrong fallback invisible; under multipliers a wrong fallback silently changes damage, so the
 fallback is now the arrow a player most plausibly has. Read the ammo identity through

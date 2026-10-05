@@ -10,7 +10,7 @@ paths:
 
 # Bow muscle strain — the engine's, taken over
 
-> **Retired audits.** `bow-strain-audit.py`, `bow-strain-test.lua` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+> **Retired audits.** `bow-strain-audit.py`, `bow-strain-test.lua` were retired on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`), and **the files themselves were deleted on 2026-10-02** by the Reforged naming cleanup rather than renamed along with every id they hard-coded. Every mention of either below is history: neither can be run. Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 Drawing a bow tires the arms. **The engine already did this before the feature existed**, and the
 work was taking it over rather than adding it. Added 2026-08-18.
@@ -65,7 +65,7 @@ else — run speed reads `UpperLeg_L` (`:10271`), the crawler-lunge term reads `
 (`:14760`). Through the engine's constants — `stiffness/3.5` (`BodyPart.java:1110`), the per-part
 pain modifiers (hand 0.5, forearm 0.6, upper arm 0.6) and the moodle's level-1 threshold of 10
 (`MoodleStat.java:20`) — a shot at base *B* costs `B × 1.81/3.5` pain, so the moodle lands after
-**19.34 / B shots**. CarvedBow's 1.30 is the **~15-shot reference at Archery 0 / Strength 5**, the
+**19.34 / B shots**. RadCarvedBow's 1.30 is the **~15-shot reference at Archery 0 / Strength 5**, the
 figure the feature was specified against.
 
 **The 1.81 is 1.70 + 1.10 × `StrainOffHandRatio`** — the three primary parts plus the two
@@ -101,7 +101,7 @@ bug to any player who noticed.
 ### The off hand is decay-compensated, and must be
 
 `0.1 × rate` is **under `EngineStiffnessDecayPerSecond`** for the entire roster — 0.085/s for a
-CarvedBow at Archery 0 / Strength 5, against a 0.096/s drain. An uncompensated off-hand share is
+RadCarvedBow at Archery 0 / Strength 5, against a 0.096/s drain. An uncompensated off-hand share is
 therefore not merely small, it **never accumulates at all**: console probing on 2026-09-03 read
 `Hand_L` pinned at 0.00 through a 103-second hold and through a whole session of held aim, one
 frame applied and wiped before the next.
@@ -163,11 +163,11 @@ The full base ladder, at Archery 0 / Strength 5, firing continuously:
 
 | bow | base | shots to Pain |
 |---|---|---|
-| CrudeCarvedBow | 1.15 | ~16.8 |
-| CarvedBow | 1.30 | ~14.9 |
-| FineCarvedBow | 1.35 | ~14.3 |
-| CompoundBow* | 1.50 | ~12.9 |
-| CompoundBowHeavy* | 1.70 | ~11.4 |
+| RadCrudeCarvedBow | 1.15 | ~16.8 |
+| RadCarvedBow | 1.30 | ~14.9 |
+| RadFineCarvedBow | 1.35 | ~14.3 |
+| RadCompoundBow* | 1.50 | ~12.9 |
+| RadHeavyCompoundBow* | 1.70 | ~11.4 |
 
 ### Seconds of held aim — TWO different numbers, and the difference is not small
 
@@ -178,11 +178,11 @@ off the wrong unit once already.
 
 | bow | stiffness crossing | **moodle visible on screen** |
 |---|---|---|
-| CrudeCarvedBow | 4.71 s | ~14.3 s |
-| CarvedBow | 4.14 s | ~13.2 s |
-| FineCarvedBow | 3.98 s | **~12.5 s (measured)** |
-| CompoundBow* | 12.39 s | ~28.1 s |
-| CompoundBowHeavy* | 10.80 s | **~25.5 s (measured)** |
+| RadCrudeCarvedBow | 4.71 s | ~14.3 s |
+| RadCarvedBow | 4.14 s | ~13.2 s |
+| RadFineCarvedBow | 3.98 s | **~12.5 s (measured)** |
+| RadCompoundBow* | 12.39 s | ~28.1 s |
+| RadHeavyCompoundBow* | 10.80 s | **~25.5 s (measured)** |
 
 **The left column is what `bow-strain-test.lua` asserts. The right column is what a player
 experiences.** They differ by 8-16 s, so quoting the left one as "seconds to Pain" understates the
@@ -354,8 +354,8 @@ two that can drift.
 
 | Constant | Value | Why |
 |---|---|---|
-| `StrainImpulseScale` | 0.4615 | Fraction of a `BowStrain` value charged once when the draw starts. Calibrated so a CarvedBow draw costs 0.60 — under half the 1.30 the old per-shot charge cost, which is exactly what makes snap-shooting cheap. |
-| `StrainHoldScale` | 3.5587 | Fraction drained per second of held aim, before the let-off. **Retuned 2026-09-19** from 0.6505, so holding a drawn bow is no longer free. Measured at ~12.5 s to a visible Pain moodle on a FineCarvedBow (60 fps, Archery 0 / Strength 5) — **not** the ~10 s the derivation targeted; see the ~1.56x model gap above before touching it. |
+| `StrainImpulseScale` | 0.4615 | Fraction of a `BowStrain` value charged once when the draw starts. Calibrated so a RadCarvedBow draw costs 0.60 — under half the 1.30 the old per-shot charge cost, which is exactly what makes snap-shooting cheap. |
+| `StrainHoldScale` | 3.5587 | Fraction drained per second of held aim, before the let-off. **Retuned 2026-09-19** from 0.6505, so holding a drawn bow is no longer free. Measured at ~12.5 s to a visible Pain moodle on a RadFineCarvedBow (60 fps, Archery 0 / Strength 5) — **not** the ~10 s the derivation targeted; see the ~1.56x model gap above before touching it. |
 | `StrainCompoundLetOff` | 0.30 | Past full draw a compound's cams carry most of the weight, so holding one costs 30% of what its draw weight alone implies. **This is the whole point of the feature.** |
 | `StrainMultiplierPerSecond` | 48 | `GameTime.getMultiplier()` sums to 48 × `multiplierBias` per real second — the method's own doc comment says "Also multiplied by 48 for some reason" (`GameTime.java:1295-1312`). Dividing by it turns a per-second rate into a per-frame one. |
 | `StrainHoldReportMs` | 1000 | How often an MP client reports held aim. `OnPlayerUpdate` is per render frame, so an unthrottled report is a packet per frame per aiming player — a flood on a populated server. **Only the report is throttled; the local drain still runs every frame.** |
@@ -365,14 +365,20 @@ two that can drift.
 | `StrainArcheryPerLevel` | 0.05 | Ten levels halve the cost — the "subtle, nothing crazy" the feature was asked for. Vanilla's own term is steeper (`1 − skill × 0.075`) *and* stacks a second reduction through `getRecoilDelay`. |
 | `BowStrainFactorDefault` | 100 | Mirrors the `default` in `sandbox-options.txt`; same drift contract as `BowArrows[*].recoverChance`. |
 
-### The family stems are longest-first, and that ordering is load-bearing
+### The family stems are longest-first — keep it that way
 
 `StrainLetOffFamilies` is keyed by **family stem** rather than item type, so all sixteen compound
 colours are covered by two entries and a new colour needs no edit. `RadArchery.strainBowFamily`
-walks `StrainBowFamilyStems` in order, and that order is why it is a function rather than an inline
-match: **`"CompoundBowHeavyRed"` also has `"CompoundBow"` as a prefix**, so a shortest-first scan
-would file every heavy compound under the light tier and give it the wrong hold rate — *silently*,
-because both tiers do get a let-off and only its magnitude would be wrong.
+walks `StrainBowFamilyStems` in order and returns the first stem that **prefixes** the item type.
+Under the old ids that order was load-bearing — `"CompoundBowHeavyRed"` also has `"CompoundBow"` as
+a prefix, so a shortest-first scan filed every heavy compound under the light tier, *silently*,
+because both tiers get a let-off and only its magnitude would be wrong. **Since the 2026-10-02
+rename no stem prefixes another** (`RadHeavyCompoundBow` does not start with `RadCompoundBow`), so
+the order is a safeguard rather than a live dependency. Keep it longest-first anyway: the next
+family added may reintroduce a prefix pair, and nothing would report it.
+
+**These stems are bare strings matched by prefix**, so an id rename that misses them changes no
+script and raises no error — the bow simply falls out of its strain family.
 
 ### The three formulas, and what each deliberately does not do
 
@@ -484,18 +490,21 @@ the bow into something that cures fatigue from every other source.
   (`BodyPart.java:627`) — the only thing in the engine that wipes it every tick in single player.
   A strain test taken with god mode on reads as a dead formula. Turn it off before measuring.
 
-## Audits
+## Audits (retired, then deleted)
 
-`python tools/bow-strain-audit.py` owns the wiring: `StrainModifier = 0` on all 19 bows (and that
+Both tools below are gone (see the banner at the top). This is what they used to check, kept as
+the list of things to **verify by hand** after a strain change.
+
+`python tools/bow-strain-audit.py` owned the wiring: `StrainModifier = 0` on all 19 bows (and that
 it is *exactly* 0), every bow present in `BowStrain`, colour tiers agreeing, body-part names that
 resolve, `MuscleStrainFactor` still read, the sandbox option well-formed with its default matching
 the registry, the EN translation keys, both handlers referencing the shared command constants
 rather than literals, the `isServer()` guard's actual shape, and listener removal before
 re-registering. Twelve negative tests were run against it; each check was confirmed to fire.
 
-`luajit tools/bow-strain-test.lua` owns the numbers: the monotonic Archery curve, the strength
+`luajit tools/bow-strain-test.lua` owned the numbers: the monotonic Archery curve, the strength
 curve, perk-level and factor clamping (a negative factor would make `addStiffness` **subtract**),
 the tier ladder rising with draw weight, and the shots-to-moodle figure at the corners.
 
-**Neither can see multiplayer.** The client→server command path is new plumbing this mod had none
+**Neither could see multiplayer.** The client→server command path is new plumbing this mod had none
 of before, and it must be exercised on a real server via `RadArcheryMPTest` before release.

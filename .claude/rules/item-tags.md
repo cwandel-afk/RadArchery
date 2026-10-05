@@ -83,11 +83,11 @@ is the same slot, and the same lifecycle, as the `AmmoType.register` calls alrea
 
 `radarchery:arrow` sits on **exactly the eight items in `RadArchery.BowArrows`**, and no vanilla tag
 sits on any arrow. Nothing in the mod consumes the tag today — internal code addresses arrows by
-item ID (`RadArchery.BowArrows`, and `item 1 [Base.FineCarvedArrow]` in the upgrade recipes). It
+item ID (`RadArchery.BowArrows`, and `item 1 [Base.RadFletchedArrow]` in the upgrade recipes). It
 exists as the interop seam: a third-party quiver or storage mod can write `tags[radarchery:arrow]`
 and pick up all eight, plus any arrow added later, without hardcoding our IDs.
 
-**The off-hand display arrows must never carry it.** `NockedArrowCarved` / `NockedArrowHunting` are
+**The off-hand display arrows must never carry it.** `RadNockedArrowCarved` / `RadNockedArrowFletched` are
 engine-managed props created straight into the secondary hand slot; a tag would offer them to
 recipes as real arrows. See `nocked-arrow-display.md`.
 

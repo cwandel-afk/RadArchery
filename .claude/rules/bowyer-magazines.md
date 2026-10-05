@@ -13,8 +13,8 @@ paths:
 second player watching.** Design and the full verification record: the vault's
 `2026-09-16-bowyer-magazines-v2-plan.md`.
 
-Two lootable magazines, `Base.MagazineBowyerNockFletch` ("The Nock & Fletch") and
-`Base.MagazineBowyerSkipShaft` ("Skip the Shaft"), each using vanilla `HuntingMag1`/`HuntingMag2` art.
+Two lootable magazines, `Base.RadMagazineBowyerNockFletch` ("The Nock & Fletch") and
+`Base.RadMagazineBowyerSkipShaft` ("Skip the Shaft"), each using vanilla `HuntingMag1`/`HuntingMag2` art.
 
 - **The Nock & Fletch** teaches a **Fast** twin of all 21 Fletching-chain recipes. Each twin has
   the same name plus `Fast`, `time × 0.7`, `NeedToBeLearn = true`, and the same materials, output

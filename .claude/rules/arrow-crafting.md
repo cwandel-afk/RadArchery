@@ -16,16 +16,16 @@ all — do not add them back.** Design: the vault's `2026-08-11-arrow-crafting-d
 
 ```
 Plank/LargeBranch -> 4 \
-TreeBranch2       -> 3  >- CarvedArrow -+feather/card-> FineCarvedArrow
+TreeBranch2       -> 3  >- RadCarvedArrow -+feather/card-> RadFletchedArrow
 UnusableWood      -> 1 /
 
-SharpedStone      -[FlintKnapping]->  StoneArrowhead     (x2) \
-SharpBoneFragment -[Carving]------->  BoneArrowhead      (x2)  >-+head+cordage/glue-> Stone/Bone/TippedCarved
-Scrap/can         -[cut, no gate]-->  MetalArrowhead     (x2)  |
-SmallSheetMetal   -[MetalWelding]-->  MetalArrowhead    (x10) /
+SharpedStone      -[FlintKnapping]->  RadStoneArrowhead     (x2) \
+SharpBoneFragment -[Carving]------->  RadBoneArrowhead      (x2)  >-+head+cordage/glue-> Stone/Bone/MetalTipped
+Scrap/can         -[cut, no gate]-->  RadMetalArrowhead     (x2)  |
+SmallSheetMetal   -[MetalWelding]-->  RadMetalArrowhead    (x10) /
 
-IronPiece/SteelPiece -[Blacksmith:2 @forge]-> BodkinArrowhead    (x5) -+head+cordage/glue-> BodkinArrow
-IronPiece/SteelPiece -[Blacksmith:3 @forge]-> BroadheadArrowhead (x5) -+head+cordage/glue-> BroadheadArrow
+IronPiece/SteelPiece -[Blacksmith:2 @forge]-> RadBodkinArrowhead    (x5) -+head+cordage/glue-> RadBodkinArrow
+IronPiece/SteelPiece -[Blacksmith:3 @forge]-> RadBroadheadArrowhead (x5) -+head+cordage/glue-> RadBroadheadArrow
 ```
 
 **Tipping is two steps, not one, since 2026-09-01** -- shape a loose head from raw material at
@@ -123,9 +123,9 @@ Wood", `Base.SharpedStone` is "Sharp Flint Flake" (there is no "flint stake").
 ## Arrowheads
 
 **Added 2026-09-01, verified in game on single player and a dedicated server the same day;
-extended to five heads on 2026-09-02, verified on a dedicated server.** `Base.StoneArrowhead`,
-`Base.BoneArrowhead`, `Base.MetalArrowhead`, `Base.BodkinArrowhead` and
-`Base.BroadheadArrowhead` are loose heads in
+extended to five heads on 2026-09-02, verified on a dedicated server.** `Base.RadStoneArrowhead`,
+`Base.RadBoneArrowhead`, `Base.RadMetalArrowhead`, `Base.RadBodkinArrowhead` and
+`Base.RadBroadheadArrowhead` are loose heads in
 `42/media/scripts/materials/` -- one file each, a new folder, because they are crafting components
 and not ammo: never fired, never nocked, never in `RadArchery.BowArrows`. They took the
 raw-material half of the three `TipArrow*` recipes, which now consume a head instead.
@@ -148,17 +148,17 @@ the world grows or the player smelts. This one starts at a **sealed case**, and 
 identity -- a pre-collapse factory made these, and nobody is making more.
 
 ```
-BodkinArrowheadMFDPack5/10     -[double-click]-> 5 or 10 BodkinArrowheadMFD    \
-BroadheadArrowheadMFDPack5/10  -[double-click]-> 5 or 10 BroadheadArrowheadMFD  >- + CarbonArrowShaft
-CarbonArrowShaftPack           -[double-click]-> 12 CarbonArrowShaft           /
-                                                                                    -> Bodkin/Broadhead (MFD) Arrow
+RadBulletPointArrowheadPack5/10     -[double-click]-> 5 or 10 RadBulletPointArrowhead    \
+RadBroadheadCarbonArrowheadPack5/10  -[double-click]-> 5 or 10 RadBroadheadCarbonArrowhead  >- + RadCarbonArrowShaft
+RadCarbonArrowShaftPack           -[double-click]-> 12 RadCarbonArrowShaft           /
+                                                                                    -> Bullet Point / Broadhead Carbon Arrow
 ```
 
 - **There are exactly two tipping recipes, not a three-step chain**, because
-  `Base.CarbonArrowShaft` arrives **pre-fletched**. It plays `Base.FletchedArrowShaft`'s role,
-  not `Base.ArrowShaft`'s, so it needs no `FletchShaft` step of its own. `TipArrowBodkin`
-  already takes `[Base.FletchedArrowShaft]` as its shaft input, which is the precedent.
-- **`TipArrowBodkinMFD`/`TipArrowBroadheadMFD` take NO binder at all** (2026-09-23) -- a
+  `Base.RadCarbonArrowShaft` arrives **pre-fletched**. It plays `Base.RadFletchedArrowShaft`'s role,
+  not `Base.RadArrowShaft`'s, so it needs no `FletchShaft` step of its own. `TipArrowBodkin`
+  already takes `[Base.RadFletchedArrowShaft]` as its shaft input, which is the precedent.
+- **`TipArrowBulletPointCarbon`/`TipArrowBroadheadCarbon` take NO binder at all** (2026-09-23) -- a
   manufactured tip screws onto a manufactured shaft, so the cordage row every other tipping
   recipe carries was dropped from all four (slow + Fast). They are the only tipping recipes
   whose inputs are just shaft + head. Repair still accepts the grab-bag of materials; see
@@ -174,7 +174,7 @@ CarbonArrowShaftPack           -[double-click]-> 12 CarbonArrowShaft           /
 **`MakeArrowheadMetal` no longer exists under that name** -- 2026-09-02 split it into the
 un-gated `MakeArrowheadScrap` (yield 3 -> 2) and the new `MakeArrowheadWelded`. Only Bodkin and
 Broadhead haft into arrows of their own; Scrap and Welded heads both still feed the existing
-`TipArrowMetal` into `Base.TippedCarvedArrow`.
+`TipArrowMetal` into `Base.RadMetalTippedArrow`.
 
 **A forge recipe is gated by `Tags = PrimitiveForge` and NOTHING else, and the trap is silent.**
 `CraftRecipe.java:1599-1604` (jar-confirmed) returns `false` from `requiresSpecificWorkstation()`
@@ -336,8 +336,8 @@ Carving's 58), and a brand-new archer must be able to make the thing that carrie
 
 **The packing recipes are the one place `mode:destroy` is right.** `RadArcheryPackingRecipes.txt`
 is modelled on vanilla's `OpenBoxOfBullets50` (`recipes_ammunition.txt:20`) and `OpenCarton12` /
-`Place12BoxesInCarton` (`recipes_packing.txt:244`, `:332`). `Base.CarbonHuntingArrow` and
-`Base.CarbonArrowPack` are `base:normal`, so both branches of `ItemUser` remove exactly the
+`Place12BoxesInCarton` (`recipes_packing.txt:244`, `:332`). `Base.RadPinpointCarbonArrow` and
+`Base.RadPinpointCarbonArrowPack` are `base:normal`, so both branches of `ItemUser` remove exactly the
 counted items and the drainable trap above does not apply. **No `itemMapper`**: vanilla needs one
 because a single recipe serves eleven calibres, and each of these has exactly one input type.
 

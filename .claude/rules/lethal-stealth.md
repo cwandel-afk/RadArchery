@@ -183,7 +183,7 @@ its `perform()` puts each back only when `RET_LTS.isHandEquippableValid` accepts
 — an aimed firearm, bare hands, or a `WeaponPart`. This runs for **both** directions of the
 transition, lying down and standing up.
 
-A bow passes. **Our off-hand display arrow does not**: `NockedArrowCarved` is `Type = Weapon`
+A bow passes. **Our off-hand display arrow does not**: `RadNockedArrowCarved` is `Type = Weapon`
 with `Ranged = FALSE` and no `IsAimedFirearm`, so it is a `HandWeapon` that is neither an aimed
 firearm nor bare hands, and it is not in LS's `extraValidEquippableHandItems`. The slot is left
 **empty**.

@@ -125,8 +125,8 @@ logging ammo either side of every method:
 ```
 loadAmmo AFTER   ammo=1/1        <- our nock succeeded
 complete ENTER   ammo=1/1
-EQUIP new=nil       secondary=NockedArrowHunting
-EQUIP new=CarvedBow secondary=nil
+EQUIP new=nil       secondary=RadNockedArrowFletched
+EQUIP new=RadCarvedBow secondary=nil
 complete EXIT    ammo=0/1        <- something emptied the bow inside complete()
 ```
 
@@ -633,7 +633,7 @@ over. That is exactly the reported symptom — broken the first time after a res
 time after — and what the server log showed:
 
 ```
-OnEquipPrimary new=CompoundBowGreen(ammo=1) remembered-previous=nil
+OnEquipPrimary new=RadCompoundBowGreen(ammo=1) remembered-previous=nil
 ```
 
 **A bow can never legitimately arrive here with ammo on it.** The nock action only loads a bow

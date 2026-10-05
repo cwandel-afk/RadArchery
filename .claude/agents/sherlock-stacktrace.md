@@ -272,6 +272,10 @@ Skip the causal chain; everything else holds. Additionally:
   tune. Name how the player observes the change.
 - **Make the tunable numbers pure and data-driven** — in `RadArcheryRegistry.lua`, consumed by a
   handler, so a luajit test can assert the curve offline.
+- **A new bow, arrow, arrowhead, shaft or bow intermediate** — read
+  `<REPO>/.claude/skills/add-archery-item/SKILL.md` and the reference it points to. Your
+  file-structure table must cover every row that applies, and its tasks must name the audits that
+  reference lists.
 
 ---
 

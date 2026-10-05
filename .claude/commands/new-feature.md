@@ -160,8 +160,11 @@ Relay the design and the plan shape, and **get a go-ahead before implementing.**
 
 ## Completeness — check the plan against this before implementing
 
-New content fails by being *almost* complete, and the missing half is silent. Walk this list and
-strike out what does not apply:
+New content fails by being *almost* complete, and the missing half is silent. **A new bow, arrow,
+arrowhead, shaft or bow intermediate has its own per-item checklist** — the `add-archery-item`
+skill (`.claude/skills/add-archery-item/`); hand `sherlock-stacktrace` that path, and check the
+plan's file-structure table against it row by row. Walk this list too and strike out what does not
+apply:
 
 | Surface | Watch for |
 |---|---|

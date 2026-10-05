@@ -119,7 +119,9 @@ These are not general advice. Each has cost this project a release or a session.
 Single player, MP client, MP dedicated server run different files.
 
 - **`lua/client/` never executes on a dedicated server.** Authoritative work must not live there.
-- **`lua/server/` runs in all three deployments** — so it guards on `isServer()`.
+- **`lua/server/` runs in all three deployments** — so authority-only code guards with
+  `if isClient() then return end`. `isServer()` is false in single player, so `if not isServer()`
+  silently drops SP unless a client half covers it.
 - **Anything that creates an item that must survive** belongs in `lua/server` or behind
   `not isClient()`.
 - **`sendClientCommand` loops back in single player.** The **four**-argument form selects the
@@ -128,6 +130,12 @@ Single player, MP client, MP dedicated server run different files.
   `addVariableToSyncList`, from `lua/shared` — client-only registration works until someone joins.
 
 ## Kahlua (Lua 5.1)
+
+- **Before your first edit to any `.lua` file, read `<REPO>/.claude/skills/radarchery-lua-standards/SKILL.md`**
+  and hold every Lua change to it: file names, the one-global rule and its by-name exceptions
+  (MP timed actions must stay global), event registration, hot paths and folder choice. A plan
+  that contradicts it is a **stop and report**. The twin has no `.claude/skills/`; read
+  RadArchery's copy from there.
 
 - **Beware same-arity Java overloads.** This mod has lost a release to Kahlua picking the wrong one
   **twice**. When you call an engine method a plan names, check its overload set.

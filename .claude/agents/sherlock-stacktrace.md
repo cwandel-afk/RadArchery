@@ -187,7 +187,9 @@ The locator agents are careful, but you are the last stage before code gets chan
 Every plan you write states these explicitly. Omitting one is how this project ships regressions.
 
 1. **The deployment split, per change.** For every Lua file touched: does it run in SP, on an MP
-   client, on an MP server? A change that ignores the split is incomplete.
+   client, on an MP server? A change that ignores the split is incomplete. A **new** Lua file's
+   folder and name follow `.claude/skills/radarchery-lua-standards/SKILL.md` (read it): a timed
+   action goes in `shared/TimedActions/` as a global, and `server/` also runs on every client.
 2. **Which existing audit guards each file — by name.** `tools/` holds ~30 audits and luajit tests.
    Name the one that already covers each file touched, and use it as that task's verification.
    Offline verification is preferred over verifying by playing, always.

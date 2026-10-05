@@ -8,10 +8,10 @@ X="${PROBE_DIR:-$(mktemp -d)}"; mkdir -p "$X"
 unzip -qo "$J" -d "$X" zombie/Lua/LuaManager.class 'zombie/Lua/LuaManager$GlobalObject.class' 'zombie/Lua/Event$Add.class' \
   zombie/gameStates/GameLoadingState.class zombie/network/GameServer.class se/krka/kahlua/j2se/J2SEPlatform.class \
   se/krka/kahlua/luaj/compiler/LuaCompiler.class se/krka/kahlua/stdlib/BaseLib.class se/krka/kahlua/stdlib/TableLib.class \
-  se/krka/kahlua/vm/KahluaThread.class || { echo "PROBE-BROKEN: a class is missing from the jar"; }
+  se/krka/kahlua/vm/KahluaThread.class zombie/core/NetTimedAction.class || { echo "PROBE-BROKEN: a class is missing from the jar"; }
 jp() { javap -c -p -cp "$X" "$1" 2>/dev/null; }
 # An absence probe passes vacuously on an empty disassembly, so every class must disassemble first.
-for c in zombie.Lua.LuaManager 'zombie.Lua.LuaManager$GlobalObject' 'zombie.Lua.Event$Add'   zombie.gameStates.GameLoadingState zombie.network.GameServer se.krka.kahlua.j2se.J2SEPlatform   se.krka.kahlua.luaj.compiler.LuaCompiler se.krka.kahlua.stdlib.BaseLib se.krka.kahlua.stdlib.TableLib   se.krka.kahlua.vm.KahluaThread; do
+for c in zombie.Lua.LuaManager 'zombie.Lua.LuaManager$GlobalObject' 'zombie.Lua.Event$Add'   zombie.gameStates.GameLoadingState zombie.network.GameServer se.krka.kahlua.j2se.J2SEPlatform   se.krka.kahlua.luaj.compiler.LuaCompiler se.krka.kahlua.stdlib.BaseLib se.krka.kahlua.stdlib.TableLib   se.krka.kahlua.vm.KahluaThread zombie.core.NetTimedAction; do
   [ "$(jp "$c" | wc -l)" -gt 5 ] || echo "PROBE-BROKEN: $c did not disassemble (renamed or moved?)"
 done
 [ -f "$PZ/stdlib.lua" ] || echo "PROBE-BROKEN: $PZ/stdlib.lua missing"
@@ -41,5 +41,7 @@ ok "F2 dedicated server loads client/ checksum-only, which skips RunLua" \
 ok "F3 isClient=GameClient.client, isServer=GameServer.server" \
   'meth "zombie.Lua.LuaManager\$GlobalObject" "boolean isClient()" | grep -q "GameClient.client" && meth "zombie.Lua.LuaManager\$GlobalObject" "boolean isServer()" | grep -q "GameServer.server"'
 ok "F4 ISBaseTimedAction lives in shared/TimedActions" '[ -f "$PZ/media/lua/shared/TimedActions/ISBaseTimedAction.lua" ]'
+ok "F5 NetTimedAction.parse resolves the action class by global name" \
+  'meth zombie.core.NetTimedAction "void parse(" | grep -q "LuaManager.get:" && meth zombie.core.NetTimedAction "void parse(" | grep -q "LuaManager.getFunctionObject"'
 echo "INFO  vanilla timed actions: shared=$(ls "$PZ/media/lua/shared/TimedActions" | wc -l) client=$(ls "$PZ/media/lua/client/TimedActions" 2>/dev/null | wc -l)"
 echo "INFO  installed build: $(grep -m1 -oE 'version=[0-9.]+ [0-9a-f]+' "$USERPROFILE/Zomboid/console.txt" 2>/dev/null || echo unknown)"

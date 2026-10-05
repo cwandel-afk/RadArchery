@@ -71,12 +71,6 @@ ALLOW = {
         "name, Workshop id 3811905927, version 2.0 and a new-games-only notice -- while "
         "the twin's README still names the original mod. Same reason as mod.info and "
         "workshop.txt: mirroring it would make the test harness describe the real mod.",
-    '42/media/lua/client/RadArcheryAimProbe.lua':
-        "TWIN ONLY, switched off. A throwaway diagnostic once shipped in the twin's "
-        "Workshop item 3783042290, and Steam never deletes a removed file from "
-        "subscribers, so every copy kept throwing. Shipping it again disabled "
-        "overwrites the stale copy on every subscriber's next update (2026-10-05). "
-        "RadArchery's Workshop item never carried it, so it does not belong here.",
 }
 
 # Whole subtrees that are meant to differ, matched by path prefix. Same contract as

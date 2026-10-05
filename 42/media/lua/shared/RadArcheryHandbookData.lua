@@ -138,9 +138,9 @@ RadArchery.HandbookArrowHitBonusTiers = {
 
 -- arrowKey indexes RadArchery.BowArrows for the arrow this head hafts into (arrow-crafting.md).
 RadArchery.HandbookArrowheads = {
-    { item = "Base.RadStoneArrowhead", arrowKey = "metalTipped",
+    { item = "Base.RadStoneArrowhead", arrowKey = "stoneTipped",
       gateText = "Flint Knapping 1" },
-    { item = "Base.RadBoneArrowhead", arrowKey = "metalTipped",
+    { item = "Base.RadBoneArrowhead", arrowKey = "boneTipped",
       gateText = "Carving 1" },
     { item = "Base.RadMetalArrowhead", arrowKey = "metalTipped",
       gateText = "No gate (scrap metal or an empty can), or Metal Welding 1 (sheet metal)" },

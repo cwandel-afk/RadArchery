@@ -12,10 +12,10 @@ enable the two together: they define the same items.
 Arrows that survive a hit **lodge in the zombie** rather than falling on the floor, so you
 recover them by looting the corpse — and a zombie that walks away from the shot is still
 carrying yours. Recovery chance is per arrow type — 25% carved, 40% fine carved, 50% stone and
-bone, 55% scrap-metal tipped, 90% carbon hunting — and every one of them is a sandbox slider.
+bone, 55% metal-tipped, 90% pinpoint carbon — and every one of them is a sandbox slider.
 
 **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3811905927
-**Discord:** https://discord.gg/EgNPzTQzH7
+**Discord:** https://discord.gg/5eKgSQFfZa
 
 Version 2.0. The Workshop listing's description is `workshop.txt` in this repo — Steam reads it
 from the Workshop folder root, and `tools/sync-workshop.ps1` copies and verifies it there. Keep
@@ -33,13 +33,13 @@ back when it existed only in the Workshop folder.
   - **Fine Carved Arrow** — a carved arrow fletched with a chicken or turkey feather, a
     credit card, any ID card, or an empty soda or water bottle — twelve materials. Flies
     straighter and comes back far more often. Carving 1.
-  - **Stone-Tipped** / **Bone-Tipped** / **Tipped Carved** — a fine carved arrow with a sharp
+  - **Stone-Tipped** / **Bone-Tipped** / **Metal-Tipped** — a fine carved arrow with a sharp
     flint flake, a sharp bone fragment, or scrap metal or an empty can, lashed on with twine,
     dental floss, sinew thread or thread. Stone and bone hit hardest; the metal head survives
     the shot most often. Carving 1.
-  - **Carbon Hunting Arrow** — loot only, and still the best arrow in the mod. It also turns
-    up bundled: a **Pack of Carbon Hunting Arrows** holds 12, and a **Crate of Carbon Hunting
-    Arrows** holds 5 packs. Both unpack in the crafting menu.
+  - **Pinpoint Carbon Arrow** — loot only, and among the strongest arrows in the mod. It also
+    turns up bundled: a **Pack of Pinpoint Carbon Arrows** holds 12, and a **Crate of Pinpoint
+    Carbon Arrows** holds 5 packs. Both unpack in the crafting menu.
 
   Cordage is priced by how much it actually holds, so no one of them is the obvious answer:
   twine and dental floss haft five arrowheads per roll, sinew thread ten, and a spool of thread
@@ -128,7 +128,7 @@ with one of seven arrow-bundle props chosen by the count it holds — 1, 2, 3, 4
 - The carved bows and arrows are **craft-only** — they spawn in no loot table. Each carved bow
   tier is tougher than the last; the Fine Carved Bow outlasts every other bow in the mod while
   giving up some damage, range and accuracy to the compound bows.
-- **Where the loot is.** Compound bows and carbon hunting arrows turn up in hunting
+- **Where the loot is.** Compound bows and Pinpoint Carbon Arrows turn up in hunting
   cabins and ranger stations first, then gun stores, pawn shops, sporting-goods and camping
   stock, and survivalist and criminal stashes. There is a small chance of finding one in a
   garage, and a smaller one in ordinary household shelving. Hunter, ranger, ghillie, camper,

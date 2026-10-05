@@ -15,6 +15,7 @@ RadArchery = RadArchery or {}
 -- Craft-only: finding one in a container would make the whole crafting tier pointless.
 local NEVER_LOOTABLE = {
     "RadCrudeCarvedBow", "RadCarvedBow", "RadFineCarvedBow",
+    "RadRecurveBow", "RadHornBow", "RadFiberglassBowStave", "RadCarvedHornLimb",
     "RadCarvedArrow", "RadFletchedArrow", "RadStoneTippedArrow", "RadBoneTippedArrow",
     "RadMetalTippedArrow",
     "RadBodkinArrow", "RadBroadheadArrow",

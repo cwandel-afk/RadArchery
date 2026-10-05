@@ -218,9 +218,10 @@ Four things the pipeline is built around, all of them earned:
   paths the engine *builds* are not: `x_extends` / `x_include` in an AnimSet XML lowercases the
   whole path and `FileNotFound`s at server startup on ext4 while working perfectly here — both are
   banned (`animation-nodes.md`). **Nothing enforces this any more** — `graph-audit.py` used to
-  fail on them and was retired on 2026-09-01, so `grep -rn "x_extends\|x_include" 42/media/AnimSets/`
-  by hand whenever you touch an AnimSet XML; it must return nothing. Directory names walked
-  literally must match vanilla's casing exactly: `media/AnimSets/player/<state>` is the only such
+  fail on them and was retired on 2026-09-01, so `grep -rn "<x_extends\|<x_include" 42/media/AnimSets/`
+  by hand whenever you touch an AnimSet XML; it must return nothing. Keep the `<`: the bare words
+  also appear in comments that explain the ban, so a grep without it never comes back empty.
+  Directory names walked literally must match vanilla's casing exactly: `media/AnimSets/player/<state>` is the only such
   path this mod ships (`AnimationSet.java:52`, `AnimState.java:75`).
 - Behaviour is data-driven from `lua/shared/RadArcheryRegistry.lua`. Set `RadArchery.Debug = true`
   there for verbose logging and an automatic loot audit on world load.

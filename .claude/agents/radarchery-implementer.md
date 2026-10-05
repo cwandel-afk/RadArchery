@@ -65,6 +65,11 @@ STUBS:    C:/Users/cwand/Zomboid/mods/RadArchery/library/Umbrella-42.17.0/librar
    `luajit tools/<test>.lua`. If a task names no verification and you cannot think of an offline
    one, say so in the report rather than declaring it done.
 
+   **If the plan adds a bow, arrow, arrowhead, shaft or bow intermediate**, finish by holding the
+   result against `<REPO>/.claude/skills/add-archery-item/` — the sweep in `SKILL.md` and the
+   checklist in the matching reference. A row the plan missed is a **stop and report**, not an
+   extra edit: name the row and the file in your report.
+
 6. **Stop and report** — do not improvise — when:
    - the plan's premise turns out to be wrong (the cited line does not say what the plan says);
    - a task cannot be done as written;

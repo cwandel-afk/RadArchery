@@ -3,6 +3,7 @@
 -- What that leaks, what it cannot reach and why the numbers are duplicated: archery-skill-aiming.md
 
 require "RadArcheryRegistry"
+local mathFloor = math.floor
 
 -- Debug: set true to log the computed values every tick; false for release.
 local DEBUG = false
@@ -22,7 +23,7 @@ local function scaleBow(weapon, character)
     local arrowRange = arrow and arrow.rangeMulti or 1.0
 
     -- setHitChance takes an int, and the arrow term goes under the 95 clamp on purpose.
-    weapon:setHitChance(math.floor(scaling.hitChance + scaling.hitChancePerLevel * level + arrowHit))
+    weapon:setHitChance(mathFloor(scaling.hitChance + scaling.hitChancePerLevel * level + arrowHit))
     weapon:setCriticalChance(scaling.crit + RadArchery.archeryCritBonus(level))
     weapon:setMaxRange(RadArchery.effectiveBowRange(weapon:getType(), level, arrowRange))
 

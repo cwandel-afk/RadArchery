@@ -8,7 +8,7 @@ require "ISUI/ISLabel"
 require "RadArcheryRegistry"
 require "TimedActions/RadArcheryArrowRepairAction"
 
-RadArcheryArrowRepairModal = ISCollapsableWindow:derive("RadArcheryArrowRepairModal")
+local RadArcheryArrowRepairModal = ISCollapsableWindow:derive("RadArcheryArrowRepairModal")
 
 RadArchery.ArrowRepairModal = RadArchery.ArrowRepairModal or {}
 

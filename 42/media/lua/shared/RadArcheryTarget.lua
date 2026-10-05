@@ -3,6 +3,7 @@
 -- Design, engine citations and the tuning workflow: 2026-09-14-archery-target-v3-plan.md.
 
 require "RadArcheryRegistry"
+local mathFloor, mathCeil = math.floor, math.ceil
 
 -- Debug: set true to trace each resolved hit in console.txt; false for release.
 local DEBUG = false
@@ -142,15 +143,15 @@ function RadArchery.raycastForTarget(owner, weapon)
     local look = owner:getLookVector(Vector2.new())
     local lookX, lookY = look:getX(), look:getY()
     local originX, originY = owner:getX(), owner:getY()
-    local z = math.floor(owner:getZ())
+    local z = mathFloor(owner:getZ())
     local cell = owner:getCell()
     local stepLength = 1 / RadArchery.TargetRaycastStepsPerTile
-    local steps = math.ceil(range * RadArchery.TargetRaycastStepsPerTile)
+    local steps = mathCeil(range * RadArchery.TargetRaycastStepsPerTile)
     local checked = {}
 
     for i = 1, steps do
-        local sx = math.floor(originX + lookX * stepLength * i)
-        local sy = math.floor(originY + lookY * stepLength * i)
+        local sx = mathFloor(originX + lookX * stepLength * i)
+        local sy = mathFloor(originY + lookY * stepLength * i)
         local key = sx .. "," .. sy
         if not checked[key] then
             checked[key] = true

@@ -8,7 +8,7 @@ require "ISUI/ISRichTextPanel"
 require "RadArcheryHandbookData"
 
 -- ISCollapsableWindow is ISPanel-derived; ISCollapsableWindowJoypad is a SIBLING on ISPanelJoypad.
-RadArcheryHandbookPanel = ISCollapsableWindow:derive("RadArcheryHandbookPanel")
+local RadArcheryHandbookPanel = ISCollapsableWindow:derive("RadArcheryHandbookPanel")
 
 RadArchery.HandbookPanel = RadArchery.HandbookPanel or {}
 RadArchery.HandbookPanel.pages = RadArchery.HandbookPanel.pages or {}

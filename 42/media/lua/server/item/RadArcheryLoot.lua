@@ -2,8 +2,9 @@ require 'Items/ProceduralDistributions'
 require 'Items/Distributions'
 require 'Vehicles/VehicleDistributions'
 
-if _G.__RADARCHERY_LOOT_DONE then return end
-_G.__RADARCHERY_LOOT_DONE = true
+RadArchery = RadArchery or {}
+if RadArchery.lootDone then return end
+RadArchery.lootDone = true
 
 -- Without this a continued SP save reads every loot slider back as 100% -- loot.md has the chain.
 local function refreshSandboxVarsForContinuedSave()
@@ -13,10 +14,10 @@ end
 Events.OnPreDistributionMerge.Add(refreshSandboxVarsForContinuedSave)
 
 -- The log is what RadArcheryLootAudit.lua replays; a misspelled list is otherwise silent.
-_G.__RADARCHERY_LOOT_LOG = {}
+RadArchery.lootLog = {}
 
 local function record(scope, listName, itemName, weight, listExists)
-    table.insert(_G.__RADARCHERY_LOOT_LOG, {
+    table.insert(RadArchery.lootLog, {
         scope = scope, list = listName, item = itemName, weight = weight,
         listExists = listExists,
     })

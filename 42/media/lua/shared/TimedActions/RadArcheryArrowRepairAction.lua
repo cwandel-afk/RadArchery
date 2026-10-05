@@ -18,12 +18,13 @@ function RadArchery.arrowRepairHasSurface(character)
     if origin == nil then return false end
 
     local radius = RadArchery.ArrowRepairSurfaceRadius
+    local cell = getCell()
     local sx, sy, sz = character:getX(), character:getY(), character:getZ()
     local done = {}
     for r = 0, radius do
         for x = sx - r, sx + r do
             for y = sy - r, sy + r do
-                local square = getCell():getGridSquare(x, y, sz)
+                local square = cell:getGridSquare(x, y, sz)
                 if square and origin:canReachTo(square) and not done[square] then
                     local objects = square:getObjects()
                     -- Index 0 is the floor, which vanilla never offers as a surface.

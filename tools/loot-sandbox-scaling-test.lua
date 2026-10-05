@@ -87,7 +87,7 @@ print("")
 print("Completeness: every category reaches every root it should, and no other:")
 
 -- A representative item-type PATTERN per category, matched against the log this mod's own
--- addItem/addOutfit/addVehicle already write to _G.__RADARCHERY_LOOT_LOG.
+-- addItem/addOutfit/addVehicle already write to RadArchery.lootLog.
 local PATTERN = {
     bows   = "^Base%.Rad%a*CompoundBow",
     arrows = "^Base%.RadPinpointCarbonArrow$",
@@ -117,8 +117,8 @@ end
 -- Returns the log. Mirrors the dofile/Events-stub/handlers-loop shape
 -- tools/loot-audit-offline.lua already uses, just with no real vanilla files.
 local function runInjection(sandboxVars)
-    _G.__RADARCHERY_LOOT_DONE = nil
-    _G.__RADARCHERY_LOOT_LOG = nil
+    RadArchery.lootDone = nil
+    RadArchery.lootLog = nil
     SandboxVars = sandboxVars
 
     ProceduralDistributions = { list = autoVivifying() }
@@ -135,7 +135,7 @@ local function runInjection(sandboxVars)
 
     dofile(LUA_DIR .. "server/item/RadArcheryLoot.lua")
     for _, fn in ipairs(handlers) do fn() end
-    return _G.__RADARCHERY_LOOT_LOG
+    return RadArchery.lootLog
 end
 
 local function countByCategory(log, itemPattern)

@@ -3,6 +3,8 @@
 --
 
 RadArchery = RadArchery or {}
+local type = type
+local mathMin = math.min
 
 -- Development flag. Ships false. True also runs the loot audit on world init; see loot.md.
 RadArchery.Debug = false
@@ -481,7 +483,7 @@ function RadArchery.effectiveBowRange(bowType, archeryLevel, arrowRangeMulti)
     local level = clampPerkLevel(archeryLevel)
     local multi = type(arrowRangeMulti) == "number" and arrowRangeMulti or 1.0
     local raw = scaling.maxRange * multi + RadArchery.archeryRangeBonus(level)
-    return math.min(RadArchery.MaxEffectiveRange, raw)
+    return mathMin(RadArchery.MaxEffectiveRange, raw)
 end
 
 -- SHOTS-TO-KILL: the design sheet's OWN predictive model, never a copy of the damage pipeline.
@@ -702,7 +704,9 @@ end
 function RadArchery.strainBowFamily(bowType)
     if type(bowType) ~= "string" then return nil end
 
-    for _, stem in ipairs(RadArchery.StrainBowFamilyStems) do
+    local stems = RadArchery.StrainBowFamilyStems
+    for i = 1, #stems do
+        local stem = stems[i]
         if bowType:sub(1, #stem) == stem then return stem end
     end
 
@@ -830,7 +834,9 @@ RadArchery.QuiverArrowTiers = {
 -- The display prop for an arrow count, or nil. Pure, so every boundary is checkable offline.
 function RadArchery.quiverProp(count)
     if type(count) ~= "number" or count <= 0 then return nil end
-    for _, tier in ipairs(RadArchery.QuiverArrowTiers) do
+    local tiers = RadArchery.QuiverArrowTiers
+    for i = 1, #tiers do
+        local tier = tiers[i]
         if count >= tier.min then return tier.prop end
     end
     return nil

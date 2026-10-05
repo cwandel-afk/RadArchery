@@ -6,6 +6,7 @@ require "RadArcheryRegistry"
 require "RadArcheryAnimVars"
 require "RadArcheryOffHand"
 require "RadArcheryProne"
+local getTimestampMs = getTimestampMs
 
 -- Debug: set true to trace off-hand swaps in console.txt; false for release.
 local DEBUG = false

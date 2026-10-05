@@ -60,6 +60,12 @@ ALLOW = {
         "mod, its layout and its rule-page table, so the twin's copy describes the "
         "twin; mirroring it would make a disposable MP test harness claim to be the "
         "real mod. Deliberate since 2026-09-04.",
+    '.claude/commands/verify-lua-standards.md':
+        "re-verifies the radarchery-lua-standards skill against the installed jar -- "
+        "Claude Code tooling, never loaded by the game. Added 2026-10-05 with the "
+        "skill; it versions with this repo, where Lua is written, not with the MP "
+        "test harness. An exact path, so a real difference in the shared pipeline "
+        "commands still surfaces as drift.",
     'README.md':
         "mod identity. RadArchery became RadArchery Reforged on 2026-10-01 -- its own "
         "name, Workshop id 3811905927, version 2.0 and a new-games-only notice -- while "
@@ -109,6 +115,13 @@ ALLOW_PREFIXES = {
         "diverge by three doc files that carry nothing the game reads. Narrow on "
         "purpose: `.claude/` as a whole is NOT allowed, so a real settings or agent "
         "difference still surfaces as drift.",
+    '.claude/skills/':
+        "project skills -- Claude Code context loaded by description, never loaded by "
+        "the game. Same contract as .claude/rules/: authoring knowledge (the first, "
+        "radarchery-lua-standards, cites engine bytecode and ships its own probe "
+        "script) that versions with the twin the work was done in. Added 2026-10-05. "
+        "Narrow on purpose, like .claude/rules/: agents, commands and settings still "
+        "surface as drift.",
     'RELEASE-V':
         "release notes -- a FILENAME prefix, not a directory, matching RELEASE-V1.md "
         "and friends at the repo root. They record what shipped, which is history "

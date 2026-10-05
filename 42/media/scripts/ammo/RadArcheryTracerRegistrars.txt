@@ -19,7 +19,7 @@ module Base
         DisplayCategory  = Ammo,
         Type             = Normal,
         ItemType         = base:normal,
-        DisplayName      = Tipped Carved Arrow Tracer Registrar,
+        DisplayName      = Metal-Tipped Arrow Tracer Registrar,
         Weight           = 0.0,
         AmmoType         = radarchery:metal_tipped_arrow,
     }
@@ -29,7 +29,7 @@ module Base
         DisplayCategory  = Ammo,
         Type             = Normal,
         ItemType         = base:normal,
-        DisplayName      = Hunting Arrow Tracer Registrar,
+        DisplayName      = Pinpoint Carbon Arrow Tracer Registrar,
         Weight           = 0.0,
         AmmoType         = radarchery:pinpoint_carbon_arrow,
     }
@@ -39,7 +39,7 @@ module Base
         DisplayCategory  = Ammo,
         Type             = Normal,
         ItemType         = base:normal,
-        DisplayName      = Fine Carved Arrow Tracer Registrar,
+        DisplayName      = Fletched Arrow Tracer Registrar,
         Weight           = 0.0,
         AmmoType         = radarchery:fletched_arrow,
     }
@@ -89,7 +89,7 @@ module Base
         DisplayCategory  = Ammo,
         Type             = Normal,
         ItemType         = base:normal,
-        DisplayName      = Bodkin (MFD) Arrow Tracer Registrar,
+        DisplayName      = Bullet Point Carbon Arrow Tracer Registrar,
         Weight           = 0.0,
         AmmoType         = radarchery:bullet_point_carbon_arrow,
     }
@@ -99,7 +99,7 @@ module Base
         DisplayCategory  = Ammo,
         Type             = Normal,
         ItemType         = base:normal,
-        DisplayName      = Broadhead (MFD) Arrow Tracer Registrar,
+        DisplayName      = Broadhead Carbon Arrow Tracer Registrar,
         Weight           = 0.0,
         AmmoType         = radarchery:broadhead_carbon_arrow,
     }

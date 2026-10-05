@@ -16,7 +16,7 @@ second player watching.** Design and the full verification record: the vault's
 Two lootable magazines, `Base.RadMagazineBowyerNockFletch` ("The Nock & Fletch") and
 `Base.RadMagazineBowyerSkipShaft` ("Skip the Shaft"), each using vanilla `HuntingMag1`/`HuntingMag2` art.
 
-- **The Nock & Fletch** teaches a **Fast** twin of all 21 Fletching-chain recipes. Each twin has
+- **The Nock & Fletch** teaches a **Fast** twin of all 27 Fletching-chain recipes. Each twin has
   the same name plus `Fast`, `time × 0.7`, `NeedToBeLearn = true`, and the same materials, output
   and XP. The display name gets a " (Practiced)" suffix.
 - **Skip the Shaft** teaches 4 **Shortcut** recipes that turn wood + fletching material + binder
@@ -35,7 +35,7 @@ execution (`CraftRecipeManager.java:355`).
 
 **The only thing that removes a row is `OnAddToMenu` returning false**
 (`ISRecipeScrollingListBox.lua:344-356`, `ISTiledIconPanel.lua:193-206`, both skipping the add).
-**So every one of the 29 new recipes, and every one of the 21 slow originals, carries an explicit
+**So every one of the 35 new recipes, and every one of the 27 slow originals, carries an explicit
 `OnAddToMenu`/`OnTest` pair.** `OnTest` is the enforcement: it runs per candidate input item in
 engine Java (`CraftRecipeManager.java:793`), so a hidden recipe cannot be forced (see
 `arrow-crafting.md`, *The Fletching tab*).
@@ -92,7 +92,7 @@ Gate names follow `RadArcheryBowyer<SlowSingle|FastSingle|ShortcutSlow|ShortcutF
 
 ## What the magazines teach, and the marker names
 
-- **Magazine 1's `LearnedRecipes` has 26 entries:** the 21 Fast names, the 4
+- **Magazine 1's `LearnedRecipes` has 32 entries:** the 27 Fast names, the 4
   `ShortcutShaft<Wood>Fast` names, and `RadArcheryBowyerMag1Learned`.
 - **Magazine 2's has 5:** the 4 slow `ShortcutShaft<Wood>` names and `RadArcheryBowyerMag2Learned`.
 - **All names go on one line with no module prefix**, as in vanilla's `SmithingMag1`.
@@ -125,10 +125,10 @@ the known-recipes checks printed `false, false, false, true` and the magazine lo
 ## Regenerating the Fast recipes
 
 **`python tools/generate-bowyer-fast-recipes.py` is a dev-time generator, not an audit.** The two
-`RadArcheryFast*.txt` files and the 21 `<Name>Fast` keys in `Recipes.json` are its output. **Never
+`RadArcheryFast*.txt` files and the 27 `<Name>Fast` keys it writes to `Recipes.json` are its output. **Never
 hand-edit them.**
 
-1. **`--patch-sources`** gives each of the 21 source recipes its slow gate pair. It adds the
+1. **`--patch-sources`** gives each of the 27 source recipes its slow gate pair. It adds the
    SlowSingle pair after `category = Fletching,`. This was run once, is idempotent, and prints
    `0 block(s) patched` on a patched tree.
 2. **Default mode** rewrites each source recipe into its Fast twin: name, `time`,

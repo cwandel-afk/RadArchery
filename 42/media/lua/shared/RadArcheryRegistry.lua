@@ -389,7 +389,7 @@ local function clampPerkLevel(value)
     return value
 end
 
--- RepairBroken<Arrow>'s success chance. Deliberately NOT a sandbox option (arrow-crafting.md).
+-- The Arrow Repair window's success chance. Deliberately NOT a sandbox option (arrow-crafting.md).
 RadArchery.ArrowRepairChanceBase = 20
 RadArchery.ArrowRepairChancePerLevel = 4.5
 
@@ -605,7 +605,7 @@ RadArchery.StrainCompoundLetOff = 0.30
 -- Keyed by FAMILY STEM, so sixteen compound colours need two entries and a new colour needs none.
 RadArchery.StrainLetOffFamilies = { RadCompoundBow = true, RadHeavyCompoundBow = true }
 
--- LONGEST FIRST, and load-bearing: "CompoundBow" also prefixes every heavy one (muscle-strain.md).
+-- Longest first as a safeguard only: since 2026-10-02 no stem prefixes another (muscle-strain.md).
 RadArchery.StrainBowFamilyStems = {
     "RadHeavyCompoundBow",
     "RadCompoundBow",

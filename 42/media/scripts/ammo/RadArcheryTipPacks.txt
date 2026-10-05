@@ -56,7 +56,7 @@ module Base
         DoubleClickRecipe = OpenBroadheadCarbonArrowheadPack10,
     }
 
-    /* Vanilla's case block names no texture, so it falls back to the mesh: models-and-icons.md */
+    /* Vanilla's case block names no texture, so this one names it: models-and-icons.md */
 
     model ArrowheadMFDCase_Ground
     {

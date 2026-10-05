@@ -96,7 +96,8 @@ to the user** — a few lines per agent — because their reports are invisible 
 Hand it, in the prompt itself:
 
 - the symptom sentence and the deployment;
-- each locator's findings and **Read next** list, with the paths verbatim;
+- each locator's **full report, pasted verbatim** — findings and **Read next** list, not
+  summarised (the short summary you relay to the user is separate);
 - **which locators you did not run, and why** — its Inputs table expects that, and "often absent,
   and that is normal" is the two-locator case working as intended;
 - anything the user answered in Stage 0.

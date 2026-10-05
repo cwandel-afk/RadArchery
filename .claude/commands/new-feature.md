@@ -132,7 +132,8 @@ behaviour** rather than proving a causal chain. Hand it, in the prompt itself:
 
 - the agreed scope, including the out-list;
 - the deployment surface decided in Stage 0, and any asset dependency;
-- each locator's findings and **Read next** list, with the paths verbatim;
+- each locator's **full report, pasted verbatim** — findings and **Read next** list, not
+  summarised (the short summary you relay to the user is separate);
 - **which locators you did not run, and why**;
 - every number and name the user has already fixed, so it does not invent competing ones.
 

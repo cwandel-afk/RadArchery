@@ -405,6 +405,453 @@ check("sandbox 100% always recovers",           fire(player{ localPlayer = false
 SandboxVars = nil
 check("no SandboxVars falls back to registry",  fire(player{ localPlayer = false }, bow(HUNTING), 89), FIRST .. HUNTING)
 
+-- ---------------------------------------------------------------------------------------
+-- MISSED ARROWS LAND (2026-10-05-missed-arrows-land-plan.md). The one mutator, driven against a
+-- stub map: where the arrow lands, which item, and the SAME ground-drop overload contract as the
+-- zombie fallback above -- the object, sub-tile offsets never exactly 0, z at 0.0.
+-- ---------------------------------------------------------------------------------------
+
+-- Two rolls with two ranges, told apart by the argument: the band roll and the break roll.
+local bandRoll, breakRoll = 0, 0
+function ZombRand(n)
+    if n == 1001 then return bandRoll end
+    return breakRoll
+end
+
+-- The stub map. Squares are built on demand; each set below changes one property of one square.
+local world = {}
+local function resetWorld()
+    world = { squares = {}, missing = {}, solid = {}, noFloor = {}, below = {}, walls = {},
+              windows = {}, hoppable = {}, edges = {}, airAbove = nil, real = {}, placed = {} }
+end
+
+local function makeSquare(x, y, z)
+    local sq = { x = x, y = y, z = z, objects = 0 }
+    local key = x .. "," .. y .. "," .. z
+    sq.getX = function() return x end
+    sq.getY = function() return y end
+    sq.getZ = function() return z end
+    sq.isSolid = function() return world.solid[key] == true end
+    sq.TreatAsSolidFloor = function() return world.noFloor[key] ~= true end
+    sq.getFloorSquareBelow = function() return world.below[key] end
+    sq.getWindowTo = function(_, other)
+        return world.windows[x .. "," .. y .. "|" .. other:getX() .. "," .. other:getY()]
+    end
+    -- Edge objects keyed "x,y,z|N" or "|W": "wall", "door", "openDoor", or a window() table.
+    -- getWindow/getDoor/hasBlockedDoor take the jar's facing enum; a boolean there must fail.
+    local function edge(north) return world.edges[key .. (north and "|N" or "|W")] end
+    local function facing(f)
+        if f ~= GridSquareEdgeFacingDirection.NORTH_SOUTH and f ~= GridSquareEdgeFacingDirection.EAST_WEST then
+            error("No implementation found for function: getWindow/getDoor(" .. tostring(f) .. ")")
+        end
+        return edge(f == GridSquareEdgeFacingDirection.NORTH_SOUTH)
+    end
+    sq.getWindow = function(_, f) local e = facing(f); return type(e) == "table" and e or nil end
+    sq.getDoor = function(_, f)
+        local e = facing(f); return (e == "door" or e == "openDoor") and {} or nil
+    end
+    sq.hasBlockedDoor = function(_, f) return facing(f) == "door" end
+    sq.getWall = function(_, north)
+        if type(north) ~= "boolean" then error("getWall takes a boolean") end
+        return edge(north) ~= nil and {} or nil
+    end
+    sq.isHoppableTo = function(_, other)
+        return world.hoppable[x .. "," .. y .. "|" .. other:getX() .. "," .. other:getY()] == true
+    end
+    sq.getWorldObjects = function() return { size = function() return sq.objects end } end
+    sq.AddWorldInventoryItem = function(self, item, ox, oy, oz)
+        sq.objects = sq.objects + 1
+        table.insert(world.placed, { square = self, item = item, x = ox, y = oy, z = oz })
+    end
+    return sq
+end
+
+local function squareAt(x, y, z)
+    local key = x .. "," .. y .. "," .. z
+    if world.missing[key] then return nil end
+    -- Open air above ground: the engine builds no square there.
+    if world.airAbove and z > 0 and x > world.airAbove and not world.real[key] then return nil end
+    if world.squares[key] == nil then world.squares[key] = makeSquare(x, y, z) end
+    return world.squares[key]
+end
+
+local CELL = { getGridSquare = function(_, x, y, z) return squareAt(x, y, z) end }
+
+-- TRUE MEANS BLOCKED, keyed "from|to" in walk order: the stub only blocks when called (next, prev).
+local losCalls = 0
+LosUtil = {
+    lineClearCollide = function(x1, y1, _, x0, y0, _, ignoreDoors)
+        losCalls = losCalls + 1
+        if ignoreDoors ~= false then error("lineClearCollide must be passed bIgnoreDoors = false") end
+        return world.walls[x0 .. "," .. y0 .. "|" .. x1 .. "," .. y1] == true
+    end,
+}
+Vector2 = { new = function() return {} end }
+GridSquareEdgeFacingDirection = { NORTH_SOUTH = { "NORTH_SOUTH" }, EAST_WEST = { "EAST_WEST" } }
+
+local function window(opts)
+    return {
+        isSmashed    = function() return opts.smashed == true end,
+        IsOpen       = function() return opts.open == true end,
+        isBarricaded = function() return opts.barricaded == true end,
+    }
+end
+
+-- An archer at (ox, oy, 0) looking along (lx, ly), with the bow in hand for the command block.
+local function archer(opts)
+    opts = opts or {}
+    local lx, ly = opts.lx or 1, opts.ly or 0
+    return {
+        getX = function() return opts.x or 100.5 end,
+        getY = function() return opts.y or 100.5 end,
+        getZ = function() return opts.z or 0 end,
+        getCell = function() return CELL end,
+        getLookVector = function() return { getX = function() return lx end,
+                                            getY = function() return ly end } end,
+        getPerkLevel = function() return 0 end,
+        getPrimaryHandItem = function() return opts.weapon end,
+        getMoodles = function() return { getMoodleLevel = function() return 0 end } end,
+        getUsername = function() return "tester" end,
+        isLocalPlayer = function() return opts.localPlayer ~= false end,
+        isDoShove = function() return opts.shove == true end,
+        getLastHitCount = function() return opts.hitCount or 0 end,
+    }
+end
+
+MoodleType = { PANIC = "PANIC" }
+asSinglePlayer()
+SandboxVars = nil
+require "RadArcheryMissedArrow"
+
+local HUNTING_ENTRY = RadArchery.BowArrows.pinpointCarbon
+local missRange = RadArchery.effectiveBowRange(bowType, 0, HUNTING_ENTRY.rangeMulti)
+local missSteps = math.ceil(missRange * RadArchery.MissStepsPerTile)
+local function stepX(ox, k) return math.floor(ox + k / RadArchery.MissStepsPerTile) end
+
+-- Lands one missed arrow; returns the call's result and the single placement (or nil).
+local function land(shooter, weapon)
+    world.placed = {}
+    local result = RadArchery.landMissedArrow(shooter, weapon or bow(HUNTING))
+    return result, world.placed[1], #world.placed
+end
+
+print("Missed arrows: the ground-drop contract (single player):")
+resetWorld()
+bandRoll, breakRoll = 0, 99
+local result, drop, count = land(archer())
+check("an open line lands one arrow", count, 1)
+check("... reported as a whole arrow", result, "landed:whole")
+check("the drop passes the INSTANCE (a table with itemKey), not a string",
+    drop and type(drop.item) == "table" and drop.item.itemKey, HUNTING)
+check("x offset is sub-tile [0.01, 0.99]", drop and drop.x >= 0.01 and drop.x <= 0.99, true)
+check("y offset is sub-tile [0.01, 0.99]", drop and drop.y >= 0.01 and drop.y <= 0.99, true)
+check("z offset is 0.0 (floor level)", drop and drop.z, 0.0)
+
+print("Missed arrows: where on the line it comes down:")
+local nearEdge = stepX(100.5, math.floor(missSteps * RadArchery.MissBandLow))
+local farEdge  = stepX(100.5, missSteps)
+local allInBand = true
+for _, r in ipairs({ 0, 250, 500, 750, 1000 }) do
+    resetWorld()
+    bandRoll = r
+    local _, d = land(archer())
+    local sx = d and d.square:getX()
+    if sx == nil or sx < nearEdge or sx > farEdge or d.square:getY() ~= 100 then
+        allInBand = false
+    end
+end
+check("open air lands inside the band, on the shot line, for every roll", allInBand, true)
+resetWorld()
+bandRoll = 1000
+world.walls["105,100|106,100"] = true
+_, drop = land(archer())
+check("a wall between 105 and 106 stops it on 105", drop and drop.square:getX(), 105)
+resetWorld()
+world.walls["103,100|104,100"] = true
+world.hoppable["103,100|104,100"] = true
+world.walls["108,100|109,100"] = true
+_, drop = land(archer())
+check("a low (hoppable) fence is flown over; the wall behind it stops the arrow",
+    drop and drop.square:getX(), 108)
+resetWorld()
+world.solid["106,100,0"] = true
+_, drop = land(archer())
+check("a solid (furniture) square stops it in front", drop and drop.square:getX(), 105)
+resetWorld()
+world.windows["105,100|106,100"] = window{}
+_, drop = land(archer())
+check("a closed window stops it in front", drop and drop.square:getX(), 105)
+resetWorld()
+world.windows["105,100|106,100"] = window{ open = true, barricaded = true }
+_, drop = land(archer())
+check("an open but barricaded window stops it too", drop and drop.square:getX(), 105)
+resetWorld()
+world.windows["105,100|106,100"] = window{ smashed = true }
+_, drop = land(archer())
+check("a smashed window lets it through", drop and drop.square:getX(), farEdge)
+resetWorld()
+world.windows["105,100|106,100"] = window{ open = true }
+_, drop = land(archer())
+check("an open window lets it through", drop and drop.square:getX(), farEdge)
+resetWorld()
+world.missing["107,100,0"] = true
+_, drop = land(archer())
+check("a nil (unloaded) square stops it like a wall", drop and drop.square:getX(), 106)
+resetWorld()
+world.walls["100,100|101,100"] = true
+_, drop = land(archer())
+check("blocked on the first step lands in the shooter's own square",
+    drop and drop.square:getX(), 100)
+resetWorld()
+_, drop = land(archer{ y = 100.0 })
+check("a shot along a tile edge has its exact 0.0 offset clamped to 0.01", drop and drop.y, 0.01)
+
+print("Missed arrows: from an upper floor, over open air:")
+local function upper(setup, opts)
+    resetWorld()
+    world.airAbove = 101
+    setup()
+    local _, d = land(archer(opts or { z = 1 }))
+    return d and (d.square:getX() .. "," .. d.square:getZ())
+end
+bandRoll = 1000
+check("open air at z 1 is flown through and the arrow falls to z 0 in the band",
+    upper(function() end), farEdge .. ",0")
+local function farEdgeAt110(e)
+    return function() world.real["110,100,1"] = true; world.edges["110,100,1|W"] = e end
+end
+check("a wall on a far square's W edge stops it on the air before, dropped to z 0",
+    upper(farEdgeAt110("wall")), "109,0")
+check("a closed window on that edge stops it too", upper(farEdgeAt110(window{})), "109,0")
+check("a smashed one lets it through", upper(farEdgeAt110(window{ smashed = true })), farEdge .. ",0")
+check("an open door lets it through", upper(farEdgeAt110("openDoor")), farEdge .. ",0")
+check("a closed door stops it", upper(farEdgeAt110("door")), "109,0")
+check("shooting north out of its own square's N wall is stopped (edge owned by prev)",
+    upper(function() world.airAbove = 0; world.real["100,100,1"] = true
+        world.edges["100,100,1|N"] = window{} end, { z = 1, lx = 0, ly = -1 }), "100,1")
+check("shooting west, the wall on its own square's W edge stops it (edge owned by prev)",
+    upper(function() world.airAbove = 0; world.real["100,100,1"] = true
+        world.edges["100,100,1|W"] = "wall" end,
+        { z = 1, lx = -1 }), "100,1")
+check("air over an UNLOADED ground square still ends the walk",
+    upper(function() world.missing["106,100,0"] = true end), "105,0")
+
+print("Missed arrows: the break roll (default chance, no SandboxVars):")
+resetWorld()
+breakRoll = 0
+result, drop = land(archer())
+check("a roll below the chance lands the BROKEN arrow", drop and drop.item.itemKey, HUNTING_BROKEN)
+check("... reported as broken", result, "landed:broken")
+breakRoll = RadArchery.MissBreakChanceDefault
+result, drop = land(archer())
+check("a roll at the chance lands the whole arrow", drop and drop.item.itemKey, HUNTING)
+breakRoll = 0
+RadArchery.BowArrows.pinpointCarbon.broken = nil
+result, _, count = land(archer())
+RadArchery.BowArrows.pinpointCarbon.broken = HUNTING_BROKEN
+check("no broken counterpart -> lost, nothing placed", result .. ":" .. count, "lost:0")
+breakRoll = 99
+
+print("Missed arrows: no floor under the landing square:")
+resetWorld()
+bandRoll = 1000
+world.noFloor[farEdge .. ",100,0"] = true
+local below = makeSquare(farEdge, 100, -1)
+world.below[farEdge .. ",100,0"] = below
+_, drop = land(archer())
+check("it falls to getFloorSquareBelow()'s square", drop and drop.square, below)
+resetWorld()
+world.noFloor[farEdge .. ",100,0"] = true
+result, _, count = land(archer())
+check("with no floor below -> \"no floor\", nothing placed", result .. ":" .. count, "no floor:0")
+
+print("Missed arrows: the mutator refuses an MP client:")
+resetWorld()
+asMpClient()
+local ok = pcall(RadArchery.landMissedArrow, archer(), bow(HUNTING))
+check("isClient() true raises", ok, false)
+check("... and placed nothing", #world.placed, 0)
+asSinglePlayer()
+
+-- ---------------------------------------------------------------------------------------
+-- The server command. lua/server runs in all three deployments, so the handler must be inert
+-- everywhere but a real server, and on the server it re-derives everything the wire omits.
+-- ---------------------------------------------------------------------------------------
+Events.OnClientCommand = fakeEvent("OnClientCommand")
+local clock = 10000
+function getTimestampMs() return clock end
+require "RadArcheryMissCommand"
+local command = registered.OnClientCommand
+check("RadArcheryMissCommand.lua registered an OnClientCommand listener", command ~= nil, true)
+command = command or function() end
+
+-- A stand-in for the server's own raycast, so a target on the line can be put there on demand.
+local targetOnLine = false
+RadArchery.raycastForTarget = function() if targetOnLine then return {} end return nil end
+
+local MOD, CMD = RadArchery.MissCommandModule, RadArchery.MissCommandName
+local function claim(shooter, module, name)
+    world.placed = {}
+    command(module or MOD, name or CMD, shooter, {})
+    return #world.placed
+end
+
+print("Missed arrows: the server command, per deployment:")
+resetWorld()
+bandRoll, breakRoll = 1000, 99
+asSinglePlayer()
+check("single player: inert (the client half lands it directly)",
+    claim(archer{ weapon = bow(HUNTING) }), 0)
+asMpClient()
+check("MP client: inert", claim(archer{ weapon = bow(HUNTING) }), 0)
+asMpServer()
+check("MP server: places exactly one arrow", claim(archer{ weapon = bow(HUNTING) }), 1)
+check("a wrong module places nothing", claim(archer{ weapon = bow(HUNTING) }, "NotOurs"), 0)
+check("a wrong command places nothing",
+    claim(archer{ weapon = bow(HUNTING) }, nil, "archeryTargetHit"), 0)
+check("no bow in hand places nothing", claim(archer{ weapon = HAMMER }), 0)
+check("an empty hand places nothing", claim(archer{}), 0)
+targetOnLine = true
+check("an archery target on the server's line places nothing",
+    claim(archer{ weapon = bow(HUNTING) }), 0)
+targetOnLine = false
+
+print("Missed arrows: the server command's rate limit:")
+local floorMs = RadArchery.bowNockMs(bowType, 0, 0, false) or 500
+local spammer = archer{ weapon = bow(HUNTING) }
+clock = 50000
+check("the first claim lands", claim(spammer), 1)
+clock = clock + math.floor(floorMs) - 1
+check("a second claim inside the nock floor places nothing", claim(spammer), 0)
+clock = clock + 2
+check("the first claim after the floor lands", claim(spammer), 1)
+asSinglePlayer()
+
+-- ---------------------------------------------------------------------------------------
+-- The client decide step. ONE pending mark, ONE consumer: a shot is a zombie hit, a target hit
+-- or a miss, never two of them, and never twice. The mutators are swapped for counters here --
+-- what is asserted is which door the shot goes through, and how many times.
+-- ---------------------------------------------------------------------------------------
+Events.OnWeaponSwingHitPoint = fakeEvent("OnWeaponSwingHitPoint")
+local calls = { miss = 0, target = 0, sends = {} }
+local targetSquare = nil
+RadArchery.raycastForTarget = function() return targetSquare end
+RadArchery.landMissedArrow = function() calls.miss = calls.miss + 1 return "landed:whole" end
+RadArchery.resolveTargetHit = function() calls.target = calls.target + 1 return "lodged" end
+function sendClientCommand(...)
+    table.insert(calls.sends, { n = select("#", ...), args = { ... } })
+end
+dofile(here .. "/../42/media/lua/client/RadArcheryTargetShot.lua")
+local onSwing, onUpdate = registered.OnWeaponSwingHitPoint, registered.OnPlayerUpdate
+check("the shot file registered both listeners", onSwing ~= nil and onUpdate ~= nil, true)
+onSwing, onUpdate = onSwing or function() end, onUpdate or function() end
+
+local function resetCalls()
+    calls.miss, calls.target, calls.sends = 0, 0, {}
+end
+-- Marks one shot and runs one decide step; the bow is the archer's own, as the engine passes it.
+local function shoot(shooter)
+    onSwing(shooter, shooter:getPrimaryHandItem())
+    onUpdate(shooter)
+end
+local function isEmpty(t)
+    return type(t) == "table" and next(t) == nil
+end
+
+print("Missed arrows: the decide step (single player):")
+asSinglePlayer()
+targetSquare = nil
+resetCalls()
+local sp = archer{ weapon = bow(HUNTING) }
+shoot(sp)
+check("a clean miss lands exactly one arrow", calls.miss, 1)
+check("... and sends nothing", #calls.sends, 0)
+onUpdate(sp)
+check("a second update with no new mark does nothing (once per shot)", calls.miss, 1)
+-- Task H1: the gate is "did a zombie TAKE the arrow" (OnHitZombie), not getLastHitCount().
+local onZombieHit = registered.OnHitZombie
+check("the shot file registered an OnHitZombie listener",
+    onZombieHit ~= nil and onZombieHit ~= hook, true)
+onZombieHit = onZombieHit or function() end
+local ZOMBIE = {}
+resetCalls()
+local hitter = archer{ weapon = bow(HUNTING), hitCount = 1 }
+onSwing(hitter, hitter:getPrimaryHandItem())
+onZombieHit(ZOMBIE, hitter, TORSO_UPPER, hitter:getPrimaryHandItem())
+targetSquare = { getX = function() return 5 end, getY = function() return 6 end,
+                 getZ = function() return 0 end }
+onUpdate(hitter)
+targetSquare = nil
+check("a zombie that took the arrow -> no miss", calls.miss, 0)
+check("... and no target credit, even with a target on the line", calls.target, 0)
+resetCalls()
+shoot(hitter)
+check("the flag never carries to the next shot", calls.miss, 1)
+resetCalls()
+shoot(archer{ weapon = bow(HUNTING), hitCount = 1 })
+check("a counted engine hit with no OnHitZombie (a whiff) -> exactly one miss", calls.miss, 1)
+resetCalls()
+local early = archer{ weapon = bow(HUNTING) }
+onZombieHit(ZOMBIE, early, TORSO_UPPER, early:getPrimaryHandItem())
+shoot(early)
+check("a stale flag from before the mark is cleared by the mark", calls.miss, 1)
+resetCalls()
+local meleeHit = archer{ weapon = bow(HUNTING) }
+onSwing(meleeHit, meleeHit:getPrimaryHandItem())
+onZombieHit(ZOMBIE, meleeHit, TORSO_UPPER, HAMMER)
+onUpdate(meleeHit)
+check("a non-bow OnHitZombie sets no flag", calls.miss, 1)
+resetCalls()
+local remote = archer{ weapon = bow(HUNTING), localPlayer = false }
+local mine = archer{ weapon = bow(HUNTING) }
+onSwing(mine, mine:getPrimaryHandItem())
+onZombieHit(ZOMBIE, remote, TORSO_UPPER, remote:getPrimaryHandItem())
+onUpdate(mine)
+check("another player's hit does not cover this player's miss", calls.miss, 1)
+resetCalls()
+targetSquare = { getX = function() return 5 end, getY = function() return 6 end,
+                 getZ = function() return 0 end }
+shoot(archer{ weapon = bow(HUNTING) })
+check("a target on the line -> the target path", calls.target, 1)
+check("... and no miss", calls.miss, 0)
+targetSquare = nil
+resetCalls()
+shoot(archer{ weapon = bow(HUNTING), shove = true })
+check("a shove never marks, so nothing lands", calls.miss + calls.target + #calls.sends, 0)
+
+print("Missed arrows: the decide step (MP client):")
+asMpClient()
+resetCalls()
+local mp = archer{ weapon = bow(HUNTING) }
+shoot(mp)
+local sent = calls.sends[1]
+check("a clean miss sends exactly one command", #calls.sends, 1)
+check("... with FOUR arguments (the player-aware overload)", sent and sent.n, 4)
+check("... from this player", sent and sent.args[1], mp)
+check("... on the miss module", sent and sent.args[2], RadArchery.MissCommandModule)
+check("... naming the miss command", sent and sent.args[3], RadArchery.MissCommandName)
+check("... carrying no coordinates", sent and isEmpty(sent.args[4]), true)
+check("... and never lands one itself", calls.miss, 0)
+onUpdate(mp)
+check("a second update sends nothing more", #calls.sends, 1)
+resetCalls()
+onSwing(mp, mp:getPrimaryHandItem())
+onZombieHit(ZOMBIE, mp, TORSO_UPPER, mp:getPrimaryHandItem())
+onUpdate(mp)
+check("a zombie that took the arrow sends nothing", #calls.sends, 0)
+resetCalls()
+shoot(archer{ weapon = bow(HUNTING), hitCount = 1 })
+check("a whiff sends exactly one miss command",
+    #calls.sends == 1 and calls.sends[1].args[3], RadArchery.MissCommandName)
+resetCalls()
+targetSquare = { getX = function() return 5 end, getY = function() return 6 end,
+                 getZ = function() return 0 end }
+shoot(archer{ weapon = bow(HUNTING) })
+check("a target on the line sends the TARGET command only",
+    #calls.sends == 1 and calls.sends[1].args[3], RadArchery.TargetCommandName)
+targetSquare = nil
+asSinglePlayer()
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

@@ -40,5 +40,7 @@
     "Sandbox_TargetArrowRecovery": "Récupération : Flèches dans la cible de tir à l'arc",
     "Sandbox_TargetArrowRecovery_tooltip": "Pourcentage de chances qu'une flèche tirée dans une cible de tir à l'arc survive et y reste plantée, afin de pouvoir être retirée. Identique pour tous les types de flèches.",
     "Sandbox_TargetXpCapLevel": "Plafond d'XP de la cible de tir à l'arc",
-    "Sandbox_TargetXpCapLevel_tooltip": "Niveau de Tir à l'arc à partir duquel tirer sur une cible de tir à l'arc ne rapporte plus d'XP de Tir à l'arc. Les coups portés aux zombies ne sont pas concernés. Mettre à 0 pour aucun plafond."
+    "Sandbox_TargetXpCapLevel_tooltip": "Niveau de Tir à l'arc à partir duquel tirer sur une cible de tir à l'arc ne rapporte plus d'XP de Tir à l'arc. Les coups portés aux zombies ne sont pas concernés. Mettre à 0 pour aucun plafond.",
+    "Sandbox_MissedArrowBreakChance": "Chance de casse des flèches manquées",
+    "Sandbox_MissedArrowBreakChance_tooltip": "Pourcentage de chances qu'une flèche qui ne touche aucun zombie tombe au sol cassée plutôt qu'intacte. Identique pour tous les types de flèches. 100 : toutes les flèches manquées se cassent ; 0 : aucune."
 }

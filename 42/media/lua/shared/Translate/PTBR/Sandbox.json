@@ -40,5 +40,7 @@
     "Sandbox_TargetArrowRecovery": "Recuperação de Flechas no Alvo de Arquearia",
     "Sandbox_TargetArrowRecovery_tooltip": "Chance percentual de uma flecha disparada contra um Alvo de Arquearia sobreviver e ficar cravada nele, podendo ser retirada depois. Igual para todos os tipos de flecha.",
     "Sandbox_TargetXpCapLevel": "Limite de XP do Alvo de Arquearia",
-    "Sandbox_TargetXpCapLevel_tooltip": "Nível de Arquearia a partir do qual atirar em um Alvo de Arquearia deixa de conceder XP de Arquearia. Acertos em zumbis não são afetados. Defina 0 para não ter limite."
+    "Sandbox_TargetXpCapLevel_tooltip": "Nível de Arquearia a partir do qual atirar em um Alvo de Arquearia deixa de conceder XP de Arquearia. Acertos em zumbis não são afetados. Defina 0 para não ter limite.",
+    "Sandbox_MissedArrowBreakChance": "Chance de Quebra de Flechas Erradas",
+    "Sandbox_MissedArrowBreakChance_tooltip": "Chance percentual de uma flecha que não acerta nenhum zumbi cair no chão quebrada em vez de inteira. A mesma para todos os tipos de flecha. 100 significa que toda flecha errada quebra; 0 significa que nenhuma quebra."
 }

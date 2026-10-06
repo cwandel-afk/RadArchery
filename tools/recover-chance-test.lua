@@ -327,6 +327,101 @@ local brokenKeys = 0
 for _ in pairs(RadArchery.BrokenToArrowKey) do brokenKeys = brokenKeys + 1 end
 check("one row per arrow, no extras",    brokenKeys, #ORDER)
 
+-- MISSED ARROWS LAND (2026-10-05-missed-arrows-land-plan.md). The pure half of the feature: the
+-- break chance, the break roll, the line walk and where on the line the arrow comes down. The
+-- default and the band are read from the registry, for the same reason as every block above.
+print("getMissBreakChance -- getTargetRecoverChance's contract, on its own option:")
+local missDefault = RadArchery.MissBreakChanceDefault
+if type(missDefault) ~= "number" or missDefault <= 0 or missDefault > 100 then
+    -- 0 would make every missed arrow land whole on a dropped option, and nobody would notice.
+    fail("MissBreakChanceDefault", "missing or outside 1..100: " .. tostring(missDefault))
+end
+SandboxVars = nil
+check("no SandboxVars -> registry default", RadArchery.getMissBreakChance(), missDefault)
+SandboxVars = {}
+check("no RadArchery table -> registry default", RadArchery.getMissBreakChance(), missDefault)
+SandboxVars = { RadArchery = { TargetArrowRecovery = 12 } }
+check("a missing key -> registry default", RadArchery.getMissBreakChance(), missDefault)
+SandboxVars = { RadArchery = { MissedArrowBreakChance = 37 } }
+check("set 37 is read verbatim", RadArchery.getMissBreakChance(), 37)
+check("... and leaks into no target chance", RadArchery.getTargetRecoverChance(),
+      RadArchery.TargetArrowRecoveryDefault)
+SandboxVars = { RadArchery = { MissedArrowBreakChance = 0 } }
+check("0 is honoured", RadArchery.getMissBreakChance(), 0)
+SandboxVars = { RadArchery = { MissedArrowBreakChance = 100 } }
+check("100 is honoured", RadArchery.getMissBreakChance(), 100)
+SandboxVars = { RadArchery = { MissedArrowBreakChance = -20 } }
+check("-20 -> 0", RadArchery.getMissBreakChance(), 0)
+SandboxVars = { RadArchery = { MissedArrowBreakChance = 1000 } }
+check("1000 -> 100", RadArchery.getMissBreakChance(), 100)
+SandboxVars = { RadArchery = { MissedArrowBreakChance = "45" } }
+check("string -> registry default", RadArchery.getMissBreakChance(), missDefault)
+SandboxVars = nil
+
+print("rollMissBroken -- BELOW the chance breaks, the mirror of recovery:")
+local function countBroken(chance)
+    local n = 0
+    for roll = 0, 99 do
+        if RadArchery.rollMissBroken(chance, roll) then n = n + 1 end
+    end
+    return n
+end
+check("chance 0 never breaks (rolls 0..99)",   countBroken(0), 0)
+check("chance 100 always breaks (rolls 0..99)", countBroken(100), 100)
+check("chance 90 breaks 90 of 100 rolls",       countBroken(90), 90)
+check("chance 90, roll 89 -> broken",           RadArchery.rollMissBroken(90, 89), true)
+check("chance 90, roll 90 -> whole",            RadArchery.rollMissBroken(90, 90), false)
+
+print("missWalk -- the last sample still in a clear square:")
+-- Stub line: sample i sits in square floor(i / 4), so four samples per tile, like the real walk.
+local function keyAt(i) return tostring(math.floor(i / 4)) end
+local blockedCalls = 0
+local function never() blockedCalls = blockedCalls + 1 return false end
+check("open line returns steps", RadArchery.missWalk(40, keyAt, never), 40)
+check("isBlocked called once per NEW square only", blockedCalls, 10)
+local function wallBefore(sample)
+    return function(_, key) return key == keyAt(sample) end
+end
+-- A wall between samples 9 and 10 needs a square edge there: 1 sample per square for this case.
+local function perSample(i) return tostring(i) end
+check("a wall between samples 9 and 10 -> 9",
+      RadArchery.missWalk(40, perSample, function(_, key) return key == "10" end), 9)
+check("a wall on the 4-per-tile line stops before its square",
+      RadArchery.missWalk(40, keyAt, wallBefore(12)), 11)
+blockedCalls = 0
+RadArchery.missWalk(8, function() return "same" end, never)
+check("repeated keys never call isBlocked", blockedCalls, 0)
+check("a nil key ends the walk before it",
+      RadArchery.missWalk(40, function(i) if i >= 7 then return nil end return keyAt(i) end,
+                          never), 6)
+check("a block on the very first new square -> 0 (origin)",
+      RadArchery.missWalk(40, perSample, function() return true end), 0)
+
+print("missLandingStep -- min(blocker, random band step):")
+local bandLow, bandHigh = RadArchery.MissBandLow, RadArchery.MissBandHigh
+if type(bandLow) ~= "number" or type(bandHigh) ~= "number" or bandLow < 0 or bandLow > bandHigh
+        or bandHigh > 1 then
+    fail("MissBandLow / MissBandHigh", "missing or not 0 <= low <= high <= 1")
+end
+local N = 80
+local lowStep, highStep = math.floor(N * bandLow), math.floor(N * bandHigh)
+check("no blocker, roll 0 -> the band's near edge",  RadArchery.missLandingStep(N, N, 0), lowStep)
+check("no blocker, roll 1 -> the band's far edge",   RadArchery.missLandingStep(N, N, 1), highStep)
+local inBand = true
+for r = 0, 100 do
+    local k = RadArchery.missLandingStep(N, N, r / 100)
+    if k < lowStep or k > N then inBand = false end
+end
+check("no blocker, every roll stays in the band", inBand, true)
+local allThree = true
+for r = 0, 100 do
+    if RadArchery.missLandingStep(3, N, r / 100) ~= 3 then allThree = false end
+end
+check("a blocker at 3 -> 3 for every roll", allThree, true)
+check("lastClear beyond the band -> the band step",
+      RadArchery.missLandingStep(N - 1, N, 0), lowStep)
+check("a negative lastClear floors at 0", RadArchery.missLandingStep(-2, N, 0.5), 0)
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

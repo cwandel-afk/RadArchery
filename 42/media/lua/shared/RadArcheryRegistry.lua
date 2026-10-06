@@ -563,6 +563,60 @@ function RadArchery.getTargetRecoverChance()
     return RadArchery.TargetArrowRecoveryDefault
 end
 
+-- MISSED ARROWS LAND: a shot that hits no zombie drops one (2026-10-05-missed-arrows-land-plan.md).
+
+-- Samples per tile along the shot line; the target raycast's density, so both see the same squares.
+RadArchery.MissStepsPerTile = 4
+
+-- With nothing in the way the arrow lands in this fraction of its effective range, never at feet.
+RadArchery.MissBandLow = 0.85
+RadArchery.MissBandHigh = 1.0
+
+-- Mirrors sandbox-options.txt's default; the fallback when the option cannot be read, NEVER 0.
+RadArchery.MissBreakChanceDefault = 90
+
+-- getTargetRecoverChance's shape: absent or non-numeric falls back to the default, NEVER to 0.
+function RadArchery.getMissBreakChance()
+    local vars = SandboxVars and SandboxVars.RadArchery
+    local value = vars and vars.MissedArrowBreakChance
+    if type(value) == "number" then
+        if value < 0 then return 0 end
+        if value > 100 then return 100 end
+        return value
+    end
+    return RadArchery.MissBreakChanceDefault
+end
+
+-- PURE. roll is ZombRand(100), 0..99: BELOW the chance breaks -- the mirror of recovery's test.
+function RadArchery.rollMissBroken(chance, roll)
+    return roll < chance
+end
+
+-- PURE. The index of the last sample still in a clear square; 0 is the shooter's own square.
+function RadArchery.missWalk(steps, squareKeyAt, isBlocked)
+    local prevKey = squareKeyAt(0)
+    if prevKey == nil then return 0 end
+    for i = 1, steps do
+        local key = squareKeyAt(i)
+        -- A nil square is an unloaded chunk or the map edge: it stops the arrow like a wall.
+        if key == nil then return i - 1 end
+        if key ~= prevKey then
+            if isBlocked(prevKey, key) then return i - 1 end
+            prevKey = key
+        end
+    end
+    return steps
+end
+
+-- PURE. A blocker nearer than the random band stops the arrow; nothing ever carries it past one.
+function RadArchery.missLandingStep(lastClear, steps, roll01)
+    local low, high = RadArchery.MissBandLow, RadArchery.MissBandHigh
+    local bandStep = math.floor(steps * (low + roll01 * (high - low)))
+    local k = math.min(lastClear, bandStep)
+    if k < 0 then return 0 end
+    return k
+end
+
 -- Bow muscle strain: the engine did this badly off Aiming, and StrainModifier = 0 took it over.
 
 -- Base per PRIMARY arm part, keyed to DRAW WEIGHT and calibrated in shots-to-Pain-moodle.

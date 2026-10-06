@@ -113,8 +113,8 @@ removed, where each one's knowledge went, and the three checks that are now manu
 | `python tools/shot-ammo-sync-audit.py` | the client spends its own arrow on the shot -- else a bow that loses condition is unreloadable for the session (MP only) |
 | `luajit tools/shot-ammo-sync-test.lua` | replays the two-host packet order behind that bug, with and without the fix |
 | `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` -- the nocked state itself |
-| `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance` |
-| `luajit tools/arrow-recovery-test.lua` | where the recovered arrow ends up, in all three deployments -- the attach location chosen, the occupied-slot fallback, and the ground drop's `[0,1]` offset and object-not-string overload contract |
+| `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance`, and the missed-arrow break chance, walk and landing step |
+| `luajit tools/arrow-recovery-test.lua` | where the recovered arrow ends up, in all three deployments -- the attach location chosen, the occupied-slot fallback, and the ground drop's `[0,1]` offset and object-not-string overload contract; plus where a missed shot lands (walls, low fences, windows, upper floors), the miss command in all three deployments, and the once-per-shot decide step |
 | `python tools/muzzle-attachment-audit.py` | every bow's `muzzle` aims down the bore (else hits are culled before damage) |
 | `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod, and that a skill book is reachable in every camping/fishing/hunting store and library |
 | `luajit tools/loot-sandbox-scaling-test.lua` | the five sandbox loot percent sliders — the multiplicative math and that every category reaches all four injection roots (container, vehicle, outfit, books) |
@@ -250,7 +250,7 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `ammo-types.md` | tracer registrars — a missing one is a hard crash on fire |
 | `arrow-nocking.md` | modData nocking, timed actions, arrow selection UI |
 | `nocked-arrow-display.md` | the off-hand display arrow |
-| `arrow-recovery.md` | lodging arrows in zombies, sandbox recovery chances |
+| `arrow-recovery.md` | lodging arrows in zombies, sandbox recovery chances, and where a missed shot lands |
 | `archery-target.md` | the buildable target -- our own raycast, the server re-check, arrows lodged as world items, and moving it (tile properties only) |
 | `bow-back-attachment.md` | `AttachmentType = Rifle` and back-slot fit |
 | `muzzle-attachment.md` | the `muzzle` block — it controls hit registration, not visuals |

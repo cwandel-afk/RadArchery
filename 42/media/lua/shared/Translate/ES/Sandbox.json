@@ -40,5 +40,7 @@
     "Sandbox_TargetArrowRecovery": "Recuperación de flechas en la diana de arquería",
     "Sandbox_TargetArrowRecovery_tooltip": "Probabilidad porcentual de que una flecha disparada a una diana de arquería sobreviva y se quede clavada en ella para poder recuperarla. Igual para todos los tipos de flecha.",
     "Sandbox_TargetXpCapLevel": "Límite de XP de la diana de arquería",
-    "Sandbox_TargetXpCapLevel_tooltip": "Nivel de Arquería a partir del cual disparar a una diana de arquería deja de otorgar XP de Arquería. Los impactos a zombis no se ven afectados. Pon 0 para no tener límite."
+    "Sandbox_TargetXpCapLevel_tooltip": "Nivel de Arquería a partir del cual disparar a una diana de arquería deja de otorgar XP de Arquería. Los impactos a zombis no se ven afectados. Pon 0 para no tener límite.",
+    "Sandbox_MissedArrowBreakChance": "Probabilidad de rotura de flechas falladas",
+    "Sandbox_MissedArrowBreakChance_tooltip": "Probabilidad porcentual de que una flecha que no impacta a ningún zombi caiga al suelo rota en lugar de entera. Igual para todos los tipos de flecha. 100 significa que todas las flechas falladas se rompen; 0 significa que ninguna."
 }

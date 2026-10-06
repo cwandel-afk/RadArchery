@@ -303,3 +303,18 @@ option RadArchery.TargetXpCapLevel
     default = 5,
     page    = RadArchery,
 }
+
+/* Missed arrows. MissedArrowBreakChance is the percent chance an arrow that hits no zombie lands
+   on the ground as its Broken counterpart, the same for every arrow type; read by
+   RadArchery.getMissBreakChance. 100 means every missed arrow breaks and 0 means none do. The
+   default is mirrored in lua/shared/RadArcheryRegistry.lua.
+   See 2026-10-05-missed-arrows-land-plan.md. */
+
+option RadArchery.MissedArrowBreakChance
+{
+    type    = integer,
+    min     = 0,
+    max     = 100,
+    default = 90,
+    page    = RadArchery,
+}

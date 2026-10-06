@@ -21,6 +21,10 @@ machinery. Six files:
 | `client/RadArcheryHandbookPagesSystems.lua` | the seven "how it works" pages |
 | `client/RadArcheryHandbookAccess.lua` | the two entry points — keybind and context menu |
 
+**The window class is file-local** (`local RadArcheryHandbookPanel`, since the 2026-10-05 Lua
+standards pass). Every other file reaches it only through the `RadArchery.HandbookPanel` facade
+(`open`, `toggle`, `registerPage`, `pages`), after `require "RadArcheryHandbookPanel"`.
+
 **Nothing here is networked and nothing draws while the panel is closed.** `lua/client` is
 checksum-only on a dedicated server (`GameServer.java:1453`), and other players see nothing when
 one player opens it.

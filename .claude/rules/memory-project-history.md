@@ -167,6 +167,19 @@ log, and `reload-timing-audit.py` hard-codes two of them, so any future casing p
 Verified in SP on 2026-10-03, and on an MP server with a second player watching on 2026-10-05.
 Ported to the twin as `73045fc`. Plan: `2026-10-02-reforged-naming-cleanup-plan.md`.
 
+## The Lua standards pass (2026-10-05)
+
+**Every shipped Lua file was brought into line with `radarchery-lua-standards`, with no behaviour
+change.** The arrow-selection table became `RadArchery.Select`, and the two loot flags became
+`RadArchery.lootDone` and `RadArchery.lootLog`. The Handbook and Arrow Repair window classes became
+file-local, reached only through their `RadArchery.*` facades. Hot paths cache single-signature
+function globals as file-top locals, four array loops became numeric `for`, and the repair surface
+scan calls `getCell()` once instead of per square. Overloaded engine globals (`sendClientCommand`,
+`ZombRand`), wrapped vanilla functions and `RadArchery.*` functions are deliberately not cached.
+
+Verified in SP and on an MP dedicated server (no second player watching) on 2026-10-05. Ported to
+the twin as `d0844d3`, merged there at `c43e8f0`. Plan: `2026-10-05-lua-standards-pass-plan.md`.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

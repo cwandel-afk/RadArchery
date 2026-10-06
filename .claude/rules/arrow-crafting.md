@@ -245,6 +245,10 @@ destroy an item the engine had just handed over.
 | `lua/client/RadArcheryArrowRepairModal.lua` | clients | the window: icon, material combo, chance, "can repair N", buttons, result |
 | `lua/client/RadArcheryArrowRepairAccess.lua` | clients | the context option, the queue, the batch tally, the `OnServerCommand` listener |
 
+**The window class is file-local** (`local RadArcheryArrowRepairModal`, since the 2026-10-05 Lua
+standards pass). Every other file reaches it only through the `RadArchery.ArrowRepairModal` facade
+(`open`, `updateResult`, `finish`).
+
 **The action is a plain `ISBaseTimedAction` that the engine replicates. There is no command pair.**
 Three requirements, all learned from the nock actions (`arrow-nocking.md`):
 

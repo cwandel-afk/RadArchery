@@ -249,7 +249,9 @@ Related: [[skill-books]], [[quiver]].
 
 `lua/server/item/RadArcheryLootAudit.lua` reads the live distribution tables back rather than
 looking for loot. `RadArchery.Debug = true` runs it on world init; `RadArchery.auditLoot()` runs it
-from the in-game console at any time, with no restart. Read the results with
+from the in-game console at any time, with no restart. It replays `RadArchery.lootLog`, the
+injection log `RadArcheryLoot.lua` fills (once per Lua state, behind `RadArchery.lootDone`); a
+missing log fails the audit with "no injection log". Read the results with
 `Get-Content "$env:USERPROFILE\Zomboid\console.txt" -Wait -Tail 200 | Select-String "RadArchery"`.
 
 **Every expectation in it is written out, never imported from `RadArcheryLoot.lua`.** A check that

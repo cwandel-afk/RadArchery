@@ -371,7 +371,7 @@ whatever was nocked, in every deployment including single player. Same defect, s
   vanilla's file and re-adds its listener, so a skip would leave both registered and `x` would
   un-nock *and* rack.
 - **`RadArchery.unnock` in that file is the only place an un-nock is queued.**
-  `RadArcherySelect.unnock` delegates to it. Two copies of the queue call would be two things to
+  `RadArchery.Select.unnock` delegates to it. Two copies of the queue call would be two things to
   keep in step.
 - Vanilla's `shift and gun:isSelectFire()` fire-mode branch (`:388-392`) is **not** reproduced.
   `HandWeapon.isSelectFire` is `fireModePossibilities.size() > 1` (verified against
@@ -437,7 +437,7 @@ whatever was nocked, in every deployment including single player. Same defect, s
   jam branch, before `canRack` is consulted. `x` on an idle nocked bow still un-nocks. The
   re-assert helper is a file-local copy of the reload door's, not a shared export, so the two door
   files stay independent. **Never write "`x` cancels a nock" again** — no key does, on either door.
-  An arrow mid-nock is not lost either way: `RadArcherySelect.nock` only moves it to the main
+  An arrow mid-nock is not lost either way: `RadArchery.Select.nock` only moves it to the main
   inventory, and it does not enter the bow until `loadAmmo`.
 - **`RadArchery.unnock`'s ammo guard is not decoration.** `RadArcheryUnnockAction` inherits
   vanilla's `animEvent` count check (`ISUnloadBulletsFromFirearm.lua:60-64`), so queueing on an
@@ -504,7 +504,7 @@ no `MagazineType` — which is every bow — so vanilla's cancel-and-rack ran an
 `ISTimedActionQueue.clear` killed the nock before `loadAmmo`, and the bare `ISRackFirearm` it then
 queued bypassed the rack door entirely, because Hook 4 intercepts the `OnPressRackButton` **event**
 and that path never fires it. Guns of Marz registers on the same event. No arrow was lost either
-way — `RadArcherySelect.nock` had already moved it to the main inventory and `loadAmmo`, the one
+way — `RadArchery.Select.nock` had already moved it to the main inventory and `loadAmmo`, the one
 place that spends it into the bow, never ran.
 
 **THE TRAP: a same-function set-then-restore cannot work, and it is the obvious first attempt.**
@@ -662,7 +662,7 @@ in every wrapper** — nothing in `RadArcheryArrowSelect.lua` may change how a f
   to subclass and no way to reach them. A radial with no slices gets one empty slice, which is what
   vanilla does for a weapon with no available action (`:270`); otherwise it renders as nothing at
   all.
-- **`RadArcherySelect.carried` orders by `RadArchery.BowArrowPreference`, not by count**, so the
+- **`RadArchery.Select.carried` orders by `RadArchery.BowArrowPreference`, not by count**, so the
   slice order never jitters as arrows are spent. `getItemCountRecurse` searches bags, so an arrow in
   a backpack is offered; `nock()` is what brings it to hand.
 - **`autoPick` reads `RadArchery_loadedArrow` while the bow is empty** — the *second* of that key's
@@ -670,7 +670,7 @@ in every wrapper** — nothing in `RadArcheryArrowSelect.lua` may change how a f
   otherwise the best they are carrying.
 - **`nock` mirrors `CLoadRounds:invoke`** (`ISFirearmRadialMenu.lua:152-161`) except that the item
   key is the player's choice rather than the weapon's AmmoType.
-- **`RadArcherySelect.unnock` delegates to `RadArchery.unnock`** rather than queueing the action
+- **`RadArchery.Select.unnock` delegates to `RadArchery.unnock`** rather than queueing the action
   itself, because the radial slice is no longer the only door.
 - **The gamepad reload button routes through `BeginAutomaticReload` too** (`:365`), so wrapping that
   one function covers both.
@@ -740,7 +740,7 @@ animation tree on, so the guard and the engine change state on the identical tic
 variant can disagree during entry and exit animations, which is precisely the window this bug
 opens in.
 
-**Four ways in, one door out.** `RadArcherySelect.nock` is the sole caller of
+**Four ways in, one door out.** `RadArchery.Select.nock` is the sole caller of
 `ISTimedActionQueue.add(RadArcheryNockAction:new(...))`, so guarding it closes tap-R, the radial
 and the context menu at once; the radial and the menu additionally offer no nock slices while
 seated, so the refusal is never the first the player hears of it. The fourth way in is entering a
@@ -808,7 +808,7 @@ and the MP sync as one decision, and a second `AddItem` at a call site duplicate
   `getInventory().Remove` on it, `IsoGameCharacter.java:3791-3801`). The packet addresses it as
   `ContainerID.InventoryContainer`, keyed on the quiver item's id and resolved client-side with
   `getItemWithIDRecursiv` (`ContainerID.java:150-157`, `:373-377`).
-- **The way *in* needs nothing.** `RadArcherySelect.nock` uses `transferBullets`, which already
+- **The way *in* needs nothing.** `RadArchery.Select.nock` uses `transferBullets`, which already
   searches bag contents. This is the return trip only.
 - **`RadArchery.wornQuiver` is the only quiver lookup, and the display handler uses it too.**
   `RadArcheryQuiverDisplay.lua` kept a byte-identical private copy until 2026-08-22. The slot

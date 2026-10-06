@@ -6,7 +6,7 @@ require "RadArcheryRegistry"
 local mathFloor, mathCeil, mathMax, mathMin = math.floor, math.ceil, math.max, math.min
 
 -- Debug: set true to trace each landed arrow in console.txt; false for release.
-local DEBUG = true
+local DEBUG = false
 
 -- Matched by both doors -- RadArcheryTargetShot.lua sends, RadArcheryMissCommand.lua listens.
 RadArchery.MissCommandModule = "RadArchery"

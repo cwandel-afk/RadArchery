@@ -5,8 +5,8 @@
 require "RadArcheryTarget"
 require "RadArcheryMissedArrow"
 
--- Debug: set true to trace each detected target shot in console.txt; false for release.
-local DEBUG = true
+-- Debug: set true to trace each target shot and miss in console.txt; false for release.
+local DEBUG = false
 
 -- Per-player: two split-screen players can fire on the same tick.
 local pendingShot = {}

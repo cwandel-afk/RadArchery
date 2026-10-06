@@ -7,7 +7,7 @@ require "RadArcheryTarget"
 require "RadArcheryQuiverStow"
 
 -- Debug: set true to trace each accepted and rejected command in console.txt; false for release.
-local DEBUG = true
+local DEBUG = false
 
 -- Per-player, in getTimestampMs() milliseconds: when this player's last missed arrow landed.
 local lastLandedAt = {}

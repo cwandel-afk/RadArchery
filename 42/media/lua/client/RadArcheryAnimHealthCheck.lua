@@ -3,6 +3,7 @@
 -- mis-animated. Detection and fallback only, never repair. See bow-anim-health-check.md.
 
 require "RadArcheryRegistry"
+local getTimestampMs = getTimestampMs
 
 -- Debug: set true to trace each sample in console.txt; false for release.
 local DEBUG = false

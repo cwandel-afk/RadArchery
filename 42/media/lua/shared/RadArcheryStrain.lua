@@ -3,6 +3,7 @@
 -- The formulas are in RadArcheryRegistry.lua so they stay testable offline. See muscle-strain.md.
 
 require "RadArcheryRegistry"
+local type = type
 
 RadArchery.StrainCommandModule = "RadArchery"
 RadArchery.StrainCommandName   = "bowStrain"
@@ -50,11 +51,13 @@ function RadArchery.applyBowStrainAmount(character, amount, offHandAmount)
         offHand = amount * RadArchery.StrainOffHandRatio
     end
 
-    for _, name in ipairs(RadArchery.StrainParts) do
-        strainPart(name, amount)
+    local parts = RadArchery.StrainParts
+    for i = 1, #parts do
+        strainPart(parts[i], amount)
     end
-    for _, name in ipairs(RadArchery.StrainPartsOffHand) do
-        strainPart(name, offHand)
+    local offHandParts = RadArchery.StrainPartsOffHand
+    for i = 1, #offHandParts do
+        strainPart(offHandParts[i], offHand)
     end
 
     return amount

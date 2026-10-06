@@ -210,7 +210,7 @@ if fileExists(gunLoot) then
     print("Combined with RadGunMod (" .. GUNMOD_ROOT .. "):")
 
     local archeryWeight = {}
-    for _, e in ipairs(_G.__RADARCHERY_LOOT_LOG) do
+    for _, e in ipairs(RadArchery.lootLog) do
         if e.listExists and e.scope == "container" then
             archeryWeight[e.list] = (archeryWeight[e.list] or 0) + e.weight
         end
@@ -263,7 +263,7 @@ end
 if os.getenv("RADARCHERY_LOOT_DUMP") then
     print("")
     print("scope,list,item,weight,chance_percent")
-    for _, entry in ipairs(_G.__RADARCHERY_LOOT_LOG) do
+    for _, entry in ipairs(RadArchery.lootLog) do
         if entry.listExists then
             local list
             if entry.scope == "outfit" then
@@ -315,7 +315,7 @@ local function checkBooks()
         mine[prefix], reached[prefix] = {}, {}
     end
 
-    for _, entry in ipairs(_G.__RADARCHERY_LOOT_LOG) do
+    for _, entry in ipairs(RadArchery.lootLog) do
         for _, prefix in ipairs(BOOK_PREFIXES) do
             local tier = entry.item:match("^Base%." .. prefix .. "([1-5])$")
             if tier then
@@ -448,12 +448,12 @@ end
 
 local function withExtraLogEntry(entry)
     return function()
-        local saved = _G.__RADARCHERY_LOOT_LOG
+        local saved = RadArchery.lootLog
         local copy = {}
         for i, e in ipairs(saved) do copy[i] = e end
         table.insert(copy, entry)
-        _G.__RADARCHERY_LOOT_LOG = copy
-        return function() _G.__RADARCHERY_LOOT_LOG = saved end
+        RadArchery.lootLog = copy
+        return function() RadArchery.lootLog = saved end
     end
 end
 
@@ -492,15 +492,15 @@ allOk = check("packaged arrows in a list holding no loose arrows",
 -- exists, the weight is sane. Only the room map can tell that nothing can ever open it.
 allOk = check("injection into a list no room draws from", function()
     pdl.RadArcheryOrphanList = { rolls = 4, items = { "Base.RadPinpointCarbonArrow", 5 } }
-    local saved = _G.__RADARCHERY_LOOT_LOG
+    local saved = RadArchery.lootLog
     local copy = {}
     for i, e in ipairs(saved) do copy[i] = e end
     table.insert(copy, { scope = "container", list = "RadArcheryOrphanList",
         item = "Base.RadPinpointCarbonArrow", weight = 5, listExists = true })
-    _G.__RADARCHERY_LOOT_LOG = copy
+    RadArchery.lootLog = copy
     return function()
         pdl.RadArcheryOrphanList = nil
-        _G.__RADARCHERY_LOOT_LOG = saved
+        RadArchery.lootLog = saved
     end
 end) and allOk
 
@@ -532,16 +532,16 @@ allOk = check("a bow placed in a list no room draws from", function()
     local items = pdl.LockerArmyBedroomHome.items
     table.insert(items, "Base.RadCompoundBowRed")
     table.insert(items, 2)
-    local saved = _G.__RADARCHERY_LOOT_LOG
+    local saved = RadArchery.lootLog
     local copy = {}
     for i, e in ipairs(saved) do copy[i] = e end
     table.insert(copy, { scope = "container", list = "LockerArmyBedroomHome",
         item = "Base.RadCompoundBowRed", weight = 2, listExists = true })
-    _G.__RADARCHERY_LOOT_LOG = copy
+    RadArchery.lootLog = copy
     return function()
         table.remove(items)
         table.remove(items)
-        _G.__RADARCHERY_LOOT_LOG = saved
+        RadArchery.lootLog = saved
     end
 end) and allOk
 
@@ -562,15 +562,15 @@ end
 -- Editing the log rather than BOOK_LISTS: the log is what every check reads, and a case that
 -- edited the source table would need the whole injection replayed to mean anything.
 local function withLog(mutateCopy)
-    local saved = _G.__RADARCHERY_LOOT_LOG
+    local saved = RadArchery.lootLog
     local copy = {}
     for i, e in ipairs(saved) do
         copy[i] = { scope = e.scope, list = e.list, item = e.item, weight = e.weight,
             listExists = e.listExists }
     end
     mutateCopy(copy)
-    _G.__RADARCHERY_LOOT_LOG = copy
-    return function() _G.__RADARCHERY_LOOT_LOG = saved end
+    RadArchery.lootLog = copy
+    return function() RadArchery.lootLog = saved end
 end
 
 local function isBookEntry(e)

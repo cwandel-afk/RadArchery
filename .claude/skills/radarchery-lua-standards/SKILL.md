@@ -51,8 +51,8 @@ folder fact — that `verify-claims.sh` re-proves. **After a game update, run
 grep -rnE '^(function +[A-Za-z_][A-Za-z0-9_]*\s*\(|[A-Za-z_][A-Za-z0-9_]*\s*=[^=])' 42/media/lua   | grep -vE ':(function )?(RadArchery|AcceptItemFunction|keyBinding)[.:]|:RadArchery = '
 ```
 
-Today it prints exactly the names below plus the older globals listed after them, and
-`reportHooks` (a local declared earlier). Anything else is new and needs a reason.
+Today it prints exactly 15 lines: the names below and `reportHooks` (a local declared earlier).
+Anything else is new and needs a reason.
 Each of these exists because the engine finds it **by name**, and a `local` would be invisible
 to it. That lookup fails silently, so making one of these local is a bug, not a cleanup.
 
@@ -70,13 +70,8 @@ to it. That lookup fails silently, so making one of these local is a bug, not a 
 - A `function name()` whose `local name` is declared earlier in the file is a local, not a global
   (`RadArcheryHookGuard.lua:10`/`:64`).
 
-**Older globals that predate this rule — don't copy them.** The Rule 2 grep also lists these.
-Nothing looks them up by name; they are globals only because they were written that way. New
-code puts the equivalent on `RadArchery` (`RadArchery.HandbookPanel = ISCollapsableWindow:derive(…)`)
-or keeps it `local` and `return`s it from a `require`d file. Renaming them is a refactor of its
-own, never a side effect of other work:
-`RadArcherySelect`, `RadArcheryHandbookPanel`, `RadArcheryArrowRepairModal`,
-`_G.__RADARCHERY_LOOT_DONE` / `_G.__RADARCHERY_LOOT_LOG`.
+**No older globals remain.** The 2026-10-05 Lua standards pass moved the last ones that predated
+this rule onto `RadArchery` or into a file-`local`, so anything else the grep prints is new.
 
 ## Red flags — stop and fix before continuing
 

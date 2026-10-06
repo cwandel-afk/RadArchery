@@ -3,6 +3,8 @@
 -- Every bow ships StrainModifier = 0, so this is the only thing tiring an archer: muscle-strain.md.
 
 require "RadArcheryStrain"
+local getTimestampMs = getTimestampMs
+local isClient = isClient
 
 -- Debug: set true to trace each draw/hold in console.txt; false for release.
 local DEBUG = false

@@ -243,7 +243,7 @@ local function roomsByList()
 end
 
 function RadArchery.auditLoot()
-    local log = _G.__RADARCHERY_LOOT_LOG
+    local log = RadArchery.lootLog
     local failures = {}
 
     local function fail(msg) table.insert(failures, msg) end

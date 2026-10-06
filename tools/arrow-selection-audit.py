@@ -478,7 +478,7 @@ def audit(mod):
                     % (rel, rhs))
 
     # The gamepad-only duplicate: RB has no queue gate (ISFirearmRadialMenu.checkKey guards
-    # keyboard only), so RadArcherySelect.nock can be reached a second time while a nock, an
+    # keyboard only), so RadArchery.Select.nock can be reached a second time while a nock, an
     # un-nock, or the quiver transfer ahead of a nock is still queued.
     select_code = _code(_read(mod / "42/media/lua/client/RadArcheryArrowSelect.lua") or "")
     m = re.search(
@@ -939,7 +939,7 @@ local function beginAutomaticReloadBow(callThrough, playerObj, gun)
     end
     local queue = ISTimedActionQueue.queues[playerObj]
     if queue and #queue.queue > 0 then return end
-    RadArcherySelect.nock(playerObj, gun, RadArcherySelect.autoPick(playerObj, gun))
+    RadArchery.Select.nock(playerObj, gun, RadArchery.Select.autoPick(playerObj, gun))
 end
 
 RadArchery.installTableHook("BeginAutomaticReload", ISReloadWeaponAction,

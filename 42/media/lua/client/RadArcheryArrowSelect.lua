@@ -11,7 +11,7 @@ require "RadArcheryRegistry"
 require "RadArcheryVehicle"
 require "RadArcheryHookGuard"
 
-RadArcherySelect = RadArcherySelect or {}
+RadArchery.Select = RadArchery.Select or {}
 
 local function isBow(item)
     return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
@@ -23,7 +23,7 @@ local function displayName(itemKey)
 end
 
 -- Ordered by preference, not by count, so the slice order never jitters as arrows are spent.
-function RadArcherySelect.carried(character)
+function RadArchery.Select.carried(character)
     local out = {}
     local inv = character and character:getInventory()
     if not inv then return out end
@@ -40,8 +40,8 @@ function RadArcherySelect.carried(character)
 end
 
 -- What a bare tap of R nocks: the last choice if still carried, else the best (arrow-nocking.md).
-function RadArcherySelect.autoPick(character, bow)
-    local carried = RadArcherySelect.carried(character)
+function RadArchery.Select.autoPick(character, bow)
+    local carried = RadArchery.Select.carried(character)
     if #carried == 0 then return nil end
 
     local md = bow.getModData and bow:getModData()
@@ -56,7 +56,7 @@ function RadArcherySelect.autoPick(character, bow)
 end
 
 -- Mirrors CLoadRounds:invoke, except the item key is the player's choice, not the AmmoType.
-function RadArcherySelect.nock(character, bow, itemKey)
+function RadArchery.Select.nock(character, bow, itemKey)
     if not (character and bow and itemKey) then return end
     -- The SOLE door to RadArcheryNockAction: seated, its clip has no node and isLoading sticks.
     if RadArchery.inVehicle(character) then
@@ -71,7 +71,7 @@ function RadArcherySelect.nock(character, bow, itemKey)
 end
 
 -- Delegates, because the rack key reaches the same un-nock -- neither door may drift.
-function RadArcherySelect.unnock(character, bow)
+function RadArchery.Select.unnock(character, bow)
     RadArchery.unnock(character, bow)
 end
 
@@ -87,16 +87,16 @@ local function fillMenuBow(callThrough, self)
 
     local character = self.character
 
-    -- Offer nothing seated rather than a slice RadArcherySelect.nock would only refuse.
+    -- Offer nothing seated rather than a slice RadArchery.Select.nock would only refuse.
     local inVehicle = RadArchery.inVehicle(character)
 
     if not inVehicle and weapon:getCurrentAmmoCount() < weapon:getMaxAmmo() then
-        for _, row in ipairs(RadArcherySelect.carried(character)) do
+        for _, row in ipairs(RadArchery.Select.carried(character)) do
             local itemKey = row.entry.item
             local text = getText("IGUI_RadArchery_Nock", displayName(itemKey))
                          .. "\n" .. tostring(row.count)
             menu:addSlice(text, getTexture("media/ui/FirearmRadial_BulletsIntoFirearm.png"),
-                function() RadArcherySelect.nock(character, weapon, itemKey) end)
+                function() RadArchery.Select.nock(character, weapon, itemKey) end)
         end
     end
 
@@ -104,7 +104,7 @@ local function fillMenuBow(callThrough, self)
         local arrow = RadArchery.loadedArrow(weapon)
         local text = getText("IGUI_RadArchery_Unnock", displayName(arrow.item))
         menu:addSlice(text, getTexture("media/ui/FirearmRadial_BulletsFromFirearm.png"),
-            function() RadArcherySelect.unnock(character, weapon) end)
+            function() RadArchery.Select.unnock(character, weapon) end)
     end
 
     -- An empty ring is what vanilla renders for a weapon with no available action.
@@ -124,9 +124,9 @@ local function beginAutomaticReloadBow(callThrough, playerObj, gun)
     local queue = ISTimedActionQueue.queues[playerObj]
     if queue and #queue.queue > 0 then return end
     if gun:getCurrentAmmoCount() >= gun:getMaxAmmo() then return end
-    local itemKey = RadArcherySelect.autoPick(playerObj, gun)
+    local itemKey = RadArchery.Select.autoPick(playerObj, gun)
     if itemKey then
-        RadArcherySelect.nock(playerObj, gun, itemKey)
+        RadArchery.Select.nock(playerObj, gun, itemKey)
     end
 end
 
@@ -141,7 +141,7 @@ local function onFillInventoryObjectContextMenu(playerNum, context, items)
     local bow = character:getPrimaryHandItem()
     if not isBow(bow) then return end
     if bow:getCurrentAmmoCount() >= bow:getMaxAmmo() then return end
-    -- Same reason as the radial: never offer an option RadArcherySelect.nock would refuse.
+    -- Same reason as the radial: never offer an option RadArchery.Select.nock would refuse.
     if RadArchery.inVehicle(character) then return end
 
     -- `items` is mixed: an InventoryItem for one, or a table carrying .items for a stack.
@@ -156,7 +156,7 @@ local function onFillInventoryObjectContextMenu(playerNum, context, items)
             seen[arrow.item] = true
             local itemKey = arrow.item
             context:addOption(getText("IGUI_RadArchery_NockInBow", bow:getName()), nil,
-                function() RadArcherySelect.nock(character, bow, itemKey) end)
+                function() RadArchery.Select.nock(character, bow, itemKey) end)
         end
     end
 end

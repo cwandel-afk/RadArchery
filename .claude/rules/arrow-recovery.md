@@ -250,12 +250,12 @@ slot a won one would.
   read only by this branch and by `RadArchery.BrokenToArrowKey`, the repair roster built from it. An entry whose `broken` is nil still falls through to the old
   lose-it behaviour rather than erroring, which is the safe shape for a new arrow added without
   a counterpart — but ship the counterpart.
-- **The 8 Broken items are not ammo.** No `radarchery:arrow` tag, absent from `BowArrows` as
+- **The 10 Broken items are not ammo.** No `radarchery:arrow` tag, absent from `BowArrows` as
   entries of their own and from `ArrowByItemKey`, so nothing can nock one and no quiver accepts
   one. See `mod-inventory.md` and `item-tags.md`.
 - They carry **no model block of their own** — `StaticModel` and `WorldStaticModel` both point at
   the whole arrow's model, which is why a broken arrow renders lodged exactly as the whole one
-  does and why the four hip-transform blocks above cover all 16 items.
+  does and why the four hip-transform blocks above cover all 21 items (11 arrows, 10 Broken).
 - **Repair is the Arrow Repair Modal** (2026-09-29): right-click a broken arrow and choose Repair.
   A timed action rolls Fletching on the host at `20 + 4.5/level` (20..65%). It replaced the
   recipes and their `OnCreate` roll. `arrow-crafting.md` holds that half.

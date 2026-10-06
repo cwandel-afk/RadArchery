@@ -263,7 +263,7 @@ animation.
   the item scripts this rule is about.
 - **Every arrow declares `StaticModel` AND `WorldStaticModel`, at the same value.** An item stuck
   to a character renders from `StaticModel` -- `WorldStaticModel` alone makes it **invisible when
-  attached** while still looking perfect on the ground, with no error anywhere. All 8 arrows were
+  attached** while still looking perfect on the ground, with no error anywhere. All 8 arrows of the day were
   in exactly that state until 2026-09-08. Nothing audits it. Same cross-link caveat as the icon
   rule above: `models-and-icons.md` carries the mechanism and the vanilla precedent, but its
   `paths:` glob does not cover these files, and `arrow-recovery.md` explains why the attach
@@ -273,7 +273,7 @@ animation.
 - Every custom AmmoType needs a parser-only registrar item or firing it crashes the game. See
   `ammo-types.md`.
 - **A tag you cannot register is a null on the item, and a tag you can is a promise to every
-  recipe the player has installed.** The eight arrows carry `radarchery:arrow`, registered in
+  recipe the player has installed.** All eleven arrows carry `radarchery:arrow`, registered in
   `registries.lua`; they carried `base:ammo` until it turned out vanilla's GatherGunpowder eats
   it. See `item-tags.md`.
 - **`MaxHitCount = 1` is what makes an arrow hit ONE zombie, and the engine default is 1000**

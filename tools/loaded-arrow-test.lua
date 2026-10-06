@@ -53,6 +53,8 @@ check("nil weapon returns nil",
       RadArchery.loadedArrow(nil), nil)
 check("modData names the arrow",
       RadArchery.loadedArrow(weapon("Base.RadPinpointCarbonArrow", nil)), A.pinpointCarbon)
+check("modData names the firecracker arrow",
+      RadArchery.loadedArrow(weapon("Base.RadFirecrackerArrow", nil)), A.firecracker)
 check("modData outranks the live AmmoType",
       RadArchery.loadedArrow(weapon("Base.RadPinpointCarbonArrow", "Base.RadCarvedArrow")), A.pinpointCarbon)
 check("no modData falls back to AmmoType",

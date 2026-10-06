@@ -18,7 +18,7 @@ local NEVER_LOOTABLE = {
     "RadRecurveBow", "RadHornBow", "RadFiberglassBowStave", "RadCarvedHornLimb",
     "RadCarvedArrow", "RadFletchedArrow", "RadStoneTippedArrow", "RadBoneTippedArrow",
     "RadMetalTippedArrow",
-    "RadBodkinArrow", "RadBroadheadArrow",
+    "RadBodkinArrow", "RadBroadheadArrow", "RadFirecrackerArrow",
     -- Craft-only finished arrows, and loose MFD heads that must only ever appear via a pack.
     "RadBulletPointCarbonArrow", "RadBroadheadCarbonArrow",
     "RadBulletPointArrowhead", "RadBroadheadCarbonArrowhead",
@@ -33,6 +33,7 @@ local NEVER_LOOTABLE = {
     "RadTracerStoneTipped", "RadTracerBoneTipped",
     "RadTracerBodkin", "RadTracerBroadhead",
     "RadTracerBulletPointCarbon", "RadTracerBroadheadCarbon",
+    "RadTracerFirecracker",
 }
 
 -- Colours are mechanically identical, so none may be easier to find than another.

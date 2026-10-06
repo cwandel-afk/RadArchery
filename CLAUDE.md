@@ -4,14 +4,14 @@ Standalone Project Zomboid **Build 42** archery mod (id: `RadArcheryReforged`, f
 crafting and a custom Archery skill. No dependency on RadGunMod. Item IDs stay in `module Base`.
 
 Ships 21 bow items (7 distinct bows: 3 carved, 2 craftable Fletching-gated, 2 compound × 8
-cosmetic colors), 10 arrows plus
+cosmetic colors), 11 arrows plus
 their 10 Broken counterparts (2026-09-20 — a lost recovery roll now breaks an arrow rather than
-losing it), repaired through the right-click Arrow Repair Modal rather than a recipe (2026-09-29), seven
+losing it; the Firecracker Arrow shares the Fletched one), repaired through the right-click Arrow Repair Modal rather than a recipe (2026-09-29), seven
 arrowhead crafting materials (stone/bone/metal added 2026-09-01; bodkin/broadhead added
 2026-09-02 behind a forge-gated Blacksmithing tier; the two manufactured heads, Bullet Point and
 Broadhead Carbon, added 2026-09-21), the loot-only pre-fletched Carbon Arrow Shaft and the five sealed packs that carry
-that chain (4 tip cases + the Carbon Arrow Shaft Pack), the Leather Quiver and two recipe
-magazines (The American Bowyer, 2026-09-16). The 2026-09-21 carbon pair are the strongest arrows in
+that chain (4 tip cases + the Carbon Arrow Shaft Pack), the Leather Quiver and three recipe
+magazines (The American Bowyer, 2026-09-16; the third, Special Delivery, 2026-10-06). The 2026-09-21 carbon pair are the strongest arrows in
 the mod, craftable only from loot, and `pinpointCarbon` was nerfed to 2.0/2.6 to seat them — leaving
 `broadhead` and `pinpointCarbon` a deliberate tie (`bow-damage-model.md`).
 **2026-09-22 added the craftable bow ladder** — `Base.RadRecurveBow` and `Base.RadHornBow` plus
@@ -36,6 +36,13 @@ frozen 1.9.1 mod keeps every old id. This was free only because Reforged had no 
 `Base.*` id has no alias, so **any id rename after release breaks saves**
 (`2026-10-02-reforged-naming-cleanup-plan.md`, `mod-inventory.md`). The same change deleted the
 retired `bow-strain-audit.py`/`bow-strain-test.lua` from `tools/`.
+**2026-10-06 added the Firecracker Arrow** (`Base.RadFirecrackerArrow`), the first **special
+arrow**: a Fletched Arrow rigged with a firecracker, taught only by a third magazine, nocked only
+with a lighter or matches carried. Where it stops the SP host or the server builds the vanilla
+firecracker `IsoTrap` — `place()` on a server, because a bare `triggerExplosion()` there is
+**silent** — spends one igniter use, and always leaves a Broken Fletched Arrow. The third magazine
+took every `MAGAZINE_SHARE` from 0.03 to 0.02 to stay under the 25% book-list cap
+(`firecracker-arrow.md`).
 
 ## Layout
 
@@ -251,6 +258,7 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `arrow-nocking.md` | modData nocking, timed actions, arrow selection UI |
 | `nocked-arrow-display.md` | the off-hand display arrow |
 | `arrow-recovery.md` | lodging arrows in zombies, sandbox recovery chances, and where a missed shot lands |
+| `firecracker-arrow.md` | the Firecracker Arrow -- the per-deployment `IsoTrap` lever, why a server needs `place()`, the ignition gate at nock and spend at impact, and the shared Broken twin |
 | `archery-target.md` | the buildable target -- our own raycast, the server re-check, arrows lodged as world items, and moving it (tile properties only) |
 | `bow-back-attachment.md` | `AttachmentType = Rifle` and back-slot fit |
 | `muzzle-attachment.md` | the `muzzle` block — it controls hit registration, not visuals |
@@ -274,7 +282,7 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `translations.md` | the JSON translation files |
 | `release-and-workshop.md` | Workshop staging and git facts |
 | `skill-books.md` | the five Archery books -- the string join, the ladder, and why they ship no art |
-| `bowyer-magazines.md` | the two recipe magazines -- why every Fletching recipe carries a gate pair, the Fast-recipe generator, and testing with Know All Recipes off |
+| `bowyer-magazines.md` | the three recipe magazines -- why every Fletching recipe carries a gate pair, the Fast-recipe generator, and testing with Know All Recipes off |
 | `archery-handbook.md` | the in-game reference panel -- live stats, the uncached `require`, and the keybind |
 | `memory-project-history.md` | what was removed/renamed/rebuilt, and why |
 

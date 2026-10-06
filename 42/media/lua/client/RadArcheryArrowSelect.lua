@@ -10,6 +10,7 @@ require "RadArcheryRack"
 require "RadArcheryRegistry"
 require "RadArcheryVehicle"
 require "RadArcheryHookGuard"
+require "RadArcheryFirecracker"
 
 RadArchery.Select = RadArchery.Select or {}
 
@@ -27,12 +28,19 @@ function RadArchery.Select.carried(character)
     local out = {}
     local inv = character and character:getInventory()
     if not inv then return out end
+    -- blocked: a detonating arrow with no igniter carried. Asked at most once per call.
+    local lit
     for _, key in ipairs(RadArchery.BowArrowPreference) do
         local entry = RadArchery.BowArrows[key]
         if entry then
             local n = inv:getItemCountRecurse(entry.item)
             if n > 0 then
-                out[#out + 1] = { entry = entry, count = n }
+                local blocked = false
+                if RadArchery.arrowDetonates(entry) then
+                    if lit == nil then lit = RadArchery.hasIgniter(character) end
+                    blocked = not lit
+                end
+                out[#out + 1] = { entry = entry, count = n, blocked = blocked }
             end
         end
     end
@@ -48,11 +56,15 @@ function RadArchery.Select.autoPick(character, bow)
     local sticky = md and md.RadArchery_loadedArrow
     if type(sticky) == "string" then
         for _, row in ipairs(carried) do
-            if row.entry.item == sticky then return sticky end
+            if row.entry.item == sticky and not row.blocked then return sticky end
         end
     end
 
-    return carried[1].entry.item
+    -- Never a blocked row: nock would refuse it, and a bare tap of R would loop on the refusal.
+    for _, row in ipairs(carried) do
+        if not row.blocked then return row.entry.item end
+    end
+    return nil
 end
 
 -- Mirrors CLoadRounds:invoke, except the item key is the player's choice, not the AmmoType.
@@ -64,6 +76,12 @@ function RadArchery.Select.nock(character, bow, itemKey)
         return
     end
     if bow:getCurrentAmmoCount() >= bow:getMaxAmmo() then return end
+    -- Refused before the arrow is moved; RadArcheryNockAction:initVars is what holds the line.
+    if RadArchery.arrowDetonates(RadArchery.ArrowByItemKey[itemKey])
+            and not RadArchery.hasIgniter(character) then
+        HaloTextHelper.addBadText(character, getText("IGUI_RadArchery_NoIgniter"))
+        return
+    end
     local moved = ISInventoryPaneContextMenu.transferBullets(
         character, itemKey, bow:getCurrentAmmoCount(), bow:getMaxAmmo())
     if moved == 0 then return end
@@ -92,11 +110,13 @@ local function fillMenuBow(callThrough, self)
 
     if not inVehicle and weapon:getCurrentAmmoCount() < weapon:getMaxAmmo() then
         for _, row in ipairs(RadArchery.Select.carried(character)) do
-            local itemKey = row.entry.item
-            local text = getText("IGUI_RadArchery_Nock", displayName(itemKey))
-                         .. "\n" .. tostring(row.count)
-            menu:addSlice(text, getTexture("media/ui/FirearmRadial_BulletsIntoFirearm.png"),
-                function() RadArchery.Select.nock(character, weapon, itemKey) end)
+            if not row.blocked then
+                local itemKey = row.entry.item
+                local text = getText("IGUI_RadArchery_Nock", displayName(itemKey))
+                             .. "\n" .. tostring(row.count)
+                menu:addSlice(text, getTexture("media/ui/FirearmRadial_BulletsIntoFirearm.png"),
+                    function() RadArchery.Select.nock(character, weapon, itemKey) end)
+            end
         end
     end
 
@@ -152,6 +172,10 @@ local function onFillInventoryObjectContextMenu(playerNum, context, items)
             item = selected.items and selected.items[1]
         end
         local arrow = item and RadArchery.ArrowByItemKey[item:getFullType()]
+        -- Same rule again: no option for a Firecracker Arrow nock would refuse for want of a light.
+        if arrow and RadArchery.arrowDetonates(arrow) and not RadArchery.hasIgniter(character) then
+            arrow = nil
+        end
         if arrow and not seen[arrow.item] then
             seen[arrow.item] = true
             local itemKey = arrow.item

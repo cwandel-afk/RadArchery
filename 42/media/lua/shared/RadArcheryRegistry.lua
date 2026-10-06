@@ -23,6 +23,8 @@ RadArchery.BowArrows = {
     broadhead = { ammoType = "radarchery:broadhead_arrow", item = "Base.RadBroadheadArrow", recoverChance = 65, sandboxKey = "BroadheadArrowRecovery", damageMulti = 2.0, critMulti = 2.6, rangeMulti = 1.0, hitBonus = 4, nockedDisplay = "Base.RadNockedArrowBroadhead", broken = "Base.RadBrokenBroadheadArrow" },
     bulletPointCarbon = { ammoType = "radarchery:bullet_point_carbon_arrow",    item = "Base.RadBulletPointCarbonArrow", recoverChance = 90, sandboxKey = "BulletPointCarbonArrowRecovery",    damageMulti = 2.1, critMulti = 2.6, rangeMulti = 1.1, hitBonus = 5, nockedDisplay = "Base.RadNockedArrowBulletPointCarbon", broken = "Base.RadBrokenBulletPointCarbonArrow" },
     broadheadCarbon = { ammoType = "radarchery:broadhead_carbon_arrow", item = "Base.RadBroadheadCarbonArrow", recoverChance = 85, sandboxKey = "BroadheadCarbonArrowRecovery", damageMulti = 2.2, critMulti = 2.6, rangeMulti = 1.1, hitBonus = 5, nockedDisplay = "Base.RadNockedArrowBroadheadCarbon", broken = "Base.RadBrokenBroadheadCarbonArrow" },
+    -- detonates: goes off where it stops, ALWAYS breaks -- no roll, no sandboxKey, fletched's twin.
+    firecracker = { ammoType = "radarchery:firecracker_arrow", item = "Base.RadFirecrackerArrow", recoverChance = 0, damageMulti = 0.4, critMulti = 2.0, rangeMulti = 0.7, hitBonus = 3, nockedDisplay = "Base.RadNockedArrowFletched", broken = "Base.RadBrokenFletchedArrow", detonates = true },
 }
 
 -- Keyed by entry.item, NOT ammoType: getAmmoType() returns an OBJECT and would miss silently.
@@ -67,8 +69,8 @@ end
 
 -- carved and tipped SHARE a mesh; carved is the weakest row in the table (bow-damage-model.md).
 
--- Auto-pick order while the bow is empty; first carried match wins, and the LAST is the fallback.
-RadArchery.BowArrowPreference = { "broadheadCarbon", "bulletPointCarbon", "pinpointCarbon", "bodkin", "broadhead", "stoneTipped", "boneTipped", "metalTipped", "fletched", "carved" }
+-- Auto-pick order, first carried match wins; specials go after carved so tap-R never prefers one.
+RadArchery.BowArrowPreference = { "broadheadCarbon", "bulletPointCarbon", "pinpointCarbon", "bodkin", "broadhead", "stoneTipped", "boneTipped", "metalTipped", "fletched", "carved", "firecracker" }
 
 -- Effective recovery percent. THE FALLBACK IS THE WHOLE POINT -- 0% looks exactly like a bug.
 function RadArchery.getRecoverChance(entry)
@@ -111,6 +113,7 @@ RadArchery.Bows = {
 -- Synthetic knowledge markers -- never a real craftRecipe name. bowyer-magazines.md.
 RadArchery.BowyerMag1Marker = "RadArcheryBowyerMag1Learned"
 RadArchery.BowyerMag2Marker = "RadArcheryBowyerMag2Learned"
+RadArchery.BowyerMag3Marker = "RadArcheryBowyerMag3Learned"
 
 -- nil knownList (character unavailable) reads as "has not read this magazine" -- always boolean.
 function RadArchery.isBowyerMag1Known(knownList)
@@ -119,6 +122,10 @@ end
 
 function RadArchery.isBowyerMag2Known(knownList)
     return knownList ~= nil and knownList:contains(RadArchery.BowyerMag2Marker)
+end
+
+function RadArchery.isBowyerMag3Known(knownList)
+    return knownList ~= nil and knownList:contains(RadArchery.BowyerMag3Marker)
 end
 
 -- Visible until magazine 1 known. nil -> not known -> true (pre-magazine default).
@@ -139,6 +146,11 @@ end
 -- Visible only once BOTH magazines known.
 function RadArchery.bowyerShortcutFastVisible(knownList)
     return RadArchery.isBowyerMag1Known(knownList) and RadArchery.isBowyerMag2Known(knownList)
+end
+
+-- Special-arrow recipes: visible once magazine 3 known, independent of magazines 1 and 2.
+function RadArchery.bowyerSpecialVisible(knownList)
+    return RadArchery.isBowyerMag3Known(knownList)
 end
 
 -- Engine-object glue, not unit tested -- only a nil character yields nil; a missing method errors.
@@ -178,6 +190,14 @@ end
 
 function RadArcheryBowyerShortcutFastTestGate(inventoryItem, character)
     return RadArchery.bowyerShortcutFastVisible(radArcheryKnownListOf(character))
+end
+
+function RadArcheryBowyerSpecialMenuGate(params)
+    return RadArchery.bowyerSpecialVisible(radArcheryKnownListOf(params and params.player))
+end
+
+function RadArcheryBowyerSpecialTestGate(inventoryItem, character)
+    return RadArchery.bowyerSpecialVisible(radArcheryKnownListOf(character))
 end
 
 -- Bow type -> the WeaponReloadType value the nock action forces, which selects LoadBow.xml.
@@ -448,9 +468,28 @@ end
 -- The ONLY roster of broken ids -- the context menu and the action both look an item up here.
 RadArchery.BrokenToArrowKey = {}
 for key, entry in pairs(RadArchery.BowArrows) do
-    if entry.broken ~= nil then
+    -- A detonating row shares a plain twin; pairs() order is unspecified, so it must not write.
+    if entry.broken ~= nil and not entry.detonates then
         RadArchery.BrokenToArrowKey[entry.broken] = key
     end
+end
+
+-- The ONE firecracker profile set off, whichever went into the recipe -- ammo cannot remember.
+RadArchery.FirecrackerItem = "Base.Firecracker"
+-- Igniter uses spent per detonation, at impact and never at nock.
+RadArchery.IgnitionUses = 1
+-- Matches by type; lighters by tag in RadArcheryFirecracker.lua. NOT base:startfire (candles).
+RadArchery.IgniterTypes = { ["Base.Matches"] = true, ["Base.Matchbox"] = true }
+
+-- PURE. Every hook asks this; none compares an item id.
+function RadArchery.arrowDetonates(entry)
+    return entry ~= nil and entry.detonates == true
+end
+
+-- PURE. Always a real boolean: a lighter-tagged or listed item with a use left to spend.
+function RadArchery.isIgniter(fullType, hasLighterTag, uses)
+    return type(uses) == "number" and uses >= RadArchery.IgnitionUses
+        and (hasLighterTag == true or RadArchery.IgniterTypes[fullType] == true)
 end
 
 -- Flat per-level Archery bonuses, added AFTER the arrow's own range multiplier is applied.

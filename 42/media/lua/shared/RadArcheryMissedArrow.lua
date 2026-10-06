@@ -3,6 +3,7 @@
 -- The engine's own stop point is not Lua-exposed: 2026-10-05-missed-arrows-land-plan.md.
 
 require "RadArcheryRegistry"
+require "RadArcheryFirecracker"
 local mathFloor, mathCeil, mathMax, mathMin = math.floor, math.ceil, math.max, math.min
 
 -- Debug: set true to trace each landed arrow in console.txt; false for release.
@@ -147,9 +148,12 @@ function RadArchery.landMissedArrow(player, weapon)
         end
     end
 
-    -- ZombRand(100) is 0..99, so 0 never breaks and 100 always does.
+    -- ZombRand(100) is 0..99: 0 never breaks, 100 always does. A detonating arrow never rolls.
+    local detonates = RadArchery.arrowDetonates(arrow)
     local toLand, outcome = arrow, "landed:whole"
-    if RadArchery.rollMissBroken(RadArchery.getMissBreakChance(), ZombRand(100)) then
+    if detonates then
+        toLand, outcome = { item = arrow.broken }, "landed:broken"
+    elseif RadArchery.rollMissBroken(RadArchery.getMissBreakChance(), ZombRand(100)) then
         if arrow.broken == nil then return "lost" end
         toLand, outcome = { item = arrow.broken }, "landed:broken"
     end
@@ -174,6 +178,10 @@ function RadArchery.landMissedArrow(player, weapon)
             :format(weapon:getType(), tostring(toLand.item), lastClear, steps, k,
                 square:getX(), square:getY(), square:getZ(), x, y,
                 before, countWorldObjects(square)))
+    end
+    -- After the placement, on the square the Broken twin lies on.
+    if detonates then
+        outcome = outcome .. "+" .. RadArchery.detonateFirecracker(player, square)
     end
     return outcome
 end

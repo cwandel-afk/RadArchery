@@ -3,6 +3,7 @@
 -- Design, engine citations and the tuning workflow: 2026-09-14-archery-target-v3-plan.md.
 
 require "RadArcheryRegistry"
+require "RadArcheryFirecracker"
 local mathFloor, mathCeil = math.floor, math.ceil
 
 -- Debug: set true to trace each resolved hit in console.txt; false for release.
@@ -248,21 +249,26 @@ function RadArchery.resolveTargetHit(player, weapon, square)
             :format(archery, cap))
     end
 
-    -- ZombRand(100) is 0..99, so 0 never recovers and 100 always does.
-    local chance = RadArchery.getTargetRecoverChance()
-    local roll = ZombRand(100)
-    if roll >= chance then
-        if DEBUG then
-            print(("[RadArchery] target hit: not recovered (rolled %d, needed < %d)")
-                :format(roll, chance))
+    -- A detonating arrow skips the roll and ALWAYS lodges its Broken twin, then goes off.
+    local detonates = RadArchery.arrowDetonates(arrow)
+    if not detonates then
+        -- ZombRand(100) is 0..99, so 0 never recovers and 100 always does.
+        local chance = RadArchery.getTargetRecoverChance()
+        local roll = ZombRand(100)
+        if roll >= chance then
+            if DEBUG then
+                print(("[RadArchery] target hit: not recovered (rolled %d, needed < %d)")
+                    :format(roll, chance))
+            end
+            return "not recovered"
         end
-        return "not recovered"
     end
 
-    local item = instanceItem(arrow.item)
+    local lodgeType = detonates and arrow.broken or arrow.item
+    local item = instanceItem(lodgeType)
     if not item then
         if DEBUG then
-            print("[RadArchery] target hit: instanceItem returned nil for " .. tostring(arrow.item))
+            print("[RadArchery] target hit: instanceItem returned nil for " .. tostring(lodgeType))
         end
         return nil
     end
@@ -299,9 +305,13 @@ function RadArchery.resolveTargetHit(player, weapon, square)
     -- Counted after, not assumed: a won roll whose arrow never landed must not read as placed.
     if DEBUG then
         print(("[RadArchery] target hit: %s %s, facing %s, at %.2f,%.2f,%.2f yaw %s,"
-            .. " lodged %d -> %d"):format(arrow.item,
+            .. " lodged %d -> %d"):format(lodgeType,
                 faceMode and "in the face" or "at the base", facing, x, y, zoff,
                 tostring(yaw), lodged, countLodgedArrows(square)))
     end
-    return faceMode and "face" or "base"
+    local outcome = faceMode and "face" or "base"
+    if detonates then
+        outcome = outcome .. "+" .. RadArchery.detonateFirecracker(player, square)
+    end
+    return outcome
 end

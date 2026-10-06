@@ -77,7 +77,7 @@ local bowCount, arrowCount = 0, 0
 for _ in pairs(RadArchery.Bows) do bowCount = bowCount + 1 end
 for _ in pairs(RadArchery.BowArrows) do arrowCount = arrowCount + 1 end
 check("RadArchery.Bows has 21 entries", bowCount, 21)
-check("RadArchery.BowArrows has 10 entries", arrowCount, 10)
+check("RadArchery.BowArrows has 11 entries", arrowCount, 11)
 
 print("handbookPageForItem:")
 check("a bow", RadArchery.handbookPageForItem("Base.RadCrudeCarvedBow"), "bows")
@@ -89,6 +89,9 @@ check("a pack", RadArchery.handbookPageForItem("Base.RadPinpointCarbonArrowPack"
 check("a book", RadArchery.handbookPageForItem("Base.RadBookFletching3"), "skillBooksMagazines")
 check("a magazine", RadArchery.handbookPageForItem("Base.RadMagazineBowyerSkipShaft"),
     "skillBooksMagazines")
+check("the third magazine", RadArchery.handbookPageForItem("Base.RadMagazineBowyerSpecialArrows"),
+    "skillBooksMagazines")
+check("the Firecracker Arrow", RadArchery.handbookPageForItem("Base.RadFirecrackerArrow"), "arrows")
 check("not ours", RadArchery.handbookPageForItem("Base.Axe"), nil)
 check("non-string", RadArchery.handbookPageForItem(nil), nil)
 

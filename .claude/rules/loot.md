@@ -176,9 +176,15 @@ subject of "The five sandbox loot sliders" below.)
 - **Those names were read out of the LOADED tables, not grepped.** A regex over
   `ProceduralDistributions.lua` gets this wrong — the file mixes tab and four-space indentation,
   and a name-matching pass once attributed `HuntingLockers`' books to a neighbouring list.
-- **The two Bowyer recipe magazines ride `BOOK_LISTS` too**, at `MAGAZINE_SHARE = 0.03` of each
+- **The three Bowyer recipe magazines ride `BOOK_LISTS` too**, at `MAGAZINE_SHARE = 0.02` of each
   list's tier-1 weight under the `"books"` slider. That share is set by the 25% cap, not by taste:
-  `CampingStoreBooks` now sits at exactly 25.0%, so nothing more fits there. `bowyer-magazines.md`.
+  `CampingStoreBooks` sits at exactly 25.0%, so nothing more fits there. **A new magazine divides
+  the existing total rather than adding to it** — the third (2026-10-06) took every share from 0.03
+  to 0.02, three × 0.02 being the old two × 0.03, applied uniformly rather than special-cased per
+  magazine. `bowyer-magazines.md`, `firecracker-arrow.md`.
+- **The Firecracker Arrow is never loot-injected**: craft-only, with no pack. It and its registrar
+  `RadTracerFirecracker` are in `NEVER_LOOTABLE`; its off-hand display is the reused Fletched one,
+  so no display entry was added.
 - **The books are container-only.** The vehicle and bag roots carried them under the mirror and
   do not now; `RadArcheryLoot.lua` no longer defines `addBag` or requires
   `Distribution_BagsAndContainers` at all, and that require moved to `RadArcheryLootAudit.lua`,

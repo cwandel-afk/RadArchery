@@ -304,7 +304,8 @@ on the host (to refuse). The replaced recipes were `AnySurfaceCraft`, and
 - **The chance is `20 + 4.5 x Fletching`, 20..65%** (`ArrowRepairChanceBase`,
   `ArrowRepairChancePerLevel`), unchanged from the recipe era. **It is deliberately not a sandbox
   option and deliberately never reaches 100.** `recover-chance-test.lua` asserts the ceiling, the
-  three material helpers and the `BrokenToArrowKey` round trip for all ten arrows. `ZombRand(100)`
+  three material helpers and the `BrokenToArrowKey` round trip for all ten plain arrows (the Firecracker Arrow shares the
+  Fletched twin and is deliberately absent from the map, `firecracker-arrow.md`). `ZombRand(100)`
   is 0..99.
 - **XP is a flat `ArrowRepairXpPerAttempt = 6` Fletching per arrow, win or lose.** It is awarded
   with arity-3 `addXp`, which dodges the `AddXP(HandWeapon, int)` overload. The recipe era's
@@ -355,7 +356,9 @@ category moves the tab and nothing else: the forge filters on `Tags` alone, so B
 stay forge-only. A typo is a silent extra tab, so `grep -c "category = Fletching,"` must sum to 27
 over the two singles files (6 + 21) — **27 since the 2026-09-22 craftable bow ladder**, 23 before
 it. `generate-bowyer-fast-recipes.py`'s `EXPECTED_COUNTS` holds the same split. Repair is a modal, not
-a recipe, since 2026-09-29, so it adds nothing to the tab.
+a recipe, since 2026-09-29, so it adds nothing to the tab. **Since 2026-10-06 the tab also holds
+`RigFirecrackerArrow`** from a third file, `RadArcheryFletchingSpecialRecipes.txt`, which that
+count and `EXPECTED_COUNTS` deliberately do not include (below).
 
 **Every recipe in the tab carries an `OnAddToMenu`/`OnTest` gate pair.** It decides whether the
 slow, Fast or Shortcut version is shown -- `bowyer-magazines.md`. `OnAddToMenu` only hides the row,
@@ -375,11 +378,32 @@ tests each candidate item against it (`CraftRecipeManager.java:793`) -- engine J
   through to `return true` (`:1032`) and the recipe is ungated. The `comm -23` gate-name check in
   `bowyer-magazines.md` must print nothing.
 
-**Every Fletching recipe now has a generated Fast twin** (the
+**Every Fletching-chain recipe has a generated Fast twin** (the
 `RadArcheryFast*.txt` files, taught by The Nock & Fletch). After ANY edit to one of the two
 source files, re-run `python tools/generate-bowyer-fast-recipes.py`, or the twin silently keeps
 the old numbers; a new recipe also needs its slow gate pair and a `LearnedRecipes` entry.
 `bowyer-magazines.md`.
+
+### Special arrows — one version, magazine 3, and a binder row priced at 1
+
+**`RigFirecrackerArrow`** (2026-10-06, verified in SP) turns a Fletched Arrow, a firecracker and a
+binder into a `Base.RadFirecrackerArrow`, `time = 34`, `xpAward = Fletching:18` (the `TipArrow*`
+figures), **no `SkillRequired`** — `NeedToBeLearn = true` plus magazine 3's
+`RadArcheryBowyerSpecial*Gate` pair is the whole gate. It has **no Fast twin** and lives outside
+the generator's two source files (`bowyer-magazines.md`).
+
+- **The firecracker row is `[Base.Firecracker;Base.Firecracker_Crafted]` with `mode:destroy` and no
+  `Prop` flag**: the item has `WorldStaticModel` only and no `StaticModel`, and the held-prop render
+  reads `getStaticModel()`. Either firecracker makes the same arrow (`firecracker-arrow.md`).
+- **The binder row is `item 1 [Base.DuctTape;Base.Scotchtape;Base.Twine]`, unprefixed, and carries
+  no `mode:destroy`** (the drainable trap above). The row amount equals the dearest alternative:
+  duct tape and twine cost one use each, and `Base.Scotchtape` is `base:normal`, which cannot be
+  priced under one whole item — so the row is 1 and nothing takes an `N:` prefix. Verified: one use
+  off the duct tape or twine, the whole Scotch tape. A mixed drainable/normal row at amount 1 has
+  vanilla precedent (`recipes_electrical.txt:170`); the danger is amounts above 1, where `item N`
+  means N uses of one alternative and N whole items of another.
+- **Its leftover repairs to a plain Fletched Arrow**, never a Firecracker Arrow, because
+  `BrokenToArrowKey` skips detonating rows (`firecracker-arrow.md`).
 
 ## Recipe display names
 

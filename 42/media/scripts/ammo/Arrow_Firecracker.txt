@@ -1,0 +1,21 @@
+module Base
+{
+    /* Fletched Arrow with a firecracker on the tip: where the shot stops a vanilla firecracker
+       goes off (RadArcheryFirecracker.lua) and the arrow always breaks. Reuses the Fletched
+       mesh and icon, so no model block. Stats in RadArchery.BowArrows. See arrow-recovery.md */
+
+    item RadFirecrackerArrow
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Firecracker Arrow,
+        Icon             = Arrow_Fletched,
+        Tooltip          = Tooltip_RadFirecrackerArrow,
+        Weight           = 0.05,
+        count            = 1,
+        StaticModel      = RadFletchedArrow,
+        WorldStaticModel = RadFletchedArrow,
+        Tags             = radarchery:arrow,
+    }
+}

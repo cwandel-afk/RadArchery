@@ -403,14 +403,15 @@ local function injectBooks()
     end
 end
 
--- The two Bowyer magazines: one item each, so no tier ladder. Same BOOK_LISTS, same rooms.
+-- The three Bowyer magazines: one item each, so no tier ladder. Same BOOK_LISTS, same rooms.
 
--- 0.03, not more: the skill books leave CampingStoreBooks near the 25% cap. bowyer-magazines.md.
-local MAGAZINE_SHARE = 0.03
+-- Three at 0.02 = the old two at 0.03: CampingStoreBooks sits at the 25% cap. bowyer-magazines.md.
+local MAGAZINE_SHARE = 0.02
 
 local MAGAZINES = {
     "RadMagazineBowyerNockFletch",
     "RadMagazineBowyerSkipShaft",
+    "RadMagazineBowyerSpecialArrows",
 }
 
 local function injectMagazines()

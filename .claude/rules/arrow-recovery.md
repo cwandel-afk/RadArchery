@@ -358,3 +358,17 @@ is the one mutator; it `error()`s on an MP client.
   misses without shooting, one per nock floor, mostly Broken.
 - **Never `/reloadlua "RadArcheryTargetShot.lua"`** — its two original listeners have no removal
   guard. `RadArcheryMissedArrow.lua` registers nothing and is safe to reload.
+
+## A detonating arrow skips the roll at all three stop points
+
+**Shipped 2026-10-06, verified in SP and on a dedicated server with a watcher.** A row flagged
+`detonates = true` (the Firecracker Arrow) **always** leaves its Broken twin and consumes **no
+`ZombRand`**: `onHitZombie` lodges `arrow.broken` through the same `lodgeArrow` call a lost roll
+uses, `landMissedArrow` lands it ignoring `MissedArrowBreakChance`, and `resolveTargetHit` skips the
+target recovery roll and lodges it in the face or base. Each then calls
+`RadArchery.detonateFirecracker` on that square — after the placement, so a dud still leaves the
+Broken arrow. Every branch asks `RadArchery.arrowDetonates(arrow)`; none compares an id. The row
+has `recoverChance = 0` and no `sandboxKey`, and `recover-chance-test.lua` asserts a detonating
+row can never carry one. Its twin is the shared `Base.RadBrokenFletchedArrow`, which is why
+`BrokenToArrowKey` skips detonating rows. The lever, the per-deployment trap and the spend are in
+`firecracker-arrow.md`.

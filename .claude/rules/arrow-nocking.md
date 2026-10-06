@@ -62,7 +62,8 @@ this version has never nocked.
   server gets `action = null` and the reload silently never happens. And `new()`'s parameter
   name must equal the field name it assigns, because the serialiser pairs them by name.
 - `RadArchery.BowArrowPreference` survives as the **fallback** for a player who has not chosen,
-  not as the rule. Selection UI is `lua/client/RadArcheryArrowSelect.lua`: the reload radial,
+  not as the rule. `carved` is its last *plain* arrow; special arrows (`firecracker`) follow it,
+  so a bare tap of R never auto-picks one over a plain arrow. Selection UI is `lua/client/RadArcheryArrowSelect.lua`: the reload radial,
   tap-`R`, and right-click → "Nock in *(bow)*".
 - `RadArcheryBowReload.lua` and `RadArcheryBowUnload.lua` are **gone**, absorbed into the two
   action classes' `start` methods, where the `bownock` redirect cannot reach a firearm.
@@ -174,6 +175,13 @@ is likewise exactly `return true` (`:47-49`).
 - **`serverStart` is faithful to vanilla (`:163-182`) apart from the duration.** The
   `ejectSpentRounds` call and the `not self.bullets -> forceComplete` guard are what make an MP nock
   *terminate* when the chosen arrow cannot be found server-side; dropping either hangs the action.
+- **`initVars` is the Firecracker Arrow's ignition gate** (2026-10-06, verified SP and on a
+  dedicated server). A row flagged `detonates` with no igniter carried
+  (`RadArchery.findIgniter`) returns **before `self.bullets` is assigned**, so the refusal reuses
+  the guard above: `start()` ends in `forceStop()` (`ISReloadWeaponAction.lua:105-108`) and
+  `serverStart()` in `forceComplete()`. `initVars` runs on the SP host, the MP client and the
+  server, and the server's inventory is the authority — no new refusal mechanism. The radial is
+  courtesy only. See `firecracker-arrow.md`.
 - **`initVars` must run before `setActionAnim` (`:56-57`)**, because
   `AnimLayer.startLiveNodeTracks` samples `ReloadSpeed` when the track starts (`:913`), not
   continuously.
@@ -668,6 +676,12 @@ in every wrapper** — nothing in `RadArcheryArrowSelect.lua` may change how a f
 - **`autoPick` reads `RadArchery_loadedArrow` while the bow is empty** — the *second* of that key's
   two readings — so a bare tap of `R` nocks what the player last chose, if they still have any, and
   otherwise the best they are carrying.
+- **A `blocked` row is never offered** (2026-10-06): `carried` flags a detonating arrow when no
+  lighter or matches are carried (asking `hasIgniter` once per call); the radial and the context
+  menu omit it, `autoPick` skips it — sticky included, so tap-R falls through instead of looping on
+  a refusal — and `nock` refuses with the `IGUI_RadArchery_NoIgniter` halo before moving the arrow.
+  This file never runs on a dedicated server, so `RadArcheryNockAction:initVars` holds the line
+  (`firecracker-arrow.md`).
 - **`nock` mirrors `CLoadRounds:invoke`** (`ISFirearmRadialMenu.lua:152-161`) except that the item
   key is the player's choice rather than the weapon's AmmoType.
 - **`RadArchery.Select.unnock` delegates to `RadArchery.unnock`** rather than queueing the action

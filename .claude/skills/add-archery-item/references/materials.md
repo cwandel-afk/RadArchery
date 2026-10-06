@@ -18,7 +18,7 @@ arrow or bow, read `arrow.md` / `bow.md` as well.
 Stems: `Tip_<Identity>`, `Shaft_<Identity>`, `Bow_Part_<Identity>`. Copy the nearest sibling.
 
 - `DisplayCategory = Material`, `Type = Normal`, `ItemType = base:normal`.
-- **No `Tags` line.** `radarchery:arrow` means exactly the ten arrows; a tag on a component offers
+- **No `Tags` line.** `radarchery:arrow` means exactly the eleven arrows; a tag on a component offers
   it to every installed mod's recipes (`item-tags.md`).
 - `Icon =` always — a missing field destroys the item when dropped. A bow part may borrow a
   vanilla icon (`RadCarvedHornLimb` uses `AntlerFlint`) until art exists.

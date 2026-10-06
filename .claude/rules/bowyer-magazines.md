@@ -3,6 +3,7 @@ paths:
   - "42/media/scripts/literature/RadArcheryBowyerMagazines.txt"
   - "42/media/scripts/crafting/RadArcheryFast*.txt"
   - "42/media/scripts/crafting/RadArcheryShortcutRecipes.txt"
+  - "42/media/scripts/crafting/RadArcheryFletchingSpecialRecipes.txt"
   - "tools/generate-bowyer-fast-recipes.py"
   - "tools/bowyer-magazine-gate-test.lua"
 ---
@@ -13,8 +14,10 @@ paths:
 second player watching.** Design and the full verification record: the vault's
 `2026-09-16-bowyer-magazines-v2-plan.md`.
 
-Two lootable magazines, `Base.RadMagazineBowyerNockFletch` ("The Nock & Fletch") and
-`Base.RadMagazineBowyerSkipShaft` ("Skip the Shaft"), each using vanilla `HuntingMag1`/`HuntingMag2` art.
+Three lootable magazines, `Base.RadMagazineBowyerNockFletch` ("The Nock & Fletch"),
+`Base.RadMagazineBowyerSkipShaft` ("Skip the Shaft") and, since 2026-10-06,
+`Base.RadMagazineBowyerSpecialArrows` ("Special Delivery"), using vanilla
+`HuntingMag1`/`HuntingMag2`/`HuntingMag3` art.
 
 - **The Nock & Fletch** teaches a **Fast** twin of all 27 Fletching-chain recipes. Each twin has
   the same name plus `Fast`, `time × 0.7`, `NeedToBeLearn = true`, and the same materials, output
@@ -24,6 +27,8 @@ Two lootable magazines, `Base.RadMagazineBowyerNockFletch` ("The Nock & Fletch")
 - **The player sees exactly one version of each recipe, and the other versions have no row at all
   (not a greyed row).** A reader of both magazines sees only the fastest version of everything,
   Shortcuts included.
+- **Special Delivery** teaches the special arrows — so far one recipe, `RigFirecrackerArrow`
+  (`firecracker-arrow.md`). Future special arrows go in this magazine.
 
 ## `NeedToBeLearn` does not remove a row; only `OnAddToMenu` does
 
@@ -40,9 +45,9 @@ execution (`CraftRecipeManager.java:355`).
 engine Java (`CraftRecipeManager.java:793`), so a hidden recipe cannot be forced (see
 `arrow-crafting.md`, *The Fletching tab*).
 
-## Four conditions, eight gates
+## Five conditions, ten gates
 
-The four pure conditions live in `RadArcheryRegistry.lua` and take the character's known-recipes
+The five pure conditions live in `RadArcheryRegistry.lua` and take the character's known-recipes
 list. Each has **two** bare-global wrappers:
 
 | Condition | Recipes | Visible when |
@@ -51,8 +56,11 @@ list. Each has **two** bare-global wrappers:
 | `bowyerFastSingleVisible` | 27 Fast singles | magazine 1 known |
 | `bowyerShortcutSlowVisible` | 4 slow Shortcuts | magazine 2 known **and** magazine 1 not known |
 | `bowyerShortcutFastVisible` | 4 Fast Shortcuts | both magazines known |
+| `bowyerSpecialVisible` | `RigFirecrackerArrow` | magazine 3 known — **independent of magazines 1 and 2** |
 
-Gate names follow `RadArcheryBowyer<SlowSingle|FastSingle|ShortcutSlow|ShortcutFast><Menu|Test>Gate`.
+Gate names follow `RadArcheryBowyer<SlowSingle|FastSingle|ShortcutSlow|ShortcutFast|Special><Menu|Test>Gate`.
+Magazine 3 does not interact with the first two: a magazine-3-only reader behaves as "read
+neither" for the first four columns, and a reader of all three as "read both".
 
 - **The two hooks have different call shapes, so one function cannot serve both.**
   - `OnAddToMenu` gets **one table** `{player, recipe, ...}`, through `callLuaBool`
@@ -70,8 +78,8 @@ Gate names follow `RadArcheryBowyer<SlowSingle|FastSingle|ShortcutSlow|ShortcutF
 - **Knowledge is read with `getKnownRecipes():contains(name)`, never `isRecipeKnown`.**
   `isRecipeKnown` has same-arity overloads (`Recipe`/`CraftRecipe`/`String`), and its `String` form
   answers `true` for everything under the Know All Recipes cheat (`IsoGameCharacter.java:12294-12303`).
-- **`luajit tools/bowyer-magazine-gate-test.lua`** asserts the full truth table: 5 knowledge states
-  × 4 columns = 20 cells. It is a unit test, not one of the closed audits.
+- **`luajit tools/bowyer-magazine-gate-test.lua`** asserts the full truth table: 7 knowledge states
+  × 5 columns = 35 cells (20 before magazine 3). It is a unit test, not one of the closed audits.
 
 ### A typo in a gate name fails silently, in opposite directions
 
@@ -95,14 +103,15 @@ Gate names follow `RadArcheryBowyer<SlowSingle|FastSingle|ShortcutSlow|ShortcutF
 - **Magazine 1's `LearnedRecipes` has 32 entries:** the 27 Fast names, the 4
   `ShortcutShaft<Wood>Fast` names, and `RadArcheryBowyerMag1Learned`.
 - **Magazine 2's has 5:** the 4 slow `ShortcutShaft<Wood>` names and `RadArcheryBowyerMag2Learned`.
+- **Magazine 3's has 2:** `RigFirecrackerArrow` and `RadArcheryBowyerMag3Learned`.
 - **All names go on one line with no module prefix**, as in vanilla's `SmithingMag1`.
-- **The two `...Learned` names are synthetic markers, not recipes.** The gates test for them
-  (`RadArchery.BowyerMag1Marker`/`BowyerMag2Marker`). `learnRecipe` adds any string to the known
+- **The three `...Learned` names are synthetic markers, not recipes.** The gates test for them
+  (`RadArchery.BowyerMag1Marker`/`BowyerMag2Marker`/`BowyerMag3Marker`). `learnRecipe` adds any string to the known
   list (`IsoGameCharacter.java:12317-12319`).
 - **Why the Fast Shortcuts are on magazine 1's list:** `NeedToBeLearn` is satisfied by magazine 1,
   and the gate additionally requires magazine 2's marker.
 - **The markers produce a harmless load-time message.** The engine's learnability check logs
-  `Learnable CraftRecipe RadArcheryBowyerMag1Learned does not exist` (and the Mag2 one), then its
+  `Learnable CraftRecipe RadArcheryBowyerMag1Learned does not exist` (and the Mag2 and Mag3 ones), then its
   own "this may be a false positive" line. It only logs
   (`ScriptManager.java:982`, from `VerifyAllCraftRecipesAreLearnable`, `IsoWorld.java:2425`). **Do not "fix" it by
   turning a marker into a real recipe.**
@@ -148,6 +157,10 @@ hand-edit them.**
   - its Fast name added to magazine 1's `LearnedRecipes`.
   Otherwise the Fast twin exists but can never be learned, and the slow one vanishes for magazine
   readers.
+- **A special-arrow recipe has NO Fast twin.** It has one version, shown only to magazine-3
+  readers, so there is no slow/fast pair to resolve. It lives in
+  `RadArcheryFletchingSpecialRecipes.txt`, which the generator never reads, so `EXPECTED_COUNTS`
+  is untouched. A magazine-1 reader gets no faster Firecracker Arrow — decided 2026-10-06.
 
 ## Shortcut pricing, time and XP
 
@@ -179,17 +192,21 @@ hand-edit them.**
 
 ## Loot
 
-`injectMagazines()` in `RadArcheryLoot.lua` adds both magazines to every `BOOK_LISTS` list at
+`injectMagazines()` in `RadArcheryLoot.lua` adds all three magazines to every `BOOK_LISTS` list at
 `baseWeight × MAGAZINE_SHARE`, under the `"books"` sandbox category, with no tier ladder.
 
-**`MAGAZINE_SHARE = 0.03`, not the designed 0.5.**
+**`MAGAZINE_SHARE = 0.02` since 2026-10-06 (0.03 with two magazines), not the designed 0.5.**
 - **Why so low:** the skill books already leave `CampingStoreBooks` near the 25% per-list cap. At
   0.5 the loot audit failed CampingStoreBooks (28.9%) and LibrarySports (27.4%).
 - **Probed values:** 0.035 still read 25.0% and failed; 0.03 is the highest uniform value that
   passes.
-- **Result:** the best chance per container is 0.72%.
+- **Result:** the best chance per container was 0.72% with two magazines.
+- **The third magazine did not raise the total.** A third at 0.03 would have pushed
+  `CampingStoreBooks` over the cap, so all three dropped to 0.02: three × 0.02 is the same weight
+  as the old two × 0.03. Each magazine is about a third rarer (best chance per container about
+  0.48%). A smaller share for the new magazine alone was rejected (`firecracker-arrow.md`).
 - **`CampingStoreBooks` now sits at 25.0%, exactly the cap.** Any future weight increase there,
   from books or magazines, fails `loot-audit-offline.lua`. Lower something first, and do not
   special-case one list (`loot.md`).
 
-Related: [[arrow-crafting]], [[loot]], [[mod-inventory]].
+Related: [[arrow-crafting]], [[loot]], [[mod-inventory]], [[firecracker-arrow]].

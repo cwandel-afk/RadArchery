@@ -38,13 +38,21 @@ contract: a rebalance in `RadArcheryRegistry.lua` or a `scripts/` retune cannot 
 Handbook page stale, so **never hard-code a number into a page body**. Prose with a placeholder
 substituted in is the pattern; a literal is a bug waiting for the next retune.
 
-Two supporting rules that follow from it:
+Three supporting rules that follow from it:
 
 - **Never build a display name or an asset path from an item id.** Asset stems and display names
   both diverge from the id on purpose (`mod-inventory.md`, `models-and-icons.md`). Names come from
   `script:getDisplayName()`, icons from `script:getIcon()`.
 - **A missing item is MARKED, not an error.** `notInstalled()` renders a row saying so, because the
   page enumerates a roster that a future edit can outlive.
+- **A detonating arrow shows two lines in place of Recovery** (2026-10-06, both verified in game).
+  `arrowRows` in `RadArcheryHandbookPagesRoster.lua` asks `RadArchery.arrowDetonates(entry)` and
+  renders `IGUI_RadArcheryHandbook_Field_Detonates` ("Goes off where it stops:") with the `Yes`
+  tier, then `IGUI_RadArcheryHandbook_Field_Ignition` (needs a lighter or matches to nock; a dud if
+  none is carried when it lands). A `0%` recovery line would read as a bug, since the row never
+  rolls. Both keys are in all six `IG_UI.json`. `ARROW_ORDER` pins `firecracker` right after
+  `fletched`, and `RadArchery.HandbookMagazines` carries the third magazine
+  (`firecracker-arrow.md`).
 
 ## `require` has NO cache, so `registerPage` must be idempotent
 

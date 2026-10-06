@@ -10,8 +10,8 @@ paths:
 > **Retired audits.** `archery-skill-audit.py`, `nocked-arrow-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 **Twenty-one bow items, but only seven distinct bows** -- the two compound tiers each ship in eight
-colors. Plus **ten arrows**, each with a **Broken counterpart** since 2026-09-20 — twenty arrow
-items in all.
+colors. Plus **eleven arrows** — ten with a **Broken counterpart** of their own since 2026-09-20,
+and the Firecracker Arrow, which shares the Fletched Arrow's — twenty-one arrow items in all.
 
 **Every `Base.*` id is prefixed `Rad`** — `Base.RadHornBow`, not `Base.HornBow`. Ids still live in
 `module Base`; only the identifier gains the prefix. The reason is that an id collision with
@@ -49,6 +49,13 @@ shaft, and now the strongest arrows in the mod. Neither is craftable from raw ma
 carbon, not wood. That is a material match rather than a family convention, so do not "restore
 consistency" with their crafted `bodkin`/`broadhead` cousins — the prop is visible to other
 players while nocked (`nocked-arrow-display.md`).
+
+**The Firecracker Arrow** (`Base.RadFirecrackerArrow`, 2026-10-06) is the first **special
+arrow**: a Fletched Arrow with a firecracker taped on, crafted by `RigFirecrackerArrow` from the
+third magazine only, never loot-injected. Its row is flagged `detonates = true`, has
+`recoverChance = 0` and no `sandboxKey`, ties `fletched` on every multiplier, and **reuses**
+Fletched's icon, mesh, off-hand display and Broken twin (`Base.RadBrokenFletchedArrow`) — no model
+block of its own. See `firecracker-arrow.md` before adding another detonating arrow.
 
 **The ten `Base.RadBroken<Arrow>` items are wreckage, not ammo.** They are what a lost recovery roll
 lodges in the zombie instead of destroying the arrow (`arrow-recovery.md`), and the only thing to
@@ -101,7 +108,7 @@ Bodkin and Broadhead Arrowhead (2026-09-02), plus the two manufactured heads
 `Base.RadBulletPointArrowhead` and `Base.RadBroadheadCarbonArrowhead` (2026-09-21), in
 `42/media/scripts/materials/`. They are components, not ammo: never fired, never nocked, absent
 from `RadArchery.BowArrows` and from every Lua table, and they carry **no `Tags` line** because
-`radarchery:arrow` means exactly the ten arrows above. Each of the first five is shaped from raw
+`radarchery:arrow` means exactly the eleven arrows above. Each of the first five is shaped from raw
 material at its own skill gate (Flint Knapping / Carving / none for Scrap / Metal Welding /
 Blacksmith 2 and 3 at a forge) and then hafted onto a Fine Carved Arrow by the `TipArrow*`
 recipes, which no longer take raw material. **Bodkin and Broadhead haft into arrows of their own**
@@ -125,11 +132,12 @@ them straight at vanilla's `ProtectiveCaseSmall_Ground` shipped them untextured
 (`models-and-icons.md`). Like the arrow packs, none carries a `Tags` line: a sealed case must
 never be offered to the quiver or matched by a recipe as a real arrowhead (`item-tags.md`).
 
-**Two recipe magazines** (2026-09-16) -- `Base.RadMagazineBowyerNockFletch` and
-`Base.RadMagazineBowyerSkipShaft`, in `42/media/scripts/literature/`. They teach recipe names plus two
-synthetic markers the registry's eight `RadArcheryBowyer*Gate` globals read, and those gates
-decide which of the 50 slow/Fast/Shortcut Fletching recipes a player sees. See
-`bowyer-magazines.md` before touching either the magazines or the gates.
+**Three recipe magazines** -- `Base.RadMagazineBowyerNockFletch` and
+`Base.RadMagazineBowyerSkipShaft` (2026-09-16), plus `Base.RadMagazineBowyerSpecialArrows`
+(2026-10-06, the special arrows), in `42/media/scripts/literature/`. They teach recipe names plus
+three synthetic markers the registry's ten `RadArcheryBowyer*Gate` globals read, and those gates
+decide which of the 50 slow/Fast/Shortcut Fletching recipes, and the special-arrow recipe, a player
+sees. See `bowyer-magazines.md` before touching either the magazines or the gates.
 
 **One quiver**, the Leather Quiver -- an arrows-only container worn on `base:satchel`, crafted at
 Tailoring 2 and lootable. It ships with **seven display-only arrow-bundle props** (`RadQuiverArrows01`, `_02`,
@@ -174,13 +182,14 @@ current quiver is a fresh build, not that code revived.
 | `ammoType` | the registered AmmoType id (see `registries.lua`) |
 | `item` | full item key attached to the zombie on recovery -- visibly stuck in it, then looted off the corpse -- and counted in inventory |
 | `recoverChance` | DEFAULT % the fired arrow lodges **whole** rather than broken -- every hit lodges something. Players override it per arrow in sandbox; this is the option's default **and** the fallback when it cannot be read |
-| `broken` | the `Base.RadBroken<Arrow>` item lodged when that roll is lost. Read ONLY by the loss branch; a nil here falls back to losing the arrow outright |
+| `broken` | the `Base.RadBroken<Arrow>` item lodged when that roll is lost. Read ONLY by the loss branches, the detonating branches and `BrokenToArrowKey`; a nil here falls back to losing the arrow outright |
 | `sandboxKey` | shortName of that option — the key under `SandboxVars.RadArchery`. Must match an `option RadArchery.<key>` block in `sandbox-options.txt` |
 | `damageMulti` | MULTIPLIES the bow's damage roll while this arrow is bound (it is not added) |
 | `critMulti` | the weapon's crit damage multiplier for that shot. **Must be >= 2.0** — the engine floors it at `IsoGameCharacter.java:6916` and silently ignores anything lower |
 | `rangeMulti` | scales the bow's `maxRange` **before** the flat Archery range bonus is added |
 | `nockedDisplay` | the off-hand display item shown while this arrow is nocked. A typo fails silently — run `nocked-arrow-audit.py` |
 | `hitBonus` | flat points added to `HitChance` while bound |
+| `detonates` | optional; `true` makes the arrow go off where it stops, always leave its Broken twin with no roll, and need an igniter to nock. Asked only through `RadArchery.arrowDetonates`; a detonating row may share a plain arrow's `broken` because `BrokenToArrowKey` skips it (`firecracker-arrow.md`) |
 
 **`hitBonus` is applied by `RadArcheryAiming.lua`, not `RadArcheryBow.lua`.** Both handlers tick
 every frame on the same bow and stay compatible only because they write **disjoint** fields —
@@ -197,7 +206,10 @@ there is nothing to make "negative" — rebalance by moving multipliers, and rea
 `nockedDisplay`: same mesh and texture, and the display item carries no per-arrow behaviour.
 
 `RadArchery.BowArrowPreference` is the order the handler tries when auto-picking an arrow for an
-empty bow — first match in inventory wins, and the **last entry is also the fallback**.
+empty bow — first match in inventory wins. **`carved` is the last *plain* arrow; special
+(detonating) arrows follow it**, so a bare tap of R never auto-picks a noise arrow over a plain one.
+The code treats no entry specially — position alone decides — and every arrow must be in the list
+or `Select.carried` never offers it.
 `RadArchery.Bows` is every bow item type handled by `RadArcheryBow.lua`, `RadArcheryRecovery.lua`
 and `RadArcheryXP.lua`'s `isBow()` — **add every new bow**. `RadArchery.BowReloadAnim` maps a bow
 to the `WeaponReloadType` anim-variable value forced during the nock (`bownock` → `LoadBow.xml`);

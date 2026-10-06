@@ -101,7 +101,7 @@ KNOWN = [
     (re.compile(r'no such sound "null" in item'), 'every bow script sets SwingSound = null and '
      'ImpactSound = null on purpose; the engine warns once per bow per load'),
     (re.compile(r'Learnable CraftRecipe RadArcheryBowyerMag\d+Learned does not exist'),
-     'the two Bowyer magazine markers are synthetic names, not recipes, on purpose '
+     'the Bowyer magazine markers are synthetic names, not recipes, on purpose '
      '(bowyer-magazines.md)'),
     (re.compile(r'adding unknown item param "Type"'), 'every item keeps a legacy Type = beside '
      'ItemType; Item.java has no branch for it (skill-books.md). Logged only with DetailedInfo on'),

@@ -84,7 +84,9 @@ obsidian = { ammoType = "radarchery:obsidian_arrow", item = "Base.RadObsidianArr
 - `nockedDisplay` and `broken` typos fail silently.
 
 Then insert the key into **`RadArchery.BowArrowPreference`** — the auto-pick order, strongest first.
-**`carved` stays last**; it is the fallback.
+**`carved` is the last *plain* arrow**: a plain arrow goes before it, and a special (`detonates`)
+arrow goes after it, so a bare tap of R never auto-picks one over a plain arrow
+(`firecracker-arrow.md`). An arrow missing from the list is never offered by the radial at all.
 
 `ArrowByItemKey` and `BrokenToArrowKey` are built from the table — nothing to add.
 

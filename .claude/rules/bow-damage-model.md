@@ -75,6 +75,7 @@ bonus is added.
 |---|---|---|---|
 | `carved` | 0.1 | 2.0 | 0.5 |
 | `fletched` | 0.4 | 2.0 | 0.7 |
+| `firecracker` | 0.4 | 2.0 | 0.7 |
 | `metalTipped` | 1.0 | 2.2 | 1.0 |
 | `stoneTipped` | 1.4 | 2.4 | 1.0 |
 | `boneTipped` | 1.4 | 2.4 | 1.0 |
@@ -86,6 +87,12 @@ bonus is added.
 
 `stoneTipped` and `boneTipped` are a deliberate **shared tier** — same numbers, two recipes gated on what the
 world gives you. `tools/bow-balance-test.lua` asserts their equality, so changing one alone fails.
+
+**`firecracker` ties `fletched` on all four of `damageMulti`, `critMulti`, `rangeMulti` and
+`hitBonus`** (2026-10-06, user-fixed: "normal Fletched Arrow damage"). It is a Fletched Arrow with
+a firecracker taped on; its value is the noise where it stops, not the hit (`firecracker-arrow.md`).
+The test asserts the tie on all four fields, so retuning `fletched` alone fails — move both or
+neither. The handbook lists it right after `fletched`.
 
 **`pinpointCarbon` was nerfed from 2.2/2.8 on 2026-09-21** to make room above it for the two
 manufactured arrows (`2026-09-21-arrow-tip-packs-plan.md`). That left `broadhead` and `pinpointCarbon`
@@ -100,7 +107,7 @@ balance lever.** Damage and recovery are both fixed, and the crafted chain is in
 these are loot-finite, so supply is all that is left — see `loot.md`.
 
 **`carved` is the weakest row in the table, not a mirror of `fletched`.** It is kept for old-save
-compatibility and as the auto-pick fallback. Under the old flat model `carved` was the 0.0
+compatibility and as the last *plain* arrow in the auto-pick order (special arrows follow it). Under the old flat model `carved` was the 0.0
 baseline every bow's damage was designed against; **that is no longer true** — 0.0 was inert, but a
 0.1x multiplier is not.
 

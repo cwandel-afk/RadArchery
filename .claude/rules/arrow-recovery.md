@@ -6,6 +6,9 @@ paths:
   - "42/media/sandbox-options.txt"
   - "tools/recover-chance-test.lua"
   - "tools/arrow-recovery-test.lua"
+  - "42/media/lua/shared/RadArcheryMissedArrow.lua"
+  - "42/media/lua/server/RadArcheryMissCommand.lua"
+  - "42/media/lua/client/RadArcheryTargetShot.lua"
 ---
 
 # Arrow recovery ATTACHES the arrow to the zombie, and the engine owns the corpse handoff
@@ -301,3 +304,57 @@ extremes, clamping, non-numeric values and a nil entry. It also covers
 **under 100**, because a maxed fletcher still being able to lose an arrow is a balance decision
 rather than an artifact of the arithmetic. Those two are the mod's only genuinely unit-testable
 functions — everything else needs the engine.
+
+## A missed shot lands on the ground
+
+**Shipped 2026-10-06, verified in SP and on a dedicated server with a watcher**
+(`2026-10-05-missed-arrows-land-plan.md`). A bow shot that reaches no zombie and no Archery
+Target leaves its arrow on the ground. `RadArchery.landMissedArrow` (`RadArcheryMissedArrow.lua`)
+is the one mutator; it `error()`s on an MP client.
+
+- **The stop point is ours.** The engine computes one (`LosUtil.getFirstBlockingIsoGridSquare`),
+  but returns `IsoGridSquareCollisionData`, which is **not in `LuaManager$Exposer`**, and
+  `LosUtil.lineClear` returns an unexposed `TestResults`. So we walk the look vector in quarter-tile
+  samples like the target raycast (`RadArchery.missWalk`, pure, in the registry).
+- **Blocked test, per newly entered square, TRUE MEANS BLOCKED:**
+  1. `LosUtil.lineClearCollide(next…, prev…, false)` — it walks the SECOND triple to the FIRST.
+     Covers walls, fences, stairs and closed doors; passes `bIgnoreSolid` (`LosUtil.java:215`) and
+     carves window frames out, so furniture and windows need their own legs.
+  2. **A low fence is flown over:** a block is ignored when `prev:isHoppableTo(next)`
+     (`IsoGridSquare.java:1096`, orthogonal `HoppableW`/`HoppableN` edges only). Tall fences are
+     `TallHoppable*` and still block. A diagonal step across a fence corner still blocks.
+  3. `next:isSolid()` — furniture. The Archery Target is `solidtrans`, so it is not swallowed.
+  4. `prev:getWindowTo(next)` (arity-1) — blocked unless smashed, or open and not barricaded.
+- **Above ground, a nil square is open AIR, not an unloaded chunk.** The engine builds no square
+  over empty air at z > 0, so the plan's "nil = stop" dropped every upper-floor shot under the
+  window. Now a nil square at z > 0 whose z-0 square exists is walked through; a nil z-0 square
+  still ends the walk. `lineClearCollide` skips any edge with a nil square (`LosUtil.java:216`),
+  so a real-to-air edge is tested on the square that owns it (the E or S one) with
+  `getWindow` → `getDoor`/`hasBlockedDoor` → `getWall(north)`. An empty window frame blocks.
+- **THE INSTALLED JAR'S EDGE GETTERS TAKE AN ENUM, NOT A BOOLEAN.** `getWindow`, `getDoor` and
+  `hasBlockedDoor` take `GridSquareEdgeFacingDirection` (`NORTH_SOUTH` = the north edge,
+  `EAST_WEST` = the west edge) or `GridSquareEdge`; the decompile's `(boolean)` versions do not
+  exist and threw `No implementation found` in game. Copy vanilla's shape
+  (`ISMoveableSpriteProps.lua:1944`). `getWall(boolean)` is unchanged. The test stubs reject a
+  boolean there, so the offline test catches this.
+- **Where it lands:** `k = min(lastClear, floor(N × (0.85 + roll × 0.15)))` — in front of the
+  first blocker, or in the last 15% of `effectiveBowRange`. Sub-tile offsets clamped to
+  `[0.01, 0.99]`. In open air it falls to the highest square below; a square with no floor uses
+  `getFloorSquareBelow()`, and none means nothing is placed.
+- **Break semantics are the MIRROR of recovery:** `ZombRand(100) < MissedArrowBreakChance`
+  breaks, so 0 never breaks and 100 always does. One flat option for every arrow, default 90
+  (`MissBreakChanceDefault`); measured 35 Broken of 40 on the server.
+- **One mark, one consumer.** `RadArcheryTargetShot.lua`'s decide step resolves each shot three
+  ways — zombie, target, miss — so a shot can never produce both a target credit and a ground
+  arrow. **A zombie whiff is a miss:** `getLastHitCount()` counts a zombie before its hit roll
+  (`CombatManager.java:673/728`), so the gate is a client `OnHitZombie` flag instead, read and
+  cleared with the mark. A vehicle or character hit therefore also lands an arrow (accepted), and a
+  whiffed shot with a target behind the zombie credits the target. Whiffed arrows land past the
+  zombie: the walk does not stop at zombies.
+- **MP:** the client sends `missedArrowLand` with no args; `RadArcheryMissCommand.lua` (inert
+  unless `isServer()`) checks bow, arrow, that its **own** raycast finds no target, and a per-player
+  floor of `bowNockMs`, then re-walks with the server's look vector — so an MP landing can sit
+  slightly off the client's line. Exploit ceiling, accepted: a client holding a bow can claim
+  misses without shooting, one per nock floor, mostly Broken.
+- **Never `/reloadlua "RadArcheryTargetShot.lua"`** — its two original listeners have no removal
+  guard. `RadArcheryMissedArrow.lua` registers nothing and is safe to reload.

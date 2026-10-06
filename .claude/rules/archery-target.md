@@ -42,8 +42,12 @@ test sheet is `2026-09-14-archery-target-test-checklist.md`.
   `CombatManager.java:637`, *before* `calculateHitInfoList` (`:663`) and `setLastHitCount`
   (`:683`). Read inside the event, `getLastHitCount()` is the **previous** shot's. So
   `RadArcheryTargetShot.lua` marks the shot there and decides on the next `OnPlayerUpdate`:
-  - **`> 0`** means a zombie, vehicle or character already took this arrow, and the target gets
-    nothing.
+  - **A zombie that took the arrow** (a client `OnHitZombie` flag, since 2026-10-06) means the
+    target gets nothing. Not `getLastHitCount() > 0`: that counts a zombie before its hit roll,
+    so a whiff read as a hit. A whiff with a target behind the zombie now credits the target.
+  - **No target on the line** is a miss, landed by the same decide step — see `arrow-recovery.md`.
+    One mark, one consumer. Never `/reloadlua` this file: two of its listeners have no removal
+    guard.
   - A shove is not a shot (`isDoShove`).
   - The bow must still be the one in hand.
 - **Facing plays no part in hit detection.** Back and side shots register. Facing only decides

@@ -203,6 +203,8 @@ RadArchery.HandbookMagazines = {
     { item = "Base.RadMagazineBowyerSkipShaft",
       note = "Teaches four Shortcut recipes: wood plus fletching material plus binder straight "
           .. "to a Fletched Arrow Shaft." },
+    { item = "Base.RadMagazineBowyerSpecialArrows",
+      note = "Teaches the Firecracker Arrow recipe, and the special arrows that follow." },
 }
 
 -- Which page a right-clicked item opens, or nil -- this SCOPES the context option to our items.

@@ -3,6 +3,7 @@
 -- corpse handoff. lua/server since 2026-08-17 -- see arrow-recovery.md.
 
 require "RadArcheryRegistry"
+require "RadArcheryFirecracker"
 
 -- Debug: the only practical way to tell a lost roll from a won roll whose arrow vanished.
 local DEBUG = false
@@ -96,6 +97,17 @@ local function onHitZombie(zombie, wielder, bodyPart, weapon)
             :format(weapon:getType(), tostring(arrow and arrow.item)))
     end
     if not arrow then return end
+
+    -- A detonating arrow ALWAYS breaks: no roll, no ZombRand, then the bang at the zombie.
+    if RadArchery.arrowDetonates(arrow) then
+        local where = arrow.broken and lodgeArrow(zombie, { item = arrow.broken }, bodyPart)
+        local bang = RadArchery.detonateFirecracker(wielder, zombie:getSquare())
+        if DEBUG then
+            print(("[RadArchery] bow hit: %s lodged %s %s, firecracker %s"):format(arrow.item,
+                tostring(arrow.broken), where or "nowhere", bang))
+        end
+        return
+    end
 
     -- Player-configurable per arrow, and on a server this reads the SERVER's SandboxVars.
     local chance = RadArchery.getRecoverChance(arrow)

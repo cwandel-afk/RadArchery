@@ -11,6 +11,7 @@
     "Tooltip_RadHeavyCompoundBow": "A heavy-limbed compound hunting bow built for long shots. Hits hard and reaches far, but takes longer to draw. Draws and fires silently.",
     "Tooltip_RadCarvedArrow": "A plain wooden shaft with a fire-hardened point and no fletching. Cheap to make, but weak, wayward and rarely worth recovering. Fired from any bow.",
     "Tooltip_RadFletchedArrow": "A wooden shaft fletched with three vanes and whittled to a point. Flies far truer than a bare shaft, though it still hits lightly. Fired from any bow.",
+    "Tooltip_RadFirecrackerArrow": "A Fletched Arrow with a firecracker taped to the tip. Needs a lighter or matches in your inventory to fire. The firecracker goes off where the arrow stops, and the arrow breaks.",
     "Tooltip_RadStoneTippedArrow": "A fletched shaft with a knapped flint point lashed to the end. Cuts deep, but stone is brittle and often chips on impact. Fired from any bow.",
     "Tooltip_RadBoneTippedArrow": "A fletched shaft with a sharpened bone point lashed to the end. Cuts as deep as flint, and is just as brittle. Fired from any bow.",
     "Tooltip_RadMetalTippedArrow": "A fletched shaft with a scrap-metal head bound to the end. Hits a little softer than stone or bone, but survives the shot more often. Fired from any bow.",

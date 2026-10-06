@@ -728,6 +728,360 @@ check("the first claim after the floor lands", claim(spammer), 1)
 asSinglePlayer()
 
 -- ---------------------------------------------------------------------------------------
+-- FIRECRACKER ARROW (2026-10-06-firecracker-arrow-plan.md). The engine glue: each deployment
+-- must build the trap the way vanilla does on that host. A bare triggerExplosion on an unplaced
+-- trap is SILENT on a dedicated server, and place() is not what SP's thrown firecracker does --
+-- so the SHAPE is asserted per deployment, plus the one spend and the dud.
+-- ---------------------------------------------------------------------------------------
+ItemTag = { LIGHTER = { "base:lighter" } }
+local fc = { newCalls = {}, traps = {}, order = {}, nilInstance = false }
+local realInstanceItem = instanceItem
+function instanceItem(key)
+    if key == RadArchery.FirecrackerItem then
+        table.insert(fc.order, "instance")
+        if fc.nilInstance then return nil end
+    end
+    return realInstanceItem(key)
+end
+IsoTrap = {
+    new = function(...)
+        local t = { placed = 0, triggered = 0 }
+        t.place = function() t.placed = t.placed + 1 end
+        -- A firecracker: instant, not reusable, no duration (IsoTrap.shouldPlaceInWorldAfterThrowing).
+        t.shouldPlaceInWorldAfterThrowing = function() return false end
+        t.isInstantExplosion = function() return true end
+        t.triggerExplosion = function(_, ...)
+            if select("#", ...) > 0 then error("triggerExplosion(boolean) is the deprecated no-op") end
+            t.triggered = t.triggered + 1
+        end
+        table.insert(fc.newCalls, { n = select("#", ...), args = { ... } })
+        table.insert(fc.traps, t)
+        table.insert(fc.order, "new")
+        return t
+    end,
+}
+
+local function fcItem(fullType, lighterTag, uses)
+    local it = { used = 0, uses = uses }
+    it.getFullType = function() return fullType end
+    it.hasTag = function(_, tag)
+        if tag ~= ItemTag.LIGHTER then error("hasTag must be passed ItemTag.LIGHTER") end
+        return lighterTag == true
+    end
+    it.getCurrentUses = function() return it.uses end
+    it.UseAndSync = function()
+        it.used, it.uses = it.used + 1, it.uses - 1
+        table.insert(fc.order, "use")
+    end
+    return it
+end
+-- A list entry with .nested is a bag; getFirstEvalRecurse searches into it, as the engine does.
+local function fcInventory(items)
+    local function walk(list, fn)
+        for _, it in ipairs(list) do
+            if it.nested then
+                local found = walk(it.nested, fn)
+                if found then return found end
+            elseif fn(it) then
+                return it
+            end
+        end
+        return nil
+    end
+    return { getFirstEvalRecurse = function(_, fn) return walk(items, fn) end }
+end
+local FC_CELL = {}
+local function fcSquare()
+    local sq = { added = 0 }
+    sq.getX = function() return 7 end
+    sq.getY = function() return 8 end
+    sq.getZ = function() return 0 end
+    sq.getCell = function() return FC_CELL end
+    sq.AddTileObject = function(_, ...)
+        if select("#", ...) ~= 1 then error("AddTileObject: the one-argument form only") end
+        sq.added = sq.added + 1
+    end
+    return sq
+end
+local function fcShooter(items, opts)
+    opts = opts or {}
+    return {
+        getInventory  = function() return fcInventory(items) end,
+        isLocalPlayer = function() return opts.localPlayer ~= false end,
+        isDoShove     = function() return opts.shove == true end,
+    }
+end
+local function fcReset()
+    fc.newCalls, fc.traps, fc.order, fc.nilInstance = {}, {}, {}, false
+end
+
+require "RadArcheryFirecracker"
+
+print("Firecracker: single player builds IsoMolotovCocktail.Explode's shape:")
+asSinglePlayer()
+fcReset()
+local lighter = fcItem("Base.Lighter", true, 5)
+local fcPlayer, fcSq = fcShooter({ lighter }), fcSquare()
+check("returns detonated", RadArchery.detonateFirecracker(fcPlayer, fcSq), "detonated")
+local nc = fc.newCalls[1]
+check("IsoTrap.new called exactly once", #fc.newCalls, 1)
+check("... with FOUR arguments", nc and nc.n, 4)
+check("... the player first", nc and nc.args[1], fcPlayer)
+check("... then the vanilla firecracker", nc and nc.args[2] and nc.args[2].itemKey, RadArchery.FirecrackerItem)
+check("... then the square's cell", nc and nc.args[3], FC_CELL)
+check("... then the square", nc and nc.args[4], fcSq)
+check("place() is NOT called in SP", fc.traps[1] and fc.traps[1].placed, 0)
+check("a firecracker is never AddTileObject'd in SP", fcSq.added, 0)
+check("triggerExplosion() called once", fc.traps[1] and fc.traps[1].triggered, 1)
+check("the lighter spent exactly one use", lighter.used, 1)
+
+print("Firecracker: the MP server builds ISPlaceTrap's shape (place()):")
+asMpServer()
+fcReset()
+lighter = fcItem("Base.Lighter", true, 5)
+fcSq = fcSquare()
+check("returns detonated", RadArchery.detonateFirecracker(fcShooter({ lighter }), fcSq), "detonated")
+check("place() called exactly once", fc.traps[1] and fc.traps[1].placed, 1)
+check("triggerExplosion is left to the engine's place()", fc.traps[1] and fc.traps[1].triggered, 0)
+check("we never AddTileObject on the server ourselves", fcSq.added, 0)
+check("the lighter spent exactly one use", lighter.used, 1)
+
+print("Firecracker: an MP client refuses:")
+asMpClient()
+fcReset()
+lighter = fcItem("Base.Lighter", true, 5)
+check("isClient() true raises",
+    pcall(RadArchery.detonateFirecracker, fcShooter({ lighter }), fcSquare()), false)
+check("... nothing constructed", #fc.newCalls, 0)
+check("... nothing spent", lighter.used, 0)
+asSinglePlayer()
+
+print("Firecracker: no igniter is a dud:")
+fcReset()
+local spent = fcItem("Base.Lighter", true, 0)
+local candle = fcItem("Base.CandleLit", false, 9)
+check("returns dud", RadArchery.detonateFirecracker(fcShooter({ spent, candle }), fcSquare()), "dud")
+check("... IsoTrap.new never called", #fc.newCalls, 0)
+check("... nothing spent", spent.used + candle.used, 0)
+check("... no firecracker instanced", #fc.order, 0)
+check("nil player -> no target", RadArchery.detonateFirecracker(nil, fcSquare()), "no target")
+check("nil square -> no target", RadArchery.detonateFirecracker(fcShooter({ lighter }), nil), "no target")
+
+print("Firecracker: which items light it:")
+local matchbox = fcItem("Base.Matchbox", false, 3)
+check("a 0-use lighter is skipped for a matchbox with 3",
+    RadArchery.findIgniter(fcInventory({ spent, matchbox })), matchbox)
+local matches = fcItem("Base.Matches", false, 2)
+check("Base.Matches (untagged) is accepted", RadArchery.findIgniter(fcInventory({ matches })), matches)
+check("a startfire-only item (a candle) is not an igniter",
+    RadArchery.findIgniter(fcInventory({ candle })), nil)
+local bagLighter = fcItem("Base.LighterDisposable", true, 1)
+check("a lighter in a nested bag is found",
+    RadArchery.findIgniter(fcInventory({ candle, { nested = { { nested = { bagLighter } } } } })),
+    bagLighter)
+check("hasIgniter(nil) is false", RadArchery.hasIgniter(nil), false)
+check("hasIgniter with matches is true", RadArchery.hasIgniter(fcShooter({ matches })), true)
+check("hasIgniter with only a candle is false", RadArchery.hasIgniter(fcShooter({ candle })), false)
+
+print("Firecracker: the firecracker is instanced BEFORE the spend:")
+fcReset()
+lighter = fcItem("Base.Lighter", true, 5)
+RadArchery.detonateFirecracker(fcShooter({ lighter }), fcSquare())
+check("order is instance, use, new", table.concat(fc.order, ","), "instance,use,new")
+fcReset()
+fc.nilInstance = true
+check("a nil instance -> no item",
+    RadArchery.detonateFirecracker(fcShooter({ lighter }), fcSquare()), "no item")
+check("... and spent nothing more (still the one use above)", lighter.used, 1)
+check("... and built no trap", #fc.newCalls, 0)
+fcReset()
+
+-- ---------------------------------------------------------------------------------------
+-- FIRECRACKER ARROW at the three stop points. A shot reaches exactly one of them, once (the
+-- decide step below), so each must lodge the Broken twin with NO roll and detonate exactly once
+-- -- and a plain arrow through the same harness must build no trap at all.
+-- ---------------------------------------------------------------------------------------
+local FC_ARROW  = RadArchery.BowArrows.firecracker.item
+local FC_BROKEN = RadArchery.BowArrows.firecracker.broken
+local zr = { total = 0, hundred = 0 }
+local zombRandBeforeFc = ZombRand
+function ZombRand(n)
+    zr.total = zr.total + 1
+    if n == 100 then zr.hundred = zr.hundred + 1 end
+    return zombRandBeforeFc(n)
+end
+local function zrReset() zr.total, zr.hundred = 0, 0 end
+
+local function fcZombie()
+    local z = { attached = {}, sq = fcSquare() }
+    z.getAttachedItem = function(_, location) return z.attached[location] end
+    z.setAttachedItem = function(_, location, item) z.attached[location] = item end
+    z.getSquare = function() return z.sq end
+    return z
+end
+local function lodgedKeys(z)
+    local keys = {}
+    for location, item in pairs(z.attached) do keys[#keys + 1] = location .. ":" .. tostring(item.itemKey) end
+    return table.concat(keys, ",")
+end
+
+print("Firecracker: a zombie hit lodges the Broken twin, no roll, one bang (single player):")
+asSinglePlayer()
+fcReset(); zrReset()
+lighter = fcItem("Base.Lighter", true, 5)
+local fz = fcZombie()
+hook(fz, fcShooter({ lighter }), TORSO_UPPER, bow(FC_ARROW))
+check("no ZombRand at all across the listener", zr.total, 0)
+check("the Broken twin takes the slot a won roll would", lodgedKeys(fz), tostring(UPPER[1]) .. ":" .. FC_BROKEN)
+check("the whole Firecracker Arrow is never lodged", lodgedKeys(fz):find(FC_ARROW, 1, true), nil)
+check("one trap, at the zombie's square", #fc.newCalls == 1 and fc.newCalls[1].args[4], fz.sq)
+check("one igniter use", lighter.used, 1)
+fcReset()
+breakRoll = 0
+fz = fcZombie()
+hook(fz, fcShooter({ lighter }), TORSO_UPPER, bow(HUNTING))
+check("a plain arrow in the same harness builds no trap", #fc.newCalls, 0)
+check("... still lodges as before", lodgedKeys(fz), tostring(UPPER[1]) .. ":" .. HUNTING)
+check("... and spends nothing", lighter.used, 1)
+breakRoll = 99
+
+print("Firecracker: a zombie hit on the MP server:")
+asMpServer()
+fcReset(); zrReset()
+lighter = fcItem("Base.Lighter", true, 5)
+fz = fcZombie()
+hook(fz, fcShooter({ lighter }, { localPlayer = false }), TORSO_UPPER, bow(FC_ARROW))
+check("no ZombRand", zr.total, 0)
+check("the Broken twin is lodged", lodgedKeys(fz), tostring(UPPER[1]) .. ":" .. FC_BROKEN)
+check("place() once, at the zombie's square",
+    #fc.newCalls == 1 and fc.traps[1].placed == 1 and fc.newCalls[1].args[4], fz.sq)
+check("one igniter use", lighter.used, 1)
+
+print("Firecracker: an MP client's hit and a shove do nothing:")
+asMpClient()
+fcReset()
+lighter = fcItem("Base.Lighter", true, 5)
+fz = fcZombie()
+hook(fz, fcShooter({ lighter }), TORSO_UPPER, bow(FC_ARROW))
+check("MP client: nothing lodged", lodgedKeys(fz), "")
+check("MP client: nothing constructed or spent", #fc.newCalls + lighter.used, 0)
+asSinglePlayer()
+fz = fcZombie()
+hook(fz, fcShooter({ lighter }, { shove = true }), TORSO_UPPER, bow(FC_ARROW))
+check("shove: nothing lodged", lodgedKeys(fz), "")
+check("shove: nothing constructed or spent", #fc.newCalls + lighter.used, 0)
+
+print("Firecracker: no igniter at impact is a dud on a zombie:")
+fcReset()
+fz = fcZombie()
+hook(fz, fcShooter({ candle }), TORSO_UPPER, bow(FC_ARROW))
+check("the Broken twin is still lodged", lodgedKeys(fz), tostring(UPPER[1]) .. ":" .. FC_BROKEN)
+check("no trap, nothing spent", #fc.newCalls + candle.used, 0)
+
+-- The miss squares come from makeSquare, which has no getCell; give them one for this block only.
+local baseGetGridSquare = CELL.getGridSquare
+CELL.getGridSquare = function(self, x, y, z)
+    local sq = baseGetGridSquare(self, x, y, z)
+    if sq and not sq.getCell then sq.getCell = function() return CELL end end
+    return sq
+end
+local function fcArcher(items)
+    local a = archer()
+    a.getInventory = function() return fcInventory(items) end
+    return a
+end
+
+print("Firecracker: a miss lands the Broken twin and goes off there:")
+asSinglePlayer()
+resetWorld()
+fcReset(); zrReset()
+bandRoll = 1000
+SandboxVars = { RadArchery = { MissedArrowBreakChance = 0 } }
+lighter = fcItem("Base.Lighter", true, 5)
+result, drop, count = land(fcArcher({ lighter }), bow(FC_ARROW))
+check("reported as broken and detonated", result, "landed:broken+detonated")
+check("break chance 0 still lands the Broken twin", drop and drop.item.itemKey, FC_BROKEN)
+check("no ZombRand(100) break roll consumed", zr.hundred, 0)
+check("one trap, on the square the Broken twin was placed on",
+    #fc.newCalls == 1 and drop and fc.newCalls[1].args[4] == drop.square, true)
+check("one igniter use", lighter.used, 1)
+fcReset()
+result, drop = land(fcArcher({ lighter }), bow(HUNTING))
+check("a plain arrow's miss builds no trap", #fc.newCalls, 0)
+check("... and, at break chance 0, lands whole as before", drop and drop.item.itemKey, HUNTING)
+fcReset()
+result, drop = land(fcArcher({ candle }), bow(FC_ARROW))
+check("no igniter: a dud, the Broken twin still lands", result .. ":" .. tostring(drop and drop.item.itemKey),
+    "landed:broken+dud:" .. FC_BROKEN)
+check("... no trap, nothing spent", #fc.newCalls + candle.used, 0)
+resetWorld()
+fcReset()
+-- The firecracker flies Fletched range (rangeMulti 0.7), so its far edge is not the carbon one.
+local fcSteps = math.ceil(RadArchery.effectiveBowRange(bowType, 0,
+    RadArchery.BowArrows.firecracker.rangeMulti) * RadArchery.MissStepsPerTile)
+world.noFloor[stepX(100.5, fcSteps) .. ",100,0"] = true
+result, _, count = land(fcArcher({ lighter }), bow(FC_ARROW))
+check("no floor: nothing placed and no bang", result .. ":" .. count .. ":" .. #fc.newCalls, "no floor:0:0")
+SandboxVars = nil
+CELL.getGridSquare = baseGetGridSquare
+
+-- The real resolveTargetHit, still unstubbed here. The world-object surface it touches is small
+-- enough to fake: no target object (facing "N"), Perks absent (no XP), a placed-item list.
+print("Firecracker: an Archery Target hit lodges the Broken twin and goes off there:")
+local instanceBeforeTarget = instanceItem
+function instanceItem(key)
+    local base = instanceBeforeTarget(key)
+    if base == nil then return nil end
+    local md = {}
+    base.getModData = function() return md end
+    base.hasModData = function() return true end
+    base.getWorldItem = function()
+        return { setExtendedPlacement = function() end, syncExtendedPlacement = function() end }
+    end
+    base.setWorldXRotation = function() end
+    base.setWorldZRotation = function() end
+    return base
+end
+local function targetSquare()
+    local sq = fcSquare()
+    sq.placed = {}
+    sq.getObjects = function() return { size = function() return 0 end } end
+    sq.getWorldObjects = function()
+        return { size = function() return #sq.placed end,
+                 get = function(_, i) local it = sq.placed[i + 1]
+                     return { getItem = function() return it end } end }
+    end
+    sq.AddWorldInventoryItem = function(_, item) table.insert(sq.placed, item) end
+    return sq
+end
+local realResolve = RadArchery.resolveTargetHit
+asSinglePlayer()
+fcReset(); zrReset()
+lighter = fcItem("Base.Lighter", true, 5)
+local tsq = targetSquare()
+check("returns face+detonated", realResolve(fcShooter({ lighter }), bow(FC_ARROW), tsq), "face+detonated")
+check("the Broken twin is lodged", tsq.placed[1] and tsq.placed[1].itemKey, FC_BROKEN)
+check("... marked as a lodged target arrow",
+    tsq.placed[1] and tsq.placed[1]:getModData()[RadArchery.TargetLodgedModDataKey], true)
+check("no ZombRand(100) recovery roll consumed", zr.hundred, 0)
+check("one trap, on the target's square", #fc.newCalls == 1 and fc.newCalls[1].args[4], tsq)
+check("one igniter use", lighter.used, 1)
+fcReset()
+breakRoll = 0
+tsq = targetSquare()
+check("a plain arrow on the target is unchanged", realResolve(fcShooter({ lighter }), bow(HUNTING), tsq), "face")
+check("... lodges itself", tsq.placed[1] and tsq.placed[1].itemKey, HUNTING)
+check("... and builds no trap", #fc.newCalls, 0)
+breakRoll = 99
+fcReset()
+tsq = targetSquare()
+check("no igniter: face+dud", realResolve(fcShooter({ candle }), bow(FC_ARROW), tsq), "face+dud")
+check("... no trap, nothing spent", #fc.newCalls + candle.used, 0)
+instanceItem = instanceBeforeTarget
+ZombRand = zombRandBeforeFc
+fcReset()
+
+-- ---------------------------------------------------------------------------------------
 -- The client decide step. ONE pending mark, ONE consumer: a shot is a zombie hit, a target hit
 -- or a miss, never two of them, and never twice. The mutators are swapped for counters here --
 -- what is asserted is which door the shot goes through, and how many times.

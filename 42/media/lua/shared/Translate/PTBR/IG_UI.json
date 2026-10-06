@@ -9,6 +9,7 @@
     "IGUI_RadArchery_Unnock": "Remover %1",
     "IGUI_RadArchery_NockInBow": "Encaixar em %1",
     "IGUI_RadArchery_NoNockInVehicle": "Não é possível encaixar uma flecha dentro de um veículo.",
+    "IGUI_RadArchery_NoIgniter": "É preciso um isqueiro ou fósforos para disparar uma Flecha de Bombinha.",
     "IGUI_RadArchery_RepairContextOption": "Consertar",
     "IGUI_RadArcheryRepair_Title": "Consertar Flecha",
     "IGUI_RadArcheryRepair_Chance": "Chance de conserto: %1",
@@ -20,5 +21,7 @@
     "IGUI_RadArcheryRepair_Material": "Material:",
     "IGUI_RadArcheryRepair_Result": "Consertadas %1, destruídas %2",
     "IGUI_RadArcheryRepair_Refused": "Um conserto foi recusado - nada foi gasto.",
-    "IGUI_RadArchery_AnimClipsMissing": "As animações de arco do RadArchery não carregaram corretamente nesta sessão, provavelmente porque a Steam não havia terminado de instalar ou atualizar o mod quando o jogo foi iniciado. Seus arcos serão animados como um rifle pelo resto desta sessão para que seu personagem continue jogável — reinicie o jogo quando for conveniente para corrigir isso definitivamente."
+    "IGUI_RadArchery_AnimClipsMissing": "As animações de arco do RadArchery não carregaram corretamente nesta sessão, provavelmente porque a Steam não havia terminado de instalar ou atualizar o mod quando o jogo foi iniciado. Seus arcos serão animados como um rifle pelo resto desta sessão para que seu personagem continue jogável — reinicie o jogo quando for conveniente para corrigir isso definitivamente.",
+    "IGUI_RadArcheryHandbook_Field_Detonates": "Estoura onde parar:",
+    "IGUI_RadArcheryHandbook_Field_Ignition": "É preciso um isqueiro ou fósforos no inventário para encaixá-la. Se você não tiver mais nenhum quando ela parar, ela falha: nada estoura, e a flecha quebra mesmo assim."
 }

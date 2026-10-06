@@ -11,6 +11,7 @@
     "Tooltip_RadHeavyCompoundBow": "一把弓臂加强的复合弓，专为远距离射击而造。威力大、射程远，但拉弓更费时间。拉弓与射击均无声。",
     "Tooltip_RadCarvedArrow": "一根未装箭羽的木箭杆，尖端经过火烤硬化。几乎不花成本，但软弱、飘忽，也很少值得回收。任何弓都能射出。",
     "Tooltip_RadFletchedArrow": "一根装有三片箭羽、并用刀削出尖端的木箭杆。飞行远比光杆笔直，但威力依然有限。任何弓都能射出。",
+    "Tooltip_RadFirecrackerArrow": "一支在箭头上绑了爆竹的带羽箭矢。物品栏中需有打火机或火柴才能射出。爆竹会在箭矢停下的地方炸响，箭矢随之损坏。",
     "Tooltip_RadStoneTippedArrow": "带箭羽的箭杆，端头绑着一枚打制的燧石箭镞。穿透不错，但石料脆，撞击时常会碎裂。任何弓都能射出。",
     "Tooltip_RadBoneTippedArrow": "带箭羽的箭杆，端头绑着一枚磨利的骨制箭镞。穿透与燧石相当，也一样易损。任何弓都能射出。",
     "Tooltip_RadMetalTippedArrow": "带箭羽的箭杆，端头装着一枚废金属箭镞。威力略逊于石制与骨制，但更经得起一次射击。任何弓都能射出。",

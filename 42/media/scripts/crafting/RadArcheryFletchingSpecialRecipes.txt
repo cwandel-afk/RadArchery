@@ -1,0 +1,27 @@
+module Base
+{
+    /* Special arrows, taught only by The American Bowyer: Special Delivery (magazine 3). One
+       version each -- no Fast twin, so the generator never reads this file: bowyer-magazines.md */
+
+    craftRecipe RigFirecrackerArrow
+    {
+        time = 34,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:18,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSpecialMenuGate,
+        OnTest = RadArcheryBowyerSpecialTestGate,
+        inputs
+        {
+            item 1 [Base.RadFletchedArrow] mode:destroy flags[Prop2],
+            item 1 [Base.Firecracker;Base.Firecracker_Crafted] mode:destroy,
+            item 1 [Base.DuctTape;Base.Scotchtape;Base.Twine],
+        }
+        outputs
+        {
+            item 1 Base.RadFirecrackerArrow,
+        }
+    }
+}

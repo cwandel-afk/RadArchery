@@ -170,6 +170,13 @@ if min ~= nil and scaling ~= nil then
             RadArchery.BowArrows.stoneTipped.damageMulti, RadArchery.BowArrows.stoneTipped.critMulti, HP),
         RadArchery.shotsToKill(min, max, scaling.crit, 0,
             RadArchery.BowArrows.boneTipped.damageMulti, RadArchery.BowArrows.boneTipped.critMulti, HP))
+
+    -- The Firecracker Arrow hits as a plain Fletched Arrow, by the user's decision -- the noise is
+    -- the payoff, not the damage. A deliberate tie on all four multipliers, so retuning one alone fails.
+    local fc, fl = RadArchery.BowArrows.firecracker, RadArchery.BowArrows.fletched
+    for _, field in ipairs({ "damageMulti", "critMulti", "rangeMulti", "hitBonus" }) do
+        check("firecracker " .. field .. " ties fletched", fc and fc[field], fl[field])
+    end
 end
 
 print("A rising CRAFTABLE bow tier means falling shots, same arrow, same level:")

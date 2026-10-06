@@ -11,6 +11,7 @@
     "Tooltip_RadHeavyCompoundBow": "Un arco compuesto de brazos pesados, hecho para disparos a larga distancia. Golpea fuerte y llega lejos, pero tarda más en armarse. Se arma y dispara en silencio.",
     "Tooltip_RadCarvedArrow": "Un astil de madera sin emplumar, con la punta endurecida al fuego. Sale barato, pero es débil, impreciso y rara vez merece la pena recuperarlo. Se dispara con cualquier arco.",
     "Tooltip_RadFletchedArrow": "Un astil de madera con tres plumas y la punta afilada a cuchillo. Vuela mucho más recto que un astil desnudo, aunque sigue golpeando poco. Se dispara con cualquier arco.",
+    "Tooltip_RadFirecrackerArrow": "Una flecha reforzada con un petardo pegado a la punta. Necesitas un mechero o cerillas en el inventario para dispararla. El petardo estalla donde se detiene la flecha, y la flecha se rompe.",
     "Tooltip_RadStoneTippedArrow": "Un astil emplumado con una punta de pedernal tallada y atada al extremo. Penetra bien, pero la piedra es frágil y suele astillarse con el impacto. Se dispara con cualquier arco.",
     "Tooltip_RadBoneTippedArrow": "Un astil emplumado con una punta de hueso afilada y atada al extremo. Penetra tanto como el pedernal, y es igual de frágil. Se dispara con cualquier arco.",
     "Tooltip_RadMetalTippedArrow": "Un astil emplumado con una punta de metal recuperado fijada al extremo. Golpea algo menos que la piedra o el hueso, pero sobrevive al disparo más a menudo. Se dispara con cualquier arco.",

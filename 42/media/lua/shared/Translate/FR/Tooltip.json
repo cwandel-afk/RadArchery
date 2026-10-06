@@ -11,6 +11,7 @@
     "Tooltip_RadHeavyCompoundBow": "Un arc à poulies aux branches lourdes, conçu pour les tirs à longue distance. Frappe fort et porte loin, mais demande plus de temps à armer. S'arme et tire en silence.",
     "Tooltip_RadCarvedArrow": "Une tige de bois sans plumage, à la pointe durcie au feu. Elle ne coûte rien, mais reste faible, imprécise et rarement digne d'être récupérée. Se tire avec n'importe quel arc.",
     "Tooltip_RadFletchedArrow": "Une tige de bois munie de trois plumes et taillée en pointe au couteau. Elle vole bien plus droit qu'une tige nue, mais frappe encore légèrement. Se tire avec n'importe quel arc.",
+    "Tooltip_RadFirecrackerArrow": "Une flèche à plumes avec un pétard scotché à la pointe. Il faut un briquet ou des allumettes dans l'inventaire pour la tirer. Le pétard éclate là où la flèche s'arrête, et la flèche se brise.",
     "Tooltip_RadStoneTippedArrow": "Une tige empennée avec une pointe en silex taillée et ligaturée au bout. Elle pénètre bien, mais la pierre est fragile et s'ébrèche souvent à l'impact. Se tire avec n'importe quel arc.",
     "Tooltip_RadBoneTippedArrow": "Une tige empennée avec une pointe en os aiguisée et ligaturée au bout. Elle pénètre aussi bien que le silex, et reste tout aussi fragile. Se tire avec n'importe quel arc.",
     "Tooltip_RadMetalTippedArrow": "Une tige empennée avec une pointe en métal de récupération fixée au bout. Elle frappe un peu moins fort que la pierre ou l'os, mais survit plus souvent au tir. Se tire avec n'importe quel arc.",

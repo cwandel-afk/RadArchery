@@ -61,8 +61,10 @@ end
 
 -- Every arrow in the registry must be in ORDER, or this file would silently stop covering a
 -- newly added one -- exactly the gap that left fine/stone/bone untested since 2026-08-11.
-for name in pairs(RadArchery.BowArrows) do
-    local known = false
+-- A detonating arrow is exempt: it has no roll and no sandbox option, so every block below that
+-- reads a sandboxKey would fail on it. It is pinned by its own block instead.
+for name, entry in pairs(RadArchery.BowArrows) do
+    local known = RadArchery.arrowDetonates(entry)
     for _, listed in ipairs(ORDER) do
         if listed == name then known = true end
     end
@@ -70,6 +72,36 @@ for name in pairs(RadArchery.BowArrows) do
         fail("arrow '" .. name .. "' is covered", "in BowArrows but not in this test's ORDER")
     end
 end
+
+-- A detonating arrow ALWAYS breaks (2026-10-06-firecracker-arrow-plan.md), so it must never also
+-- carry a recovery option -- a slider that does nothing reads as a bug. And its Broken twin is
+-- shared, so the repair map must send that twin back to the PLAIN arrow, never to this one.
+print("Detonating arrows -- no roll, no option, and repair returns the plain arrow:")
+local detonating = 0
+for name, entry in pairs(RadArchery.BowArrows) do
+    if RadArchery.arrowDetonates(entry) then
+        detonating = detonating + 1
+        check(name .. " sandboxKey is nil",      entry.sandboxKey, nil)
+        check(name .. " recoverChance is 0",     entry.recoverChance, 0)
+        check(name .. " getRecoverChance is 0",  RadArchery.getRecoverChance(entry), 0)
+        local back = RadArchery.BrokenToArrowKey[entry.broken]
+        check(name .. " broken repairs to a plain arrow",
+              back ~= nil and back ~= name and not RadArchery.arrowDetonates(RadArchery.BowArrows[back]),
+              true)
+    end
+end
+check("firecracker is the one detonating arrow", detonating, 1)
+check("arrowDetonates(nil) is false",        RadArchery.arrowDetonates(nil), false)
+check("arrowDetonates(fletched) is false",   RadArchery.arrowDetonates(RadArchery.BowArrows.fletched), false)
+
+print("isIgniter -- a lighter tag or a listed match type, with a use left:")
+check("a lighter with 1 use",                RadArchery.isIgniter("Base.Lighter", true, 1), true)
+check("a lighter with 0 uses",               RadArchery.isIgniter("Base.Lighter", true, 0), false)
+check("Base.Matches untagged, 3 uses",       RadArchery.isIgniter("Base.Matches", false, 3), true)
+check("Base.Matchbox untagged, 1 use",       RadArchery.isIgniter("Base.Matchbox", false, 1), true)
+check("a candle (startfire only)",           RadArchery.isIgniter("Base.CandleLit", false, 5), false)
+check("a non-number use count",              RadArchery.isIgniter("Base.Lighter", true, nil), false)
+check("a truthy non-boolean tag is not true", RadArchery.isIgniter("Base.Lighter", "yes", 1), false)
 
 print("Registry entries are sane (guards the derived expectations below):")
 for _, name in ipairs(ORDER) do

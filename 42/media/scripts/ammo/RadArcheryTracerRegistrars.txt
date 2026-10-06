@@ -103,4 +103,14 @@ module Base
         Weight           = 0.0,
         AmmoType         = radarchery:broadhead_carbon_arrow,
     }
+
+    item RadTracerFirecracker
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Firecracker Arrow Tracer Registrar,
+        Weight           = 0.0,
+        AmmoType         = radarchery:firecracker_arrow,
+    }
 }

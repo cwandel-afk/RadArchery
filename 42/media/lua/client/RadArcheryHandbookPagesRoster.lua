@@ -71,7 +71,7 @@ local BOW_SOURCE = {
 
 -- RadArchery.BowArrows is a hash, so the reading order is pinned here (bow-damage-model.md).
 local ARROW_ORDER = {
-    "carved", "fletched", "stoneTipped", "boneTipped", "metalTipped",
+    "carved", "fletched", "firecracker", "stoneTipped", "boneTipped", "metalTipped",
     "pinpointCarbon", "bodkin", "broadhead", "bulletPointCarbon", "broadheadCarbon",
 }
 
@@ -165,9 +165,15 @@ local function arrowRows(arrowKey)
     out = out .. statLine("RangeMulti",
         RadArchery.tierByMin(entry.rangeMulti, RadArchery.HandbookArrowRangeTiers),
         string.format("x%.1f", entry.rangeMulti)) .. "\n"
-    out = out .. statLine("Recovery",
-        RadArchery.tierByMin(recover, RadArchery.HandbookArrowRecoverTiers),
-        string.format("%d%%", recover)) .. "\n"
+    -- A detonating arrow never rolls, so a 0% recovery line would read as a bug.
+    if RadArchery.arrowDetonates(entry) then
+        out = out .. fieldText("Detonates") .. " " .. tierText("Yes") .. "\n"
+        out = out .. fieldText("Ignition") .. "\n"
+    else
+        out = out .. statLine("Recovery",
+            RadArchery.tierByMin(recover, RadArchery.HandbookArrowRecoverTiers),
+            string.format("%d%%", recover)) .. "\n"
+    end
     out = out .. statLine("HitBonus",
         RadArchery.tierByMin(entry.hitBonus, RadArchery.HandbookArrowHitBonusTiers),
         string.format("+%d", entry.hitBonus)) .. "\n"

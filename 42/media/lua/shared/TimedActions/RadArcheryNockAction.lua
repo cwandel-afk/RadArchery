@@ -4,6 +4,7 @@
 
 require "TimedActions/ISReloadWeaponAction"
 require "RadArcheryRegistry"
+require "RadArcheryFirecracker"
 -- Named rather than left to load order: the registry cannot require this back.
 require "RadArcheryQuiverStow"
 
@@ -40,6 +41,12 @@ function RadArcheryNockAction:initVars()
     self.nockMs = nockMs
 
     if not self.arrowType then return end
+
+    -- THE authoritative refusal, on every host: no bullets -> start forceStops, serverStart ends.
+    if RadArchery.arrowDetonates(RadArchery.ArrowByItemKey[self.arrowType])
+            and RadArchery.findIgniter(self.character:getInventory()) == nil then
+        return
+    end
 
     local inv = self.character:getInventory()
     local ammoCount = math.min(inv:getItemCountRecurse(self.arrowType),

@@ -8,8 +8,9 @@ for row.
 
 ## 1. The item script — `42/media/scripts/bows/Bow_<Stem>.txt`
 
-**One bow per file.** Nothing enforces it any more, and two bows in one file is how colour-variant
-tooling broke before (`bow-color-variants.md`).
+**One bow *item* per file.** Nothing enforces it any more, and two bows in one file is how
+colour-variant tooling broke before (`bow-color-variants.md`). A file may hold several `model`
+blocks for that one item — see "A bow with colour variants" below.
 
 Copy these **exactly** from the nearest bow — each one is load-bearing, and wrong values fail
 silently:
@@ -28,6 +29,19 @@ silently:
 | `WeaponSprite`, `StaticModel`, `WorldStaticModel` | `<Id>` | the model block name |
 | `Tooltip` | `Tooltip_<Id>` | |
 | `Icon` | `<Stem>` | resolves `textures/Item_<Stem>.png` |
+
+### A bow with colour variants
+
+**Colours are one item, never one item per colour** (2026-10-06; `RadCompoundBow` is the worked
+example). The script carries one `model` block per colour, named `<Id>_<Colour>`, and three
+equal-length lists in one frozen order — `WeaponSpritesByIndex`, `WorldStaticModelsByIndex`,
+`IconsForTexture` — with `WeaponSprite` / `StaticModel` / `WorldStaticModel` / `Icon` naming index
+0. The engine rolls the colour per instance at spawn and saves it. Everything else in this list is
+**one** row per table, one translation key, one loot entry, one fixing family — the colours add
+nothing. Every colour block carries identical attachments, including `muzzle`, which the muzzle
+audit checks on each. Read `bow-color-variants.md` before writing the lists: a short
+`IconsForTexture` throws at item creation, a short world list silently shows the first colour, and
+the order can never change once saves exist.
 | `ClickSound` | `BowDryFire` | |
 
 Then the stats the user agreed on: `MinDamage`/`MaxDamage` (**x100 scale** — sheet 70/100 is
@@ -124,7 +138,8 @@ first onto the engine's 10% rung, silently. Never add `base:repairwithtape` /
 - `tools/bow-balance-test.lua`: add `<Id> = "<Stem>.txt"` to the `BOW_FILE` map (it reads stats
   out of the script, so it needs the filename), and — for a crafted bow — to `bowOrder` at its rung.
   If the bow is a deliberate tie with another, assert the tie the way Horn/Compound is.
-- `tools/handbook-tier-test.lua`: bump the hard-coded `RadArchery.Bows has 21 entries` count.
+- `tools/handbook-tier-test.lua`: bump the hard-coded `RadArchery.Bows has 7 entries` count (one per bow item; colours do not
+  count).
 
 Run, and report each result:
 

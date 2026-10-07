@@ -3,8 +3,8 @@
 Standalone Project Zomboid **Build 42** archery mod (id: `RadArcheryReforged`, folder still `RadArchery`) — bows, arrows, arrow
 crafting and a custom Archery skill. No dependency on RadGunMod. Item IDs stay in `module Base`.
 
-Ships 21 bow items (7 distinct bows: 3 carved, 2 craftable Fletching-gated, 2 compound × 8
-cosmetic colors), 11 arrows plus
+Ships 7 bow items (3 carved, 2 craftable Fletching-gated, 2 compound, each rolling one of 8
+cosmetic colours at spawn), 11 arrows plus
 their 10 Broken counterparts (2026-09-20 — a lost recovery roll now breaks an arrow rather than
 losing it; the Firecracker Arrow shares the Fletched one), repaired through the right-click Arrow Repair Modal rather than a recipe (2026-09-29), seven
 arrowhead crafting materials (stone/bone/metal added 2026-09-01; bodkin/broadhead added
@@ -43,6 +43,11 @@ firecracker `IsoTrap` — `place()` on a server, because a bare `triggerExplosio
 **silent** — spends one igniter use, and always leaves a Broken Fletched Arrow. The third magazine
 took every `MAGAZINE_SHARE` from 0.03 to 0.02 to stay under the 25% book-list cap
 (`firecracker-arrow.md`).
+**2026-10-06 collapsed the sixteen compound colour items into two**, `Base.RadCompoundBow` and
+`Base.RadHeavyCompoundBow` (21 bow items -> 7): one script per tier with eight `model` blocks, the
+colour rolled per instance through `WeaponSpritesByIndex` / `WorldStaticModelsByIndex` /
+`IconsForTexture`, saved with the bow and seen by other players. The colour-index order is frozen
+once saves exist; the sixteen old ids are gone, not aliased (`bow-color-variants.md`).
 
 ## Layout
 
@@ -114,7 +119,7 @@ removed, where each one's knowledge went, and the three checks that are now manu
 | `python tools/tracer-config-audit.py` | every AmmoType is script-declared (else firing crashes) |
 | `python tools/comment-audit.py` | shipped comments -- the `//` / unpaired `/*` that drop a whole script file at parse time, plus block/line length and bare doc names. **Blocks a release on both** since 2026-09-04, when the Lua backlog was cleared and `sync-workshop.ps1` moved to `--all`. `/cleanup-comments` clears them |
 | `python tools/arrow-selection-audit.py` | the nock path, and the rack door `x` opens into it (catches MP-only silent failures) |
-| `python tools/bow-reload-audit.py` | the nock-speed table -- roster, colour tiers, agreement with the `BowStrain` ladder, and that the derived clip speed stays watchable |
+| `python tools/bow-reload-audit.py` | the nock-speed table -- roster, agreement with the `BowStrain` ladder, and that the derived clip speed stays watchable |
 | `luajit tools/bow-reload-test.lua` | the nock curve and its corners -- 1.55 s at Archery 0 with a heavy compound, 0.62 s at Archery 10 with a crude bow |
 | `python tools/reload-timing-audit.py` | server nock/un-nock timers still match the bow clip, and neither re-divides by `ReloadSpeed` |
 | `python tools/shot-ammo-sync-audit.py` | the client spends its own arrow on the shot -- else a bow that loses condition is unreloadable for the session (MP only) |
@@ -122,7 +127,7 @@ removed, where each one's knowledge went, and the three checks that are now manu
 | `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` -- the nocked state itself |
 | `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance`, and the missed-arrow break chance, walk and landing step |
 | `luajit tools/arrow-recovery-test.lua` | where the recovered arrow ends up, in all three deployments -- the attach location chosen, the occupied-slot fallback, and the ground drop's `[0,1]` offset and object-not-string overload contract; plus where a missed shot lands (walls, low fences, windows, upper floors), the miss command in all three deployments, and the once-per-shot decide step |
-| `python tools/muzzle-attachment-audit.py` | every bow's `muzzle` aims down the bore (else hits are culled before damage) |
+| `python tools/muzzle-attachment-audit.py` | every bow's `muzzle` aims down the bore (else hits are culled before damage) -- including every `WeaponSpritesByIndex` model, and that the by-index lists are the same length |
 | `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod, and that a skill book is reachable in every camping/fishing/hunting store and library |
 | `luajit tools/loot-sandbox-scaling-test.lua` | the five sandbox loot percent sliders — the multiplicative math and that every category reaches all four injection roots (container, vehicle, outfit, books) |
 | `python tools/parity-audit.py` | this mod has not drifted from its MP test twin (see below) |
@@ -263,7 +268,7 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `bow-back-attachment.md` | `AttachmentType = Rifle` and back-slot fit |
 | `muzzle-attachment.md` | the `muzzle` block — it controls hit registration, not visuals |
 | `muzzle-flash.md` | putting the gunshot light out — and why the arrow tracer cannot be one |
-| `bow-color-variants.md` | adding a compound color |
+| `bow-color-variants.md` | one item, many colours -- the by-index lists, the frozen colour order, and adding a colour |
 | `bow-repair.md` | the `fixing` blocks -- why every block holds exactly ONE fixer |
 | `item-tags.md` | the `Tags` field -- a closed registry, and the recipe that ate our arrows |
 | `models-and-icons.md` | model blocks, and why icons must be exactly 32×32 |

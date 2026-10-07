@@ -5,64 +5,140 @@ paths:
   - "42/media/lua/server/item/RadArcheryLoot.lua"
 ---
 
-# Compound bow color variants
+# Bow colour variants -- one item, colour rolled at spawn
 
 > **Retired audits.** `archery-skill-audit.py` was removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
-**Compound bow color variants are separate items, one script file each.** `ModelScript` holds a
-single `textureName` (`scripting/objects/ModelScript.java:27`) -- there is no texture-choice
-list -- so one color means one `model` block, and one `model` block means one `item`. Colors
-within a tier share a mesh and differ only by texture, and are mechanically identical;
-**Never put two bow items in one file.** `archery-skill-audit.py` used to enforce this by
-requiring each bow's script to be named `<ItemID>.txt`; it was retired on 2026-09-01 and the
-filenames stopped matching IDs on 2026-09-23, so **nothing checks this any more** — the rule is
-now yours to keep. Bow scripts are named `Bow_<Identity>[_<Variant>].txt`
-(`models-and-icons.md`).
+**A bow that comes in several colours is ONE item.** Since 2026-10-06
+(`2026-10-06-single-item-compound-colours-plan.md`) `Base.RadCompoundBow` and
+`Base.RadHeavyCompoundBow` each carry eight colours as eight `model` blocks in one script, and the
+engine picks one per **instance** when the bow spawns. No mod Lua is involved: the colour is an
+engine field of the item, and the engine saves it and sends it to other players. The planned loot
+recurve (four colours) reuses this pattern.
 
-Naming: item id `CompoundBow[Heavy]<Color>` (an ID, unchanged by the filename convention);
-script file `Bow_Compound[_Heavy]_<Color>.txt`, mesh `Bow_Compound[_Heavy]`, texture
-`Bow_Compound[_Heavy]_<Color>`, icon field the same as the texture, display name
-"`<Color>` \[Heavy\] Compound Bow". Eight colors ship per tier: Red, Blue, Green, Tan, White,
-Black, Yellow, Pink.
+## The three lists
 
-**Adding a color:** drop the two PNGs, copy the tier's existing script file and change the item
-name, display name, icon and texture, add one row to each of `RadArchery.Bows` / `BowReloadAnim`
-/ `BowArcheryScaling`, add ONE translation key (`ItemName_Base.<ItemID>`), and add the color to
-`COLORS` in `RadArcheryLoot.lua` and `BOW_COLORS` in `RadArcheryLootAudit.lua` (no loot weight
-changes — see below). Copy the tuned attachment offsets from the tier's existing variant; do not
-re-derive them.
+Each compound `item` block carries three `;`-separated lists, all in the same colour order:
 
-- **The two PNGs are not the same kind of image, and only one of them is bow art.** The
-  world texture (`Bow_Compound[_Heavy]_<Color>.png`, 256×256) is a **palette atlas**, not a
-  picture of a bow: exactly five flat colours. The whole field is the colour the bow is named
-  for, and four 26px chips run down the left edge, 1px apart. Chip 1 is an accent; chips 2-4
-  are a grey ramp (RGB 38 / 64 / 89) identical in all sixteen textures. The accent is **not**
-  a shade of the field, and several colours share one outright — Blue, Pink and White all use
-  Yellow's field colour, and Yellow uses White's. Each colour's normal and heavy textures are
-  byte-identical: the meshes differ between tiers, the palette does not. The **icon**
-  (`Item_CompoundBow[_Heavy]_<Color>.png`, 32×32) is a rendered image of the finished bow and
-  cannot be derived from the atlas. Re-tinting another colour's icon is possible but is a
-  lossy approximation — body-colour pixels blended with the grey riser only fit the source
-  colour approximately, and the leftovers read as visible fringing of the old colour at 32px.
-  Render the icon; do not recolour one.
-- **Tooltips are shared per tier, not per item.** All eight normal colors set
-  `Tooltip = Tooltip_CompoundBow` and all eight heavy colors `Tooltip = Tooltip_CompoundBowHeavy`.
-  The engine only requires the field to match *some* key in `Tooltip.json` — the key need not be
-  named after the item — and the colors are mechanically identical, so per-color tooltips would
-  be sixteen copies of two sentences waiting to drift. Do not "fix" this to match the
-  `Tooltip_<ItemName>` convention the other items use.
-- **Loot weights ARE fractional, and a tier's weight is split evenly across its colors.**
-  `RadArcheryLoot.lua` declares one weight per list for the whole normal tier; `addBows`
-  multiplies it by the tier scale (normal 1, heavy 0.5) and divides by `#COLORS`. Adding a
-  color therefore changes **no number in the loot file** — add it to `COLORS` there and
-  to `BOW_COLORS` in `RadArcheryLootAudit.lua`, and every color's share divides by one more
-  (Pink, the eighth, took each from 1/7 to 1/8).
-  An earlier version of this file claimed weights were integers with a floor of 1, citing
-  `ItemPickerJava.java:437` and `:764`, and split the colors across `PawnShopGuns` and
-  `GunStoreCases` to work around it. That was wrong on the engine and is fixed. Those two
-  lines govern `weightChance` on a room's **`procList`** entry (`Distributions.lua`), which
-  picks which *list* a container draws from. An item weight inside a list is parsed at
-  `ItemPickerJava.java:398-418` as a `Double` into `ItemPickerItem.chance` (a float), and
-  `getActualSpawnChance` (`:2118`) evaluates `chance * 100` against `Rand.Next(10000)` — an
-  independent fractional percent per roll, no truncation, no clamp. Vanilla uses
-  `Key1, 0.5`, `Katana, 0.1` and `ArmorMag6, 0.001` in these same lists.
+| Field | Drives | Engine |
+|---|---|---|
+| `WeaponSpritesByIndex` | the held model, the back-slot model, and therefore the `muzzle` the ballistics ray uses | `HandWeapon.getStaticModel()` returns `weaponSpritesByIndex.get(modelIndex)` (`HandWeapon.java:2257-2263`); the in-hand model is built from it (`ModelManager.java:710-722`), the back slot via `getStaticModelException()` (`AttachedModelNames.java:39`) |
+| `WorldStaticModelsByIndex` | the model on the ground | `InventoryItem.getWorldStaticItem()` -> `tryGetWorldStaticModelByIndex` (`InventoryItem.java:4422-4437`, `:4751-4754`) |
+| `IconsForTexture` | the inventory icon; values omit the `Item_` prefix | `synchWithVisual()` -> `Texture.trygetTexture("Item_" + icon)` (`InventoryItem.java:2370-2378`) |
+
+**Do not ship `StaticModelsByIndex`.** `HandWeapon.getStaticModel` ignores it, so on a bow it looks
+like a lever and does nothing. The back slot honours the index only because bows carry
+`Tags = Firearm` alone; `ItemTag.USE_WORLD_STATIC_MODEL` would switch it to the world model.
+Vanilla's precedent is `GuitarElectric` (`generated/items/weapon.txt:12569-12611`); no vanilla
+firearm uses these fields, but the getters have no firearm branch.
+
+**The roll.** `modelIndex` is a per-instance int, `-1` until set (`InventoryItem.java:294`).
+`synchWithVisual()` rolls it as `Rand.Next(getWeaponSpritesByIndex().size())`
+(`InventoryItem.java:2353-2357`), and every spawn path ends there — loot, the debug spawner, Lua
+`instanceItem`. The roll is over the **sprite list's length only**.
+
+## The colour-index order is FROZEN
+
+**0 Red, 1 Blue, 2 Green, 3 Tan, 4 White, 5 Black, 6 Yellow, 7 Pink** — in all three lists, in both
+tiers. `modelIndex` is saved as a bare int (`InventoryItem.java:1851-1854`, `:2173-2175`), so
+**reordering any list after release recolours every bow in every save**, and removing an entry
+shifts every colour after it. Add colours by appending only.
+
+## The lists must be the same length
+
+The engine checks none of them against each other, and the two failures differ:
+
+- **`IconsForTexture` too short -> a throw at item creation.** `getIconsForTexture().get(modelIndex)`
+  is an unguarded `ArrayList.get` (`InventoryItem.java:2370-2378`).
+- **`WorldStaticModelsByIndex` too short -> silent.** The lookup is bounds-checked and falls back to
+  the single `WorldStaticModel`, so the ground shows the first colour and nothing logs
+  (`InventoryItem.java:4751-4754`).
+- **A list in a different order** is silent too: icon, held and ground colour disagree.
+
+`muzzle-attachment-audit.py` fails on a length mismatch and on a by-index name with no `model`
+block, and checks the `muzzle` of **every** `WeaponSpritesByIndex` model. Nothing checks the order.
+
+## The single-value fields stay
+
+`Icon`, `WeaponSprite`, `StaticModel` and `WorldStaticModel` still name the **Red** model (index 0).
+They are the `modelIndex == -1` fallback, never reached once `synchWithVisual` has run; the muzzle
+audit and the "every bow declares `StaticModel`" invariant read them; and a missing `Icon` field
+destroys the item on drop (`mod-inventory.md`). `HandWeapon.load` resets only the single
+`weaponSprite` field (`HandWeapon.java:1750`), which is why it must stay a valid model. The
+Handbook reads the script's `Icon`, so it shows the Red icon for each tier — by decision.
+
+## Naming
+
+| What | Name |
+|---|---|
+| item id | `RadCompoundBow`, `RadHeavyCompoundBow` |
+| script | `Bow_Compound.txt`, `Bow_Compound_Heavy.txt` — one bow **item** per file, eight `model` blocks in it |
+| `model` block | `<Id>_<Colour>` — `RadCompoundBow_Tan`, `RadHeavyCompoundBow_Pink` |
+| mesh | `Bow_Compound`, `Bow_Compound_Heavy` (one per tier) |
+| world texture | `Bow_Compound[_Heavy]_<Colour>.png` |
+| icon | `Item_Bow_Compound[_Heavy]_<Colour>.png`; listed in `IconsForTexture` without `Item_` |
+| display name | "Compound Bow" / "Heavy Compound Bow" — no colour word, no Lua override |
+
+Model block names are not persisted (a save holds the item type and the int), so renaming one is
+free; the item id is not (`mod-inventory.md`).
+
+## Adding a colour
+
+1. Drop the two PNGs: the 256×256 world texture and the 32×32 icon (see below).
+2. **Append** one `model` block to the tier's script, copied from an existing colour's block with
+   only the name and `texture` changed. **All eight blocks per tier carry identical attachments** —
+   `world`, `muzzle`, `Bip01_Prop1`, `rifle_back`, `rifle_back_bag` — so copy, do not re-derive
+   (`bow-back-attachment.md`, `muzzle-attachment.md`).
+3. **Append** the model name to `WeaponSpritesByIndex` and `WorldStaticModelsByIndex`, and the
+   icon stem to `IconsForTexture`.
+
+Nothing else: no registry row, no translation key, no loot change, no fixing block. Every
+existing colour's share of the tier drops from 1/n to 1/(n+1).
+
+## Multiplayer
+
+**Verified 2026-10-07 on a dedicated server with an observer:** the observer saw the archer's
+held, back-slot and dropped bows in the archer's colours, a container kept two colours of one tier
+apart after the other player reopened it, and colours survived a full server restart. Why it
+works, from the jar: the server rolls (loot and admin spawns); `EquipPacket` (`:58`, `:75`) and
+`GameCharacterAttachedItemPacket` (`:60`) send the item with `saveWithSize`, and the receiver's
+`loadItem` creates the item (rolling a local index) and then `load` **overwrites** it from the
+stream (`InventoryItem.java:1875`). Container stacking cannot flatten it: `CompressIdenticalItems`
+compares serialised bytes (`:72`, `:170`). **Never call `setModelIndex` to test multiplayer** — it
+changes the local copy only and manufactures a mismatch that reads as a sync bug.
+
+## Loot
+
+One entry per tier at the **whole** tier weight (`TIER_SCALE`: normal 1, heavy 0.5); the colour is
+not a loot concern (`loot.md`). Collapsing eight entries of `w/8` into one of `w` keeps the
+expected bows per roll identical but raises the chance of **at least one** per roll by a
+second-order amount — about +5% relative at weight 12, less elsewhere. Accepted; do not
+compensate.
+
+Item weights inside a list are fractional `Double`s (`ItemPickerJava.java:398-418`), evaluated by
+`getActualSpawnChance` (`:2118`) as an independent percent per roll. An earlier version of this
+page claimed an integer floor of 1 citing `:437` and `:764`; those lines govern a room's
+`procList` `weightChance`, not an item weight.
+
+## The two PNGs are not the same kind of image
+
+The world texture (256×256) is a **palette atlas**, not a picture of a bow: exactly five flat
+colours. The field is the bow's colour, and four 26px chips run down the left edge, 1px apart.
+Chip 1 is an accent; chips 2-4 are a grey ramp (RGB 38 / 64 / 89) identical in all sixteen
+textures. The accent is **not** a shade of the field, and several colours share one — Blue, Pink
+and White use Yellow's field colour, and Yellow uses White's. Each colour's normal and heavy
+textures are byte-identical: the meshes differ, the palette does not. The **icon** (32×32) is a
+rendered image of the finished bow and cannot be derived from the atlas. Re-tinting another
+colour's icon leaves visible fringing of the old colour at 32px. Render the icon; do not recolour
+one.
+
+## History: why the colours were sixteen items until 2026-10-06
+
+`ModelScript` holds a single `textureName` (`scripting/objects/ModelScript.java:27`) — there is no
+texture-choice list — so one colour meant one `model` block, and the mod read that as one `item`
+per colour: `RadCompoundBow<Color>` / `RadHeavyCompoundBow<Color>`, sixteen scripts, sixteen
+translation keys, eight rows per tier in each of five registry tables, a `COLORS` loop dividing
+each loot weight by eight, and 32 compound fixing blocks. The single-`textureName` fact still
+holds; the by-index item fields answer it, because they choose **which model block** to draw rather
+than which texture. The sixteen ids were deleted, not aliased — free only because Reforged had no
+saves (`mod-inventory.md`).

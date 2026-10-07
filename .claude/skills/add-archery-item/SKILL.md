@@ -19,7 +19,7 @@ all of them.
 | a bow | `references/bow.md` |
 | an arrow (and its Broken twin) | `references/arrow.md` |
 | an arrowhead, a shaft, or a bow intermediate (stave, limb) | `references/materials.md` |
-| a compound colour | not this skill — `bow-color-variants.md` is the recipe |
+| a colour of an existing bow | not this skill — append a `model` block; `bow-color-variants.md` is the recipe |
 
 A new arrow usually brings a new head or shaft with it, and a new craftable bow usually brings an
 intermediate. Read both references and build one combined list.
@@ -79,7 +79,7 @@ These apply on top of whichever reference you read.
    un-ticked tasks; the user verifies in game.
 4. **Documentation comes after that verification, not before** (`CLAUDE.md`, Conventions): the
    rule-page rows (`mod-inventory.md`, `bow-damage-model.md`, …), the `CLAUDE.md` roster counts
-   (21 bow items, 11 arrows, …) and the vault docs. Name them as the final task; do not write them
+   (7 bow items, 11 arrows, …) and the vault docs. Name them as the final task; do not write them
    against unverified behaviour.
 5. **The player-facing counts** ("seven bows", "eleven arrows") are in `mod.info`, `42/mod.info`,
    `workshop.txt` and the handbook's `IGUI_RadArcheryHandbook_Body_*` text in `IG_UI.json` (all six

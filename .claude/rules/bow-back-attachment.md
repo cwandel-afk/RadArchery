@@ -29,9 +29,12 @@ labelled. **Do not re-export the FBX, and do not touch `world`, `muzzle` or `Bip
   that sits right bare-backed can still be wrong with a pack on.
 - **Tune it in-game, don't compute it.** Debug menu -> Dev -> Attachment, select the bow, drag
   the gizmo, Save — `AttachmentEditorState.writeScript` rewrites the block straight back into
-  the bow's own script file. Eight colours share one mesh, so there are only **five** distinct
-  fits to solve (`Bow_Carved_Crude`, `Bow_Carved`, `Bow_Carved_Fine`, `Bow_Compound`,
-  `Bow_Compound_Heavy`); copy each result to that tier's other six colours.
+  the bow's own script file. Eight colours share one mesh, so each compound tier is **one** fit
+  (`Bow_Compound`, `Bow_Compound_Heavy`). **But the fit lives in each of the eight `model`
+  blocks per tier** (`RadCompoundBow_<Colour>`, `bow-color-variants.md`), and the editor
+  rewrites one block at a time — the one the bow in hand rolled. Copy the result into the other
+  seven blocks of that script by hand; all eight must stay identical, or a bow's back fit
+  depends on its colour.
 - **Fit is tuned and confirmed good in game** on all bows, both with and without a
   backpack, as of 2026-08-07 (the two Pink variants added 2026-08-11 carry their tier's
   numbers verbatim and share its mesh, so they inherit that result). Treat the current

@@ -180,6 +180,27 @@ scan calls `getCell()` once instead of per square. Overloaded engine globals (`s
 Verified in SP and on an MP dedicated server (no second player watching) on 2026-10-05. Ported to
 the twin as `d0844d3`, merged there at `c43e8f0`. Plan: `2026-10-05-lua-standards-pass-plan.md`.
 
+## The compounds became two items (2026-10-06)
+
+**The sixteen compound colour items were collapsed into two**, `Base.RadCompoundBow` and
+`Base.RadHeavyCompoundBow`, each rolling one of eight colours when it spawns; the mod went from 21
+bow items to 7. Colours had been separate items because `ModelScript` holds a single `textureName`,
+so one colour needed one `model` block — and that was read as one item. The engine's by-index item
+fields (`WeaponSpritesByIndex`, `WorldStaticModelsByIndex`, `IconsForTexture`) answer that
+constraint by choosing which model block to draw, per instance (`bow-color-variants.md`).
+
+**Removed ids**, deleted rather than aliased: `RadCompoundBow<Color>` and
+`RadHeavyCompoundBow<Color>` for Red, Blue, Green, Tan, White, Black, Yellow and Pink. It was free
+**only** because Reforged had no saves yet: a `Base.*` id has no alias (`mod-inventory.md`). With
+them went the per-colour registry rows, loot entries (`COLORS`, `BOW_COLORS`), translation keys and
+28 of the 32 compound fixing blocks. Same-tier repair rose from 20% to 50% for a different colour,
+and the chance of at least one compound per loot roll rose by a second-order amount; both accepted.
+The planned loot recurve (four colours) reuses this pattern.
+
+Verified in SP and on an MP dedicated server with a second player watching on 2026-10-07. Developed
+on main's `feat/single-item-compound-colours` and mirrored to the twin's
+`port/single-item-compound-colours`. Plan: `2026-10-06-single-item-compound-colours-plan.md`.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

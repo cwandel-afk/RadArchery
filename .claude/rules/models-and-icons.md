@@ -50,6 +50,13 @@ follow the ITEM ID, not the filename.** They must not be "corrected" to match a 
 Reforged cleanup renamed the block to `model RadFletchedArrow` and the mesh to `Arrow_Fletched.fbx`,
 so the two now agree because the item's name changed, not because a block was matched to a file.
 
+**One item with several colour models names its blocks `<Id>_<Colour>`** — `RadCompoundBow_Red` ..
+`RadCompoundBow_Pink` and `RadHeavyCompoundBow_<Colour>`, eight per tier in `Bow_Compound.txt` /
+`Bow_Compound_Heavy.txt` since 2026-10-06. The underscore keeps them from reading as an item id. The
+file, mesh, texture and icon stems are unchanged: `Bow_Compound[_Heavy]`,
+`Bow_Compound[_Heavy]_<Colour>.png`, `Item_Bow_Compound[_Heavy]_<Colour>.png`
+(`bow-color-variants.md`).
+
 # Model blocks
 
 > **Retired audits.** `quiver-audit.py`, `icon-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
@@ -376,7 +383,11 @@ Two engine facts that any UI drawing our art depends on, both in `Texture.getSha
 
 **Icons are declared by the SCRIPT, never guessed from the id.** `Icon = X` resolves to `Item_X`,
 and since the filename convention landed the two diverge on purpose — read `getIcon()` off
-`getScriptManager():getItem(id)` and prefix `Item_`.
+`getScriptManager():getItem(id)` and prefix `Item_`. **The compounds' inventory icons reach the
+engine through `IconsForTexture`, not `Icon`** (2026-10-06): `synchWithVisual` picks
+`Item_<IconsForTexture[modelIndex]>` per instance, so all eight colours' icons are live although
+`Icon =` names only the Red one, which is the fallback and what the Handbook shows
+(`bow-color-variants.md`). An icon check that reads only `Icon =` sees one of the eight.
 
 ## Audit
 

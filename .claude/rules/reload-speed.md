@@ -232,7 +232,7 @@ one: the nock **failed**, and no arrow should appear to have been spent.
 
 **`RadArchery.NockWatchdogMarginMs = 3000`**, in `RadArcheryRegistry.lua` — never re-spelled as a
 literal in either action class; `reload-timing-audit.py` fails the build if it is. 3000 ms on top
-of the slowest bow in `RadArchery.BowNockMs` (`RadHeavyCompoundBow*`, 1550 ms) leaves room for an MP
+of the slowest bow in `RadArchery.BowNockMs` (`RadHeavyCompoundBow`, 1550 ms) leaves room for an MP
 client waiting on the server's real completion. **Do not lower it without re-checking that entry.**
 
 **Accepted MP timing difference.** The watchdog ends only the client's local action bookkeeping. If
@@ -259,7 +259,7 @@ plays inside any action, so there is no timed action to time-bound. Both ship.
 
 | Audit | Owns |
 |---|---|
-| `python tools/bow-reload-audit.py` | the table — roster, colour tiers, agreement with the `BowStrain` ladder, constants, and that the derived speed stays inside `SPEED_BAND` |
+| `python tools/bow-reload-audit.py` | the table — roster, agreement with the `BowStrain` ladder, constants, and that the derived speed stays inside `SPEED_BAND` |
 | `luajit tools/bow-reload-test.lua` | the curve's arithmetic, the two corners, and **the round trip** — that `clipMs/speed - blendMs` returns the target it started from |
 | `python tools/reload-timing-audit.py` | the wiring — the `getReloadTime` ban, an `initVars` on both classes, `serverStart` reading `self.nockMs`, `NockClipMs` / `NockBlendOutMs` re-derived from the `.glb` and the node files, and that `BowActionEndMs` has not been resurrected |
 

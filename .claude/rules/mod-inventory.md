@@ -9,8 +9,9 @@ paths:
 
 > **Retired audits.** `archery-skill-audit.py`, `nocked-arrow-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
-**Twenty-one bow items, but only seven distinct bows** -- the two compound tiers each ship in eight
-colors. Plus **eleven arrows** — ten with a **Broken counterpart** of their own since 2026-09-20,
+**Seven bow items, one per distinct bow** -- the two compounds are each one item that rolls one of
+eight colours when it spawns (`bow-color-variants.md`). Until 2026-10-06 each colour was its own
+item, twenty-one bow items in all. Plus **eleven arrows** — ten with a **Broken counterpart** of their own since 2026-09-20,
 and the Firecracker Arrow, which shares the Fletched Arrow's — twenty-one arrow items in all.
 
 **Every `Base.*` id is prefixed `Rad`** — `Base.RadHornBow`, not `Base.HornBow`. Ids still live in
@@ -90,11 +91,17 @@ grow antler, not horn, so the tag would silently accept the wrong material with 
 strain rather than damage — see `bow-damage-model.md`. **`RadRecurveBow` is reachable before the
 Fine Carved Bow** (Carving 3 + Fletching 4 against Carving 5); that inversion is deliberate and
 held in place by material scarcity, since Recurve needs loot-only tape and epoxy while Fine needs
-only wood and cordage. Do not "fix" it by raising the stave gate. Each compound tier exists in Red, Blue, Green, Tan, White, Black, Yellow and Pink
-(`RadCompoundBow<Color>` and `RadHeavyCompoundBow<Color>`). **The colors are purely cosmetic** -- every
-color within a tier is mechanically identical, sharing one mesh and differing only by texture.
-When rebalancing a tier, change every one of its eight scripts and eight registry rows together;
-the audit fails on any you miss. See `bow-color-variants.md`.
+only wood and cordage. Do not "fix" it by raising the stave gate.
+
+**Each compound tier is ONE item that rolls its colour at spawn** — `Base.RadCompoundBow` and
+`Base.RadHeavyCompoundBow`, each picking Red, Blue, Green, Tan, White, Black, Yellow or Pink as a
+per-instance `modelIndex` (`bow-color-variants.md`). **The colours are purely cosmetic**: one
+script, one set of stats, one registry row per table, eight `model` blocks that differ only by
+texture. A tier is rebalanced in one script and one row per table. **History:** until 2026-10-06
+each colour was its own item — `RadCompoundBow<Color>` and `RadHeavyCompoundBow<Color>`, sixteen
+ids, sixteen scripts and eight registry rows per tier per table. Those ids were deleted, not
+aliased; it was free only because Reforged had no saves yet
+(`2026-10-06-single-item-compound-colours-plan.md`).
 
 The carved curve trades power for durability: Fine outlasts the mid compound bow (~400 shots vs
 ~360) while staying under it on damage, range and accuracy.
@@ -240,7 +247,8 @@ animation.
   **Two id-shaped strings no word-boundary sweep can find**, because they are built by
   concatenation: the `StrainBowFamilyStems` / `StrainLetOffFamilies` stems (`"RadCompoundBow"`) and
   the loot module's `TIER_PREFIX` and skill-book prefixes (`"RadCompoundBow"`, `"RadBookArchery"`).
-  Both fail silently — the wrong strain tier, or loot that never spawns. Grep for the bare stem
+  Since 2026-10-06 the two compound stems equal the full compound ids, but they are still matched
+  by prefix (`strainBowFamily`) and concatenated (`"Base." .. TIER_PREFIX[tier]`). Both fail silently — the wrong strain tier, or loot that never spawns. Grep for the bare stem
   after any rename.
 - **A packed item weighs less than its loose contents, and that is vanilla's convention, not a
   bonus.** It is the only thing that makes re-packing worth doing: 50x `Bullets9mm` = 1.0 against

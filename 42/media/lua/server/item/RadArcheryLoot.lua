@@ -74,13 +74,26 @@ local function addBows(lists)
     end
 end
 
+-- Factory recurve: ONE entry per list at this share of the light compound's weight. loot.md
+local MANUFACTURED_ID = "Base.RadManufacturedRecurveBow"
+local MANUFACTURED_SHARE = 0.75
+-- RadGunMod crowds these two past 25% combined at the share; absolute weights. loot.md
+local MANUFACTURED_CAPS = { PawnShopGuns = 3.0, GunStoreRifles = 3.75 }
+
+local function addManufactured(adder, lists, caps)
+    for listName, baseWeight in pairs(lists) do
+        local weight = (caps and caps[listName]) or baseWeight * MANUFACTURED_SHARE
+        adder(listName, MANUFACTURED_ID, weight, "bows")
+    end
+end
+
 local function addFlat(itemType, lists, category)
     for listName, weight in pairs(lists) do
         addItem(listName, "Base." .. itemType, weight, category)
     end
 end
 
--- Bows. Only the compound line is lootable; the carved line spawns nowhere. loot.md
+-- Bows. Only the compounds and the factory recurve are lootable; the carved line never. loot.md
 
 local BOW_LISTS = {
     -- Hunting cabins and lodges -- a compound bow's natural home.
@@ -414,6 +427,7 @@ end
 
 local function injectLoot()
     addBows(BOW_LISTS)
+    addManufactured(addItem, BOW_LISTS, MANUFACTURED_CAPS)
     addFlat("RadPinpointCarbonArrow", ARROW_LISTS, "arrows")
     addFlat("RadPinpointCarbonArrowPack", PACK_LISTS, "arrows")
     addFlat("RadPinpointCarbonArrowCrate", CRATE_LISTS, "arrows")
@@ -423,12 +437,14 @@ local function injectLoot()
     addQuivers(QUIVER_LISTS)
 
     addVehicleBows(VEHICLE_BOWS)
+    addManufactured(addVehicle, VEHICLE_BOWS)
     addVehicleFlat("RadPinpointCarbonArrow", VEHICLE_ARROWS, "arrows")
     addVehicleFlat("RadPinpointCarbonArrowPack", VEHICLE_PACKS, "arrows")
     addVehicleFlat("RadPinpointCarbonArrowCrate", VEHICLE_CRATES, "arrows")
     addVehicleQuivers(VEHICLE_QUIVERS)
 
     addOutfitBows(OUTFIT_BOWS)
+    addManufactured(addOutfit, OUTFIT_BOWS)
     addOutfitFlat("RadPinpointCarbonArrow", OUTFIT_ARROWS, "arrows")
 
     injectBooks()

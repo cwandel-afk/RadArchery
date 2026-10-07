@@ -36,7 +36,8 @@ local NEVER_LOOTABLE = {
     "RadTracerFirecracker",
 }
 
-local BOW_TIERS = { normal = "RadCompoundBow", heavy = "RadHeavyCompoundBow" }
+local BOW_TIERS = { normal = "RadCompoundBow", heavy = "RadHeavyCompoundBow",
+                    manufactured = "RadManufacturedRecurveBow" }
 
 -- GunStoreCases holds no weapon of any kind; putting bows back is the easy mistake.
 local NO_WEAPONS_LIST = "GunStoreCases"
@@ -451,7 +452,7 @@ function RadArchery.auditLoot()
             fail(prefix .. " appears in no list at all")
         end
     end
-    say("compound tiers present: 2 (the colour rolls at spawn, so there is no per-colour weight)")
+    say("lootable bow items present: 3 (the colour rolls at spawn, so there is no per-colour weight)")
 
     -- Negative check: the heavy tier is the rarer find, everywhere and overall.
     local normalTotal = totalWeightEverywhere("RadCompoundBow")
@@ -462,6 +463,15 @@ function RadArchery.auditLoot()
     end
     say(string.format("tier ratio: normal %.3f / heavy %.3f total weight per tier",
         normalTotal, heavyTotal))
+
+    -- Negative check: factory recurve between the compounds, mod-wide (two lists capped). loot.md
+    local manuTotal = totalWeightEverywhere("RadManufacturedRecurveBow")
+    if not (heavyTotal < manuTotal and manuTotal < normalTotal) then
+        fail(string.format("the factory recurve is not between the compounds in rarity"
+            .. " (heavy %.3f < manufactured %.3f < normal %.3f total weight wanted)",
+            heavyTotal, manuTotal, normalTotal))
+    end
+    say(string.format("manufactured recurve: %.3f total weight (between heavy and normal)", manuTotal))
 
     -- Negative check: no bow in the bag-and-case rack.
     local pd = ProceduralDistributions.list

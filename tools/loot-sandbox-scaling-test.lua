@@ -87,9 +87,10 @@ print("")
 print("Completeness: every category reaches every root it should, and no other:")
 
 -- A representative item-type PATTERN per category, matched against the log this mod's own
--- addItem/addOutfit/addVehicle already write to RadArchery.lootLog.
+-- addItem/addOutfit/addVehicle already write to RadArchery.lootLog. A LIST is summed, since Lua
+-- patterns have no alternation, and each of its entries must match on its own at baseline.
 local PATTERN = {
-    bows   = "^Base%.Rad%a*CompoundBow",
+    bows   = { "^Base%.Rad%a*CompoundBow", "^Base%.RadManufacturedRecurveBow$" },
     arrows = "^Base%.RadPinpointCarbonArrow$",
     quiver = "^Base%.RadLeatherQuiver",
     books  = "^Base%.RadBookArchery%d$",
@@ -139,6 +140,11 @@ local function runInjection(sandboxVars)
 end
 
 local function countByCategory(log, itemPattern)
+    if type(itemPattern) == "table" then
+        local n = 0
+        for _, sub in ipairs(itemPattern) do n = n + countByCategory(log, sub) end
+        return n
+    end
     local n = 0
     for _, e in ipairs(log) do
         if e.item:match(itemPattern) then n = n + 1 end
@@ -151,9 +157,19 @@ local baseline = runInjection(nil)
 local baselineCounts = {}
 for category, pattern in pairs(PATTERN) do
     baselineCounts[category] = countByCategory(baseline, pattern)
+    -- A list passes only if EVERY sub-pattern matches, so one item cannot silently stop injecting.
+    if type(pattern) == "table" then
+        for _, sub in ipairs(pattern) do
+            if countByCategory(baseline, sub) == 0 then
+                fail(category .. " present at baseline",
+                     "ZERO log entries matched " .. sub .. " -- that item is no longer injected, "
+                     .. "or this test's pattern has drifted from the mod's item naming")
+            end
+        end
+    end
     if baselineCounts[category] == 0 then
         fail(category .. " present at baseline",
-             "ZERO log entries matched " .. pattern .. " -- this test's pattern or the mod's "
+             "ZERO log entries matched " .. tostring(pattern) .. " -- this test's pattern or the mod's "
              .. "item naming has drifted; every other assertion below would pass vacuously")
     else
         print(string.format("      %-10s %d entries at baseline", category, baselineCounts[category]))

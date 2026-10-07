@@ -59,6 +59,7 @@ local BOW_FILE = {
     RadHeavyCompoundBow       = "Bow_Compound_Heavy.txt",
     RadHornBow             = "Bow_Horn.txt",
     RadRecurveBow          = "Bow_Recurve.txt",
+    RadManufacturedRecurveBow = "Bow_ManufacturedRecurve.txt",
 }
 
 -- Takes an item id, not a filename -- an unmapped id reads as "not found" and fails loudly.
@@ -203,6 +204,60 @@ do
             return RadArchery.shotsToKill(cmin, cmax, cscaling.crit, 0,
                                           fine.damageMulti, fine.critMulti, HP)
         end)())
+end
+
+print("The manufactured recurve sits between the crafted Recurve and Horn:")
+do
+    local fine = RadArchery.BowArrows.fletched
+    local M, R, H, C = "RadManufacturedRecurveBow", "RadRecurveBow", "RadHornBow", "RadCompoundBow"
+    local mmin, mmax = readBowDamage(M)
+    local hmin, hmax = readBowDamage(H)
+    local rmin, rmax = readBowDamage(R)
+    local ms, rs, hs, cs = RadArchery.BowArcheryScaling[M], RadArchery.BowArcheryScaling[R],
+                           RadArchery.BowArcheryScaling[H], RadArchery.BowArcheryScaling[C]
+    if mmin == nil or mmax == nil or hmin == nil or rmin == nil then
+        fail("Manufactured / Horn / Recurve Min/MaxDamage", "not found -- the block cannot run")
+    elseif ms == nil or rs == nil or hs == nil or cs == nil then
+        fail("Manufactured / Recurve / Horn / Compound scaling", "missing from the registry")
+    else
+        -- (a) the damage roll ties Horn exactly; everything else separates them.
+        check("manufactured MinDamage ties Horn", mmin, hmin)
+        check("manufactured MaxDamage ties Horn", mmax, hmax)
+
+        -- (b) shots-to-kill strictly between: the crit step (15 vs 16) is all that parts it from Horn.
+        local mShots = RadArchery.shotsToKill(mmin, mmax, ms.crit, 0, fine.damageMulti, fine.critMulti, HP)
+        local rShots = RadArchery.shotsToKill(rmin, rmax, rs.crit, 0, fine.damageMulti, fine.critMulti, HP)
+        local hShots = RadArchery.shotsToKill(hmin, hmax, hs.crit, 0, fine.damageMulti, fine.critMulti, HP)
+        if rShots > mShots and mShots > hShots then
+            print(string.format("      %-46s %.4f", "manufactured shots, Recurve > it > Horn", mShots))
+        else
+            fail("manufactured shots between Recurve and Horn",
+                 string.format("want %.3f > %.3f > %.3f", rShots, mShots, hShots))
+        end
+
+        -- (c) and (d): every other number strictly between the crafted Recurve and the light compound.
+        local between = {
+            { "maxRange",  ms.maxRange,  rs.maxRange,  cs.maxRange },
+            { "hitChance", ms.hitChance, rs.hitChance, cs.hitChance },
+            { "crit",      ms.crit,      rs.crit,      cs.crit },
+            { "BowNockMs", RadArchery.BowNockMs[M], RadArchery.BowNockMs[R], RadArchery.BowNockMs[C] },
+            { "BowStrain", RadArchery.BowStrain[M], RadArchery.BowStrain[R], RadArchery.BowStrain[C] },
+        }
+        for _, row in ipairs(between) do
+            local name, mv, lo, hi = row[1], row[2], row[3], row[4]
+            if type(mv) == "number" and type(lo) == "number" and type(hi) == "number"
+                    and lo < mv and mv < hi then
+                print(string.format("      %-46s %s", "manufactured " .. name .. " between Recurve, Compound", tostring(mv)))
+            else
+                fail("manufactured " .. name .. " between Recurve, Compound",
+                     string.format("want %s < %s < %s", tostring(lo), tostring(mv), tostring(hi)))
+            end
+        end
+
+        -- (e) a recurve has no let-off; a stem leaking into the compound set would cut its drain x0.30.
+        check("manufactured has no strain let-off",
+              RadArchery.StrainLetOffFamilies[RadArchery.strainBowFamily(M) or ""], nil)
+    end
 end
 
 print("The engine's 2.0 crit floor, tested on the function rather than on today's data:")

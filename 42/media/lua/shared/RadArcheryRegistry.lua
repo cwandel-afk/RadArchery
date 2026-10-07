@@ -92,6 +92,7 @@ RadArchery.Bows = {
     RadFineCarvedBow          = true,
     RadRecurveBow             = true,
     RadHornBow                = true,
+    RadManufacturedRecurveBow = true,
     RadCompoundBow            = true,
     RadHeavyCompoundBow       = true,
 }
@@ -193,6 +194,7 @@ RadArchery.BowReloadAnim = {
     RadFineCarvedBow          = "bownock",
     RadRecurveBow             = "bownock",
     RadHornBow                = "bownock",
+    RadManufacturedRecurveBow = "bownock",
     RadCompoundBow            = "bownock",
     RadHeavyCompoundBow       = "bownock",
 }
@@ -205,6 +207,8 @@ RadArchery.BowNockMs = {
 
     RadRecurveBow             = 1460,
     RadHornBow                = 1500,
+
+    RadManufacturedRecurveBow = 1474,
 
     RadCompoundBow            = 1486,
 
@@ -341,6 +345,8 @@ RadArchery.BowArcheryScaling = {
 
     RadRecurveBow             = { hitChance = 44, hitChancePerLevel = 5, crit = 14, maxRange = 21.0 },
     RadHornBow                = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+
+    RadManufacturedRecurveBow = { hitChance = 47, hitChancePerLevel = 5, crit = 15, maxRange = 22.0 },
 
     RadCompoundBow            = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
 
@@ -611,6 +617,8 @@ RadArchery.BowStrain = {
     RadRecurveBow             = 1.42,
     RadHornBow                = 1.55,
 
+    RadManufacturedRecurveBow = 1.46,
+
     RadCompoundBow            = 1.50,
 
     RadHeavyCompoundBow       = 1.70,
@@ -632,6 +640,7 @@ RadArchery.StrainLetOffFamilies = { RadCompoundBow = true, RadHeavyCompoundBow =
 
 -- Longest first as a safeguard only: since 2026-10-02 no stem prefixes another (muscle-strain.md).
 RadArchery.StrainBowFamilyStems = {
+    "RadManufacturedRecurveBow",
     "RadHeavyCompoundBow",
     "RadCompoundBow",
     "RadFineCarvedBow",

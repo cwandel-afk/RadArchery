@@ -37,6 +37,15 @@ module Base
         ConditionModifier = 0.4,
     }
 
+    /* MANUFACTURED RECURVE -- the same item, 50 x 1.0 = 50%. Colour is rolled. bow-repair.md */
+
+    fixing RadArcheryRepairManufacturedRecurveBow
+    {
+        Require = Base.RadManufacturedRecurveBow,
+        Fixer = Base.RadManufacturedRecurveBow; Archery=3; Maintenance=1,
+        ConditionModifier = 1.0,
+    }
+
     /* CARVED -- wood + cordage 50%, wood glue 35%, duct tape 20%. bow-repair.md */
 
     fixing RadArcheryRepairCarvedBowTwine

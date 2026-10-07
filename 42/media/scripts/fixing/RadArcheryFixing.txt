@@ -1,235 +1,39 @@
 module Base
 {
-    /* Bow repair -- script data only, no Lua. ONE fixer per block is the whole design: a
-       merged block drops fourteen of the sixteen bows onto the engine's 10% rung.
+    /* Bow repair -- script data only, no Lua. ONE fixer per block is the whole design:
+       a merged block drops every fixer after the first onto the engine's 10% rung.
        Rungs, skill gates and the drainable pricing: bow-repair.md */
 
 
-    /* COMPOUND, RUNG 1 -- the same bow, 50 x 1.0 = 50%. */
+    /* COMPOUND, RUNG 1 -- the same item, 50 x 1.0 = 50%. Colour is rolled, so it never matters. */
 
-    fixing RadArcheryRepairCompoundBowRed
+    fixing RadArcheryRepairCompoundBow
     {
-        Require = Base.RadCompoundBowRed,
-        Fixer = Base.RadCompoundBowRed; Archery=3; Maintenance=1,
+        Require = Base.RadCompoundBow,
+        Fixer = Base.RadCompoundBow; Archery=3; Maintenance=1,
         ConditionModifier = 1.0,
     }
 
-    fixing RadArcheryRepairCompoundBowBlue
+    fixing RadArcheryRepairCompoundBowHeavy
     {
-        Require = Base.RadCompoundBowBlue,
-        Fixer = Base.RadCompoundBowBlue; Archery=3; Maintenance=1,
+        Require = Base.RadHeavyCompoundBow,
+        Fixer = Base.RadHeavyCompoundBow; Archery=3; Maintenance=1,
         ConditionModifier = 1.0,
     }
 
-    fixing RadArcheryRepairCompoundBowGreen
-    {
-        Require = Base.RadCompoundBowGreen,
-        Fixer = Base.RadCompoundBowGreen; Archery=3; Maintenance=1,
-        ConditionModifier = 1.0,
-    }
+    /* COMPOUND, RUNG 2 -- the OTHER tier, 50 x 0.4 = 20%. One block per DONOR. */
 
-    fixing RadArcheryRepairCompoundBowTan
+    fixing RadArcheryRepairCompoundBowDonor
     {
-        Require = Base.RadCompoundBowTan,
-        Fixer = Base.RadCompoundBowTan; Archery=3; Maintenance=1,
-        ConditionModifier = 1.0,
-    }
-
-    fixing RadArcheryRepairCompoundBowWhite
-    {
-        Require = Base.RadCompoundBowWhite,
-        Fixer = Base.RadCompoundBowWhite; Archery=3; Maintenance=1,
-        ConditionModifier = 1.0,
-    }
-
-    fixing RadArcheryRepairCompoundBowBlack
-    {
-        Require = Base.RadCompoundBowBlack,
-        Fixer = Base.RadCompoundBowBlack; Archery=3; Maintenance=1,
-        ConditionModifier = 1.0,
-    }
-
-    fixing RadArcheryRepairCompoundBowYellow
-    {
-        Require = Base.RadCompoundBowYellow,
-        Fixer = Base.RadCompoundBowYellow; Archery=3; Maintenance=1,
-        ConditionModifier = 1.0,
-    }
-
-    fixing RadArcheryRepairCompoundBowPink
-    {
-        Require = Base.RadCompoundBowPink,
-        Fixer = Base.RadCompoundBowPink; Archery=3; Maintenance=1,
-        ConditionModifier = 1.0,
-    }
-
-    fixing RadArcheryRepairCompoundBowHeavyRed
-    {
-        Require = Base.RadHeavyCompoundBowRed,
-        Fixer = Base.RadHeavyCompoundBowRed; Archery=3; Maintenance=1,
-        ConditionModifier = 1.0,
-    }
-
-    fixing RadArcheryRepairCompoundBowHeavyBlue
-    {
-        Require = Base.RadHeavyCompoundBowBlue,
-        Fixer = Base.RadHeavyCompoundBowBlue; Archery=3; Maintenance=1,
-        ConditionModifier = 1.0,
-    }
-
-    fixing RadArcheryRepairCompoundBowHeavyGreen
-    {
-        Require = Base.RadHeavyCompoundBowGreen,
-        Fixer = Base.RadHeavyCompoundBowGreen; Archery=3; Maintenance=1,
-        ConditionModifier = 1.0,
-    }
-
-    fixing RadArcheryRepairCompoundBowHeavyTan
-    {
-        Require = Base.RadHeavyCompoundBowTan,
-        Fixer = Base.RadHeavyCompoundBowTan; Archery=3; Maintenance=1,
-        ConditionModifier = 1.0,
-    }
-
-    fixing RadArcheryRepairCompoundBowHeavyWhite
-    {
-        Require = Base.RadHeavyCompoundBowWhite,
-        Fixer = Base.RadHeavyCompoundBowWhite; Archery=3; Maintenance=1,
-        ConditionModifier = 1.0,
-    }
-
-    fixing RadArcheryRepairCompoundBowHeavyBlack
-    {
-        Require = Base.RadHeavyCompoundBowBlack,
-        Fixer = Base.RadHeavyCompoundBowBlack; Archery=3; Maintenance=1,
-        ConditionModifier = 1.0,
-    }
-
-    fixing RadArcheryRepairCompoundBowHeavyYellow
-    {
-        Require = Base.RadHeavyCompoundBowYellow,
-        Fixer = Base.RadHeavyCompoundBowYellow; Archery=3; Maintenance=1,
-        ConditionModifier = 1.0,
-    }
-
-    fixing RadArcheryRepairCompoundBowHeavyPink
-    {
-        Require = Base.RadHeavyCompoundBowPink,
-        Fixer = Base.RadHeavyCompoundBowPink; Archery=3; Maintenance=1,
-        ConditionModifier = 1.0,
-    }
-
-    /* COMPOUND, RUNG 2 -- any other compound bow, 50 x 0.4 = 20%. One block per DONOR. */
-
-    fixing RadArcheryRepairCompoundBowRedDonor
-    {
-        Require = Base.RadCompoundBowBlue;Base.RadCompoundBowGreen;Base.RadCompoundBowTan;Base.RadCompoundBowWhite;Base.RadCompoundBowBlack;Base.RadCompoundBowYellow;Base.RadCompoundBowPink;Base.RadHeavyCompoundBowRed;Base.RadHeavyCompoundBowBlue;Base.RadHeavyCompoundBowGreen;Base.RadHeavyCompoundBowTan;Base.RadHeavyCompoundBowWhite;Base.RadHeavyCompoundBowBlack;Base.RadHeavyCompoundBowYellow;Base.RadHeavyCompoundBowPink,
-        Fixer = Base.RadCompoundBowRed; Archery=3; Maintenance=1,
+        Require = Base.RadHeavyCompoundBow,
+        Fixer = Base.RadCompoundBow; Archery=3; Maintenance=1,
         ConditionModifier = 0.4,
     }
 
-    fixing RadArcheryRepairCompoundBowBlueDonor
+    fixing RadArcheryRepairCompoundBowHeavyDonor
     {
-        Require = Base.RadCompoundBowRed;Base.RadCompoundBowGreen;Base.RadCompoundBowTan;Base.RadCompoundBowWhite;Base.RadCompoundBowBlack;Base.RadCompoundBowYellow;Base.RadCompoundBowPink;Base.RadHeavyCompoundBowRed;Base.RadHeavyCompoundBowBlue;Base.RadHeavyCompoundBowGreen;Base.RadHeavyCompoundBowTan;Base.RadHeavyCompoundBowWhite;Base.RadHeavyCompoundBowBlack;Base.RadHeavyCompoundBowYellow;Base.RadHeavyCompoundBowPink,
-        Fixer = Base.RadCompoundBowBlue; Archery=3; Maintenance=1,
-        ConditionModifier = 0.4,
-    }
-
-    fixing RadArcheryRepairCompoundBowGreenDonor
-    {
-        Require = Base.RadCompoundBowRed;Base.RadCompoundBowBlue;Base.RadCompoundBowTan;Base.RadCompoundBowWhite;Base.RadCompoundBowBlack;Base.RadCompoundBowYellow;Base.RadCompoundBowPink;Base.RadHeavyCompoundBowRed;Base.RadHeavyCompoundBowBlue;Base.RadHeavyCompoundBowGreen;Base.RadHeavyCompoundBowTan;Base.RadHeavyCompoundBowWhite;Base.RadHeavyCompoundBowBlack;Base.RadHeavyCompoundBowYellow;Base.RadHeavyCompoundBowPink,
-        Fixer = Base.RadCompoundBowGreen; Archery=3; Maintenance=1,
-        ConditionModifier = 0.4,
-    }
-
-    fixing RadArcheryRepairCompoundBowTanDonor
-    {
-        Require = Base.RadCompoundBowRed;Base.RadCompoundBowBlue;Base.RadCompoundBowGreen;Base.RadCompoundBowWhite;Base.RadCompoundBowBlack;Base.RadCompoundBowYellow;Base.RadCompoundBowPink;Base.RadHeavyCompoundBowRed;Base.RadHeavyCompoundBowBlue;Base.RadHeavyCompoundBowGreen;Base.RadHeavyCompoundBowTan;Base.RadHeavyCompoundBowWhite;Base.RadHeavyCompoundBowBlack;Base.RadHeavyCompoundBowYellow;Base.RadHeavyCompoundBowPink,
-        Fixer = Base.RadCompoundBowTan; Archery=3; Maintenance=1,
-        ConditionModifier = 0.4,
-    }
-
-    fixing RadArcheryRepairCompoundBowWhiteDonor
-    {
-        Require = Base.RadCompoundBowRed;Base.RadCompoundBowBlue;Base.RadCompoundBowGreen;Base.RadCompoundBowTan;Base.RadCompoundBowBlack;Base.RadCompoundBowYellow;Base.RadCompoundBowPink;Base.RadHeavyCompoundBowRed;Base.RadHeavyCompoundBowBlue;Base.RadHeavyCompoundBowGreen;Base.RadHeavyCompoundBowTan;Base.RadHeavyCompoundBowWhite;Base.RadHeavyCompoundBowBlack;Base.RadHeavyCompoundBowYellow;Base.RadHeavyCompoundBowPink,
-        Fixer = Base.RadCompoundBowWhite; Archery=3; Maintenance=1,
-        ConditionModifier = 0.4,
-    }
-
-    fixing RadArcheryRepairCompoundBowBlackDonor
-    {
-        Require = Base.RadCompoundBowRed;Base.RadCompoundBowBlue;Base.RadCompoundBowGreen;Base.RadCompoundBowTan;Base.RadCompoundBowWhite;Base.RadCompoundBowYellow;Base.RadCompoundBowPink;Base.RadHeavyCompoundBowRed;Base.RadHeavyCompoundBowBlue;Base.RadHeavyCompoundBowGreen;Base.RadHeavyCompoundBowTan;Base.RadHeavyCompoundBowWhite;Base.RadHeavyCompoundBowBlack;Base.RadHeavyCompoundBowYellow;Base.RadHeavyCompoundBowPink,
-        Fixer = Base.RadCompoundBowBlack; Archery=3; Maintenance=1,
-        ConditionModifier = 0.4,
-    }
-
-    fixing RadArcheryRepairCompoundBowYellowDonor
-    {
-        Require = Base.RadCompoundBowRed;Base.RadCompoundBowBlue;Base.RadCompoundBowGreen;Base.RadCompoundBowTan;Base.RadCompoundBowWhite;Base.RadCompoundBowBlack;Base.RadCompoundBowPink;Base.RadHeavyCompoundBowRed;Base.RadHeavyCompoundBowBlue;Base.RadHeavyCompoundBowGreen;Base.RadHeavyCompoundBowTan;Base.RadHeavyCompoundBowWhite;Base.RadHeavyCompoundBowBlack;Base.RadHeavyCompoundBowYellow;Base.RadHeavyCompoundBowPink,
-        Fixer = Base.RadCompoundBowYellow; Archery=3; Maintenance=1,
-        ConditionModifier = 0.4,
-    }
-
-    fixing RadArcheryRepairCompoundBowPinkDonor
-    {
-        Require = Base.RadCompoundBowRed;Base.RadCompoundBowBlue;Base.RadCompoundBowGreen;Base.RadCompoundBowTan;Base.RadCompoundBowWhite;Base.RadCompoundBowBlack;Base.RadCompoundBowYellow;Base.RadHeavyCompoundBowRed;Base.RadHeavyCompoundBowBlue;Base.RadHeavyCompoundBowGreen;Base.RadHeavyCompoundBowTan;Base.RadHeavyCompoundBowWhite;Base.RadHeavyCompoundBowBlack;Base.RadHeavyCompoundBowYellow;Base.RadHeavyCompoundBowPink,
-        Fixer = Base.RadCompoundBowPink; Archery=3; Maintenance=1,
-        ConditionModifier = 0.4,
-    }
-
-    fixing RadArcheryRepairCompoundBowHeavyRedDonor
-    {
-        Require = Base.RadCompoundBowRed;Base.RadCompoundBowBlue;Base.RadCompoundBowGreen;Base.RadCompoundBowTan;Base.RadCompoundBowWhite;Base.RadCompoundBowBlack;Base.RadCompoundBowYellow;Base.RadCompoundBowPink;Base.RadHeavyCompoundBowBlue;Base.RadHeavyCompoundBowGreen;Base.RadHeavyCompoundBowTan;Base.RadHeavyCompoundBowWhite;Base.RadHeavyCompoundBowBlack;Base.RadHeavyCompoundBowYellow;Base.RadHeavyCompoundBowPink,
-        Fixer = Base.RadHeavyCompoundBowRed; Archery=3; Maintenance=1,
-        ConditionModifier = 0.4,
-    }
-
-    fixing RadArcheryRepairCompoundBowHeavyBlueDonor
-    {
-        Require = Base.RadCompoundBowRed;Base.RadCompoundBowBlue;Base.RadCompoundBowGreen;Base.RadCompoundBowTan;Base.RadCompoundBowWhite;Base.RadCompoundBowBlack;Base.RadCompoundBowYellow;Base.RadCompoundBowPink;Base.RadHeavyCompoundBowRed;Base.RadHeavyCompoundBowGreen;Base.RadHeavyCompoundBowTan;Base.RadHeavyCompoundBowWhite;Base.RadHeavyCompoundBowBlack;Base.RadHeavyCompoundBowYellow;Base.RadHeavyCompoundBowPink,
-        Fixer = Base.RadHeavyCompoundBowBlue; Archery=3; Maintenance=1,
-        ConditionModifier = 0.4,
-    }
-
-    fixing RadArcheryRepairCompoundBowHeavyGreenDonor
-    {
-        Require = Base.RadCompoundBowRed;Base.RadCompoundBowBlue;Base.RadCompoundBowGreen;Base.RadCompoundBowTan;Base.RadCompoundBowWhite;Base.RadCompoundBowBlack;Base.RadCompoundBowYellow;Base.RadCompoundBowPink;Base.RadHeavyCompoundBowRed;Base.RadHeavyCompoundBowBlue;Base.RadHeavyCompoundBowTan;Base.RadHeavyCompoundBowWhite;Base.RadHeavyCompoundBowBlack;Base.RadHeavyCompoundBowYellow;Base.RadHeavyCompoundBowPink,
-        Fixer = Base.RadHeavyCompoundBowGreen; Archery=3; Maintenance=1,
-        ConditionModifier = 0.4,
-    }
-
-    fixing RadArcheryRepairCompoundBowHeavyTanDonor
-    {
-        Require = Base.RadCompoundBowRed;Base.RadCompoundBowBlue;Base.RadCompoundBowGreen;Base.RadCompoundBowTan;Base.RadCompoundBowWhite;Base.RadCompoundBowBlack;Base.RadCompoundBowYellow;Base.RadCompoundBowPink;Base.RadHeavyCompoundBowRed;Base.RadHeavyCompoundBowBlue;Base.RadHeavyCompoundBowGreen;Base.RadHeavyCompoundBowWhite;Base.RadHeavyCompoundBowBlack;Base.RadHeavyCompoundBowYellow;Base.RadHeavyCompoundBowPink,
-        Fixer = Base.RadHeavyCompoundBowTan; Archery=3; Maintenance=1,
-        ConditionModifier = 0.4,
-    }
-
-    fixing RadArcheryRepairCompoundBowHeavyWhiteDonor
-    {
-        Require = Base.RadCompoundBowRed;Base.RadCompoundBowBlue;Base.RadCompoundBowGreen;Base.RadCompoundBowTan;Base.RadCompoundBowWhite;Base.RadCompoundBowBlack;Base.RadCompoundBowYellow;Base.RadCompoundBowPink;Base.RadHeavyCompoundBowRed;Base.RadHeavyCompoundBowBlue;Base.RadHeavyCompoundBowGreen;Base.RadHeavyCompoundBowTan;Base.RadHeavyCompoundBowBlack;Base.RadHeavyCompoundBowYellow;Base.RadHeavyCompoundBowPink,
-        Fixer = Base.RadHeavyCompoundBowWhite; Archery=3; Maintenance=1,
-        ConditionModifier = 0.4,
-    }
-
-    fixing RadArcheryRepairCompoundBowHeavyBlackDonor
-    {
-        Require = Base.RadCompoundBowRed;Base.RadCompoundBowBlue;Base.RadCompoundBowGreen;Base.RadCompoundBowTan;Base.RadCompoundBowWhite;Base.RadCompoundBowBlack;Base.RadCompoundBowYellow;Base.RadCompoundBowPink;Base.RadHeavyCompoundBowRed;Base.RadHeavyCompoundBowBlue;Base.RadHeavyCompoundBowGreen;Base.RadHeavyCompoundBowTan;Base.RadHeavyCompoundBowWhite;Base.RadHeavyCompoundBowYellow;Base.RadHeavyCompoundBowPink,
-        Fixer = Base.RadHeavyCompoundBowBlack; Archery=3; Maintenance=1,
-        ConditionModifier = 0.4,
-    }
-
-    fixing RadArcheryRepairCompoundBowHeavyYellowDonor
-    {
-        Require = Base.RadCompoundBowRed;Base.RadCompoundBowBlue;Base.RadCompoundBowGreen;Base.RadCompoundBowTan;Base.RadCompoundBowWhite;Base.RadCompoundBowBlack;Base.RadCompoundBowYellow;Base.RadCompoundBowPink;Base.RadHeavyCompoundBowRed;Base.RadHeavyCompoundBowBlue;Base.RadHeavyCompoundBowGreen;Base.RadHeavyCompoundBowTan;Base.RadHeavyCompoundBowWhite;Base.RadHeavyCompoundBowBlack;Base.RadHeavyCompoundBowPink,
-        Fixer = Base.RadHeavyCompoundBowYellow; Archery=3; Maintenance=1,
-        ConditionModifier = 0.4,
-    }
-
-    fixing RadArcheryRepairCompoundBowHeavyPinkDonor
-    {
-        Require = Base.RadCompoundBowRed;Base.RadCompoundBowBlue;Base.RadCompoundBowGreen;Base.RadCompoundBowTan;Base.RadCompoundBowWhite;Base.RadCompoundBowBlack;Base.RadCompoundBowYellow;Base.RadCompoundBowPink;Base.RadHeavyCompoundBowRed;Base.RadHeavyCompoundBowBlue;Base.RadHeavyCompoundBowGreen;Base.RadHeavyCompoundBowTan;Base.RadHeavyCompoundBowWhite;Base.RadHeavyCompoundBowBlack;Base.RadHeavyCompoundBowYellow,
-        Fixer = Base.RadHeavyCompoundBowPink; Archery=3; Maintenance=1,
+        Require = Base.RadCompoundBow,
+        Fixer = Base.RadHeavyCompoundBow; Archery=3; Maintenance=1,
         ConditionModifier = 0.4,
     }
 

@@ -92,22 +92,8 @@ RadArchery.Bows = {
     RadFineCarvedBow          = true,
     RadRecurveBow             = true,
     RadHornBow                = true,
-    RadCompoundBowRed         = true,
-    RadCompoundBowBlue        = true,
-    RadCompoundBowGreen       = true,
-    RadCompoundBowTan         = true,
-    RadCompoundBowWhite       = true,
-    RadCompoundBowBlack       = true,
-    RadCompoundBowYellow      = true,
-    RadCompoundBowPink        = true,
-    RadHeavyCompoundBowRed    = true,
-    RadHeavyCompoundBowBlue   = true,
-    RadHeavyCompoundBowGreen  = true,
-    RadHeavyCompoundBowTan    = true,
-    RadHeavyCompoundBowWhite  = true,
-    RadHeavyCompoundBowBlack  = true,
-    RadHeavyCompoundBowYellow = true,
-    RadHeavyCompoundBowPink   = true,
+    RadCompoundBow            = true,
+    RadHeavyCompoundBow       = true,
 }
 
 -- Synthetic knowledge markers -- never a real craftRecipe name. bowyer-magazines.md.
@@ -207,22 +193,8 @@ RadArchery.BowReloadAnim = {
     RadFineCarvedBow          = "bownock",
     RadRecurveBow             = "bownock",
     RadHornBow                = "bownock",
-    RadCompoundBowRed         = "bownock",
-    RadCompoundBowBlue        = "bownock",
-    RadCompoundBowGreen       = "bownock",
-    RadCompoundBowTan         = "bownock",
-    RadCompoundBowWhite       = "bownock",
-    RadCompoundBowBlack       = "bownock",
-    RadCompoundBowYellow      = "bownock",
-    RadCompoundBowPink        = "bownock",
-    RadHeavyCompoundBowRed    = "bownock",
-    RadHeavyCompoundBowBlue   = "bownock",
-    RadHeavyCompoundBowGreen  = "bownock",
-    RadHeavyCompoundBowTan    = "bownock",
-    RadHeavyCompoundBowWhite  = "bownock",
-    RadHeavyCompoundBowBlack  = "bownock",
-    RadHeavyCompoundBowYellow = "bownock",
-    RadHeavyCompoundBowPink   = "bownock",
+    RadCompoundBow            = "bownock",
+    RadHeavyCompoundBow       = "bownock",
 }
 
 -- BOW NOCK SPEED: target durations in MILLISECONDS, speed derived from them (reload-speed.md).
@@ -234,23 +206,9 @@ RadArchery.BowNockMs = {
     RadRecurveBow             = 1460,
     RadHornBow                = 1500,
 
-    RadCompoundBowRed         = 1486,
-    RadCompoundBowBlue        = 1486,
-    RadCompoundBowGreen       = 1486,
-    RadCompoundBowTan         = 1486,
-    RadCompoundBowWhite       = 1486,
-    RadCompoundBowBlack       = 1486,
-    RadCompoundBowYellow      = 1486,
-    RadCompoundBowPink        = 1486,
+    RadCompoundBow            = 1486,
 
-    RadHeavyCompoundBowRed    = 1550,
-    RadHeavyCompoundBowBlue   = 1550,
-    RadHeavyCompoundBowGreen  = 1550,
-    RadHeavyCompoundBowTan    = 1550,
-    RadHeavyCompoundBowWhite  = 1550,
-    RadHeavyCompoundBowBlack  = 1550,
-    RadHeavyCompoundBowYellow = 1550,
-    RadHeavyCompoundBowPink   = 1550,
+    RadHeavyCompoundBow       = 1550,
 }
 
 -- Length of Bob_RadReload_Bow; reload-timing-audit.py re-derives it from the .glb.
@@ -384,23 +342,9 @@ RadArchery.BowArcheryScaling = {
     RadRecurveBow             = { hitChance = 44, hitChancePerLevel = 5, crit = 14, maxRange = 21.0 },
     RadHornBow                = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
 
-    RadCompoundBowRed         = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
-    RadCompoundBowBlue        = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
-    RadCompoundBowGreen       = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
-    RadCompoundBowTan         = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
-    RadCompoundBowWhite       = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
-    RadCompoundBowBlack       = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
-    RadCompoundBowYellow      = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
-    RadCompoundBowPink        = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    RadCompoundBow            = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
 
-    RadHeavyCompoundBowRed    = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
-    RadHeavyCompoundBowBlue   = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
-    RadHeavyCompoundBowGreen  = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
-    RadHeavyCompoundBowTan    = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
-    RadHeavyCompoundBowWhite  = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
-    RadHeavyCompoundBowBlack  = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
-    RadHeavyCompoundBowYellow = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
-    RadHeavyCompoundBowPink   = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    RadHeavyCompoundBow       = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
 }
 
 -- 0..10 for a perk level; a non-number reads as 0, the same shape as bowNockMs's own clamp.
@@ -667,23 +611,9 @@ RadArchery.BowStrain = {
     RadRecurveBow             = 1.42,
     RadHornBow                = 1.55,
 
-    RadCompoundBowRed         = 1.50,
-    RadCompoundBowBlue        = 1.50,
-    RadCompoundBowGreen       = 1.50,
-    RadCompoundBowTan         = 1.50,
-    RadCompoundBowWhite       = 1.50,
-    RadCompoundBowBlack       = 1.50,
-    RadCompoundBowYellow      = 1.50,
-    RadCompoundBowPink        = 1.50,
+    RadCompoundBow            = 1.50,
 
-    RadHeavyCompoundBowRed    = 1.70,
-    RadHeavyCompoundBowBlue   = 1.70,
-    RadHeavyCompoundBowGreen  = 1.70,
-    RadHeavyCompoundBowTan    = 1.70,
-    RadHeavyCompoundBowWhite  = 1.70,
-    RadHeavyCompoundBowBlack  = 1.70,
-    RadHeavyCompoundBowYellow = 1.70,
-    RadHeavyCompoundBowPink   = 1.70,
+    RadHeavyCompoundBow       = 1.70,
 }
 
 -- AIM-HOLD RETUNE 2026-09-02: the ladder is unchanged; everything below derives from it.
@@ -697,7 +627,7 @@ RadArchery.StrainHoldScale = 3.5587
 -- The compound let-off. This is the whole point of the feature: the bow you can wait with.
 RadArchery.StrainCompoundLetOff = 0.30
 
--- Keyed by FAMILY STEM, so sixteen compound colours need two entries and a new colour needs none.
+-- Keyed by FAMILY STEM; the two compound tiers are the only families with a let-off.
 RadArchery.StrainLetOffFamilies = { RadCompoundBow = true, RadHeavyCompoundBow = true }
 
 -- Longest first as a safeguard only: since 2026-10-02 no stem prefixes another (muscle-strain.md).

@@ -36,8 +36,6 @@ local NEVER_LOOTABLE = {
     "RadTracerFirecracker",
 }
 
--- Colours are mechanically identical, so none may be easier to find than another.
-local BOW_COLORS = { "Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink" }
 local BOW_TIERS = { normal = "RadCompoundBow", heavy = "RadHeavyCompoundBow" }
 
 -- GunStoreCases holds no weapon of any kind; putting bows back is the easy mistake.
@@ -447,31 +445,22 @@ function RadArchery.auditLoot()
     end
     say("craft-only / render-only items checked: " .. #NEVER_LOOTABLE .. " (all must be absent)")
 
-    -- No colour may be more findable than its siblings, or missing. They are identical.
-    for tier, prefix in pairs(BOW_TIERS) do
-        local reference, referenceColor
-        for _, color in ipairs(BOW_COLORS) do
-            local w = totalWeightEverywhere(prefix .. color)
-            if w == 0 then
-                fail(prefix .. color .. " appears in no list at all")
-            elseif not reference then
-                reference, referenceColor = w, color
-            elseif math.abs(w - reference) > 1e-6 then
-                fail(string.format("%s colours are not evenly distributed: %s totals %.4f"
-                    .. " but %s totals %.4f", tier, color, w, referenceColor, reference))
-            end
+    -- Each compound tier is ONE item and must be findable somewhere.
+    for _, prefix in pairs(BOW_TIERS) do
+        if totalWeightEverywhere(prefix) == 0 then
+            fail(prefix .. " appears in no list at all")
         end
     end
-    say("bow colour fairness checked: " .. (#BOW_COLORS * 2) .. " variants across 2 tiers")
+    say("compound tiers present: 2 (the colour rolls at spawn, so there is no per-colour weight)")
 
     -- Negative check: the heavy tier is the rarer find, everywhere and overall.
-    local normalTotal = totalWeightEverywhere("RadCompoundBow" .. BOW_COLORS[1])
-    local heavyTotal = totalWeightEverywhere("RadHeavyCompoundBow" .. BOW_COLORS[1])
+    local normalTotal = totalWeightEverywhere("RadCompoundBow")
+    local heavyTotal = totalWeightEverywhere("RadHeavyCompoundBow")
     if heavyTotal >= normalTotal then
         fail(string.format("heavy compound bows are not rarer than normal ones"
             .. " (heavy %.3f vs normal %.3f total weight)", heavyTotal, normalTotal))
     end
-    say(string.format("tier ratio: normal %.3f / heavy %.3f total weight per colour",
+    say(string.format("tier ratio: normal %.3f / heavy %.3f total weight per tier",
         normalTotal, heavyTotal))
 
     -- Negative check: no bow in the bag-and-case rack.
@@ -479,13 +468,11 @@ function RadArchery.auditLoot()
     local caseRack = pd[NO_WEAPONS_LIST]
     if caseRack then
         local leaks = 0
-        for tier, prefix in pairs(BOW_TIERS) do
-            for _, color in ipairs(BOW_COLORS) do
-                if #weightsOf(caseRack.items, "Base." .. prefix .. color) > 0 then
-                    leaks = leaks + 1
-                    fail(prefix .. color .. " is in " .. NO_WEAPONS_LIST
-                        .. " -- that list holds bags and cases, never a weapon")
-                end
+        for _, prefix in pairs(BOW_TIERS) do
+            if #weightsOf(caseRack.items, "Base." .. prefix) > 0 then
+                leaks = leaks + 1
+                fail(prefix .. " is in " .. NO_WEAPONS_LIST
+                    .. " -- that list holds bags and cases, never a weapon")
             end
         end
         say(NO_WEAPONS_LIST .. " weapon leaks: " .. leaks .. " (must be 0)")

@@ -133,9 +133,9 @@ Added 2026-09-22 (`2026-09-21-craftable-bow-ladder-plan.md`). Shots to kill a 15
 | RadCarvedBow | 0.40 | 0.65 | 18.0 | 34 | 8 | 5 | 14.70 |
 | RadFineCarvedBow | 0.50 | 0.65 | 19.0 | 40 | 12 | 8 | 12.94 |
 | **RadRecurveBow** | 0.60 | 0.80 | 21.0 | 44 | 14 | 8 | **10.44** |
-| RadCompoundBow* (light) | 0.70 | 1.00 | 23.0 | 50 | 16 | 8 | 8.45 |
+| RadCompoundBow (light) | 0.70 | 1.00 | 23.0 | 50 | 16 | 8 | 8.45 |
 | **RadHornBow** | 0.70 | 1.00 | 23.0 | 50 | 16 | **7** | **8.45 (tie)** |
-| RadHeavyCompoundBow* | 1.00 | 1.40 | 28.0 | 55 | 16 | 9 | 5.99 |
+| RadHeavyCompoundBow | 1.00 | 1.40 | 28.0 | 55 | 16 | 9 | 5.99 |
 
 **`RadHornBow` ties the light Compound on every offensive number on purpose** — the mod's
 established pattern for a designed tie reached by two different routes, already shipped once for

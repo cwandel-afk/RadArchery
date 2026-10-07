@@ -25,8 +25,9 @@ back when it existed only in the Workshop folder.
 ## Contents
 - **Bows:** Crude Carved Bow, Carved Bow, Fine Carved Bow (carved with the Carving skill at
   levels 1 / 4 / 9), Compound Bow (loot, mid), Heavy Compound Bow (loot, high). Both compound
-  bows come in eight colours — red, blue, green, tan, white, black, yellow and pink — which
-  look different but shoot identically.
+  bows are one item each, and every bow you find rolls one of eight colours — red, blue, green,
+  tan, white, black, yellow or pink — and keeps it. The colours look different but shoot
+  identically.
 - **Arrows:** five crafted, one looted. Arrow crafting is an upgrade chain:
   - **Carved Arrow** — the shaft, and the only recipe with no skill requirement. Carve it from
     a plank (4 arrows), a large branch (4), a tree branch (3) or scrap wood (1).
@@ -133,9 +134,9 @@ with one of seven arrow-bundle props chosen by the count it holds — 1, 2, 3, 4
   stock, and survivalist and criminal stashes. There is a small chance of finding one in a
   garage, and a smaller one in ordinary household shelving. Hunter, ranger, ghillie, camper,
   backpacker, survivalist, redneck and farmer zombies can also be carrying archery gear, so
-  some of it is found out in the world rather than in a container. All eight colours of each
-  compound tier are equally common everywhere; the heavy tier is half as common as the normal
-  one.
+  some of it is found out in the world rather than in a container. Each compound bow's colour
+  is rolled when it spawns, so all eight are equally likely; the heavy tier is half as common
+  as the normal one.
 
 ## Upgrading a server from 1.2 or earlier
 

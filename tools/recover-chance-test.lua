@@ -287,8 +287,8 @@ else
               RadArchery.effectiveBowRange("RadCarvedBow", 10, 1.0))
 end
 print("effectiveBowRange -- the 40-tile cap fires (Heavy Compound + a 1.1x arrow, Archery 10):")
-checkNear("RadHeavyCompoundBowRed A10, arrow x1.1 hits the cap",
-          RadArchery.effectiveBowRange("RadHeavyCompoundBowRed", 10, 1.1),
+checkNear("RadHeavyCompoundBow A10, arrow x1.1 hits the cap",
+          RadArchery.effectiveBowRange("RadHeavyCompoundBow", 10, 1.1),
           RadArchery.MaxEffectiveRange)
 check("unknown bow type -> nil", RadArchery.effectiveBowRange("NotABow", 0, 1.0), nil)
 check("nil bow type -> nil", RadArchery.effectiveBowRange(nil, 0, 1.0), nil)

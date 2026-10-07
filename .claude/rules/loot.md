@@ -61,8 +61,9 @@ Rules, all enforced by the audit:
   entries are all `Bag_RifleCase*` / `PistolCase1` / `Bag_ProtectiveCaseSmall_Pistol1` and it
   holds no weapon of any kind. Bows used to spawn there, which is why the audit fails on any bow
   in it. Nothing in the mod targets it now. Dump a list's items before adding to it.
-- **Watch the sum, not the single weight.** A list receives sixteen bow colors at once. Keep
-  each list at or under a quarter mod content; the audit flags anything above 25%.
+- **Watch the sum, not the single weight.** A list receives both compound tiers, the arrows and
+  their packaging at once. Keep each list at or under a quarter mod content; the audit flags
+  anything above 25%.
 - **RadGunMod shares twenty of these lists.** Neither mod's own audit can see the other's weight,
   so `tools/loot-audit-offline.lua` replays `../RadGunMod`'s loot script too and reports the
   combined share. `PawnShopGuns` is the tightest at ~23%; lower a weight in one of the mods
@@ -93,8 +94,15 @@ Rules, all enforced by the audit:
   takes arrows and packs only; the bows reach the same gun-store display case through
   `GunStoreRifles` and `GunStoreShotguns`, which the room draws alongside it.
 
-Bow color weights are fractional and split per tier — see `bow-color-variants.md` before adding
-a color.
+**Bows: one entry per compound tier, at the whole tier weight** (2026-10-06). Each number in the
+bow tables is the normal tier's weight; `addBows`, `addVehicleBows` and `addOutfitBows` inject
+`Base.RadCompoundBow` at `× 1` and `Base.RadHeavyCompoundBow` at `× 0.5` (`TIER_SCALE`). The colour is
+rolled at spawn, so it is not a loot concern — there is no `COLORS` list and no per-colour weight
+(`bow-color-variants.md`). Collapsing eight entries of `w/8` into one of `w` kept every tier total
+and combined share unchanged, and the expected bows per roll identical; because a weight is an
+independent per-roll percent (below), the chance of **at least one** compound per roll rose by a
+second-order amount — about +5% relative at weight 12, less elsewhere. Derived, not traced;
+accepted, do not compensate.
 
 ## The manufactured tip chain — and the pricing trap that shipped twice
 
@@ -288,7 +296,7 @@ duplication is the point; do not "DRY" it.
   this mod chose, so **do not reintroduce the exemption**: it was the narrowest one that worked
   and it is still one more way a dead list can pass.
 - **`BagsAndContainers` is deliberately absent from the two-root sweep.** That sweep feeds only the
-  bow-colour fairness and tier-ratio checks, and no bow is injected into a bag; both walk
+  per-tier presence and tier-ratio checks, and no bow is injected into a bag; both walk
   `sub.items`, which a flat bag array does not have, so adding the root would contribute nothing
   while reading as coverage. The bag scope is checked where it is used, in the replay and crowding
   passes.
@@ -304,7 +312,7 @@ duplication is the point; do not "DRY" it.
 
 `luajit tools/loot-audit-offline.lua` replays the loot injection against the real vanilla
 `ProceduralDistributions`, `Distributions` and `VehicleDistributions` tables without launching the
-game, then breaks those tables **sixteen** ways for the gear and **nine** more for the books, to
+game, then breaks those tables **fifteen** ways for the gear and **nine** more for the books, to
 confirm each defect class is still detected. Three of the gear cases are the reachability net: an
 injection into a real, correctly named list that no room draws from; a served room type left
 unreachable; and a vehicle part flooded with packaged arrows. Every earlier check passes on all

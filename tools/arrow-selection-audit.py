@@ -985,8 +985,8 @@ def _fixture():
     (ammo / "CarvedArrow.txt").write_text("module Base { item CarvedArrow { } }\n", encoding="utf-8")
     (ammo / "BrokenCarvedArrow.txt").write_text(
         "module Base { item BrokenCarvedArrow { } }\n", encoding="utf-8")
-    (bows / "CompoundBowRed.txt").write_text(
-        "module Base { item CompoundBowRed { AmmoType = radarchery:carved_arrow, } }\n",
+    (bows / "CompoundBow.txt").write_text(
+        "module Base { item CompoundBow { AmmoType = radarchery:carved_arrow, } }\n",
         encoding="utf-8")
     (en / "IG_UI.json").write_text('{"IGUI_RadArchery_Nock": "Nock %1"}', encoding="utf-8")
     (shared / "RadArcheryRack.lua").write_text(RACK_FIXTURE, encoding="utf-8")
@@ -1130,8 +1130,8 @@ CASES = [
                          "module Base { item CarvedBow { AmmoType = radarchery:hunting_arrow, } }\n"),
      "bows declare more than one AmmoType"),
     ("a bow declares a MagazineType",
-     lambda root: _write(root, "42/media/scripts/bows/CompoundBowRed.txt",
-                         "module Base { item CompoundBowRed { AmmoType = radarchery:carved_arrow,\n"
+     lambda root: _write(root, "42/media/scripts/bows/CompoundBow.txt",
+                         "module Base { item CompoundBow { AmmoType = radarchery:carved_arrow,\n"
                          "MagazineType = Base.Mag, } }\n"),
      "declares a MagazineType"),
     ("a getText key is missing from EN",

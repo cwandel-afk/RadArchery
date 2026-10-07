@@ -98,17 +98,17 @@ registry rather than read live.
 
 **Drift is silent, and nothing checks it for you** — `archery-skill-audit.py` was retired
 2026-09-01 — so **verify by hand** after editing either the table or a bow script, and **add every
-new bow**. Colours within a tier are mechanically identical,
-so all eight rows of a tier carry one set of numbers — change a tier's balance in every one of its
-rows *and* every one of its scripts.
+new bow**. Each compound tier is one item with one row here and one script since 2026-10-06 —
+its eight colours are model blocks, not items (`bow-color-variants.md`) — so a tier's balance is
+one row and one script.
 
 ## Hit chance caps at 95
 
 `CombatManager.java:2651` clamps `min(getHitChance(), 95)` — `MAXIMUM_START_TO_HIT_CHANCE`,
 `combat/CombatConfigKey.java:28` — *before* adding the perk modifier, so a base-folded bonus
-saturates where vanilla's would not; RadCompoundBowRed reaches it at Archery 9 and RadHeavyCompoundBowRed
+saturates where vanilla's would not; RadCompoundBow reaches it at Archery 9 and RadHeavyCompoundBow
 reaches it at Archery 8. Each stops improving there while crit and range keep climbing.
-`getHitChance()` still reads the raw `105` (`HandWeapon.java:1543`) for a maxed RadHeavyCompoundBowRed,
+`getHitChance()` still reads the raw `105` (`HandWeapon.java:1543`) for a maxed RadHeavyCompoundBow,
 which is expected, not a bug to fix.
 
 ## Writing the three fields

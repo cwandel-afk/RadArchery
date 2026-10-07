@@ -32,8 +32,19 @@ degrees wrong here. Copying a vanilla value is the most likely way to reintroduc
 so it gets a dedicated message.
 
 Checks, per ranged weapon:
-  * the model block named by StaticModel exists (ModelManager.java:718-719 resolves the
-    in-hand model through weapon.getStaticModel())
+  * EVERY model it can be drawn with: StaticModel, then each WeaponSpritesByIndex name.
+    HandWeapon.getStaticModel (:2257-2263) returns weaponSpritesByIndex.get(modelIndex)
+    once the spawn roll has set the index, so a colour-variant bow is held -- and aims --
+    through one of those models, never through StaticModel. Auditing only StaticModel
+    would check one colour of eight and report success.
+  * the by-index lists agree: WorldStaticModelsByIndex and IconsForTexture, when present,
+    are exactly as long as WeaponSpritesByIndex, and every world model name has a block.
+    The roll is over the sprite list's length (InventoryItem.java:2353-2357);
+    IconsForTexture.get(modelIndex) is unguarded (:2370-2378), so a short icon list throws
+    at item creation; a short world list silently draws the fallback model on the ground
+    (:4751-4754)
+  * each such model block exists (ModelManager.java:718-719 resolves the in-hand model
+    through weapon.getStaticModel())
   * it has a `muzzle` attachment at all -- without one, calculateMuzzlePosition leaves the
     position and direction stale and only whispers "muzzle attachment == null" into a
     Ballistics debug channel (BallisticsController.java:86-90)
@@ -156,11 +167,100 @@ def axis_name(vec):
     return "({:.3f}, {:.3f}, {:.3f})".format(*vec)
 
 
+def name_list(body, name):
+    """Parse a `;`-separated by-index field into a list of names, or None when absent."""
+    raw = field(body, name)
+    if raw is None:
+        return None
+    return [n.strip() for n in raw.split(";") if n.strip()]
+
+
+def check_model(item, where, model_name, models, defects):
+    """Run the per-model muzzle checks on one model a bow can be drawn with.
+
+    Returns the report row, or None when the model could not be checked at all.
+    """
+    if model_name not in models:
+        defects.append("{}: names model {} but no `model {}` block exists"
+                       .format(where, model_name, model_name))
+        return None
+
+    model_raw, model_body = models[model_name]
+    muzzle = None
+    for att_name, att_body, _, _ in blocks(model_body, "attachment"):
+        if att_name.lower() == "muzzle":
+            muzzle = att_body
+            break
+
+    if muzzle is None:
+        defects.append(
+            "{}: model {} has NO muzzle attachment. calculateMuzzlePosition leaves the "
+            "ray stale and only logs to the Ballistics debug channel "
+            "(BallisticsController.java:86-90)".format(where, model_name)
+        )
+        return None
+
+    rotate = triple(muzzle, "rotate")
+    offset = triple(muzzle, "offset")
+
+    if rotate is None:
+        defects.append("{}: model {} muzzle has no parsable `rotate`"
+                       .format(where, model_name))
+        return None
+    if offset is None:
+        defects.append("{}: model {} muzzle has no parsable `offset`"
+                       .format(where, model_name))
+        return None
+
+    axis = selected_axis(rotate)
+    name = axis_name(axis)
+    ok = all(abs(axis[i] - REQUIRED_AXIS[i]) < AXIS_TOLERANCE for i in range(3))
+
+    if not ok:
+        msg = ("{}: model {} muzzle rotate = {:g} {:g} {:g} selects bone-local {}, "
+               "but the bore is {}. Arrows will fire off-axis and "
+               "removeUnhittableBallisticsTargets will cull the zombies you aim at."
+               .format(where, model_name, rotate[0], rotate[1], rotate[2],
+                       name, REQUIRED_AXIS_NAME))
+        if name == "+Y":
+            msg += (" +Y is the vanilla long-gun value (rotate = -90 0 -180), which "
+                    "assumes the vanilla rifle pose; our aim animation differs. See "
+                    ".claude/rules/muzzle-attachment.md")
+        defects.append(msg)
+
+    magnitude = math.sqrt(sum(c * c for c in offset))
+    if magnitude > MAX_OFFSET_METRES:
+        defects.append(
+            "{}: model {} muzzle offset = {:g} {:g} {:g} is {:.4f}m from the bone, over "
+            "the {:g}m sanity limit. offset is bone-local metres and cannot change what "
+            "you hit -- if it was raised to correct the aim, the axis is what is wrong."
+            .format(where, model_name, offset[0], offset[1], offset[2],
+                    magnitude, MAX_OFFSET_METRES)
+        )
+
+    if COMMENT_MARKER not in model_raw:
+        defects.append(
+            "{}: model {} has no comment referencing {} -- the fingerprint of an "
+            "attachment-editor save, which rewrites the model block and deletes every "
+            "comment in it. Distrust these numbers and restore the block."
+            .format(where, model_name, COMMENT_MARKER)
+        )
+
+    return {
+        "item": item,
+        "model": model_name,
+        "rotate": rotate,
+        "offset": offset,
+        "axis": name,
+        "ok": ok,
+    }
+
+
 def audit(scripts_dir):
     """Return (defects, rows). Pure over a directory so negative tests can drive it."""
     defects = []
     models = {}          # model name -> (raw model text, comment-stripped body)
-    ranged = []          # (item name, path, StaticModel)
+    ranged = []          # (item, path, StaticModel, WeaponSprites-, WorldStaticModels-, Icons-)
 
     for path in sorted(Path(scripts_dir).rglob("*.txt")):
         raw = path.read_text(encoding="utf-8", errors="replace")
@@ -173,7 +273,10 @@ def audit(scripts_dir):
             is_ranged = (field(body, "Ranged") or "").upper() == "TRUE"
             if not is_ranged:
                 continue
-            ranged.append((name, path, field(body, "StaticModel")))
+            ranged.append((name, path, field(body, "StaticModel"),
+                           name_list(body, "WeaponSpritesByIndex"),
+                           name_list(body, "WorldStaticModelsByIndex"),
+                           name_list(body, "IconsForTexture")))
 
     if not ranged:
         defects.append(
@@ -183,87 +286,44 @@ def audit(scripts_dir):
         return defects, []
 
     rows = []
-    for item, path, static_model in sorted(ranged):
+    for item, path, static_model, sprites, worlds, icons in sorted(ranged, key=lambda r: r[0]):
         where = "{} ({})".format(item, path.name)
 
         if not static_model:
             defects.append("{}: Ranged = TRUE but no StaticModel, so it has no in-hand "
                            "model and no muzzle (ModelManager.java:718)".format(where))
             continue
-        if static_model not in models:
-            defects.append("{}: StaticModel = {} but no `model {}` block exists"
-                           .format(where, static_model, static_model))
-            continue
 
-        model_raw, model_body = models[static_model]
-        muzzle = None
-        for att_name, att_body, _, _ in blocks(model_body, "attachment"):
-            if att_name.lower() == "muzzle":
-                muzzle = att_body
-                break
+        if sprites:
+            if worlds is not None and len(worlds) != len(sprites):
+                defects.append(
+                    "{}: WorldStaticModelsByIndex has {} names but WeaponSpritesByIndex has "
+                    "{}. The colour is rolled over the sprite list's length "
+                    "(InventoryItem.java:2353-2357), and an index past the world list "
+                    "silently draws the fallback WorldStaticModel on the ground (:4751-4754)"
+                    .format(where, len(worlds), len(sprites)))
+            if icons is not None and len(icons) != len(sprites):
+                defects.append(
+                    "{}: IconsForTexture has {} names but WeaponSpritesByIndex has {}. The "
+                    "colour is rolled over the sprite list's length "
+                    "(InventoryItem.java:2353-2357) and IconsForTexture.get(modelIndex) is "
+                    "unguarded (:2370-2378), so a short icon list throws at item creation"
+                    .format(where, len(icons), len(sprites)))
+            for world in worlds or []:
+                if world not in models:
+                    defects.append("{}: WorldStaticModelsByIndex names {} but no `model {}` "
+                                   "block exists".format(where, world, world))
 
-        if muzzle is None:
-            defects.append(
-                "{}: model {} has NO muzzle attachment. calculateMuzzlePosition leaves the "
-                "ray stale and only logs to the Ballistics debug channel "
-                "(BallisticsController.java:86-90)".format(where, static_model)
-            )
-            continue
+        # Every model the bow can be held with; the held model's muzzle is the shot ray.
+        models_to_check = []
+        for model_name in [static_model] + (sprites or []):
+            if model_name not in models_to_check:
+                models_to_check.append(model_name)
 
-        rotate = triple(muzzle, "rotate")
-        offset = triple(muzzle, "offset")
-
-        if rotate is None:
-            defects.append("{}: model {} muzzle has no parsable `rotate`"
-                           .format(where, static_model))
-            continue
-        if offset is None:
-            defects.append("{}: model {} muzzle has no parsable `offset`"
-                           .format(where, static_model))
-            continue
-
-        axis = selected_axis(rotate)
-        name = axis_name(axis)
-        ok = all(abs(axis[i] - REQUIRED_AXIS[i]) < AXIS_TOLERANCE for i in range(3))
-
-        if not ok:
-            msg = ("{}: model {} muzzle rotate = {:g} {:g} {:g} selects bone-local {}, "
-                   "but the bore is {}. Arrows will fire off-axis and "
-                   "removeUnhittableBallisticsTargets will cull the zombies you aim at."
-                   .format(where, static_model, rotate[0], rotate[1], rotate[2],
-                           name, REQUIRED_AXIS_NAME))
-            if name == "+Y":
-                msg += (" +Y is the vanilla long-gun value (rotate = -90 0 -180), which "
-                        "assumes the vanilla rifle pose; our aim animation differs. See "
-                        ".claude/rules/muzzle-attachment.md")
-            defects.append(msg)
-
-        magnitude = math.sqrt(sum(c * c for c in offset))
-        if magnitude > MAX_OFFSET_METRES:
-            defects.append(
-                "{}: model {} muzzle offset = {:g} {:g} {:g} is {:.4f}m from the bone, over "
-                "the {:g}m sanity limit. offset is bone-local metres and cannot change what "
-                "you hit -- if it was raised to correct the aim, the axis is what is wrong."
-                .format(where, static_model, offset[0], offset[1], offset[2],
-                        magnitude, MAX_OFFSET_METRES)
-            )
-
-        if COMMENT_MARKER not in model_raw:
-            defects.append(
-                "{}: model {} has no comment referencing {} -- the fingerprint of an "
-                "attachment-editor save, which rewrites the model block and deletes every "
-                "comment in it. Distrust these numbers and restore the block."
-                .format(where, static_model, COMMENT_MARKER)
-            )
-
-        rows.append({
-            "item": item,
-            "model": static_model,
-            "rotate": rotate,
-            "offset": offset,
-            "axis": name,
-            "ok": ok,
-        })
+        for model_name in models_to_check:
+            row = check_model(item, where, model_name, models, defects)
+            if row is not None:
+                rows.append(row)
 
     # Drift: bone-local values must not vary per mesh.
     variants = {}
@@ -314,6 +374,33 @@ def _fixture(root, rotate="180.0000 0.0000 0.0000", offset="0.0005 -0.0000 -0.00
         encoding="utf-8")
 
 
+def _fixture_by_index(root, rotate_b="180.0000 0.0000 0.0000",
+                      worlds="TestBow_A;TestBow_B", icons="Icon_A;Icon_B"):
+    """A known-good colour-variant tree: one item drawn through two by-index models."""
+    def model(name, rotate):
+        return ("    model " + name + "\n    {\n"
+                "        mesh = TestBow,\n"
+                "        /* see .claude/rules/muzzle-attachment.md */\n"
+                "        attachment muzzle\n        {\n"
+                "            offset = 0.0005 -0.0000 -0.0008,\n"
+                "            rotate = " + rotate + ",\n"
+                "        }\n    }\n")
+    (root / "bow.txt").write_text(
+        "module Base\n{\n"
+        "    item TestBow\n    {\n"
+        "        Type = Weapon,\n"
+        "        Ranged = TRUE,\n"
+        "        StaticModel = TestBow_A,\n"
+        "        WeaponSpritesByIndex = TestBow_A;TestBow_B,\n"
+        + ("        WorldStaticModelsByIndex = " + worlds + ",\n" if worlds else "")
+        + ("        IconsForTexture = " + icons + ",\n" if icons else "") +
+        "    }\n"
+        + model("TestBow_A", "180.0000 0.0000 0.0000")
+        + model("TestBow_B", rotate_b) +
+        "}\n",
+        encoding="utf-8")
+
+
 def negative_tests():
     """An audit that can only ever pass proves nothing. Break a known-good tree on
     purpose and confirm each defect class is reported."""
@@ -335,7 +422,27 @@ def negative_tests():
             return False
         print("  {:<46} {}".format("known-good tree passes", "ok"))
 
+        for stale in root.glob("*.txt"):
+            stale.unlink()
+        _fixture_by_index(root)
+        baseline, rows = audit(root)
+        if baseline:
+            print("  *** the known-good by-index fixture already fails: {}".format(baseline))
+            return False
+        if len(rows) != 2:
+            print("  *** by-index fixture produced {} rows, expected 2".format(len(rows)))
+            return False
+        print("  {:<46} {}".format("known-good by-index tree passes (2 rows)", "ok"))
+
         cases = [
+            ("second by-index model's muzzle rotated wrong",
+             lambda: _fixture_by_index(root, rotate_b="0.0000 0.0000 0.0000")),
+            ("WorldStaticModelsByIndex one shorter",
+             lambda: _fixture_by_index(root, worlds="TestBow_A")),
+            ("IconsForTexture one shorter",
+             lambda: _fixture_by_index(root, icons="Icon_A")),
+            ("WorldStaticModelsByIndex names no model block",
+             lambda: _fixture_by_index(root, worlds="TestBow_A;NoSuchModel")),
             ("rotate zeroed (selects +Z)",
              lambda: _fixture(root, rotate="0.0000 0.0000 0.0000")),
             ("vanilla long-gun value (selects +Y)",

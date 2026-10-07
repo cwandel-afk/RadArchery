@@ -14,7 +14,7 @@ ships no Lua at all**, and that is a design decision worth defending rather than
 
 | | repaired by | why |
 |---|---|---|
-| the 16 compound bows | **only another compound bow** | scavenged machines; you cannot whittle one and you cannot tape one. Exactly what vanilla does for firearms — `Fix Pistol` takes a Pistol (`generated/fixing.txt`) |
+| the 2 compound bows (`RadCompoundBow`, `RadHeavyCompoundBow`) | **only another compound bow** | scavenged machines; you cannot whittle one and you cannot tape one. Exactly what vanilla does for firearms — `Fix Pistol` takes a Pistol (`generated/fixing.txt`) |
 | the 3 carved bows | **vanilla materials** — wood + cordage, wood glue, or duct tape | field-repairable on purpose; mirrors the carving line in `RadArcheryBowRecipes.txt` that makes them |
 | `Base.RadRecurveBow` | **fiberglass tape** (50%), **epoxy** (35%), **duct tape** (20%) | its own family, built from its own crafting materials — the carved family's wood+cordage is the wrong material for a fiberglass-faced limb |
 | `Base.RadHornBow` | **animal sinew** (50%), **glue** (35%), **duct tape** (20%) | same principle: horn and sinew, not wood |
@@ -48,26 +48,33 @@ switch (fixing.getFixers().indexOf(fixer)) {
 result *= fixing.getConditionModifier();     // :223
 ```
 
-So a single block listing all 16 compound bows **cannot** say "every other compound bow is worth
-the same". Exactly one donor lands on the 20% rung and the other fourteen on 10% — an arbitrary
-split between bows that are cosmetically and mechanically identical, and one the player *sees*:
-the option tooltip prints "potential repair X%" (`ISInventoryPaneContextMenu.lua:2470`).
+So a block listing several donors **cannot** say "these donors are worth the same". The first
+lands on 50%, the second on 20% and every later one on 10% — an arbitrary split the player *sees*:
+the option tooltip prints "potential repair X%" (`ISInventoryPaneContextMenu.lua:2470`). Until
+2026-10-06, when each compound colour was its own item, one block listing all sixteen would have
+put fourteen identical bows on 10%.
 
 The fix is to give every block exactly one fixer, which puts it at index 0 — a flat 50 — and then
-let `ConditionModifier` set the real number. Three engine facts make spreading the matrix over 38
-blocks present as one clean menu rather than a mess:
+let `ConditionModifier` set the real number. Three engine facts make spreading the matrix over
+many blocks present as one clean menu rather than a mess:
 
 - **`Require` takes a list**, split on `;` (`Fixing.java:45-51`).
 - **`getFixes` returns *every* block whose required list contains the item** (`:22-34`).
 - **`ISInventoryPaneContextMenu` feeds them all into one submenu** (`:905-911`).
 
-The result is colour-blind and has exactly two rungs: **the same bow repairs 50%, any other
-compound bow repairs 20%, and the engine's 10% rung is never reached by this mod.**
+**The compound family is four blocks since 2026-10-06** — two self blocks
+(`RadArcheryRepairCompoundBow`, `RadArcheryRepairCompoundBowHeavy`, `ConditionModifier = 1.0`) and
+two donor blocks (`...Donor`, `...HeavyDonor`, `0.4`). It has exactly two rungs: **the same tier
+repairs 50% whatever the colour, the other tier repairs 20%, and the engine's 10% rung is never
+reached by this mod.** Colour is no longer an item identity (`bow-color-variants.md`), so it cannot
+decide a rung: before 2026-10-06 another colour of the same tier was 20%, and the matrix took 32
+blocks. Same-tier repair getting kinder was accepted when the colours collapsed.
 
-**DO NOT MERGE THE BLOCKS.** Collapsing the 16 donor blocks into one 16-fixer block is the obvious
-tidy-up, it looks like pure duplication removal, and it silently drops fourteen of the sixteen
-bows onto 10% with nothing in `console.txt`. `tools/bow-repair-audit.py` fails on any block
-holding more than one `Fixer` for exactly this reason.
+**DO NOT MERGE THE BLOCKS.** Folding a donor block into a self block, or two families' donors into
+one block, is the obvious tidy-up, it looks like pure duplication removal, and it silently drops
+every fixer after the first onto 20% or 10% with nothing in `console.txt`.
+`tools/bow-repair-audit.py` used to fail on any block holding more than one `Fixer` for exactly this
+reason; it is retired, so count the `Fixer =` lines per block by hand.
 
 `ConditionModifier` defaults to **1.0** when omitted (`Fixing.java:22`), so an accidentally
 deleted line is a silent upgrade to 50%, not an error. The self blocks state it explicitly even
@@ -91,8 +98,8 @@ runs. **An unknown name returns the `MAX` sentinel rather than failing**, so a m
 neither gates nor awards — silently. The audit checks every skill name against the perks vanilla
 itself uses plus this mod's own `perks.txt`.
 
-One gate for all 16 compounds is deliberate. Per-tier gates are a one-line change per block if the
-heavy tier should ever cost more; it was not worth 16 more numbers to keep in agreement.
+One gate for both compound tiers is deliberate. Per-tier gates are a one-line change per block if
+the heavy tier should ever cost more.
 
 **Diminishing returns are the engine's** and need no help from us: every rung is divided by
 `haveBeenRepaired + 1`, so a bow cannot be repaired indefinitely.
@@ -120,8 +127,8 @@ multi-item input row the way a `craftRecipe` does.
   like a simplification, and the audit is the only thing standing in front of it.
 - **Every fixer renders a menu row even when the player has none of it**, greyed via
   `subOption.notAvailable = true` (`ISInventoryPaneContextMenu.lua:2418-2421`). A damaged compound
-  bow therefore shows a 16-row submenu. That is expected, not a bug — it doubles as a list of
-  every bow that could fix this one.
+  bow therefore shows a 2-row submenu (16 rows before 2026-10-06). That is expected, not a bug —
+  it doubles as a list of every bow that could fix this one.
 - **Sacrificing an equipped, nocked bow reaches `useFixer`'s `HandWeapon` branch** (`:112-160`):
   it clears **both hand slots**, returns any weapon parts, and — because a nocked bow has
   `getCurrentAmmoCount() == 1` — spawns `CreateItem(getAmmoType())`. `getAmmoType()` resolves

@@ -53,11 +53,7 @@ end
 -- Never sort by a computed score -- broadhead/hunting and Horn/light-Compound are DELIBERATE ties.
 local BOW_ORDER = {
     "RadCrudeCarvedBow", "RadCarvedBow", "RadFineCarvedBow", "RadRecurveBow", "RadHornBow",
-    "RadCompoundBowRed", "RadCompoundBowBlue", "RadCompoundBowGreen", "RadCompoundBowTan",
-    "RadCompoundBowWhite", "RadCompoundBowBlack", "RadCompoundBowYellow", "RadCompoundBowPink",
-    "RadHeavyCompoundBowRed", "RadHeavyCompoundBowBlue", "RadHeavyCompoundBowGreen",
-    "RadHeavyCompoundBowTan", "RadHeavyCompoundBowWhite", "RadHeavyCompoundBowBlack",
-    "RadHeavyCompoundBowYellow", "RadHeavyCompoundBowPink",
+    "RadCompoundBow", "RadHeavyCompoundBow",
 }
 
 -- Craft gates read off RadArcheryBowRecipes.txt; ANY bow absent from this table is loot only.

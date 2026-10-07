@@ -84,7 +84,7 @@ after the crossing, at a contribution of 12.6 rather than 10.0; level 2 appeared
 its own, at 22.2 against 20.0. `(target − current)/500` is a **500-update time constant**, so a
 target ramping at *r* settles `500 × r` behind it — the overshoot grows with the bow's rate but
 the delay in seconds does not, which is why both levels lag by about the same. Roughly 8.3 s at
-60fps; expect it to stretch at lower framerates. Engine behaviour, not a tuning bug. **Every colour of a tier must carry the same base.**
+60fps; expect it to stretch at lower framerates. Engine behaviour, not a tuning bug.
 
 ## Which body parts, and why exactly these
 
@@ -166,8 +166,8 @@ The full base ladder, at Archery 0 / Strength 5, firing continuously:
 | RadCrudeCarvedBow | 1.15 | ~16.8 |
 | RadCarvedBow | 1.30 | ~14.9 |
 | RadFineCarvedBow | 1.35 | ~14.3 |
-| RadCompoundBow* | 1.50 | ~12.9 |
-| RadHeavyCompoundBow* | 1.70 | ~11.4 |
+| RadCompoundBow | 1.50 | ~12.9 |
+| RadHeavyCompoundBow | 1.70 | ~11.4 |
 
 ### Seconds of held aim — TWO different numbers, and the difference is not small
 
@@ -181,8 +181,8 @@ off the wrong unit once already.
 | RadCrudeCarvedBow | 4.71 s | ~14.3 s |
 | RadCarvedBow | 4.14 s | ~13.2 s |
 | RadFineCarvedBow | 3.98 s | **~12.5 s (measured)** |
-| RadCompoundBow* | 12.39 s | ~28.1 s |
-| RadHeavyCompoundBow* | 10.80 s | **~25.5 s (measured)** |
+| RadCompoundBow | 12.39 s | ~28.1 s |
+| RadHeavyCompoundBow | 10.80 s | **~25.5 s (measured)** |
 
 **The left column is what `bow-strain-test.lua` asserts. The right column is what a player
 experiences.** They differ by 8-16 s, so quoting the left one as "seconds to Pain" understates the
@@ -367,8 +367,9 @@ two that can drift.
 
 ### The family stems are longest-first — keep it that way
 
-`StrainLetOffFamilies` is keyed by **family stem** rather than item type, so all sixteen compound
-colours are covered by two entries and a new colour needs no edit. `RadArchery.strainBowFamily`
+`StrainLetOffFamilies` is keyed by **family stem** rather than item type. Since 2026-10-06 each
+compound tier is one item whose type equals its stem, so the two entries match exactly; a colour is
+a `model` block, not an item, and adding one needs no edit here (`bow-color-variants.md`). `RadArchery.strainBowFamily`
 walks `StrainBowFamilyStems` in order and returns the first stem that **prefixes** the item type.
 Under the old ids that order was load-bearing — `"CompoundBowHeavyRed"` also has `"CompoundBow"` as
 a prefix, so a shortest-first scan filed every heavy compound under the light tier, *silently*,

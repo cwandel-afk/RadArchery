@@ -55,22 +55,8 @@ local BOW_FILE = {
     RadCarvedBow              = "Bow_Carved.txt",
     RadCrudeCarvedBow         = "Bow_Carved_Crude.txt",
     RadFineCarvedBow          = "Bow_Carved_Fine.txt",
-    RadCompoundBowBlack       = "Bow_Compound_Black.txt",
-    RadCompoundBowBlue        = "Bow_Compound_Blue.txt",
-    RadCompoundBowGreen       = "Bow_Compound_Green.txt",
-    RadHeavyCompoundBowBlack  = "Bow_Compound_Heavy_Black.txt",
-    RadHeavyCompoundBowBlue   = "Bow_Compound_Heavy_Blue.txt",
-    RadHeavyCompoundBowGreen  = "Bow_Compound_Heavy_Green.txt",
-    RadHeavyCompoundBowPink   = "Bow_Compound_Heavy_Pink.txt",
-    RadHeavyCompoundBowRed    = "Bow_Compound_Heavy_Red.txt",
-    RadHeavyCompoundBowTan    = "Bow_Compound_Heavy_Tan.txt",
-    RadHeavyCompoundBowWhite  = "Bow_Compound_Heavy_White.txt",
-    RadHeavyCompoundBowYellow = "Bow_Compound_Heavy_Yellow.txt",
-    RadCompoundBowPink        = "Bow_Compound_Pink.txt",
-    RadCompoundBowRed         = "Bow_Compound_Red.txt",
-    RadCompoundBowTan         = "Bow_Compound_Tan.txt",
-    RadCompoundBowWhite       = "Bow_Compound_White.txt",
-    RadCompoundBowYellow      = "Bow_Compound_Yellow.txt",
+    RadCompoundBow            = "Bow_Compound.txt",
+    RadHeavyCompoundBow       = "Bow_Compound_Heavy.txt",
     RadHornBow             = "Bow_Horn.txt",
     RadRecurveBow          = "Bow_Recurve.txt",
 }
@@ -105,13 +91,13 @@ else
 end
 
 print("Corner 2 -- Heavy Compound + Carbon arrow, Archery 10:")
-local hmin, hmax = readBowDamage("RadHeavyCompoundBowBlack")
-local hscaling = RadArchery.BowArcheryScaling.RadHeavyCompoundBowBlack
+local hmin, hmax = readBowDamage("RadHeavyCompoundBow")
+local hscaling = RadArchery.BowArcheryScaling.RadHeavyCompoundBow
 local hunting = RadArchery.BowArrows.pinpointCarbon
 if hmin == nil or hmax == nil then
-    fail("Bow_Compound_Heavy_Black.txt Min/MaxDamage", "not found -- the corner cannot run")
+    fail("Bow_Compound_Heavy.txt Min/MaxDamage", "not found -- the corner cannot run")
 elseif hscaling == nil or hunting == nil then
-    fail("RadHeavyCompoundBowBlack scaling / hunting arrow", "missing from the registry")
+    fail("RadHeavyCompoundBow scaling / hunting arrow", "missing from the registry")
 else
     checkNear("Heavy Compound + Carbon, Archery 10, HP 150",
         RadArchery.shotsToKill(hmin, hmax, hscaling.crit, 10,
@@ -204,7 +190,7 @@ do
         end
     end
 
-    checkNear("RadHornBow ties RadCompoundBowRed (deliberate tie, bow-damage-model.md)",
+    checkNear("RadHornBow ties RadCompoundBow (deliberate tie, bow-damage-model.md)",
         (function()
             local hmin, hmax = readBowDamage("RadHornBow")
             local hscaling = RadArchery.BowArcheryScaling.RadHornBow
@@ -212,8 +198,8 @@ do
                                           fine.damageMulti, fine.critMulti, HP)
         end)(),
         (function()
-            local cmin, cmax = readBowDamage("RadCompoundBowRed")
-            local cscaling = RadArchery.BowArcheryScaling.RadCompoundBowRed
+            local cmin, cmax = readBowDamage("RadCompoundBow")
+            local cscaling = RadArchery.BowArcheryScaling.RadCompoundBow
             return RadArchery.shotsToKill(cmin, cmax, cscaling.crit, 0,
                                           fine.damageMulti, fine.critMulti, HP)
         end)())

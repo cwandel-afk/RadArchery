@@ -61,21 +61,15 @@ end
 
 -- Weights are fractional per-roll percents; reachability and crowding rule this file. loot.md
 
--- Colour variants of each compound tier. Mechanically identical; they exist for looks.
-local COLORS = { "Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink" }
-
 -- Heavy is half the normal bow's weight everywhere -- the mod's 2:1 tier ratio.
 local TIER_SCALE = { normal = 1, heavy = 0.5 }
 local TIER_PREFIX = { normal = "RadCompoundBow", heavy = "RadHeavyCompoundBow" }
 
--- Each number is the WHOLE normal tier's weight; addBows splits it across the colours.
+-- Each number is the WHOLE normal tier's weight; one entry per tier, colour rolls at spawn. loot.md
 local function addBows(lists)
     for listName, baseWeight in pairs(lists) do
         for tier, scale in pairs(TIER_SCALE) do
-            local perColor = baseWeight * scale / #COLORS
-            for _, color in ipairs(COLORS) do
-                addItem(listName, "Base." .. TIER_PREFIX[tier] .. color, perColor, "bows")
-            end
+            addItem(listName, "Base." .. TIER_PREFIX[tier], baseWeight * scale, "bows")
         end
     end
 end
@@ -288,10 +282,7 @@ local VEHICLE_QUIVERS = {
 local function addVehicleBows(parts)
     for partName, baseWeight in pairs(parts) do
         for tier, scale in pairs(TIER_SCALE) do
-            local perColor = baseWeight * scale / #COLORS
-            for _, color in ipairs(COLORS) do
-                addVehicle(partName, "Base." .. TIER_PREFIX[tier] .. color, perColor, "bows")
-            end
+            addVehicle(partName, "Base." .. TIER_PREFIX[tier], baseWeight * scale, "bows")
         end
     end
 end
@@ -337,10 +328,7 @@ local OUTFIT_ARROWS = {
 local function addOutfitBows(outfits)
     for outfitName, baseWeight in pairs(outfits) do
         for tier, scale in pairs(TIER_SCALE) do
-            local perColor = baseWeight * scale / #COLORS
-            for _, color in ipairs(COLORS) do
-                addOutfit(outfitName, "Base." .. TIER_PREFIX[tier] .. color, perColor, "bows")
-            end
+            addOutfit(outfitName, "Base." .. TIER_PREFIX[tier], baseWeight * scale, "bows")
         end
     end
 end

@@ -27,13 +27,6 @@ MEDIA = ROOT / "42" / "media"
 BOWS_DIR = MEDIA / "scripts" / "bows"
 REGISTRY_FILE = MEDIA / "lua" / "shared" / "RadArcheryRegistry.lua"
 
-# Bows whose nock time must be identical, because the members of each group differ only by
-# texture. The same rule applies to BowStrain, which section C below cross-checks.
-COLOUR_TIERS = {
-    "RadCompoundBow": ["Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink"],
-    "RadHeavyCompoundBow": ["Red", "Blue", "Green", "Tan", "White", "Black", "Yellow", "Pink"],
-}
-
 # Constants that must exist and be positive numbers. Value ranges are asserted by
 # tools/bow-reload-test.lua against the curve; this only proves they are declared and sane.
 # A clip scaled outside this band stops reading as motion -- slow-motion below,
@@ -136,20 +129,6 @@ def audit(registry_path, bows_dir):
         defects.append(
             "RadArchery.BowNockMs holds {}, which no bow script declares.".format(bow))
 
-    # ---- B. COLOUR TIERS -------------------------------------------------
-    for stem, colours in sorted(COLOUR_TIERS.items()):
-        values = {}
-        for colour in colours:
-            key = stem + colour
-            if key in nock:
-                values.setdefault(nock[key], []).append(key)
-        if len(values) > 1:
-            defects.append(
-                "{} colours disagree on nock time ({}). The colours differ only by texture, "
-                "so a single-colour retune is a bug.".format(
-                    stem, "; ".join("{:.0f} ms: {}".format(v, ", ".join(sorted(k)))
-                                    for v, k in sorted(values.items()))))
-
     # ---- C. LADDER AGREES WITH BowStrain ---------------------------------
     # Both are keyed to draw weight. Heavier draw = more strain AND a slower nock, so ordering
     # one table must order the other. Compared pairwise rather than by sorting, so the message
@@ -224,9 +203,9 @@ CASES = [
      lambda p: _sub(p, "RadArchery.NockClipMs = 1133",
                     "RadArchery.NockClipMs = 2033")),
     ("a bow dropped from the table",
-     lambda p: _sub(p, "    RadHeavyCompoundBowPink   = 1550,\n", "")),
-    ("one colour retuned on its own",
-     lambda p: _sub(p, "RadCompoundBowBlue        = 1486,", "RadCompoundBowBlue        = 1350,")),
+     lambda p: _sub(p, "    RadHeavyCompoundBow       = 1550,\n", "")),
+    ("the light compound retuned alone against BowStrain",
+     lambda p: _sub(p, "RadCompoundBow            = 1486,", "RadCompoundBow            = 1350,")),
     ("the ladder inverted against BowStrain",
      lambda p: _sub(p, "RadCrudeCarvedBow         = 1368,", "RadCrudeCarvedBow         = 2000,")),
     ("a constant deleted",

@@ -462,13 +462,11 @@ allOk = check("craft-only carved bow made lootable",
 allOk = check("render-only nocked arrow made lootable",
     appendThenRemove(pdl.ShelfGeneric.items, "Base.RadNockedArrowFletched", 2)) and allOk
 allOk = check("bow put back into the bag-and-case rack",
-    appendThenRemove(pdl.GunStoreCases.items, "Base.RadCompoundBowBlue", 2)) and allOk
-allOk = check("one colour made commoner than its siblings",
-    appendThenRemove(pdl.Hunter.items, "Base.RadCompoundBowRed", 2)) and allOk
+    appendThenRemove(pdl.GunStoreCases.items, "Base.RadCompoundBow", 2)) and allOk
 allOk = check("double injection (re-entry guard broken)",
     appendThenRemove(pdl.Hunter.items, "Base.RadPinpointCarbonArrow", 5)) and allOk
 allOk = check("zombie outfit injection lost",
-    appendThenRemove(outfits.Outfit_Hunter.items, "Base.RadCompoundBowRed", 2)) and allOk
+    appendThenRemove(outfits.Outfit_Hunter.items, "Base.RadCompoundBow", 2)) and allOk
 allOk = check("misspelled distribution list name", withExtraLogEntry({
     scope = "container", list = "HuntingLockerz", item = "Base.RadPinpointCarbonArrow",
     weight = 5, listExists = false })) and allOk
@@ -530,13 +528,13 @@ allOk = check("a vehicle part flooded with packaged arrows",
 -- wrong reason.
 allOk = check("a bow placed in a list no room draws from", function()
     local items = pdl.LockerArmyBedroomHome.items
-    table.insert(items, "Base.RadCompoundBowRed")
+    table.insert(items, "Base.RadCompoundBow")
     table.insert(items, 2)
     local saved = RadArchery.lootLog
     local copy = {}
     for i, e in ipairs(saved) do copy[i] = e end
     table.insert(copy, { scope = "container", list = "LockerArmyBedroomHome",
-        item = "Base.RadCompoundBowRed", weight = 2, listExists = true })
+        item = "Base.RadCompoundBow", weight = 2, listExists = true })
     RadArchery.lootLog = copy
     return function()
         table.remove(items)

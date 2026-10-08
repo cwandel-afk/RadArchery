@@ -154,6 +154,12 @@ original split, chosen deliberately after seeing the original in motion. Holding
 while pulling the slow end in comes out of the spread between them; that is what shrank the bow
 ladder, and it is the lever to reach for if bow choice should matter more.
 
+**`RadManufacturedRecurveBow` nocks in 1474 ms** (2026-10-07), in its own group in `BowNockMs`
+between the crafted `RadRecurveBow` (1460) and the light `RadCompoundBow` (1486) — the same place
+its 1.46 draw weight sits on the `BowStrain` ladder (1.42 / 1.50), which is the pairwise
+nock-against-strain order `bow-reload-audit.py` checks. `RadHornBow` (1500, strain 1.55) is slower
+than all three. The audit derives its roster from the bow scripts, so it needed no edit.
+
 ## The composite factor, term by term
 
 `bowNockMs` is `base / factor`, where the factor is built from three terms and then floored:

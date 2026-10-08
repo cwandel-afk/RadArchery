@@ -55,7 +55,12 @@ so the two now agree because the item's name changed, not because a block was ma
 `Bow_Compound_Heavy.txt` since 2026-10-06. The underscore keeps them from reading as an item id. The
 file, mesh, texture and icon stems are unchanged: `Bow_Compound[_Heavy]`,
 `Bow_Compound[_Heavy]_<Colour>.png`, `Item_Bow_Compound[_Heavy]_<Colour>.png`
-(`bow-color-variants.md`).
+(`bow-color-variants.md`). **The Manufactured Recurve (2026-10-07) follows the same pattern** with
+four: blocks `RadManufacturedRecurveBow_Camo` / `_Carbon` / `_Purple` / `_Yellow` in
+`Bow_ManufacturedRecurve.txt`, one mesh `Bow_ManufacturedRecurve.fbx`, world textures
+`Bow_ManufacturedRecurve_<Colour>.png` and icons `Item_Bow_ManufacturedRecurve_<Colour>.png`, the
+icons listed in `IconsForTexture` **without** the `Item_` prefix, which is the engine's. Its stem is
+`Bow_ManufacturedRecurve`, not `Bow_Recurve_*`: `Bow_Recurve` is the crafted `RadRecurveBow`.
 
 # Model blocks
 
@@ -387,7 +392,8 @@ and since the filename convention landed the two diverge on purpose — read `ge
 engine through `IconsForTexture`, not `Icon`** (2026-10-06): `synchWithVisual` picks
 `Item_<IconsForTexture[modelIndex]>` per instance, so all eight colours' icons are live although
 `Icon =` names only the Red one, which is the fallback and what the Handbook shows
-(`bow-color-variants.md`). An icon check that reads only `Icon =` sees one of the eight.
+(`bow-color-variants.md`). An icon check that reads only `Icon =` sees one of the eight. The
+Manufactured Recurve works the same way with four icons; its `Icon =` (and the Handbook) is Camo.
 
 ## Audit
 

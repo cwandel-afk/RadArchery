@@ -3,8 +3,8 @@
 Standalone Project Zomboid **Build 42** archery mod (id: `RadArcheryReforged`, folder still `RadArchery`) — bows, arrows, arrow
 crafting and a custom Archery skill. No dependency on RadGunMod. Item IDs stay in `module Base`.
 
-Ships 7 bow items (3 carved, 2 craftable Fletching-gated, 2 compound, each rolling one of 8
-cosmetic colours at spawn), 11 arrows plus
+Ships 8 bow items (3 carved, 2 craftable Fletching-gated, 2 compound, each rolling one of 8
+cosmetic colours at spawn, and the loot-only Manufactured Recurve, rolling one of 4), 11 arrows plus
 their 10 Broken counterparts (2026-09-20 — a lost recovery roll now breaks an arrow rather than
 losing it; the Firecracker Arrow shares the Fletched one), repaired through the right-click Arrow Repair Modal rather than a recipe (2026-09-29), seven
 arrowhead crafting materials (stone/bone/metal added 2026-09-01; bodkin/broadhead added
@@ -48,6 +48,14 @@ took every `MAGAZINE_SHARE` from 0.03 to 0.02 to stay under the 25% book-list ca
 colour rolled per instance through `WeaponSpritesByIndex` / `WorldStaticModelsByIndex` /
 `IconsForTexture`, saved with the bow and seen by other players. The colour-index order is frozen
 once saves exist; the sixteen old ids are gone, not aliased (`bow-color-variants.md`).
+**2026-10-07 added the Manufactured Recurve Bow** (`Base.RadManufacturedRecurveBow`, 7 bow items
+-> 8), a loot-only factory recurve built on the same pattern: one item, four colours (Camo, Carbon,
+Purple, Yellow, frozen in that order) rolled at spawn. It ties Horn and the light Compound on
+damage, sits between the crafted Recurve and the light Compound on range, hit, crit and nock, has
+no let-off, and is repaired only by a second one. It is injected at 0.75x the light compound's
+weight, capped on `PawnShopGuns` and `GunStoreRifles` where RadGunMod already crowds the 25%
+combined limit. Files are `Bow_ManufacturedRecurve*`, not `Bow_Recurve*` — that stem is the
+crafted bow (`mod-inventory.md`, `bow-color-variants.md`, `loot.md`).
 
 ## Layout
 

@@ -116,7 +116,7 @@ baseline every bow's damage was designed against; **that is no longer true** —
 so a value below 2.0 is silently ignored and the tier you *think* you tuned does nothing. The test
 checks this on the function, not on today's data.
 
-**`CritDmgMultiplier` in the bow scripts is now DEAD.** The bows still ship the field (3.0, 4.0),
+**`CritDmgMultiplier` in the bow scripts is now DEAD.** The bows still ship the field (3.0, 3.5, 4.0),
 but `RadArcheryBow.lua` overwrites it every tick via `HandWeapon.setCriticalDamageMultiplier`
 (`HandWeapon.java:2252`, exactly one overload — no Kahlua same-arity hazard). Tuning the script
 field changes nothing. Its getter scales by sharpness when the weapon `hasSharpness()`
@@ -133,6 +133,7 @@ Added 2026-09-22 (`2026-09-21-craftable-bow-ladder-plan.md`). Shots to kill a 15
 | RadCarvedBow | 0.40 | 0.65 | 18.0 | 34 | 8 | 5 | 14.70 |
 | RadFineCarvedBow | 0.50 | 0.65 | 19.0 | 40 | 12 | 8 | 12.94 |
 | **RadRecurveBow** | 0.60 | 0.80 | 21.0 | 44 | 14 | 8 | **10.44** |
+| **RadManufacturedRecurveBow** | 0.70 | 1.00 | 22.0 | 47 | 15 | 8 | **8.53** |
 | RadCompoundBow (light) | 0.70 | 1.00 | 23.0 | 50 | 16 | 8 | 8.45 |
 | **RadHornBow** | 0.70 | 1.00 | 23.0 | 50 | 16 | **7** | **8.45 (tie)** |
 | RadHeavyCompoundBow | 1.00 | 1.40 | 28.0 | 55 | 16 | 9 | 5.99 |
@@ -149,6 +150,17 @@ line**, and this is the part to not "fix":
   three times the tiring cost for identical damage. This omission is the entire mechanism — adding
   either new bow to that set collapses the design into "strictly better than the loot bow".
 - **`ConditionMax` 7 against 8**, and a slower nock (1500 ms against 1486).
+
+**The Manufactured Recurve (2026-10-07) makes it a three-way damage tie** —
+`RadManufacturedRecurveBow` ships the same 0.70/1.00 as Horn and the light Compound, and is
+separated from both on everything else: 22.0 range, 47 hit, 15 crit (each strictly between the
+crafted Recurve and the light Compound), **no let-off** (5.196/s, close to Horn's 5.516/s, against
+the compound's 1.601/s), and a 1474 ms nock. Its 8.53 shots against their 8.45 is the crit step
+(15 against 16) alone; the damage tie is exact. Its `CritDmgMultiplier = 3.5` is the dead field
+copied from the crafted Recurve and was kept by decision. `tools/bow-balance-test.lua` pins all of
+this in its own block: damage equals Horn's, shots-to-kill strictly between the crafted Recurve
+and Horn, range/hit/crit/nock/strain strictly between the crafted Recurve and the light Compound,
+and no let-off family. In-game damage feel verified 2026-10-07.
 
 The felt step is the point: each craftable rung removes 2–4.5 shots, and Horn lands *exactly* on
 Compound's number rather than near it. Verified in game 2026-09-22.

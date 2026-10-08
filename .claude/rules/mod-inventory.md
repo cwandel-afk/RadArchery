@@ -9,9 +9,10 @@ paths:
 
 > **Retired audits.** `archery-skill-audit.py`, `nocked-arrow-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
-**Seven bow items, one per distinct bow** -- the two compounds are each one item that rolls one of
-eight colours when it spawns (`bow-color-variants.md`). Until 2026-10-06 each colour was its own
-item, twenty-one bow items in all. Plus **eleven arrows** — ten with a **Broken counterpart** of their own since 2026-09-20,
+**Eight bow items, one per distinct bow** -- the two compounds are each one item that rolls one of
+eight colours when it spawns, and the Manufactured Recurve (2026-10-07) one of four
+(`bow-color-variants.md`). Until 2026-10-06 each compound colour was its own item, twenty-one bow
+items in all. Plus **eleven arrows** — ten with a **Broken counterpart** of their own since 2026-09-20,
 and the Firecracker Arrow, which shares the Fletched Arrow's — twenty-one arrow items in all.
 
 **Every `Base.*` id is prefixed `Rad`** — `Base.RadHornBow`, not `Base.HornBow`. Ids still live in
@@ -77,8 +78,9 @@ assembly is gated on **Fletching** (4 and 7) rather than Carving. They are the f
 payoff Fletching has ever had, and they sit in the **Fletching** crafting tab: `category` on a
 `craftRecipe` is a free-form string with no cross-validation against `SkillRequired`
 (`CraftRecipe.java:217-219`, `:483-484`), which is the same gap `MakeArrowheadBone` already
-exploits. The other two are the **compound line** -- Compound Bow and Heavy Compound Bow --
-loot-only, and the only lootable bows.
+exploits. The other three are **loot-only**: the **compound line** -- Compound Bow and Heavy
+Compound Bow -- and, since 2026-10-07, the **Manufactured Recurve Bow**. They are the only
+lootable bows.
 
 **The two new chains never share materials**, which is the whole point of having two:
 `Base.RadFiberglassBowStave` is **loot-sourced** (fiberglass tape + epoxy on a sapling, Carving 3),
@@ -102,6 +104,16 @@ each colour was its own item — `RadCompoundBow<Color>` and `RadHeavyCompoundBo
 ids, sixteen scripts and eight registry rows per tier per table. Those ids were deleted, not
 aliased; it was free only because Reforged had no saves yet
 (`2026-10-06-single-item-compound-colours-plan.md`).
+
+**`Base.RadManufacturedRecurveBow` is the factory-made recurve** (2026-10-07,
+`2026-10-07-manufactured-recurve-single-item-plan.md`): loot-only, no recipe, no magazine, one item
+that rolls **Camo, Carbon, Purple or Yellow** at spawn. Files are `Bow_ManufacturedRecurve.txt`,
+`Bow_ManufacturedRecurve.fbx`, `Bow_ManufacturedRecurve_<Colour>.png` and
+`Item_Bow_ManufacturedRecurve_<Colour>.png` -- not `RecurveBow_*`, and not to be confused with the
+crafted `RadRecurveBow` (`Bow_Recurve.txt`). It **ties Horn and the light Compound on damage**
+(0.70/1.00) and sits between the crafted Recurve and the light Compound on everything else
+(`bow-damage-model.md`). It has **no let-off**, so it tires the arms like a Horn Bow, not a compound
+(`muscle-strain.md`), and it is repaired only by a second Manufactured Recurve (`bow-repair.md`).
 
 The carved curve trades power for durability: Fine outlasts the mid compound bow (~400 shots vs
 ~360) while staying under it on damage, range and accuracy.
@@ -248,7 +260,10 @@ animation.
   concatenation: the `StrainBowFamilyStems` / `StrainLetOffFamilies` stems (`"RadCompoundBow"`) and
   the loot module's `TIER_PREFIX` and skill-book prefixes (`"RadCompoundBow"`, `"RadBookArchery"`).
   Since 2026-10-06 the two compound stems equal the full compound ids, but they are still matched
-  by prefix (`strainBowFamily`) and concatenated (`"Base." .. TIER_PREFIX[tier]`). Both fail silently — the wrong strain tier, or loot that never spawns. Grep for the bare stem
+  by prefix (`strainBowFamily`) and concatenated (`"Base." .. TIER_PREFIX[tier]`). Since 2026-10-07
+  `"RadManufacturedRecurveBow"` is the **first** stem (the longest); it is not a let-off family, so
+  the stem changes nothing but keeps the list a complete roster (`muscle-strain.md`). The loot
+  module names it through its own `MANUFACTURED_ID`, not `TIER_PREFIX`. Both fail silently — the wrong strain tier, or loot that never spawns. Grep for the bare stem
   after any rename.
 - **A packed item weighs less than its loose contents, and that is vanilla's convention, not a
   bonus.** It is the only thing that makes re-packing worth doing: 50x `Bullets9mm` = 1.0 against

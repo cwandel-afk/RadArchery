@@ -152,7 +152,7 @@ What to expect back, and what to insist on:
   what it would cost to build one — that is a scope decision, and it is theirs.
 
 If it recommends a **new audit** under *Open questions*, that is the user's call. Extending an
-existing audit is the usual answer.
+existing audit is for core-path changes only (`CLAUDE.md`).
 
 Relay the design and the plan shape, and **get a go-ahead before implementing.**
 
@@ -168,7 +168,7 @@ apply:
 
 | Surface | Watch for |
 |---|---|
-| Item scripts | IDs stay in `module Base`; a per-bow change touches **all 19** (3 carved + 2 compound × 8 colours), and every colour of a tier carries the **same** values |
+| Item scripts | IDs stay in `module Base`; a per-bow change touches **every** file in `scripts/bows/`; a colour is rolled per instance on one item, never a separate id |
 | Icons | exactly 32×32 PNG, and `Icon =` resolves |
 | Translations | EN written first, then every other language — compare them by hand (`translations.md`) |
 | Tags | a **closed registry** — an unresolved tag is silent, and a vanilla recipe matching on one has eaten our arrows before |
@@ -205,7 +205,7 @@ the **asset-blocked tasks last** with their specs. The cold session reads the fi
 a scope line agreed only in this conversation is a scope line that does not exist.
 
 `/implement-plan` owns Stage 3 and Stage 4 from there — the dispatch, the report check (including
-the **count** proving a per-item change reached all 19 bows), the hand-back and the
+the **count** proving a per-item change reached every bow), the hand-back and the
 `## Verification` record. Only continue in this session if the user asks you to; then follow
 `/implement-plan` from its Step 3, since nothing is ticked and the tree is clean.
 

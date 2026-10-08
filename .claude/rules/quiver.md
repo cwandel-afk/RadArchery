@@ -10,7 +10,7 @@ paths:
 # The Leather Quiver
 
 > **No audit guards any of this.** `quiver-audit.py` was removed on 2026-09-01 when the audit set
-> was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where
+> was cut to its mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where
 > this page says something is "pinned" or "enforced", read it as **what to verify by hand**.
 
 The quiver added 2026-08-19 is a **rebuild**, not the pre-v1 quiver code revived

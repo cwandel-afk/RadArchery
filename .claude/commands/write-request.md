@@ -107,7 +107,7 @@ Nothing in the doc should be a number, item ID or gate the user never said and y
   must say so.
 - **If a sibling request overlaps**, settle the relationship now and record it in **both** docs.
   Two requests that each claim the same tier will get contradictory answers from two cold sessions.
-- **Never propose a new audit.** The set is closed at 14 tools, core functionality only.
+- **Never propose a new audit.** The set is closed, core functionality only (`CLAUDE.md`).
 - **Cite rule pages by bare name** — `arrow-crafting.md`, never a path.
 - Close with a one-line provenance note: what was verified, on what date, what the user chose, and
   that the open items were left deliberately.

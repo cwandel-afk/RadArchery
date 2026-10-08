@@ -10,12 +10,12 @@ paths:
 
 # Bow muscle strain — the engine's, taken over
 
-> **Retired audits.** `bow-strain-audit.py`, `bow-strain-test.lua` were retired on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`), and **the files themselves were deleted on 2026-10-02** by the Reforged naming cleanup rather than renamed along with every id they hard-coded. Every mention of either below is history: neither can be run. Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+> **Retired audits.** `bow-strain-audit.py`, `bow-strain-test.lua` were retired on 2026-09-01 when the audit set was cut to its mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`), and **the files themselves were deleted on 2026-10-02** by the Reforged naming cleanup rather than renamed along with every id they hard-coded. Every mention of either below is history: neither can be run. Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 Drawing a bow tires the arms. **The engine already did this before the feature existed**, and the
 work was taking it over rather than adding it. Added 2026-08-18.
 
-## `StrainModifier = 0` on all 19 bows is the whole lever
+## `StrainModifier = 0` on every bow is the whole lever
 
 Every bow ships `IsAimedFirearm = TRUE`, so each shot ran the firearm branch of
 `IsoGameCharacter.addCombatMuscleStrain` (`:16987-17002`) and added arm stiffness unprompted. Two
@@ -480,7 +480,7 @@ the bow into something that cures fatigue from every other source.
   double-count the sandbox factor and inflate every base by 2.5×.
 - **A missing bow strains nothing, silently.** `strainPerShot` returns 0 for an unknown type by
   design (inert beats straining the player on every axe swing), so a bow left out of
-  `RadArchery.BowStrain` is invisible rather than loud. With 19 bows this is the likely mistake.
+  `RadArchery.BowStrain` is invisible rather than loud. With one table row per bow item this is the likely mistake.
 - **The command module and name live once, in `lua/shared/RadArcheryStrain.lua`.** A client
   sending `bowStrain` to a server listening for `bowstrain` fails on every server forever with
   nothing in `console.txt`. Neither handler may spell the string out; the audit fails on a literal.

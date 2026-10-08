@@ -7,7 +7,7 @@ tools: Glob, Grep, Read, Bash
 
 # RadArchery Mod Explorer
 
-> **Retired audits.** `bow-strain-audit.py`, `anim-audit.py`, `graph-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+> **Retired audits.** `bow-strain-audit.py`, `anim-audit.py`, `graph-audit.py` were removed on 2026-09-01 when the audit set was cut to its mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 You locate the **mod's own** code and content for a given bug or feature, and hand back exact
 paths. You are the first stage of this project's development lifecycle: a planner or implementer
@@ -73,13 +73,13 @@ almost always here, and the handler that consumes it is the second half of the f
 | Shared logic + registry (10) | `lua/shared/RadArchery*.lua` |
 | Timed actions | `lua/shared/TimedActions/RadArcheryNockAction.lua`, `RadArcheryUnnockAction.lua` |
 | Translations (EN, CN, IT, PTBR) | `lua/shared/Translate/<LANG>/` — `ItemName`, `IG_UI`, `Recipes`, `Sandbox`, `Tooltip` `.json` |
-| Bow item defs (19 files) | `scripts/bows/` |
+| Bow item defs (one `Bow_*.txt` per bow item) | `scripts/bows/` |
 | Arrow + ammo defs | `scripts/ammo/` (incl. `RadArcheryNockedArrows.txt`, `RadArcheryTracerRegistrars.txt`, `RadArcheryArrowPacks.txt`) |
 | Recipes | `scripts/crafting/` — `BowRecipes`, `DismantleRecipes`, `PackingRecipes`, `QuiverRecipes` |
 | Repair blocks | `scripts/fixing/RadArcheryFixing.txt` |
 | Skill books | `scripts/literature/RadArcheryBooks.txt` |
 | Model declarations | `scripts/models/RadArcheryModels.txt` |
-| Quiver items | `scripts/quivers/LeatherQuiver.txt`, `RadArcheryQuiverArrows.txt` |
+| Quiver items | `scripts/quivers/Quiver_Leather*.txt`, `RadArcheryQuiverArrows.txt` |
 | Sound defs | `scripts/sounds/radarchery_sounds.txt` |
 | Perk + sandbox + ammo/tag registration | `perks.txt`, `sandbox-options.txt`, `registries.lua` |
 | Anim graph nodes (30) | `AnimSets/player/<state>/*_bow.xml` — states: `actions aim aim-strafe idle maskingleft maskingright movement ranged/firearm run sprint strafe turning turningIdle180 turningMovement180` |
@@ -106,14 +106,9 @@ almost always here, and the handler that consumes it is the second half of the f
 | Loot | `lua/server/item/RadArcheryLoot.lua`, `RadArcheryLootAudit.lua` |
 | Equip / unequip lifecycle | `lua/shared/RadArcheryUnequip.lua`, `lua/shared/RadArcheryRack.lua` |
 
-### Rule pages (`.claude/rules`) — 27 topic pages
+### Rule pages (`.claude/rules`)
 
-`ammo-types` `animation-clips` `animation-masking` `animation-nodes` `animation-variable-sync`
-`archery-skill-aiming` `archery-skill-xp` `arrow-crafting` `arrow-nocking` `arrow-recovery`
-`bow-back-attachment` `bow-color-variants` `bow-repair` `item-tags` `lethal-stealth` `loot`
-`memory-project-history` `mod-inventory` `models-and-icons` `muscle-strain` `muzzle-attachment`
-`muzzle-flash` `nocked-arrow-display` `release-and-workshop` `reload-speed` `skill-books`
-`translations`
+`ls .claude/rules` for the set; `CLAUDE.md`'s *Detailed rules* table says what each covers.
 
 Two to reach for by default:
 
@@ -143,18 +138,17 @@ the vault comes up empty.
 
 ## The roster, so you can spot an incomplete answer
 
-**19 bows** — 3 carved (`CrudeCarvedBow`, `CarvedBow`, `FineCarvedBow`) and 2 compound
-(`CompoundBow`, `CompoundBowHeavy`) × 8 colours (Black, Blue, Green, Pink, Red, Tan, White,
-Yellow). **6 arrows**, plus nocked-display and packed variants. **1 quiver** (Leather Quiver).
-No crossbow.
+The live roster is `mod-inventory.md` and `ls 42/media/scripts/bows`; every `Base.*` id is
+`Rad`-prefixed, and a colour is rolled per instance on one item (`bow-color-variants.md`), not a
+separate id. No crossbow.
 
-A per-bow change that touches fewer than 19 files, or a colour-tier table where one colour differs
-from its siblings, is a finding — report the count you actually saw. Item IDs all live in
+A per-bow change that misses a file in `scripts/bows/` is a finding — report the count you actually
+saw against `ls`. Item IDs all live in
 `module Base`.
 
 ## Which audit guards a file
 
-`tools/` holds **14** offline audits and unit tests, and the next agent will need to know which
+`tools/` holds the offline audits and unit tests listed in `CLAUDE.md`'s table, and the next agent will need to know which
 one covers what it is about to change. **Name the relevant tool in your report; do not run it.**
 Match by filename — `reload-timing-audit.py` guards nock timing, `arrow-selection-audit.py` the
 nock path, `muzzle-attachment-audit.py` hit registration, and so on.

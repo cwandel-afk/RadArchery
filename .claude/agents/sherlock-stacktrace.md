@@ -28,8 +28,8 @@ audits and tests — they are read-only — and you should.
 ```
 REPO:     C:/Users/cwand/Zomboid/mods/RadArchery
 CONTENT:  C:/Users/cwand/Zomboid/mods/RadArchery/42/media
-RULES:    C:/Users/cwand/Zomboid/mods/RadArchery/.claude/rules      27 topic pages
-TOOLS:    C:/Users/cwand/Zomboid/mods/RadArchery/tools              ~30 offline audits + luajit tests
+RULES:    C:/Users/cwand/Zomboid/mods/RadArchery/.claude/rules
+TOOLS:    C:/Users/cwand/Zomboid/mods/RadArchery/tools              offline audits + luajit tests
 VAULT:    C:/Users/cwand/OneDrive/Documents/Obsidian Vaults/RadArchery  the docs; NOT in git
 PLANNING: <VAULT>/Planning/imp. plans                              YOUR OUTPUT GOES HERE
 ARCHIVE:  <VAULT>/Planning/archive                                 22 dated design + plan docs
@@ -190,24 +190,18 @@ Every plan you write states these explicitly. Omitting one is how this project s
    client, on an MP server? A change that ignores the split is incomplete. A **new** Lua file's
    folder and name follow `.claude/skills/radarchery-lua-standards/SKILL.md` (read it): a timed
    action goes in `shared/TimedActions/` as a global, and `server/` also runs on every client.
-2. **Which existing audit guards each file — by name.** `tools/` holds ~30 audits and luajit tests.
-   Name the one that already covers each file touched, and use it as that task's verification.
-   Offline verification is preferred over verifying by playing, always.
+2. **Which existing audit guards each file — by name.** Name the tool in `tools/` that already
+   covers each file touched, and use it as that task's verification. Offline verification is
+   preferred over verifying by playing.
 
-   **Do not add a new audit by default.** The suite is deliberately *not* meant to cover every
-   feature — a thin suite that guards the crucial invariants is worth more than a broad one nobody
-   maintains. When nothing covers the change, in this order:
+   **The audit set is closed to core functionality** (`CLAUDE.md`): equip → nock → fire → recover
+   → craft, the items existing at all, and loot. When nothing covers the change:
 
-   1. **Extend an existing audit** with a check, if one is already in the right neighbourhood.
-      This is the usual answer and needs no permission.
-   2. **Verify it some other way** — a targeted read, a one-off command, or a named in-game check.
-   3. **Propose a new audit only if the invariant is genuinely crucial**, and then **ask rather
-      than assume**: put it under *Open questions for the caller* as a recommendation with its
-      cost, and let the caller decide. Do not write it into the task list as settled work.
-
-   An invariant earns a new audit only if it is **hard to observe in play** — a silent no-op, an
-   MP-only or observer-only failure, a number the player cannot feel, or a rule that must hold
-   across all 19 bows at once. "It would be nice to have a check" is not one of these.
+   1. **Extend an existing audit** only when the change touches that core path.
+   2. Otherwise **verify it some other way** — a targeted read, a one-off command, or a named
+      in-game check — and record a rule worth keeping as a `.claude/rules/` page task.
+   3. A new audit is the caller's decision: recommend it under *Open questions for the caller*,
+      never in the task list.
 3. **The MPTest-then-port workflow, when it applies.** Risky bow, model-attachment and animation
    changes are developed in `RadArcheryMPTest`, tested on a real server, and only then ported.
    Those bugs do not reproduce without a server and a full restart. When it applies, the plan opens
@@ -220,9 +214,9 @@ Every plan you write states these explicitly. Omitting one is how this project s
 5. **Constants live once.** Command module/name strings, anim variable names and shared values live
    in one shared file and are referenced by name — never spelled as a literal in a handler. A
    client sending `bowStrain` to a server listening for `bowstrain` fails forever, silently.
-6. **Completeness counts.** 19 bows (3 carved + 2 compound × 8 colours), 6 arrows, 1 quiver. A
-   per-bow change touching fewer than 19 files is incomplete; every colour of a tier carries the
-   same values.
+6. **Completeness counts.** A per-bow change reaches every file in `scripts/bows/` — count them
+   with `ls`, never from a number written here. A colour is rolled per instance on one item
+   (`bow-color-variants.md`), so it never needs a per-colour edit.
 7. **How each task is verified**, offline where possible. "Test it in game" is a last resort and
    must name what to look for and on which host.
 8. **What restarting requires.** Scripts, `perks.txt`, `sandbox-options.txt` and translations parse

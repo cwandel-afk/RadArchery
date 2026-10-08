@@ -7,7 +7,7 @@ paths:
 
 # Bow colour variants -- one item, colour rolled at spawn
 
-> **Retired audits.** `archery-skill-audit.py` was removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+> **Retired audits.** `archery-skill-audit.py` was removed on 2026-09-01 when the audit set was cut to its mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 **A bow that comes in several colours is ONE item.** Since 2026-10-06
 (`2026-10-06-single-item-compound-colours-plan.md`) `Base.RadCompoundBow` and

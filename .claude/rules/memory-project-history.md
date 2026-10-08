@@ -7,7 +7,7 @@ paths:
 
 # Project history — what was removed, renamed or rebuilt
 
-> **Retired audits.** `nocked-arrow-audit.py`, `graph-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+> **Retired audits.** `nocked-arrow-audit.py`, `graph-audit.py` were removed on 2026-09-01 when the audit set was cut to its mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 Rolling record of past decisions. Read this before assuming a removed feature can be restored by
 reverting a commit; several of them cannot.
@@ -110,6 +110,41 @@ different pose for a female-posed character is ever wanted, re-derive a fresh no
 base rather than reviving a deleted one. See `.claude/rules/animation-nodes.md` for the full
 mechanism.
 
+## Arrowhead materials (2026-09-01, 2026-09-02)
+
+Stone, bone and metal arrowheads were added on 2026-09-01. Bodkin and broadhead followed on
+2026-09-02, behind a forge-gated Blacksmithing tier. See `arrow-crafting.md`.
+
+## The American Bowyer magazine (2026-09-16)
+
+The first recipe magazine. See `bowyer-magazines.md`.
+
+## Broken arrows (2026-09-20)
+
+A lost recovery roll now breaks an arrow rather than losing it, so each arrow gained a Broken
+twin. See `arrow-recovery.md`.
+
+## Manufactured arrowheads and the carbon pair (2026-09-21)
+
+Bullet Point and Broadhead Carbon, plus the loot-only pre-fletched Carbon Arrow Shaft and the five
+sealed packs that carry that chain (four tip cases and the Carbon Arrow Shaft Pack). The two carbon
+arrows became the strongest in the mod and craftable only from loot, and `pinpointCarbon` was
+nerfed to 2.0/2.6 to seat them, leaving `broadhead` and `pinpointCarbon` a deliberate tie. See
+`bow-damage-model.md`.
+
+## The craftable bow ladder (2026-09-22)
+
+`Base.RadRecurveBow` and `Base.RadHornBow`, plus their two intermediates: the first bows gated on
+**Fletching** (4 and 7), and the first in the Fletching tab. Horn deliberately ties the light
+Compound on damage and pays for it in strain. The same change retuned Carving's carved line to
+no gate / 3 / 5, and raised every Fletching XP award (a complete arrow went from ~17–20 XP to
+~36–42). It also started the `Rad` prefix on new `Base.*` ids, which the 2026-10-02 naming cleanup
+extended to all of them.
+
+## The Arrow Repair Modal (2026-09-29)
+
+Broken arrows are repaired through a right-click window rather than a recipe.
+
 ## RadArchery became RadArchery Reforged (2026-10-01)
 
 This repo's mod id changed from `RadArchery` to **`RadArcheryReforged`** (name "RadArchery
@@ -200,6 +235,25 @@ The 2026-10-07 loot-only Manufactured Recurve (`RadManufacturedRecurveBow`, four
 Verified in SP and on an MP dedicated server with a second player watching on 2026-10-07. Developed
 on main's `feat/single-item-compound-colours` and mirrored to the twin's
 `port/single-item-compound-colours`. Plan: `2026-10-06-single-item-compound-colours-plan.md`.
+
+## The Firecracker Arrow (2026-10-06)
+
+`Base.RadFirecrackerArrow`, the first **special arrow**: a Fletched Arrow rigged with a
+firecracker, taught only by a third magazine (Special Delivery), nocked only with a lighter or
+matches carried. Where it stops, the SP host or the server builds the vanilla firecracker
+`IsoTrap` (`place()` on a server, because a bare `triggerExplosion()` there is silent), spends one
+igniter use, and always leaves a Broken Fletched Arrow. The third magazine took every
+`MAGAZINE_SHARE` from 0.03 to 0.02 to stay under the 25% book-list cap. See `firecracker-arrow.md`.
+
+## The Manufactured Recurve Bow (2026-10-07)
+
+`Base.RadManufacturedRecurveBow` took the mod from 7 bow items to 8: a loot-only factory recurve on
+the single-item colour pattern, rolling one of four colours (Camo, Carbon, Purple, Yellow, frozen in
+that order). It ties Horn and the light Compound on damage, sits between the crafted Recurve and
+the light Compound on range, hit, crit and nock, has no let-off, and is repaired only by a second
+one. It is injected at 0.75x the light compound's weight, capped on `PawnShopGuns` and
+`GunStoreRifles`, where RadGunMod already crowds the 25% combined limit. See `mod-inventory.md`,
+`bow-color-variants.md` and `loot.md`.
 
 ## Archery traits added (2026-10-08)
 

@@ -7,7 +7,7 @@ paths:
 
 # The bow animation health check — when our own clips never loaded
 
-> **No audit covers this page.** The suite is closed at 14 mod-breaking tools (`CLAUDE.md`, and
+> **No audit covers this page.** The suite is closed to mod-breaking tools (`CLAUDE.md`, and
 > the vault's `retired-audits.md`), and a detector for a rare startup race is not one of them.
 > Everything here is verified by hand or not at all.
 

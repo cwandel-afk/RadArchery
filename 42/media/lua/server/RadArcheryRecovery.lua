@@ -24,31 +24,29 @@ local function recoverableWielder(wielder)
     return wielder:isLocalPlayer()
 end
 
--- Try-order per BodyPartType; all 7 are pre-registered by vanilla's own AttachedLocations.lua.
+-- One warning per session: the vanilla fallback looks normal in play, so console.txt must say so.
+local warnedCustomFailure = false
 
--- Narrowed 15 -> 7 on 2026-09-20; their union is the arrow cap. Widen only per arrow-recovery.md.
-local ATTACH_LOCATIONS = {
-    Torso_Upper = {
-        "Knife Stomach", "Stomach", "Belt Left", "Belt Right", "Wrench Right",
-        "Knife Left Leg", "Knife Right Leg",
-    },
-    Torso_Lower = {
-        "Stomach", "Knife Stomach", "Belt Right", "Belt Left", "Wrench Right",
-        "Knife Left Leg", "Knife Right Leg",
-    },
-}
--- OnHitZombie passes only Torso_Upper/Lower/Head (IsoZombie.java:1364-1369); a head shot lands here
-local DEFAULT_ATTACH_LOCATIONS = {
-    "Stomach", "Knife Stomach", "Belt Right", "Belt Left", "Wrench Right",
-    "Knife Left Leg", "Knife Right Leg",
-}
-
-local function attachLocationsFor(bodyPart)
-    local part = bodyPart and bodyPart.toString and bodyPart:toString()
-    return (part and ATTACH_LOCATIONS[part]) or DEFAULT_ATTACH_LOCATIONS
+-- First free wins. Returns the location, nil if all are occupied, or false + error on a throw.
+local function attachFirstFree(zombie, item, locations)
+    for _, location in ipairs(locations or {}) do
+        -- An unregistered location THROWS in the getter too (AttachedItems.java:65), not a nil.
+        local okGet, occupied = pcall(function() return zombie:getAttachedItem(location) end)
+        if not okGet then return false, occupied end
+        if not occupied then
+            local okSet, err = pcall(function() zombie:setAttachedItem(location, item) end)
+            if not okSet then return false, err end
+            -- Broadcasts the LIVE attach; the corpse handoff itself needs no packet of ours.
+            if isServer() then
+                sendAttachedItem(zombie, location, item)
+            end
+            return location
+        end
+    end
+    return nil
 end
 
--- Attaches the arrow so the engine renders it stuck and merges it into the corpse at death.
+-- Lodges the arrow where the hit reaction says (2026-10-07-arrow-lodging-by-body-part-plan.md).
 local function lodgeArrow(zombie, arrow, bodyPart)
     if not (zombie and zombie.setAttachedItem and zombie.getAttachedItem) then return nil end
     local item = instanceItem(arrow.item)
@@ -59,18 +57,42 @@ local function lodgeArrow(zombie, arrow, bodyPart)
         return nil
     end
 
-    for _, location in ipairs(attachLocationsFor(bodyPart)) do
-        if not zombie:getAttachedItem(location) then
-            zombie:setAttachedItem(location, item)
-            -- Broadcasts the LIVE attach; the corpse handoff itself needs no packet of ours.
-            if isServer() then
-                sendAttachedItem(zombie, location, item)
+    local bodyPartName = bodyPart and bodyPart.toString and bodyPart:toString()
+    -- Fresh: processHit set it before Hit fired this event, SP and server (arrow-recovery.md).
+    local okReaction, reaction = pcall(function() return zombie:getHitReaction() end)
+    if not okReaction then reaction = nil end
+    local category, source = RadArchery.lodgeCategory(reaction, bodyPartName)
+
+    local location, err = nil, nil
+    local useVanilla = not RadArchery.lodgeAnchorsReady
+    if not useVanilla then
+        location, err = attachFirstFree(zombie, item, RadArchery.LodgeLocations[category])
+        if location == false then
+            -- A throw would abort recovery outright; today's anchors take over for the session.
+            RadArchery.lodgeAnchorsReady = false
+            useVanilla = true
+            if not warnedCustomFailure then
+                warnedCustomFailure = true
+                print("[RadArchery] lodge: custom anchor failed (" .. tostring(err)
+                    .. "); using vanilla anchors")
             end
-            if DEBUG then
-                print(("[RadArchery] lodge: attached %s at %s"):format(arrow.item, location))
-            end
-            return "attached:" .. location
         end
+    end
+    if useVanilla then
+        local vanilla = RadArchery.LodgeVanillaLocations
+        location, err = attachFirstFree(zombie, item, vanilla[bodyPartName] or vanilla.default)
+        if location == false then
+            print("[RadArchery] lodge: vanilla anchor failed (" .. tostring(err) .. ")")
+            location = nil
+        end
+    end
+
+    if DEBUG then
+        print(("[RadArchery] lodge: %s category=%s source=%s reaction=%s at %s"):format(
+            arrow.item, category, source, tostring(reaction), tostring(location)))
+    end
+    if location then
+        return "attached:" .. location
     end
 
     -- All candidates occupied -- drop rather than clobber, as OnBreak.lua does in this spot.

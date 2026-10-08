@@ -106,7 +106,8 @@ Every hook asks `RadArchery.arrowDetonates(entry)` (`detonates = true` on the ro
 an item id**. A detonating arrow consumes **no `ZombRand`** at any of them:
 
 - **Zombie** — `onHitZombie` (`RadArcheryRecovery.lua`) lodges `arrow.broken` through the same
-  `lodgeArrow` call a lost roll uses, then detonates at `zombie:getSquare()`. The guards above it
+  `lodgeArrow` call a lost roll uses, so it lodges at the part hit (`arrow-recovery.md`), then
+  detonates at `zombie:getSquare()`. The guards above it
   (`recoveryRunsHere`, the shove check) are untouched, so an MP client and a shove never detonate.
 - **Miss** — `landMissedArrow` (`RadArcheryMissedArrow.lua`) lands the Broken twin ignoring
   `MissedArrowBreakChance`, then detonates **on the square the twin was placed on**. No floor means

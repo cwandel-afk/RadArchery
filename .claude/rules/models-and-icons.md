@@ -181,6 +181,9 @@ prop sits on the floor; the recovery step is what is easy to forget.
 
 ## An ATTACHED item renders from `StaticModel`, not `WorldStaticModel`
 
+> Where an arrow lodges, and the 24 mod-owned body anchors whose `rotate` sets its pose: see
+> `arrow-recovery.md`, *Body-part lodging*.
+
 An item stuck to a character — an arrow lodged in a zombie, a blade snapped off in a body — goes
 through a **different resolution path** from the same item lying on the ground, and an item that
 renders perfectly on the floor can be completely invisible when attached.

@@ -18,6 +18,7 @@ ships no Lua at all**, and that is a design decision worth defending rather than
 | the 3 carved bows | **vanilla materials** — wood + cordage, wood glue, or duct tape | field-repairable on purpose; mirrors the carving line in `RadArcheryBowRecipes.txt` that makes them |
 | `Base.RadRecurveBow` | **fiberglass tape** (50%), **epoxy** (35%), **duct tape** (20%) | its own family, built from its own crafting materials — the carved family's wood+cordage is the wrong material for a fiberglass-faced limb |
 | `Base.RadHornBow` | **animal sinew** (50%), **glue** (35%), **duct tape** (20%) | same principle: horn and sinew, not wood |
+| `Base.RadManufacturedRecurveBow` | **only another Manufactured Recurve** (50%), any colour | a loot-only factory bow, so the compounds' self-donor model; one block, no donor rung |
 
 **The two 2026-09-22 bows each got their own family rather than joining either existing one.** They
 are craftable bows, so the compound line's self-only-donor model is wrong for them; but they are
@@ -69,6 +70,15 @@ repairs 50% whatever the colour, the other tier repairs 20%, and the engine's 10
 reached by this mod.** Colour is no longer an item identity (`bow-color-variants.md`), so it cannot
 decide a rung: before 2026-10-06 another colour of the same tier was 20%, and the matrix took 32
 blocks. Same-tier repair getting kinder was accepted when the colours collapsed.
+
+**The Manufactured Recurve is a third self-only family of ONE block** (2026-10-07):
+`RadArcheryRepairManufacturedRecurveBow`, whose `Require` and single `Fixer` are both
+`Base.RadManufacturedRecurveBow` (the fixer at `Archery=3; Maintenance=1`), `ConditionModifier =
+1.0` — 50%. There is no donor rung (neither a
+compound nor the crafted `RadRecurveBow` mends it) and no materials: the crafted Recurve's
+tape/epoxy economy belongs to a different bow. The consequence is accepted: **a lone Manufactured
+Recurve cannot be repaired**; a second one of any colour is the only fixer. Verified in game
+2026-10-07 — the Repair submenu lists the second bow as the only fixer, and none without it.
 
 **DO NOT MERGE THE BLOCKS.** Folding a donor block into a self block, or two families' donors into
 one block, is the obvious tidy-up, it looks like pure duplication removal, and it silently drops

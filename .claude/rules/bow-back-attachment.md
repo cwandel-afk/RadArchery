@@ -33,8 +33,11 @@ labelled. **Do not re-export the FBX, and do not touch `world`, `muzzle` or `Bip
   (`Bow_Compound`, `Bow_Compound_Heavy`). **But the fit lives in each of the eight `model`
   blocks per tier** (`RadCompoundBow_<Colour>`, `bow-color-variants.md`), and the editor
   rewrites one block at a time — the one the bow in hand rolled. Copy the result into the other
-  seven blocks of that script by hand; all eight must stay identical, or a bow's back fit
-  depends on its colour.
+  blocks of that script by hand (seven for a compound, three for the four-colour
+  `Bow_ManufacturedRecurve`); every block of one script must stay identical, or a bow's back fit
+  depends on its colour. The Manufactured Recurve needed no tuning: `RadRecurveBow`'s attachment
+  values, copied as starting values, sat right on its new mesh in game on 2026-10-07, held and on
+  the back with and without a backpack.
 - **Fit is tuned and confirmed good in game** on all bows, both with and without a
   backpack, as of 2026-08-07 (the two Pink variants added 2026-08-11 carry their tier's
   numbers verbatim and share its mesh, so they inherit that result). Treat the current

@@ -28,9 +28,11 @@ appeared to travel exactly 180° the wrong way.
 **A compound bow is held with `WeaponSpritesByIndex[modelIndex]`, not its `StaticModel`**
 (`HandWeapon.java:2257-2263`, `ModelManager.java:710-722`), so the ray uses the `muzzle` of
 whichever of the eight colour blocks the bow rolled (`bow-color-variants.md`). Every one of the
-sixteen compound `model` blocks carries the identical block. Since 2026-10-06
-`muzzle-attachment-audit.py` walks **every** by-index model as well as `StaticModel` — one row per
-`(item, model)`, which is why it reports 21 ranged weapons for seven bow items — and fails a
+sixteen compound `model` blocks carries the identical block, and so do the Manufactured Recurve's
+four (2026-10-07; the same bone-frame values on a new mesh, and its hits registered in game). Since
+2026-10-06 `muzzle-attachment-audit.py` walks **every** by-index model as well as `StaticModel` —
+one row per `(item, model)`, which is why it reports 25 ranged weapons for eight bow items — and
+fails a
 `WorldStaticModelsByIndex` or `IconsForTexture` list whose length differs from the sprite list.
 Before that it read only `StaticModel`, and after the collapse would have audited one muzzle in
 eight per tier and reported success.

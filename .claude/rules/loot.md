@@ -61,13 +61,14 @@ Rules, all enforced by the audit:
   entries are all `Bag_RifleCase*` / `PistolCase1` / `Bag_ProtectiveCaseSmall_Pistol1` and it
   holds no weapon of any kind. Bows used to spawn there, which is why the audit fails on any bow
   in it. Nothing in the mod targets it now. Dump a list's items before adding to it.
-- **Watch the sum, not the single weight.** A list receives both compound tiers, the arrows and
-  their packaging at once. Keep each list at or under a quarter mod content; the audit flags
+- **Watch the sum, not the single weight.** A list receives both compound tiers, the
+  Manufactured Recurve, the arrows and their packaging at once. Keep each list at or under a quarter mod content; the audit flags
   anything above 25%.
 - **RadGunMod shares twenty of these lists.** Neither mod's own audit can see the other's weight,
   so `tools/loot-audit-offline.lua` replays `../RadGunMod`'s loot script too and reports the
-  combined share. `PawnShopGuns` is the tightest at ~23%; lower a weight in one of the mods
-  before it crosses 25%.
+  combined share. `PawnShopGuns` is the tightest at **24.8%** since 2026-10-07 (it was ~23.8%
+  before the Manufactured Recurve), with `GunStoreRifles` at 24.5%; lower a weight in one of the
+  mods before either crosses 25%.
 - **Craft-only and render-only items must appear in no list** — 26 of them as of 2026-09-21: the
   three carved bows, all five carved-line arrows (`RadCarvedArrow`, `RadFletchedArrow`,
   `RadStoneTippedArrow`, `RadBoneTippedArrow`, `RadMetalTippedArrow`), `RadBodkinArrow`/`RadBroadheadArrow`,
@@ -87,7 +88,7 @@ Rules, all enforced by the audit:
   ammo than the boxes. That ratio is where `CRATE_LISTS = pack/12` comes from.
 - **`PawnShopGuns` is capped and the cap is not a taste call.** RadGunMod holds 36.2 weight
   there against vanilla's 165.0, so RadArchery's total cannot exceed 18.8 without tripping
-  the 25% combined hard failure. It is the only list where the bow bump is ×1.5 rather than
+  the 25% combined hard failure — and since 2026-10-07 it is **18.3**, leaving 0.5 of headroom. It is the only list where the bow bump is ×1.5 rather than
   ×2, and it carries no crate.
 - **`GunStorePistols` carries no bow, for the same reason.** RadGunMod holds 37.6 against
   vanilla's 126.5, which caps this mod at ~4.5 there — one tier of bows alone is 4.5. It
@@ -103,6 +104,31 @@ and combined share unchanged, and the expected bows per roll identical; because 
 independent per-roll percent (below), the chance of **at least one** compound per roll rose by a
 second-order amount — about +5% relative at weight 12, less elsewhere. Derived, not traced;
 accepted, do not compensate.
+
+**The Manufactured Recurve: one entry per list at `MANUFACTURED_SHARE = 0.75` of the light
+compound's weight** (2026-10-07, `2026-10-07-manufactured-recurve-single-item-plan.md`).
+`addManufactured` injects `MANUFACTURED_ID` into the same three roots as the compounds (container
+`BOW_LISTS`, `VEHICLE_BOWS`, `OUTFIT_BOWS`) under the `"bows"` category, so `LootBows` and
+`LootGeneral` scale it. Its four colours share that one roll, exactly as the compounds' eight do.
+It is deliberately **not** a third `TIER_SCALE` / `TIER_PREFIX` tier: its share and its caps are
+its own, and folding it in would couple three unrelated numbers.
+
+**`MANUFACTURED_CAPS = { PawnShopGuns = 3.0, GunStoreRifles = 3.75 }` are absolute weights, not a
+share.** RadGunMod crowds both lists: at `0.75 ×` the light compound's 6, `PawnShopGuns` would reach
+25.4% combined and fail, and `GunStoreRifles` would sit at ~24.8%. As built, the combined shares are
+**`PawnShopGuns` 24.8% and `GunStoreRifles` 24.5%**, the worst across all 21 shared lists 24.8%; no
+cap was changed in testing. On `PawnShopGuns` 3.0 is half the light compound's 6, so the bow is
+exactly as rare there as the Heavy Compound. **The order is therefore asserted on the whole-mod
+total, not per list:** `RadArcheryLootAudit.lua` fails unless heavy < manufactured < normal, which
+is **77.475 < 113.963 < 154.950** as shipped. If a list ever goes over 25%, lower its cap — never
+raise a number to make the audit pass, and never touch RadGunMod.
+
+`tools/loot-audit-offline.lua` proves that ordering check has teeth with a negative test that adds
+60 weight of the bow to **`CrateTools`**. It cannot use `CrateRandomJunk`, the roomy list the plan
+first named: that list is in `BOW_LISTS`, so the mutation would also trip the double-injection
+check and the test could pass for the wrong reason. `tools/loot-sandbox-scaling-test.lua`'s `bows`
+pattern is a list of two (the compounds and the recurve), each required to match at baseline, which
+puts **`bows 177 entries at baseline`** (118 + 59 injection sites).
 
 ## The manufactured tip chain — and the pricing trap that shipped twice
 

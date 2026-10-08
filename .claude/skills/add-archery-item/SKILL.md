@@ -79,9 +79,9 @@ These apply on top of whichever reference you read.
    un-ticked tasks; the user verifies in game.
 4. **Documentation comes after that verification, not before** (`CLAUDE.md`, Conventions): the
    rule-page rows (`mod-inventory.md`, `bow-damage-model.md`, …), the `CLAUDE.md` roster counts
-   (7 bow items, 11 arrows, …) and the vault docs. Name them as the final task; do not write them
+   (8 bow items, 11 arrows, …) and the vault docs. Name them as the final task; do not write them
    against unverified behaviour.
-5. **The player-facing counts** ("seven bows", "eleven arrows") are in `mod.info`, `42/mod.info`,
+5. **The player-facing counts** ("eight bows", "eleven arrows") are in `mod.info`, `42/mod.info`,
    `workshop.txt` and the handbook's `IGUI_RadArcheryHandbook_Body_*` text in `IG_UI.json` (all six
    languages). Update them with the documentation; grep for the number in words and digits.
 

@@ -166,8 +166,16 @@ The full base ladder, at Archery 0 / Strength 5, firing continuously:
 | RadCrudeCarvedBow | 1.15 | ~16.8 |
 | RadCarvedBow | 1.30 | ~14.9 |
 | RadFineCarvedBow | 1.35 | ~14.3 |
+| RadManufacturedRecurveBow | 1.46 | ~13.2 |
 | RadCompoundBow | 1.50 | ~12.9 |
 | RadHeavyCompoundBow | 1.70 | ~11.4 |
+
+**`RadManufacturedRecurveBow` (2026-10-07) draws 1.46 and has NO let-off**, so holding it costs
+**1.46 × 3.5587 = 5.196/s** (Archery 0 / Strength 5) — close to `RadHornBow`'s 5.516/s and more than
+three times the light compound's 1.601/s. That is deliberate: it ties the compound on damage, and
+the arms are where it pays (`bow-damage-model.md`). It is absent from `StrainLetOffFamilies`, and
+`bow-balance-test.lua` asserts its family resolves to no let-off. Its strain felt as planned in
+game on 2026-10-07; no hold time was measured.
 
 ### Seconds of held aim — TWO different numbers, and the difference is not small
 
@@ -377,6 +385,13 @@ because both tiers get a let-off and only its magnitude would be wrong. **Since 
 rename no stem prefixes another** (`RadHeavyCompoundBow` does not start with `RadCompoundBow`), so
 the order is a safeguard rather than a live dependency. Keep it longest-first anyway: the next
 family added may reintroduce a prefix pair, and nothing would report it.
+
+**`"RadManufacturedRecurveBow"` is the first stem since 2026-10-07** — at 25 characters the
+longest. It is harmless: both consumers (`strainHoldPerSecond` and the handbook's strain rows) use
+the family only to look up a let-off, and it is not a key of `StrainLetOffFamilies`, so the bow gets
+no let-off with the stem exactly as it would without one. It is there so the list stays a complete
+roster of every family. No existing stem prefixes it (`RadRecurveBow` diverges at the fourth
+character) and it prefixes no other id, so "no stem prefixes another" still holds.
 
 **These stems are bare strings matched by prefix**, so an id rename that misses them changes no
 script and raises no error — the bow simply falls out of its strain family.

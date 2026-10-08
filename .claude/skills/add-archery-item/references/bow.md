@@ -42,6 +42,14 @@ nothing. Every colour block carries identical attachments, including `muzzle`, w
 audit checks on each. Read `bow-color-variants.md` before writing the lists: a short
 `IconsForTexture` throws at item creation, a short world list silently shows the first colour, and
 the order can never change once saves exist.
+
+**The second worked example is `Base.RadManufacturedRecurveBow`** (2026-10-07,
+`Bow_ManufacturedRecurve.txt`): a bow that was colour-variant from its first commit, with four
+colours (0 Camo, 1 Carbon, 2 Purple, 3 Yellow) on one new mesh. Copy it rather than a compound when
+the new bow has **no let-off** (it is a stem in `StrainBowFamilyStems` but not a key of
+`StrainLetOffFamilies`), its own loot share (`loot.md`), and a single self-repair block
+(`bow-repair.md`). Its attachment values were copied from the nearest-shaped bow, `RadRecurveBow`,
+and needed no tuning on the new mesh — but that was observed in game, not assumed.
 | `ClickSound` | `BowDryFire` | |
 
 Then the stats the user agreed on: `MinDamage`/`MaxDamage` (**x100 scale** — sheet 70/100 is
@@ -138,7 +146,7 @@ first onto the engine's 10% rung, silently. Never add `base:repairwithtape` /
 - `tools/bow-balance-test.lua`: add `<Id> = "<Stem>.txt"` to the `BOW_FILE` map (it reads stats
   out of the script, so it needs the filename), and — for a crafted bow — to `bowOrder` at its rung.
   If the bow is a deliberate tie with another, assert the tie the way Horn/Compound is.
-- `tools/handbook-tier-test.lua`: bump the hard-coded `RadArchery.Bows has 7 entries` count (one per bow item; colours do not
+- `tools/handbook-tier-test.lua`: bump the hard-coded `RadArchery.Bows has 8 entries` count (one per bow item; colours do not
   count).
 
 Run, and report each result:

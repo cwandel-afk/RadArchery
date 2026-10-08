@@ -48,12 +48,12 @@ local function notInstalled(itemKey)
     return displayName(itemKey) .. " " .. getText("IGUI_RadArcheryHandbook_NotInstalled") .. "\n"
 end
 
--- The bow roster in a FIXED order: carved line, the two craftable bows, then the two loot tiers.
+-- The bow roster in a FIXED order: carved line, the two craftable bows, then the loot bows.
 
 -- Never sort by a computed score -- broadhead/hunting and Horn/light-Compound are DELIBERATE ties.
 local BOW_ORDER = {
     "RadCrudeCarvedBow", "RadCarvedBow", "RadFineCarvedBow", "RadRecurveBow", "RadHornBow",
-    "RadCompoundBow", "RadHeavyCompoundBow",
+    "RadManufacturedRecurveBow", "RadCompoundBow", "RadHeavyCompoundBow",
 }
 
 -- Craft gates read off RadArcheryBowRecipes.txt; ANY bow absent from this table is loot only.

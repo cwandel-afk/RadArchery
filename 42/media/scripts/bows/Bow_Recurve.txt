@@ -1,6 +1,7 @@
 module Base
 {
-    /* Recurve Bow -- craft-only, in no loot table. Roster and stats: mod-inventory.md.
+    /* Recurve Bow (the CRAFTED one) -- craft-only, in no loot table; the loot-only factory bow is
+       Bow_ManufacturedRecurve.txt. Roster and stats: mod-inventory.md.
        Rules: muzzle-attachment.md, bow-back-attachment.md, muscle-strain.md */
 	item RadRecurveBow
     {

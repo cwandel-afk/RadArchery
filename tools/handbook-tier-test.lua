@@ -76,7 +76,7 @@ print("no Lua roster to cross-check against, which is the whole reason they are 
 local bowCount, arrowCount = 0, 0
 for _ in pairs(RadArchery.Bows) do bowCount = bowCount + 1 end
 for _ in pairs(RadArchery.BowArrows) do arrowCount = arrowCount + 1 end
-check("RadArchery.Bows has 7 entries", bowCount, 7)
+check("RadArchery.Bows has 8 entries", bowCount, 8)
 check("RadArchery.BowArrows has 11 entries", arrowCount, 11)
 
 print("handbookPageForItem:")

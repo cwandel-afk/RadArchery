@@ -482,6 +482,10 @@ allOk = check("packaged arrows flooding a list's ammo supply",
     appendThenRemove(pdl.ShelfGeneric.items, "Base.RadPinpointCarbonArrowPack", 3)) and allOk
 allOk = check("packaged arrows in a list holding no loose arrows",
     appendThenRemove(pdl.GunStoreCases.items, "Base.RadPinpointCarbonArrowPack", 1)) and allOk
+-- CrateTools: roomy, so +60 trips no swamp check, and holds no bow, so no double-injection either --
+-- the ordering check is the ONLY one that fires (CrateRandomJunk, a bow list, would also trip that).
+allOk = check("factory recurve made commoner than the light compound",
+    appendThenRemove(pdl.CrateTools.items, "Base.RadManufacturedRecurveBow", 60)) and allOk
 
 -- REACHABILITY. These two are the checks that would have caught the 2026-08-26 defect, where
 -- every list name was spelled correctly and camping stores still had a zero chance.

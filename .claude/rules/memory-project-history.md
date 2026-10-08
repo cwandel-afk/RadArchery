@@ -195,7 +195,7 @@ constraint by choosing which model block to draw, per instance (`bow-color-varia
 them went the per-colour registry rows, loot entries (`COLORS`, `BOW_COLORS`), translation keys and
 28 of the 32 compound fixing blocks. Same-tier repair rose from 20% to 50% for a different colour,
 and the chance of at least one compound per loot roll rose by a second-order amount; both accepted.
-The planned loot recurve (four colours) reuses this pattern.
+The 2026-10-07 loot-only Manufactured Recurve (`RadManufacturedRecurveBow`, four colours) reuses this pattern.
 
 Verified in SP and on an MP dedicated server with a second player watching on 2026-10-07. Developed
 on main's `feat/single-item-compound-colours` and mirrored to the twin's

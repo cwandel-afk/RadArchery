@@ -29,6 +29,7 @@ silently:
 | `WeaponSprite`, `StaticModel`, `WorldStaticModel` | `<Id>` | the model block name |
 | `Tooltip` | `Tooltip_<Id>` | |
 | `Icon` | `<Stem>` | resolves `textures/Item_<Stem>.png` |
+| `ClickSound` | `BowDryFire` | |
 
 ### A bow with colour variants
 
@@ -50,7 +51,6 @@ the new bow has **no let-off** (it is a stem in `StrainBowFamilyStems` but not a
 `StrainLetOffFamilies`), its own loot share (`loot.md`), and a single self-repair block
 (`bow-repair.md`). Its attachment values were copied from the nearest-shaped bow, `RadRecurveBow`,
 and needed no tuning on the new mesh — but that was observed in game, not assumed.
-| `ClickSound` | `BowDryFire` | |
 
 Then the stats the user agreed on: `MinDamage`/`MaxDamage` (**x100 scale** — sheet 70/100 is
 `0.70`/`1.00`, `bow-damage-model.md`), `MaxRange`, `HitChance`, `CriticalChance`, `ConditionMax`,

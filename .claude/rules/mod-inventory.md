@@ -308,6 +308,8 @@ animation.
   targets to a ~1-degree line from the shooter (`:2371`) and caps nothing. The cap holds in MP as
   well: the server re-checks `hitsPerShot` against `getMaxHitCount()` when it applies a client hit
   (`network/fields/hit/Player.java:136`).
-- **`tools/archery-skill-audit.py` requires each bow's script file to be named `<ItemID>.txt`**
-  (it globs `scripts/bows/*.txt` and fails on any stem missing from `RadArchery.Bows`), so never
-  put two bow items in one file.
+- **A bow's script file is named `Bow_<Identity>[_<Variant>].txt`, never after its item ID**
+  (`Bow_ManufacturedRecurve.txt` defines `Base.RadManufacturedRecurveBow`; `models-and-icons.md`).
+  The old `<ItemID>.txt` rule died with `archery-skill-audit.py` (retired 2026-09-01) and the
+  2026-09-23 filename convention. Map an ID to its file explicitly, as `bow-balance-test.lua`'s
+  `BOW_FILE` does; never concatenate one.

@@ -166,8 +166,10 @@ The full base ladder, at Archery 0 / Strength 5, firing continuously:
 | RadCrudeCarvedBow | 1.15 | ~16.8 |
 | RadCarvedBow | 1.30 | ~14.9 |
 | RadFineCarvedBow | 1.35 | ~14.3 |
+| RadRecurveBow | 1.42 | ~13.6 |
 | RadManufacturedRecurveBow | 1.46 | ~13.2 |
 | RadCompoundBow | 1.50 | ~12.9 |
+| RadHornBow | 1.55 | ~12.5 |
 | RadHeavyCompoundBow | 1.70 | ~11.4 |
 
 **`RadManufacturedRecurveBow` (2026-10-07) draws 1.46 and has NO let-off**, so holding it costs

@@ -10,7 +10,7 @@ paths:
 Bows wear out and can now be repaired. Added 2026-08-27. **Pure script data — this feature
 ships no Lua at all**, and that is a design decision worth defending rather than an accident.
 
-## Two families, two economies
+## Five families, five economies
 
 | | repaired by | why |
 |---|---|---|

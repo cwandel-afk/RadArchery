@@ -64,7 +64,7 @@ Rules, all enforced by the audit:
 - **Watch the sum, not the single weight.** A list receives both compound tiers, the
   Manufactured Recurve, the arrows and their packaging at once. Keep each list at or under a quarter mod content; the audit flags
   anything above 25%.
-- **RadGunMod shares twenty of these lists.** Neither mod's own audit can see the other's weight,
+- **RadGunMod shares 21 of these lists.** Neither mod's own audit can see the other's weight,
   so `tools/loot-audit-offline.lua` replays `../RadGunMod`'s loot script too and reports the
   combined share. `PawnShopGuns` is the tightest at **24.8%** since 2026-10-07 (it was ~23.8%
   before the Manufactured Recurve), with `GunStoreRifles` at 24.5%; lower a weight in one of the

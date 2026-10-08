@@ -64,7 +64,7 @@ icons listed in `IconsForTexture` **without** the `Item_` prefix, which is the e
 
 # Model blocks
 
-> **Retired audits.** `quiver-audit.py`, `icon-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+> **Retired audits.** `quiver-audit.py`, `icon-audit.py` were removed on 2026-09-01 when the audit set was cut to its mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 **Two shared model blocks** live in `scripts/models/RadArcheryModels.txt`, because more than one
 script references each: `model RadFletchedArrow` (`Arrow_Fletched.txt` and its Broken twin
@@ -212,7 +212,7 @@ script's own `StaticModel =` field.
   makes the attached/world view prefer the closed one.
 
 **Nothing audits this**, and nothing can — attached-item rendering is pure engine Java with no Lua
-surface any of the 14 tools reach. It is verified by attaching one and looking.
+surface any audit tool reaches. It is verified by attaching one and looking.
 
 **A missing item-side `attachment <location>` block does NOT cull the render.** There is no such
 secondary gate anywhere in `initFrom` or its consumers; the item renders at identity transform

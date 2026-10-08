@@ -3,68 +3,35 @@
 Standalone Project Zomboid **Build 42** archery mod (id: `RadArcheryReforged`, folder still `RadArchery`) — bows, arrows, arrow
 crafting and a custom Archery skill. No dependency on RadGunMod. Item IDs stay in `module Base`.
 
-Ships 8 bow items (3 carved, 2 craftable Fletching-gated, 2 compound, each rolling one of 8
-cosmetic colours at spawn, and the loot-only Manufactured Recurve, rolling one of 4), 11 arrows plus
-their 10 Broken counterparts (2026-09-20 — a lost recovery roll now breaks an arrow rather than
-losing it; the Firecracker Arrow shares the Fletched one), repaired through the right-click Arrow Repair Modal rather than a recipe (2026-09-29), seven
-arrowhead crafting materials (stone/bone/metal added 2026-09-01; bodkin/broadhead added
-2026-09-02 behind a forge-gated Blacksmithing tier; the two manufactured heads, Bullet Point and
-Broadhead Carbon, added 2026-09-21), the loot-only pre-fletched Carbon Arrow Shaft and the five sealed packs that carry
-that chain (4 tip cases + the Carbon Arrow Shaft Pack), the Leather Quiver and three recipe
-magazines (The American Bowyer, 2026-09-16; the third, Special Delivery, 2026-10-06). The 2026-09-21 carbon pair are the strongest arrows in
-the mod, craftable only from loot, and `pinpointCarbon` was nerfed to 2.0/2.6 to seat them — leaving
-`broadhead` and `pinpointCarbon` a deliberate tie (`bow-damage-model.md`).
-**2026-09-22 added the craftable bow ladder** — `Base.RadRecurveBow` and `Base.RadHornBow` plus
-their two intermediates, the first bows gated on **Fletching** (4 and 7) and the first to sit in
-the Fletching tab. Horn deliberately ties the light Compound on damage and pays for it in strain.
-The same change retuned Carving's carved line to **no gate / 3 / 5**, raised every Fletching XP
-award (a complete arrow is now ~36–42 XP, up from ~17–20), and established that **new `Base.*` ids
-are prefixed `Rad`** (`mod-inventory.md` — recipe names are not, and the rename surface spans six
-registry tables). No
-crossbow — it was removed and cannot be restored by reverting a commit.
-Quivers were also cut before v1; the Leather Quiver added 2026-08-19 is a **rebuild**, not that
-code revived — see `memory-project-history.md`.
-**2026-10-01 this repo became RadArchery Reforged** (`RadArcheryReforged`, 2.0, new saves only).
-The original `RadArchery` (Workshop `3775407541`) is frozen forever at 1.9.1 (`9cee394`) as a static
-copy with no link to this repo, and the 1.9.1 load-time notice was removed rather than reworded —
-the Workshop listing carries that message now (`memory-project-history.md`).
-**2026-10-02 the Reforged naming cleanup put `Rad` on every `Base.*` id**, along with their
-AmmoType strings, sandbox keys, `BowArrows` keys and `Tooltip_<Id>` keys. `TippedCarvedArrow`
-became `RadMetalTippedArrow` ("Metal-Tipped Arrow"), the one display-name change. The
-`CarbonHuntingArrow` id freeze is lifted **here only** (it is now `RadPinpointCarbonArrow`); the
-frozen 1.9.1 mod keeps every old id. This was free only because Reforged had no saves yet: a
-`Base.*` id has no alias, so **any id rename after release breaks saves**
-(`2026-10-02-reforged-naming-cleanup-plan.md`, `mod-inventory.md`). The same change deleted the
-retired `bow-strain-audit.py`/`bow-strain-test.lua` from `tools/`.
-**2026-10-06 added the Firecracker Arrow** (`Base.RadFirecrackerArrow`), the first **special
-arrow**: a Fletched Arrow rigged with a firecracker, taught only by a third magazine, nocked only
-with a lighter or matches carried. Where it stops the SP host or the server builds the vanilla
-firecracker `IsoTrap` — `place()` on a server, because a bare `triggerExplosion()` there is
-**silent** — spends one igniter use, and always leaves a Broken Fletched Arrow. The third magazine
-took every `MAGAZINE_SHARE` from 0.03 to 0.02 to stay under the 25% book-list cap
-(`firecracker-arrow.md`).
-**2026-10-06 collapsed the sixteen compound colour items into two**, `Base.RadCompoundBow` and
-`Base.RadHeavyCompoundBow` (21 bow items -> 7): one script per tier with eight `model` blocks, the
-colour rolled per instance through `WeaponSpritesByIndex` / `WorldStaticModelsByIndex` /
-`IconsForTexture`, saved with the bow and seen by other players. The colour-index order is frozen
-once saves exist; the sixteen old ids are gone, not aliased (`bow-color-variants.md`).
-**2026-10-07 added the Manufactured Recurve Bow** (`Base.RadManufacturedRecurveBow`, 7 bow items
--> 8), a loot-only factory recurve built on the same pattern: one item, four colours (Camo, Carbon,
-Purple, Yellow, frozen in that order) rolled at spawn. It ties Horn and the light Compound on
-damage, sits between the crafted Recurve and the light Compound on range, hit, crit and nock, has
-no let-off, and is repaired only by a second one. It is injected at 0.75x the light compound's
-weight, capped on `PawnShopGuns` and `GunStoreRifles` where RadGunMod already crowds the 25%
-combined limit. Files are `Bow_ManufacturedRecurve*`, not `Bow_Recurve*` — that stem is the
-crafted bow (`mod-inventory.md`, `bow-color-variants.md`, `loot.md`).
-**2026-10-08 added two character-creation traits**, the mod's first: **Amateur Archer** (cost 4,
-Archery +2) and **Bowyer** (cost 4, Archery +1, Fletching +1), stackable. Their `radarchery:` ids
-must be registered in `registries.lua` or the trait script NPEs at parse; icons reuse vanilla
-Target Shooter and Hiker through `Texture =`. No XP code changed: Archery stays boost-gated, while
-Fletching takes the engine's 4x for a Bowyer by design (`archery-traits.md`).
-**2026-10-08 arrows lodge by body part**: `zombie:getHitReaction()` (fresh in SP and, via the hit
-packet, on a server) picks head/arm/leg/torso, and the arrow lodges on one of 24 anchors that
-`RadArcheryLodgeAnchors.lua` registers at runtime on both body models. Any failure falls back to
-the old seven vanilla anchors for the session (`arrow-recovery.md`).
+**This is RadArchery Reforged** (`RadArcheryReforged`, 2.0, new saves only). The original
+`RadArchery` (Workshop `3775407541`) is frozen forever at 1.9.1 (`9cee394`) as a static copy with no
+link to this repo; nothing here ships into it.
+
+**What ships:** 8 bow items — 3 carved (Carving: no gate / 3 / 5), 2 craftable on **Fletching** 4
+and 7 (`RadRecurveBow`, `RadHornBow`, plus their intermediates), 2 compounds rolling one of 8
+colours, and the loot-only `RadManufacturedRecurveBow` rolling one of 4. 11 arrows plus 10 Broken
+twins (a lost recovery roll breaks an arrow; the Firecracker Arrow shares the Fletched one's),
+repaired through the right-click Arrow Repair Modal. Seven arrowhead materials (bodkin/broadhead
+behind a forge-gated Blacksmithing tier), the loot-only Carbon Arrow Shaft and its five sealed
+packs, the Leather Quiver, three recipe magazines and two creation traits. No crossbow.
+
+**Standing rules from past changes:**
+- **Every `Base.*` id is prefixed `Rad`; recipe names are not** (`mod-inventory.md` — the rename
+  surface spans six registry tables). **A `Base.*` id has no alias, so any id rename after release
+  breaks saves.**
+- **A bow colour is rolled per instance on one item**, through the by-index fields; the
+  colour-index order is frozen once saves exist (`bow-color-variants.md`).
+- **The crossbow and the original quivers were deleted on purpose** and cannot be restored by
+  reverting a commit; the Leather Quiver is a rebuild (`memory-project-history.md`).
+- `broadhead` and `pinpointCarbon` tie on damage, and Horn ties the light Compound, on purpose
+  (`bow-damage-model.md`).
+- Trait ids must be registered in `registries.lua` or the trait script NPEs at parse
+  (`archery-traits.md`).
+- `Bow_ManufacturedRecurve*` and `Bow_Recurve*` are different bows — the second stem is the crafted
+  one.
+
+`memory-project-history.md` holds the dated record of what was added, removed, renamed or rebuilt,
+and why.
 
 ## Layout
 
@@ -122,7 +89,7 @@ clone location is load-bearing, wiring the audits to a Project Zomboid install t
 `D:\`, the decompile and the jar, and the MP twin.
 
 **The audit set is CLOSED, and deliberately small.** On 2026-09-01 it was cut from 36 tools to
-14. An audit earns its place only if the thing it guards, when broken, stops **core
+14; the table below is the current set. An audit earns its place only if the thing it guards, when broken, stops **core
 functionality** -- equip → nock → fire → recover → craft, the items existing at all, and loot
 distribution. Flavor and polish (the Archery skill, skill books, the quiver, repair, strain,
 icons, translations, animations, prone) are **not** audited: when they break the mod still
@@ -147,6 +114,10 @@ removed, where each one's knowledge went, and the three checks that are now manu
 | `python tools/muzzle-attachment-audit.py` | every bow's `muzzle` aims down the bore (else hits are culled before damage) -- including every `WeaponSpritesByIndex` model, and that the by-index lists are the same length |
 | `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod, and that a skill book is reachable in every camping/fishing/hunting store and library |
 | `luajit tools/loot-sandbox-scaling-test.lua` | the five sandbox loot percent sliders — the multiplicative math and that every category reaches all four injection roots (container, vehicle, outfit, books) |
+| `luajit tools/bow-balance-test.lua` | `RadArchery.shotsToKill` -- the damage model's shots-to-kill curve, including the x100 script-scale conversion (`bow-damage-model.md`) |
+| `luajit tools/bowyer-magazine-gate-test.lua` | the magazine recipe-visibility truth table -- which slow/Fast/Shortcut recipe a player is shown, as real booleans (`bowyer-magazines.md`) |
+| `luajit tools/handbook-tier-test.lua` | `RadArchery.tierByMin`/`tierByMax` and every Handbook tier band's boundary values (`archery-handbook.md`) |
+| `luajit tools/mod-compat-hook-test.lua` | `RadArchery.installTableHook` never forms a delegate cycle with another mod's hook, across every known load order |
 | `python tools/parity-audit.py` | this mod has not drifted from its MP test twin (see below) |
 | `powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1` | stages the Workshop upload — run before every upload. Gates on the comment audit, the description length and **`preview.png` being a square 256 or 512 PNG under 1000KB**, which is all the game's uploader accepts (`release-and-workshop.md`) |
 

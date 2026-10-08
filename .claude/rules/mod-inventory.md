@@ -7,7 +7,7 @@ paths:
 
 # Item roster
 
-> **Retired audits.** `archery-skill-audit.py`, `nocked-arrow-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+> **Retired audits.** `archery-skill-audit.py`, `nocked-arrow-audit.py` were removed on 2026-09-01 when the audit set was cut to its mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 **Eight bow items, one per distinct bow** -- the two compounds are each one item that rolls one of
 eight colours when it spawns, and the Manufactured Recurve (2026-10-07) one of four

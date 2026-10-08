@@ -5,7 +5,7 @@ paths:
 
 # Bow node names shadow vanilla
 
-> **Retired audits.** `anim-audit.py`, `graph-audit.py`, `node-selection-audit.py` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+> **Retired audits.** `anim-audit.py`, `graph-audit.py`, `node-selection-audit.py` were removed on 2026-09-01 when the audit set was cut to its mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 Every bow node under `AnimSets/player/` (idle, walk, run, sprint, the four sneak states, both
 strafe nodes, aim, aim-strafe and both fire nodes) sets `<m_Name>` to the **exact** vanilla node

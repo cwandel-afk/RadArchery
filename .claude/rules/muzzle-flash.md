@@ -5,7 +5,7 @@ paths:
 
 # The muzzle flash — a light we delete in a one-frame window
 
-> **Retired audits.** `muzzle-flash-test.lua` was removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+> **Retired audits.** `muzzle-flash-test.lua` was removed on 2026-09-01 when the audit set was cut to its mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 **Not to be confused with `muzzle-attachment.md`.** That rule covers the `muzzle` attachment block
 on each bow's model, which controls **hit registration**. This one covers the **light** the engine

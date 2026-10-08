@@ -8,7 +8,7 @@ paths:
 
 # Archery skill — the perk and its XP
 
-> **Retired audits.** `archery-skill-audit.py`, `xp-award-test.lua` were removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+> **Retired audits.** `archery-skill-audit.py`, `xp-award-test.lua` were removed on 2026-09-01 when the audit set was cut to its mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 A custom ten-level perk declared in `42/media/perks.txt`, the only entry point the engine offers
 (`CustomPerks.init` reads `<mod>/<version>/media/perks.txt`, `CustomPerks.java:25-42`, then

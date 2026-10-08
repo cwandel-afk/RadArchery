@@ -24,7 +24,7 @@ neither does a runtime `weapon:setAmmoType()`** — which was exactly the trap h
 `RadArcheryBow.lua` rebound the live AmmoType from Lua at the time (that rebinding is itself gone
 as of 2026-08-13; see `arrow-nocking.md`).
 
-All 19 bows declare `AmmoType = radarchery:carved_arrow`, so carved was the only registered type
+Every bow declares `AmmoType = radarchery:carved_arrow`, so carved was the only registered type
 and `CarbonHuntingArrow`/`TippedCarvedArrow` crashed on the first shot while carved was flawless
 (fixed 2026-08-07).
 

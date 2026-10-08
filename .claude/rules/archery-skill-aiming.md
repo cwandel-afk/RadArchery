@@ -6,7 +6,7 @@ paths:
 
 # Archery skill — half (2), the per-weapon Aiming replacement
 
-> **Retired audits.** `archery-skill-audit.py` was removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+> **Retired audits.** `archery-skill-audit.py` was removed on 2026-09-01 when the audit set was cut to its mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 `lua/client/RadArcheryAiming.lua` zeroes the bow's four `AimingPerk*` fields and folds an
 Archery-scaled bonus into `HitChance` / `CriticalChance` / `MaxRange` instead. Half (1) is

@@ -14,7 +14,7 @@ paths:
 
 # Arrow recovery ATTACHES the arrow to the zombie, and the engine owns the corpse handoff
 
-> **Retired audits.** `archery-skill-audit.py` was removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+> **Retired audits.** `archery-skill-audit.py` was removed on 2026-09-01 when the audit set was cut to its mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 Arrows have a per-hit `recoverChance`. **Since 2026-09-20 every hit lodges an arrow** — the roll
 decides whether it is the whole one or its broken counterpart, not whether one comes back at all.
@@ -188,7 +188,7 @@ was on the corpse and lootable — and nothing rendered, in any deployment.
   at the cause. **All 8 now declare `StaticModel` at the same value.** The general rule, and when
   to reach for the tag instead, is in `models-and-icons.md`.
 - **Adding a new arrow means adding both fields.** No audit covers this — attached-item rendering
-  is pure engine Java with no Lua surface any of the 14 tools reach. It is verified by shooting a
+  is pure engine Java with no Lua surface any audit tool reaches. It is verified by shooting a
   zombie and looking.
 - **Side effect, expected and benign:** `CraftRecipeData.getModel()`
   (`CraftRecipeData.java:1766-1783`) reads `getStaticModel()` directly for a recipe input flagged

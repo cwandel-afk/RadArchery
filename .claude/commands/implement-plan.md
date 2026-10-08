@@ -87,7 +87,7 @@ of the wrong work looks exactly like a faithful report of the right work:
 
 - **Does the change match the cause or the goal**, rather than the symptom or a paraphrase of it?
 - **Was any task quietly narrowed?** Compare the File Structure table against the files actually
-  touched. For a per-item change, look for the **count** proving it reached all 19 bows.
+  touched. For a per-item change, look for the **count** proving it reached every bow.
 - **Did the checkboxes in the plan file actually move** to match what the report claims? The plan doc
   is the shared state; a report that says done over an untouched checkbox means the next session
   redoes it.

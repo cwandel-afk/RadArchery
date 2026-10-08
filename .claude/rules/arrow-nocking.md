@@ -27,7 +27,7 @@ paths:
 
 # Nocking: the arrow lives in modData, never in the live AmmoType
 
-> **Retired audits.** `quiver-audit.py` was removed on 2026-09-01 when the audit set was cut to the 14 mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
+> **Retired audits.** `quiver-audit.py` was removed on 2026-09-01 when the audit set was cut to its mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 **The nocked arrow is chosen by the player and carried in modData — the live AmmoType is
 never rebound.** Until 2026-08-13 `RadArcheryBow.lua` rebound `setAmmoType` from client Lua to
@@ -383,7 +383,7 @@ whatever was nocked, in every deployment including single player. Same defect, s
   keep in step.
 - Vanilla's `shift and gun:isSelectFire()` fire-mode branch (`:388-392`) is **not** reproduced.
   `HandWeapon.isSelectFire` is `fireModePossibilities.size() > 1` (verified against
-  `projectzomboid.jar`) and all 19 bows declare `FireModePossibilities = Single`, so it is
+  `projectzomboid.jar`) and every bow declares `FireModePossibilities = Single`, so it is
   structurally unreachable for a bow — not silently dropped.
 - **A jammed bow is handed BACK to vanilla, and without that branch a jam is unclearable.**
   `checkJam` runs *after* the shot's ammo decrement (`ISReloadWeaponAction.lua:509-520`), so a bow
@@ -401,7 +401,7 @@ whatever was nocked, in every deployment including single player. Same defect, s
   *before* it rolls, and `chance` is the field times the sandbox `FirearmJamMultiplier`.
   Both Lua callers skip the call outright as well (`ISReloadWeaponAction.lua:518`,
   `ISRackFirearm.lua:65`), and nothing in vanilla or this mod ever calls `setJammed(true)`.
-  **The branch is dormant, not dead.** All 19 bows ship `JamGunChance = 0`, so it never runs
+  **The branch is dormant, not dead.** Every bow ships `JamGunChance = 0`, so it never runs
   today; it was raised to 1 on 2026-08-21 as an experiment and returned to 0 the same day. It
   stays because raising that field arms the trap instantly and silently, and
   `arrow-selection-audit.py` fails if the branch is removed — it reads as deletable, which is

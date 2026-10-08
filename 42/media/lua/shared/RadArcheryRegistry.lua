@@ -606,6 +606,87 @@ function RadArchery.missLandingStep(lastClear, steps, roll01)
     return k
 end
 
+-- LODGING BY BODY PART: the arrow sticks where the zombie's hit reaction says it was shot.
+
+-- Explicit pairs, never a computed transform: a name on one layer and not the other is THE bug.
+RadArchery.LodgeAnchors = {
+    { attachment = "zradarrow_head1",     location = "zRadArrow Head1" },
+    { attachment = "zradarrow_head2",     location = "zRadArrow Head2" },
+    { attachment = "zradarrow_head3",     location = "zRadArrow Head3" },
+    { attachment = "zradarrow_head4",     location = "zRadArrow Head4" },
+    { attachment = "zradarrow_shoulder1", location = "zRadArrow Shoulder1" },
+    { attachment = "zradarrow_shoulder2", location = "zRadArrow Shoulder2" },
+    { attachment = "zradarrow_shoulder3", location = "zRadArrow Shoulder3" },
+    { attachment = "zradarrow_shoulder4", location = "zRadArrow Shoulder4" },
+    { attachment = "zradarrow_shoulder5", location = "zRadArrow Shoulder5" },
+    { attachment = "zradarrow_stomach1",  location = "zRadArrow Stomach1" },
+    { attachment = "zradarrow_stomach2",  location = "zRadArrow Stomach2" },
+    { attachment = "zradarrow_stomach3",  location = "zRadArrow Stomach3" },
+    { attachment = "zradarrow_leftarm1",  location = "zRadArrow LeftArm1" },
+    { attachment = "zradarrow_leftarm2",  location = "zRadArrow LeftArm2" },
+    { attachment = "zradarrow_leftarm3",  location = "zRadArrow LeftArm3" },
+    { attachment = "zradarrow_rightarm1", location = "zRadArrow RightArm1" },
+    { attachment = "zradarrow_rightarm2", location = "zRadArrow RightArm2" },
+    { attachment = "zradarrow_rightarm3", location = "zRadArrow RightArm3" },
+    { attachment = "zradarrow_leftleg1",  location = "zRadArrow LeftLeg1" },
+    { attachment = "zradarrow_leftleg2",  location = "zRadArrow LeftLeg2" },
+    { attachment = "zradarrow_leftleg3",  location = "zRadArrow LeftLeg3" },
+    { attachment = "zradarrow_rightleg1", location = "zRadArrow RightLeg1" },
+    { attachment = "zradarrow_rightleg2", location = "zRadArrow RightLeg2" },
+    { attachment = "zradarrow_rightleg3", location = "zRadArrow RightLeg3" },
+}
+
+-- Fixed order, first free wins; a full list falls to the ground drop, never to another part.
+RadArchery.LodgeLocations = {
+    Head = { "zRadArrow Head3", "zRadArrow Head1", "zRadArrow Head2", "zRadArrow Head4" },
+    LeftArm = { "zRadArrow LeftArm1", "zRadArrow LeftArm2", "zRadArrow LeftArm3" },
+    RightArm = { "zRadArrow RightArm1", "zRadArrow RightArm2", "zRadArrow RightArm3" },
+    LeftLeg = { "zRadArrow LeftLeg1", "zRadArrow LeftLeg2", "zRadArrow LeftLeg3" },
+    RightLeg = { "zRadArrow RightLeg1", "zRadArrow RightLeg2", "zRadArrow RightLeg3" },
+    Torso_Upper = {
+        "zRadArrow Shoulder1", "zRadArrow Shoulder2", "zRadArrow Shoulder3", "zRadArrow Shoulder4",
+        "zRadArrow Shoulder5", "zRadArrow Stomach3", "zRadArrow Stomach2", "zRadArrow Stomach1",
+    },
+    Torso_Lower = {
+        "zRadArrow Stomach1", "zRadArrow Stomach2", "zRadArrow Stomach3", "zRadArrow Shoulder5",
+        "zRadArrow Shoulder4", "zRadArrow Shoulder3", "zRadArrow Shoulder2", "zRadArrow Shoulder1",
+    },
+}
+
+-- The guarded fallback: vanilla pre-registers all 7, so these never throw. Union 7 is that cap.
+RadArchery.LodgeVanillaLocations = {
+    Torso_Upper = {
+        "Knife Stomach", "Stomach", "Belt Left", "Belt Right", "Wrench Right",
+        "Knife Left Leg", "Knife Right Leg",
+    },
+    Torso_Lower = {
+        "Stomach", "Knife Stomach", "Belt Right", "Belt Left", "Wrench Right",
+        "Knife Left Leg", "Knife Right Leg",
+    },
+    default = {
+        "Stomach", "Knife Stomach", "Belt Right", "Belt Left", "Wrench Right",
+        "Knife Left Leg", "Knife Right Leg",
+    },
+}
+
+-- getHitReaction()'s Shot* strings (CombatManager); any other name, real or not, falls back.
+RadArchery.LodgeReactionCategory = {
+    ShotHeadFwd = "Head", ShotHeadFwd02 = "Head", ShotHeadBwd = "Head",
+    ShotChest = "Torso_Upper", ShotChestL = "Torso_Upper", ShotChestR = "Torso_Upper",
+    ShotChestStepL = "Torso_Upper", ShotChestStepR = "Torso_Upper",
+    ShotBelly = "Torso_Lower", ShotBellyStep = "Torso_Lower", ShotBellyStepBehind = "Torso_Lower",
+    ShotShoulderL = "LeftArm", ShotShoulderStepL = "LeftArm",
+    ShotShoulderR = "RightArm", ShotShoulderStepR = "RightArm",
+    ShotLegL = "LeftLeg", ShotLegR = "RightLeg",
+}
+
+-- PURE, no ZombRand. The event's Head is a random roll (IsoZombie.java:1364-1373): torso only.
+function RadArchery.lodgeCategory(reaction, bodyPartName)
+    local category = type(reaction) == "string" and RadArchery.LodgeReactionCategory[reaction]
+    if category then return category, "reaction" end
+    return bodyPartName == "Torso_Lower" and "Torso_Lower" or "Torso_Upper", "fallback"
+end
+
 -- Bow muscle strain: the engine did this badly off Aiming, and StrainModifier = 0 took it over.
 
 -- Base per PRIMARY arm part, keyed to DRAW WEIGHT and calibrated in shots-to-Pain-moodle.

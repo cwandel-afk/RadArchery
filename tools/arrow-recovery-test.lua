@@ -104,13 +104,41 @@ end
 -- contract directly rather than merely that SOME drop happened.
 local lastGround = nil
 
+-- The 7 vanilla locations vanilla's AttachedLocations.lua registers; the rest come from the stub
+-- registrar's group below. `zombieMissing` drops one on purpose for the guard cases.
+local VANILLA_REGISTERED = {
+    ["Knife Stomach"] = true, ["Stomach"] = true, ["Belt Left"] = true, ["Belt Right"] = true,
+    ["Wrench Right"] = true, ["Knife Left Leg"] = true, ["Knife Right Leg"] = true,
+}
+local zombieMissing = {}
+local humanGroup
+local function locationRegistered(location)
+    if zombieMissing[location] then return false end
+    return VANILLA_REGISTERED[location] == true
+        or (humanGroup ~= nil and humanGroup.locations[location] ~= nil)
+end
+
 -- Models attachedItems as a plain table keyed by location, plus the ground-drop fallback.
 -- getAttachedItem/setAttachedItem mirror IsoGameCharacter's real semantics: one slot per
--- location, last write wins, no capacity check.
-local function zombie()
+-- location, last write wins, no capacity check -- and BOTH throw on a location the "Human"
+-- group does not know (AttachedItems.java:40,65 -> AttachedLocationGroup.checkValid).
+-- `reaction` is getHitReaction()'s value, or a function to use as the method itself; nil leaves
+-- the method absent, which the listener must survive.
+local function zombie(reaction)
     local z = { attached = {}, ground = {} }
-    z.getAttachedItem = function(_, location) return z.attached[location] end
-    z.setAttachedItem = function(_, location, item) z.attached[location] = item end
+    z.getAttachedItem = function(_, location)
+        if not locationRegistered(location) then error("no such location " .. location) end
+        return z.attached[location]
+    end
+    z.setAttachedItem = function(_, location, item)
+        if not locationRegistered(location) then error("no such location " .. location) end
+        z.attached[location] = item
+    end
+    if type(reaction) == "function" then
+        z.getHitReaction = reaction
+    elseif reaction ~= nil then
+        z.getHitReaction = function() return reaction end
+    end
     z.getSquare = function()
         return {
             getX = function() return 1 end,
@@ -160,14 +188,153 @@ local function fakeEvent(name)
     }
 end
 Events = {
+    OnGameBoot        = fakeEvent("OnGameBoot"),
+    OnGameStart       = fakeEvent("OnGameStart"),
     OnHitZombie       = fakeEvent("OnHitZombie"),
     OnEquipPrimary    = fakeEvent("OnEquipPrimary"),
     OnEquipSecondary  = fakeEvent("OnEquipSecondary"),
     OnPlayerUpdate    = fakeEvent("OnPlayerUpdate"),
 }
 
+-- ---------------------------------------------------------------------------------------
+-- Registrar stubs (RadArcheryLodgeAnchors.lua). Two engine facts are reproduced on purpose:
+--   * ModelScript.addAttachment APPENDS on every call (ModelScript.java:195-198), so a second
+--     registrar run that re-adds instead of updating in place duplicates the list entry.
+--   * Vector3f stores FLOATS, read back through x()/y()/z() -- Kahlua indexes Java methods, not
+--     fields (vanilla AttachmentEditorUI.lua:731-736). A registrar that compares with == or
+--     reads .x fails here exactly as it would in game.
+-- ---------------------------------------------------------------------------------------
+local ffi = require("ffi")
+local function f32(v) return tonumber(ffi.new("float", v)) end
+local function vec3()
+    local v, c = {}, { 0, 0, 0 }
+    v.set = function(self, x, y, z) c[1], c[2], c[3] = f32(x), f32(y), f32(z) return self end
+    v.x = function() return c[1] end
+    v.y = function() return c[2] end
+    v.z = function() return c[3] end
+    return v
+end
+ModelAttachment = {
+    new = function(name)
+        local a = { id = name, offset = vec3(), rotate = vec3() }
+        a.setBone   = function(_, bone) a.bone = bone end
+        a.getOffset = function() return a.offset end
+        a.getRotate = function() return a.rotate end
+        return a
+    end,
+}
+local function fakeModelScript()
+    local s = { list = {}, byId = {} }
+    s.getAttachmentById = function(_, id) return s.byId[id] end
+    s.addAttachment = function(_, a)
+        table.insert(s.list, a)
+        s.byId[a.id] = a
+    end
+    return s
+end
+local fakeScripts = { ["Base.MaleBody"] = fakeModelScript(), ["Base.FemaleBody"] = fakeModelScript() }
+local missingScripts = {}
+function getScriptManager()
+    return {
+        getModelScript = function(_, name)
+            if missingScripts[name] then return nil end
+            return fakeScripts[name]
+        end,
+    }
+end
+humanGroup = { locations = {} }
+humanGroup.getOrCreateLocation = function(_, name)
+    local loc = humanGroup.locations[name]
+    if not loc then
+        loc = {}
+        loc.setAttachmentName = function(_, att) loc.attachmentName = att end
+        loc.getAttachmentName = function() return loc.attachmentName end
+        humanGroup.locations[name] = loc
+    end
+    return loc
+end
+humanGroup.getLocation = function(_, name) return humanGroup.locations[name] end
+AttachedLocations = {
+    getGroup = function(name) if name == "Human" then return humanGroup end return nil end,
+}
+
 require "RadArcheryRegistry"
+require "RadArcheryLodgeAnchors"
+
+-- Runs the registrar with print captured, and returns its own summary's three counts.
+local function runRegistrar()
+    local lines, realPrint = {}, print
+    print = function(s) lines[#lines + 1] = tostring(s) end
+    RadArchery.registerLodgeAnchors()
+    print = realPrint
+    for _, line in ipairs(lines) do
+        local a, e, f = line:match("lodge anchors: (%d+) added, (%d+) already existed, (%d+) failed")
+        if a then return tonumber(a), tonumber(e), tonumber(f) end
+    end
+    return nil
+end
+
+print("The registrar:")
+check("registerLodgeAnchors is hooked on OnGameBoot",
+    registered.OnGameBoot == RadArchery.registerLodgeAnchors, true)
+check("... and on OnGameStart", registered.OnGameStart == RadArchery.registerLodgeAnchors, true)
+check("not ready before any run", RadArchery.lodgeAnchorsReady, false)
+local rAdded, rExisted, rFailed = runRegistrar()
+check("first run: added / existed / failed", string.format("%s/%s/%s", rAdded, rExisted, rFailed),
+    "48/0/0")
+check("... and the anchors are ready", RadArchery.lodgeAnchorsReady, true)
+rAdded, rExisted, rFailed = runRegistrar()
+check("second run: added / existed / failed", string.format("%s/%s/%s", rAdded, rExisted, rFailed),
+    "0/48/0")
+check("... still ready", RadArchery.lodgeAnchorsReady, true)
+check("Base.MaleBody holds exactly 24 attachments (no duplicates)",
+    #fakeScripts["Base.MaleBody"].list, 24)
+check("Base.FemaleBody holds exactly 24 attachments (no duplicates)",
+    #fakeScripts["Base.FemaleBody"].list, 24)
+local boundOk = true
+for _, anchor in ipairs(RadArchery.LodgeAnchors) do
+    local loc = humanGroup.locations[anchor.location]
+    if not (loc and loc:getAttachmentName() == anchor.attachment) then
+        boundOk = false
+        print("  *** location not bound: " .. anchor.location)
+    end
+end
+check("all 24 locations exist and are bound to their attachment", boundOk, true)
+local geomOk = true
+for _, bodyName in ipairs({ "Base.MaleBody", "Base.FemaleBody" }) do
+    local geometry = RadArchery.LodgeAnchorGeometry[bodyName] or {}
+    for _, anchor in ipairs(RadArchery.LodgeAnchors) do
+        local row = geometry[anchor.attachment]
+        local good = row and type(row.bone) == "string" and type(row.offset) == "table"
+            and #row.offset == 3 and type(row.rotate) == "table" and #row.rotate == 3
+        if good then
+            for i = 1, 3 do
+                if type(row.offset[i]) ~= "number" or type(row.rotate[i]) ~= "number" then
+                    good = false
+                end
+            end
+        end
+        if not good then
+            geomOk = false
+            print("  *** no geometry row: " .. bodyName .. " " .. anchor.attachment)
+        end
+    end
+end
+check("a full geometry row for all 24 attachments on both bodies", geomOk, true)
+local maleHead1 = fakeScripts["Base.MaleBody"].byId["zradarrow_head1"]
+check("geometry reached the model attachment (bone)", maleHead1 and maleHead1.bone, "Bip01_Head")
+missingScripts["Base.FemaleBody"] = true
+rAdded, rExisted, rFailed = runRegistrar()
+check("a missing Base.FemaleBody counts its 24 anchors failed", rFailed, 24)
+check("... and the anchors are NOT ready", RadArchery.lodgeAnchorsReady, false)
+missingScripts["Base.FemaleBody"] = nil
+runRegistrar()
+check("... restored: ready again", RadArchery.lodgeAnchorsReady, true)
+
 require "RadArcheryRecovery"
+
+-- The engine fires OnGameBoot after the scripts parse; the custom anchors are the default path.
+registered.OnGameBoot()
 
 local hook = registered.OnHitZombie
 if hook == nil then
@@ -186,31 +353,131 @@ local PART    = TORSO_UPPER
 -- very same path, so "none" now means only that a guard refused the hit.
 local HUNTING_BROKEN = RadArchery.BowArrows.pinpointCarbon.broken
 
--- The three try-order tables are file-locals, so they are read out of the module's own TEXT
--- rather than restated here -- restating them is how a re-audition of the attach locations
--- silently desyncs the test (recover-chance-test.lua reads ARCHERY_XP_PER_HIT the same way).
-local function readLocations(pattern)
-    local f = io.open(here .. "/../42/media/lua/server/RadArcheryRecovery.lua", "r")
-    if f == nil then return {} end
-    local text = f:read("*a")
-    f:close()
-    local list = {}
-    for name in (text:match(pattern) or ""):gmatch('"([^"]+)"') do
-        list[#list + 1] = name
-    end
-    return list
+-- ---------------------------------------------------------------------------------------
+-- LODGING BY BODY PART (2026-10-07-arrow-lodging-by-body-part-plan.md). The engine tells the
+-- zombie where it was shot by setting a reaction string in processHit (CombatManager.java:
+-- 2999-3005, :3412-3455), and that string is readable in OnHitZombie on the recovery host. These
+-- are the ENGINE's 17 Shot* names, restated here as engine facts -- not our locations -- so a
+-- typo in the registry's map is caught rather than copied.
+-- ---------------------------------------------------------------------------------------
+print("Reaction mapping (pure):")
+local ENGINE_REACTIONS = {
+    ShotHeadFwd = "Head", ShotHeadFwd02 = "Head", ShotHeadBwd = "Head",
+    ShotChest = "Torso_Upper", ShotChestL = "Torso_Upper", ShotChestR = "Torso_Upper",
+    ShotChestStepL = "Torso_Upper", ShotChestStepR = "Torso_Upper",
+    ShotBelly = "Torso_Lower", ShotBellyStep = "Torso_Lower", ShotBellyStepBehind = "Torso_Lower",
+    ShotShoulderL = "LeftArm", ShotShoulderStepL = "LeftArm",
+    ShotShoulderR = "RightArm", ShotShoulderStepR = "RightArm",
+    ShotLegL = "LeftLeg", ShotLegR = "RightLeg",
+}
+local mappingZr = 0
+local zombRandBeforeMapping = ZombRand
+function ZombRand(n)
+    mappingZr = mappingZr + 1
+    return zombRandBeforeMapping(n)
 end
+local engineCount = 0
+for reaction, want in pairs(ENGINE_REACTIONS) do
+    engineCount = engineCount + 1
+    local category, source = RadArchery.lodgeCategory(reaction, "Torso_Lower")
+    check(reaction .. " -> " .. want, category .. ":" .. source, want .. ":reaction")
+end
+check("the engine table restates exactly 17 Shot* strings", engineCount, 17)
+local mapCount = 0
+for _ in pairs(RadArchery.LodgeReactionCategory) do mapCount = mapCount + 1 end
+check("the registry maps exactly those 17, nothing more", mapCount, 17)
+-- The contributor's four names do not exist in the engine; they must never be mapped.
+for _, phantom in ipairs({ "ShotShoulderStepBehindL", "ShotShoulderStepBehindR",
+                           "ShotLegBehindL", "ShotLegBehindR" }) do
+    check("phantom " .. phantom .. " is a fallback",
+        select(2, RadArchery.lodgeCategory(phantom, "Torso_Upper")), "fallback")
+end
+local nonShot = { "", "Eating", "OnKnees", "Floor", "GettingUpFront", "HeadLeft", "Uppercut" }
+check("a nil reaction is a fallback", select(2, RadArchery.lodgeCategory(nil, "Torso_Upper")),
+    "fallback")
+for _, name in ipairs(nonShot) do
+    check("reaction \"" .. name .. "\" is a fallback",
+        select(2, RadArchery.lodgeCategory(name, "Torso_Upper")), "fallback")
+end
+-- The event's Head is a random roll, so it is coerced to the torso -- it NEVER yields Head.
+check("fallback, bodyPart Head -> Torso_Upper", RadArchery.lodgeCategory(nil, "Head"), "Torso_Upper")
+check("fallback, bodyPart Torso_Upper -> Torso_Upper",
+    RadArchery.lodgeCategory(nil, "Torso_Upper"), "Torso_Upper")
+check("fallback, bodyPart Torso_Lower -> Torso_Lower",
+    RadArchery.lodgeCategory(nil, "Torso_Lower"), "Torso_Lower")
+check("fallback, bodyPart nil -> Torso_Upper", RadArchery.lodgeCategory(nil, nil), "Torso_Upper")
+check("fallback, an unmapped reaction with bodyPart Head -> Torso_Upper",
+    RadArchery.lodgeCategory("Eating", "Head"), "Torso_Upper")
+check("lodgeCategory never called ZombRand", mappingZr, 0)
+ZombRand = zombRandBeforeMapping
 
-local UPPER   = readLocations("Torso_Upper%s*=%s*{(.-)}")
-local LOWER   = readLocations("Torso_Lower%s*=%s*{(.-)}")
-local DEFAULT = readLocations("DEFAULT_ATTACH_LOCATIONS%s*=%s*{(.-)}")
+print("Lodge data shape:")
+local anchorByLocation = {}
+check("24 anchors", #RadArchery.LodgeAnchors, 24)
+local namesOk, bindingOk = true, true
+for _, a in ipairs(RadArchery.LodgeAnchors) do
+    anchorByLocation[a.location] = a
+    if a.location:sub(1, 10) ~= "zRadArrow " or a.attachment:sub(1, 10) ~= "zradarrow_" then
+        namesOk = false
+        print("  *** bad prefix: " .. tostring(a.attachment) .. " / " .. tostring(a.location))
+    end
+    -- A name typed on one layer only is THE bug; the two must be the same word.
+    if a.attachment ~= a.location:gsub(" ", "_"):lower() then
+        bindingOk = false
+        print("  *** unbound pair: " .. a.attachment .. " / " .. a.location)
+    end
+end
+check("every location starts \"zRadArrow \", every attachment \"zradarrow_\"", namesOk, true)
+check("every attachment is lower(location with the space as _)", bindingOk, true)
+local listedOk, inList, customUnion = true, {}, 0
+local categoryCount = 0
+for category, list in pairs(RadArchery.LodgeLocations) do
+    categoryCount = categoryCount + 1
+    for _, location in ipairs(list) do
+        if not anchorByLocation[location] then
+            listedOk = false
+            print("  *** " .. category .. " asks for an unknown anchor " .. location)
+        end
+        if not inList[location] then
+            inList[location] = true
+            customUnion = customUnion + 1
+        end
+    end
+end
+check("seven try-order categories", categoryCount, 7)
+check("every try-order name is some anchor's location", listedOk, true)
+local orphan = {}
+for _, a in ipairs(RadArchery.LodgeAnchors) do
+    if not inList[a.location] then orphan[#orphan + 1] = a.location end
+end
+check("every anchor is in at least one try-order", table.concat(orphan, ", "), "")
+check("custom try-order union within 20..24", customUnion >= 20 and customUnion <= 24, true)
+local vanillaSeen, vanillaUnion = {}, 0
+for _, list in pairs(RadArchery.LodgeVanillaLocations) do
+    for _, location in ipairs(list) do
+        if not vanillaSeen[location] then
+            vanillaSeen[location] = true
+            vanillaUnion = vanillaUnion + 1
+        end
+    end
+end
+check("vanilla fallback union within 5..8", vanillaUnion >= 5 and vanillaUnion <= 8, true)
+print(string.format("      %-58s %d / %d", "union sizes (custom / vanilla)", customUnion, vanillaUnion))
+
+-- The try-orders live in the registry since 2026-10-07, so they are read from the module's own
+-- data rather than restated here -- restating them is how a re-audition of the attach locations
+-- silently desyncs the test.
+local LODGE   = RadArchery.LodgeLocations
+local VANILLA = RadArchery.LodgeVanillaLocations
+local UPPER   = LODGE.Torso_Upper
+local LOWER   = LODGE.Torso_Lower
 
 -- Fires one hit and reports what came into existence:
 --   "attached:<location>:<item>"  -- a NEW location key appeared in attachedItems
 --   "ground:<item>"               -- the all-occupied fallback
 --   "none"                        -- the roll lost, or a guard rejected the hit
-local function fire(wielder, weapon, roll, part, occupied)
-    local z = zombie()
+local function fire(wielder, weapon, roll, part, occupied, reaction)
+    local z = zombie(reaction)
     for _, location in ipairs(occupied or {}) do
         z.attached[location] = { itemKey = "placeholder" }
     end
@@ -272,9 +539,9 @@ check("single player never broadcasts, even on a successful attach",
 check("Torso_Lower picks its own first slot",
     fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_LOWER),
     "attached:" .. tostring(LOWER[1]) .. ":" .. HUNTING)
-check("Head (no dedicated location) uses the default order's first slot",
+check("Head bodyPart with no reaction lodges in the TORSO, never the head",
     fire(player{ localPlayer = true }, bow(HUNTING), 0, HEAD),
-    "attached:" .. tostring(DEFAULT[1]) .. ":" .. HUNTING)
+    "attached:" .. tostring(UPPER[1]) .. ":" .. HUNTING)
 check("the first Torso_Upper slot occupied falls to the second",
     fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER, { UPPER[1] }),
     "attached:" .. tostring(UPPER[2]) .. ":" .. HUNTING)
@@ -295,30 +562,39 @@ check("ground-drop z offset is 0.0 (ground level), matching OnBreak.lua",
 
 -- ---------------------------------------------------------------------------------------
 -- HOW MANY ARROWS ONE ZOMBIE HOLDS. Every location is a single slot, so the cap is exactly the
--- union of the three try-orders -- the one part of "a handful of arrows before they hit the
--- ground" that can be checked without a zombie. Rendering at each anchor cannot be, and is not.
+-- union of the try-orders -- the one part of "a handful of arrows before they hit the ground"
+-- that can be checked without a zombie. Rendering at each anchor cannot be, and is not.
 -- The band was 10..15 until the 2026-09-20 audition dropped the back, shoulder and jaw mounts
--- for looking strapped-on rather than shot in; 7 sensible anchors beat 15 that break the read.
+-- for looking strapped-on rather than shot in, then 5..8 for those 7 vanilla anchors. On
+-- 2026-10-07 the 24 mod-owned anchors (head, arms, legs, torso) widened it to 20..24 -- a band,
+-- not an exact number, so a re-audition can drop a mount without editing this. The 7 vanilla
+-- anchors stay as the guarded fallback and keep their own 5..8 band.
 -- ---------------------------------------------------------------------------------------
 print("The simultaneous-arrow cap:")
-check("the try-orders were read out of the module at all",
-    #UPPER > 0 and #LOWER > 0 and #DEFAULT > 0, true)
-local seen, unionSize = {}, 0
-for _, list in ipairs({ UPPER, LOWER, DEFAULT }) do
-    for _, location in ipairs(list) do
-        if not seen[location] then
-            seen[location] = true
-            unionSize = unionSize + 1
+local function unionOf(lists)
+    local seenNames, size = {}, 0
+    for _, list in pairs(lists) do
+        for _, location in ipairs(list) do
+            if not seenNames[location] then
+                seenNames[location] = true
+                size = size + 1
+            end
         end
     end
+    return seenNames, size
 end
-if unionSize < 5 or unionSize > 8 then
-    print(string.format("  *** %-58s got %d, want 5..8",
-        "union of the three try-orders", unionSize))
-    failures = failures + 1
-else
-    print(string.format("      %-58s %d", "union of the three try-orders", unionSize))
+local function band(label, size, low, high)
+    if size < low or size > high then
+        print(string.format("  *** %-58s got %d, want %d..%d", label, size, low, high))
+        failures = failures + 1
+    else
+        print(string.format("      %-58s %d", label, size))
+    end
 end
+local seen, unionSize = unionOf(LODGE)
+band("union of the seven custom try-orders", unionSize, 20, 24)
+local _, vanillaUnionSize = unionOf(VANILLA)
+band("union of the vanilla fallback try-orders", vanillaUnionSize, 5, 8)
 
 -- ---------------------------------------------------------------------------------------
 -- THE BREAK BRANCH. A lost roll walks the identical lodgeArrow path as a won one, so it must
@@ -404,6 +680,157 @@ SandboxVars = { RadArchery = { PinpointCarbonArrowRecovery = 100 } }
 check("sandbox 100% always recovers",           fire(player{ localPlayer = false }, bow(HUNTING), 99), FIRST .. HUNTING)
 SandboxVars = nil
 check("no SandboxVars falls back to registry",  fire(player{ localPlayer = false }, bow(HUNTING), 89), FIRST .. HUNTING)
+
+-- ---------------------------------------------------------------------------------------
+-- LODGING BY HIT REACTION (2026-10-07-arrow-lodging-by-body-part-plan.md). processHit sets the
+-- zombie's reaction before Hit fires OnHitZombie -- in SP directly, on a server from the
+-- PlayerHitZombie packet (network/fields/hit/Character.java:84) -- so the listener reads THIS
+-- shot's reaction and lodges at that part's first free anchor. The client never attaches.
+-- ---------------------------------------------------------------------------------------
+local function at(location, item) return "attached:" .. tostring(location) .. ":" .. item end
+local REACTION_CASES = {
+    { "ShotHeadFwd",       LODGE.Head[1] },
+    { "ShotChestL",        LODGE.Torso_Upper[1] },
+    { "ShotBellyStep",     LODGE.Torso_Lower[1] },
+    { "ShotShoulderL",     LODGE.LeftArm[1] },
+    { "ShotShoulderStepR", LODGE.RightArm[1] },
+    { "ShotLegL",          LODGE.LeftLeg[1] },
+    { "ShotLegR",          LODGE.RightLeg[1] },
+}
+print("Lodging by hit reaction (single player):")
+asSinglePlayer()
+for _, case in ipairs(REACTION_CASES) do
+    check(case[1] .. " lodges at " .. tostring(case[2]),
+        fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER, nil, case[1]),
+        at(case[2], HUNTING))
+end
+check("a LOST roll with ShotHeadFwd lodges the BROKEN arrow at the same head slot",
+    fire(player{ localPlayer = true }, bow(HUNTING), 99, TORSO_UPPER, nil, "ShotHeadFwd"),
+    at(LODGE.Head[1], HUNTING_BROKEN))
+check("first head slot occupied -> the second",
+    fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER, { LODGE.Head[1] },
+        "ShotHeadFwd"),
+    at(LODGE.Head[2], HUNTING))
+check("all four head slots occupied -> the ground, never another part",
+    fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER, LODGE.Head, "ShotHeadFwd"),
+    "ground:" .. HUNTING)
+for _, limb in ipairs({ { "ShotShoulderL", "LeftArm" }, { "ShotShoulderR", "RightArm" },
+                        { "ShotLegL", "LeftLeg" }, { "ShotLegR", "RightLeg" } }) do
+    check(limb[2] .. ": slot 1 taken -> slot 2 (fixed order)",
+        fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER, { LODGE[limb[2]][1] },
+            limb[1]),
+        at(LODGE[limb[2]][2], HUNTING))
+end
+check("Head bodyPart with reaction \"\" -> the torso",
+    fire(player{ localPlayer = true }, bow(HUNTING), 0, HEAD, nil, ""), at(UPPER[1], HUNTING))
+check("Head bodyPart with reaction \"Eating\" -> the torso",
+    fire(player{ localPlayer = true }, bow(HUNTING), 0, HEAD, nil, "Eating"), at(UPPER[1], HUNTING))
+for _, phantom in ipairs({ "ShotShoulderStepBehindL", "ShotShoulderStepBehindR",
+                           "ShotLegBehindL", "ShotLegBehindR" }) do
+    check("never-emitted " .. phantom .. " -> the torso",
+        fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER, nil, phantom),
+        at(UPPER[1], HUNTING))
+end
+check("single player never broadcasts, even after a reaction attach", #sentAttach, 0)
+
+print("Lodging by hit reaction (MP server, reaction from the packet):")
+asMpServer()
+for _, case in ipairs(REACTION_CASES) do
+    local got = fire(player{ localPlayer = false }, bow(HUNTING), 0, TORSO_UPPER, nil, case[1])
+    check(case[1] .. " lodges at " .. tostring(case[2]), got, at(case[2], HUNTING))
+    check("... broadcast once, naming that location",
+        #sentAttach == 1 and sentAttach[1].location, case[2])
+end
+check("a LOST roll with ShotHeadFwd lodges the BROKEN arrow at the same head slot",
+    fire(player{ localPlayer = false }, bow(HUNTING), 99, TORSO_UPPER, nil, "ShotHeadFwd"),
+    at(LODGE.Head[1], HUNTING_BROKEN))
+
+print("Lodging by hit reaction (MP client attaches nothing):")
+asMpClient()
+for _, case in ipairs(REACTION_CASES) do
+    check(case[1] .. " -> nothing",
+        fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER, nil, case[1]), "none")
+end
+check("MP client broadcast nothing", #sentAttach, 0)
+
+-- ---------------------------------------------------------------------------------------
+-- GUARDS. A throw inside lodgeArrow aborts recovery outright -- Event.trigger catches it at the
+-- boundary and the arrow is neither attached nor dropped. So the reaction read and every
+-- custom-location get/set are pcall'd, and any failure hands the hit to the 7 vanilla anchors.
+-- ---------------------------------------------------------------------------------------
+print("Guards:")
+asSinglePlayer()
+local ok, got = pcall(fire, player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER, nil,
+    function() error("getHitReaction exploded") end)
+check("a THROWING getHitReaction escapes nothing", ok, true)
+check("... and lodges in the torso fallback", got, at(UPPER[1], HUNTING))
+
+RadArchery.lodgeAnchorsReady = false
+local vanillaOk = true
+for _, case in ipairs(REACTION_CASES) do
+    ok, got = pcall(fire, player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER, nil, case[1])
+    if not ok or got ~= at(VANILLA.Torso_Upper[1], HUNTING) then
+        vanillaOk = false
+        print("  *** not ready, " .. case[1] .. ": " .. tostring(got))
+    end
+end
+check("anchors not ready: every part lodges on the VANILLA list, nothing throws", vanillaOk, true)
+check("... Torso_Lower takes the vanilla Torso_Lower order",
+    fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_LOWER, nil, "ShotHeadFwd"),
+    at(VANILLA.Torso_Lower[1], HUNTING))
+runRegistrar()
+check("... a registrar run makes them ready again", RadArchery.lodgeAnchorsReady, true)
+
+local warnLines, realPrint = {}, print
+local function capturePrint() print = function(line) warnLines[#warnLines + 1] = tostring(line) end end
+zombieMissing[LODGE.Head[1]] = true
+capturePrint()
+ok, got = pcall(fire, player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER, nil,
+    "ShotHeadFwd")
+print = realPrint
+check("a custom location NOT registered on the zombie escapes nothing", ok, true)
+check("... the hit still attaches, on the vanilla list", got, at(VANILLA.Torso_Upper[1], HUNTING))
+check("... and the anchors are flagged not ready", RadArchery.lodgeAnchorsReady, false)
+capturePrint()
+for _ = 1, 3 do
+    RadArchery.lodgeAnchorsReady = true
+    fire(player{ localPlayer = true }, bow(HUNTING), 0, TORSO_UPPER, nil, "ShotHeadFwd")
+end
+print = realPrint
+local warnCount = 0
+for _, line in ipairs(warnLines) do
+    if line:find("custom anchor failed", 1, true) then warnCount = warnCount + 1 end
+end
+check("the fallback warning printed ONCE across four failures", warnCount, 1)
+zombieMissing[LODGE.Head[1]] = nil
+runRegistrar()
+check("... restored: ready again", RadArchery.lodgeAnchorsReady, true)
+
+-- ---------------------------------------------------------------------------------------
+-- THE BINDING LAYER. AttachedLocation and ModelAttachment are two separate registries, and
+-- AttachedLocationGroup.checkValid THROWS on a location the group does not know
+-- (AttachedLocationGroup.java:64-76). So every name a try-order asks for must be a bound
+-- location AND its bound attachment must exist on BOTH body scripts -- else the server throws
+-- every time that part comes up, and a client fails to render the corpse.
+-- ---------------------------------------------------------------------------------------
+print("Every anchor asked for is one the registrar binds, and vice versa:")
+local unbound, unused = {}, {}
+for name in pairs(seen) do
+    local loc = humanGroup.locations[name]
+    local att = loc and loc:getAttachmentName()
+    if not (att and fakeScripts["Base.MaleBody"].byId[att]
+            and fakeScripts["Base.FemaleBody"].byId[att]) then
+        unbound[#unbound + 1] = name
+    end
+end
+for _, anchor in ipairs(RadArchery.LodgeAnchors) do
+    if not seen[anchor.location] then unused[#unused + 1] = anchor.location end
+end
+table.sort(unbound)
+table.sort(unused)
+check("no try-order names a location not bound to an attachment on both bodies",
+    table.concat(unbound, ", "), "")
+check("no registered anchor is unreachable from every try-order", table.concat(unused, ", "), "")
 
 -- ---------------------------------------------------------------------------------------
 -- MISSED ARROWS LAND (2026-10-05-missed-arrows-land-plan.md). The one mutator, driven against a
@@ -936,6 +1363,13 @@ check("the Broken twin takes the slot a won roll would", lodgedKeys(fz), tostrin
 check("the whole Firecracker Arrow is never lodged", lodgedKeys(fz):find(FC_ARROW, 1, true), nil)
 check("one trap, at the zombie's square", #fc.newCalls == 1 and fc.newCalls[1].args[4], fz.sq)
 check("one igniter use", lighter.used, 1)
+fcReset(); zrReset()
+fz = fcZombie()
+fz.getHitReaction = function() return "ShotHeadFwd" end
+hook(fz, fcShooter({ fcItem("Base.Lighter", true, 5) }), TORSO_UPPER, bow(FC_ARROW))
+check("a head shot lodges the Broken twin at the head", lodgedKeys(fz),
+    tostring(RadArchery.LodgeLocations.Head[1]) .. ":" .. FC_BROKEN)
+check("... and consumes no ZombRand", zr.total, 0)
 fcReset()
 breakRoll = 0
 fz = fcZombie()

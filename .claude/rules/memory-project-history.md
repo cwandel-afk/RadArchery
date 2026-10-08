@@ -207,6 +207,16 @@ Amateur Archer and Bowyer, the mod's first character-creation traits, verified i
 dedicated server. Icons reuse vanilla Target Shooter and Hiker rather than shipping art. See
 `archery-traits.md`.
 
+## Arrows lodge by body part (2026-10-08)
+
+The second attempt shipped: the zombie's hit reaction picks head, arm, leg or torso, and the arrow
+lodges on one of 24 mod-owned anchors registered at runtime, verified in SP and on a dedicated
+server with a watcher. The 2026-09-23 attempt died because `BallisticsController` is not
+Lua-exposed; this one reads a `String` that is, and the reaction reaches the server in the hit
+packet. It reverses the 2026-09-20 torso-only decision on purpose. The anchor geometry is a
+contributor's, credited in the Workshop description and release notes only, never in code. See
+`arrow-recovery.md`.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

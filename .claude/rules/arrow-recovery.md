@@ -3,6 +3,7 @@ paths:
   - "42/media/lua/server/RadArcheryRecovery.lua"
   - "42/media/lua/client/RadArcheryBow.lua"
   - "42/media/lua/shared/RadArcheryRegistry.lua"
+  - "42/media/lua/shared/RadArcheryLodgeAnchors.lua"
   - "42/media/sandbox-options.txt"
   - "tools/recover-chance-test.lua"
   - "tools/arrow-recovery-test.lua"
@@ -30,11 +31,9 @@ The history is in `memory-project-history.md`; do not reintroduce any of it.
 
 ## The attach itself
 
-- **Try-order is per `BodyPartType`,** because a chest hit should not sprout an arrow from the
-  stomach. `OnHitZombie` only ever passes `Torso_Upper`, `Torso_Lower` or `Head`
-  (`IsoZombie.java:1364-1369`), so the table covers the first two and everything else falls to a
-  default order. Each list is tried in turn and the **first free** location wins;
-  `getAttachedItem(location)` returning non-nil means occupied.
+- **Where it lodges comes from the zombie's hit reaction, not the event's `bodyPart`.** See
+  *Body-part lodging* below. Each category has a fixed try-order and the **first free** location
+  wins; `getAttachedItem(location)` returning non-nil means occupied.
 - **Never clobber an occupied location.** Overwriting drops the item that was already there with
   no event and no log. When every candidate is taken, the arrow goes to the ground instead
   — see the ground-drop section below.
@@ -49,34 +48,110 @@ The history is in `memory-project-history.md`; do not reintroduce any of it.
 - **`setAttachedItem` has exactly one overload** — no Kahlua ambiguity here, unlike the two traps
   below.
 
-## SEVEN anchors, auditioned by looking at them — not fifteen
+## Body-part lodging: 24 mod-owned anchors, picked by the hit reaction
 
-The list was cut from 15 to 7 on 2026-09-20, after watching arrows lodge in game. All 7 are
-pre-registered by vanilla's own `AttachedLocations.lua`; the mod registers none of its own.
+**Shipped 2026-10-08, verified in SP and on a dedicated server with a second player watching.**
+A head shot lodges in the head, an arm shot in that arm, a leg shot in that leg, chest and belly in
+the upper and lower torso. Plan: `2026-10-07-arrow-lodging-by-body-part-plan.md`. This reverses
+the 2026-09-20 "a head shot lodges in the torso, deliberately" decision on purpose.
 
-| `BodyPartType` | try-order |
+### The lever is `zombie:getHitReaction()`, and it is THIS shot's reaction
+
+- **The event's `bodyPart` is useless for placement**: it is a random roll (`Rand.Next` torso
+  upper/lower, `Rand.NextBool(7)` -> Head; `IsoZombie.java:1364-1373`), not a hit location.
+- **The reaction string is fresh when `OnHitZombie` fires**, on every host that lodges:
+  - SP / host: `CombatManager` runs `processHit` (which calls `setHitReaction`) **before**
+    `Hit` -> `OnHitZombie` (`CombatManager.java:1111-1126`; jar offsets 3253 < 3373).
+  - Dedicated server: `PlayerHitZombiePacket` carries `characterReaction`
+    (`network/fields/hit/Character.java:50`), and `preProcess()` applies it before `process()` ->
+    `Hit(bRemote)` -> `OnHitZombie`. **No client hop is needed.** An explorer once reported the
+    reaction "stale on server, never transmitted"; that was wrong, and the server test proved it.
+  - SP wrinkle, accepted: `hitConsequences` calls `processHit` again after the event on a
+    non-targeted shot (`IsoZombie.java:4284-4286`), so the SP animation can differ from what we read.
+- The read is `pcall`-guarded; `nil` and `""` are normal values.
+
+### The category map
+
+`RadArchery.LodgeReactionCategory` in `RadArcheryRegistry.lua`, pure and luajit-tested
+(`RadArchery.lodgeCategory(reaction, bodyPartName)` -> `category, source`):
+
+| Reaction | Category |
 |---|---|
-| `Torso_Upper` | Knife Stomach, Stomach, Belt Left, Belt Right, Wrench Right, Knife Left Leg, Knife Right Leg |
-| `Torso_Lower` | Stomach, Knife Stomach, Belt Right, Belt Left, Wrench Right, Knife Left Leg, Knife Right Leg |
-| anything else | Stomach, Knife Stomach, Belt Right, Belt Left, Wrench Right, Knife Left Leg, Knife Right Leg |
+| `ShotHeadFwd`, `ShotHeadFwd02`, `ShotHeadBwd` | `Head` |
+| `ShotChest`, `ShotChestL/R`, `ShotChestStepL/R` | `Torso_Upper` |
+| `ShotBelly`, `ShotBellyStep`, `ShotBellyStepBehind` | `Torso_Lower` |
+| `ShotShoulderL`, `ShotShoulderStepL` / `...R` | `LeftArm` / `RightArm` |
+| `ShotLegL` / `ShotLegR` | `LeftLeg` / `RightLeg` |
+| anything else | fallback |
 
-**What was dropped, and why it must not come back:** the six back mounts, `Knife Shoulder` and
-`JawStab`. Vanilla hangs a **sheathed weapon** at those anchors, so an arrow placed there reads as
-strapped on rather than shot in — it looks like kit the zombie is carrying. Front torso, hip and
-thigh are the ones that read as a hit. This is a judgement about how it *looks*, which is why it
-could only be settled by shooting zombies and none of the 14 tools can defend it.
+- **Four phantom names are deliberately absent**: `ShotShoulderStepBehindL/R` and
+  `ShotLegBehindL/R` came from the contributor's map and do not exist in the engine.
+- **The fallback is torso only, never Head, with no RNG.** `"Torso_Lower"` -> `Torso_Lower`,
+  anything else (including the event's random `"Head"`) -> `Torso_Upper`. A coin flip was rejected
+  because the test asserts a detonating arrow consumes no `ZombRand` (`firecracker-arrow.md`). An
+  eating zombie (`Eating`) takes this path; checked on the server.
+- **Left/right is correct as mapped** (an `L` reaction lodges on the zombie's left), checked in SP.
 
-**A head shot now lodges in the torso.** `JawStab` was the only head-specific anchor and it went
-with the rest, so `Head` falls to the default order. That is deliberate, not a gap to fill.
+### The 24 anchors and their try-orders
 
-**The union of the three orders IS the simultaneous-arrow cap**, because every location is a
-single slot — 7 arrows in one zombie, then the ground-drop fallback. `arrow-recovery-test.lua`
-pins that union at `5..8`, a band rather than an exact number so the order can be re-auditioned
-without a test edit; **widening the lists raises the cap**, which is the thing the band is
-guarding. The test reads the lists out of the module and never names a location, so do not
-hardcode one back into it.
+`RadArchery.LodgeLocations`, fixed order, first free; a full list falls to the ground drop:
+
+| Category | Try-order (`zRadArrow ` prefix) |
+|---|---|
+| `Head` | Head3, Head1, Head2, Head4 |
+| `LeftArm` / `RightArm` / `LeftLeg` / `RightLeg` | `<Part>`1, 2, 3 (upper arm / thigh first) |
+| `Torso_Upper` | Shoulder1-5, Stomach3, 2, 1 |
+| `Torso_Lower` | Stomach1-3, Shoulder5-1 |
+
+**The union is the simultaneous-arrow cap: 24** (was 7). `arrow-recovery-test.lua` pins it to
+`20..24`, and the vanilla fallback's union to `5..8`. Widening a list raises the cap.
+
+### Two naming layers, both mandatory, registered at runtime by `RadArcheryLodgeAnchors.lua`
+
+- **Layer 1, `ModelAttachment`** `zradarrow_<part><n>` on `Base.MaleBody` and `Base.FemaleBody`
+  (every zombie body is one of these, `HumanVisual.java:606-610`): 48 in all. Geometry is per body;
+  female is not derivable from male. **`ModelScript.addAttachment` appends to the list on every
+  call**, so the registrar checks `getAttachmentById` first and **updates in place** when it exists.
+- **Layer 2, `AttachedLocation`** `zRadArrow <Part><n>` on the `"Human"` group, bound with
+  `setAttachmentName`. Each `attachment` equals the `location` lowercased with the space as `_`;
+  the test asserts that, because a name on one layer only is the bug.
+- **An unregistered location THROWS** in both `getAttachedItem` and `setAttachedItem`
+  (`AttachedItems.java:40,65` -> `AttachedLocationGroup.java:64-76`), and rendering dereferences
+  the location (`AttachedModelNames.java:42-43`). So the file is in `shared/` and runs on SP, every
+  client and the server, on `OnGameBoot` **and** `OnGameStart` (both idempotent; a Lua reset or a
+  re-entered world rebuilds the `ModelScript`s). Expect `lodge anchors: 48 added, 0 already
+  existed, 0 failed` at boot, then `0 added, 48 already existed` at game start. A reconnecting
+  client registers its own and renders arrows already on a zombie.
+- **Read back, never trust a return value.** Every offset is read back with `vector:x()`, not `.x`
+  -- Kahlua exposes Java methods, not fields (vanilla `AttachmentEditorUI.lua:732`); `.x` would
+  have marked every anchor failed. Any mismatch sets `RadArchery.lodgeAnchorsReady = false`.
+- **The `zradarrow_` / `zRadArrow ` prefix is the whole collision defence.** Vanilla's names
+  (`knife_stomach`, `belt_right`, ...) are one character from the contributor's originals, and
+  duplicate ids are last-registrant-wins (`ModelScript.java:198`).
+
+### A throw in `lodgeArrow` would abort recovery, so it is guarded twice
+
+The custom anchors are used only when `lodgeAnchorsReady` is true, and each attach is
+`pcall`-wrapped. Any failure flips `lodgeAnchorsReady` to `false` for the session, logs once, and
+re-runs the **vanilla fallback** (`RadArchery.LodgeVanillaLocations`, the pre-2026-10-08 seven:
+Knife Stomach, Stomach, Belt Left/Right, Wrench Right, Knife Left/Right Leg). A Broken arrow and a
+Firecracker Arrow's Broken twin go through the same `lodgeArrow`, so they lodge at the part hit.
+
+### The arrow's angle is the anchor's `rotate`
+
+For an attached item the self attachment has the **same name** as the parent
+(`AttachedModelName.java:25-31`), and no arrow model declares a `zradarrow_*` block, so the self
+transform is null (`AnimatedModel.java:1476-1478`) and the pose is exactly the anchor's `rotate`.
+Tune an angle in the registrar's geometry tables, not on 10 arrow models. The contributor's
+rotations were **adopted as-is**: the user judged every angle good in SP on 2026-10-07.
+
+`DEBUG` in `RadArcheryRecovery.lua` prints `lodge: <item> category=... source=reaction|fallback
+reaction=... at <location>` per hit.
 
 ## The hip anchors need a per-model `attachment` block, or the arrow points at the zombie's head
+
+**These blocks serve the vanilla FALLBACK anchors only** (see above); the 24 custom anchors need
+none.
 
 An attached item's final transform is **`bone x parentAnchor x selfAttachment`**
 (`AnimatedModel.java:1461-1487`). The `parentAnchor` half is vanilla's location definition, and
@@ -87,8 +162,8 @@ the belt anchors are built to hang **a knife, handle-up**. An arrow declaring on
   is always `false` and the item-side block applies un-inverted. Do not reason about the
   composition as though the self transform were inverted; it is not.
 - The fix is a per-anchor `attachment belt_right` / `belt_left` / `wrench_right` block on the item
-  model. Ten model blocks, one per arrow, cover all 20 arrow items, because the 10 Broken
-  counterparts reuse the whole arrow's `StaticModel`.
+  model. Ten model blocks, one per arrow model, cover all 21 arrow items (11 arrows, 10 Broken),
+  because the Broken counterparts and the Firecracker Arrow reuse a whole arrow's `StaticModel`.
 - **AUTHOR THESE IN THE IN-GAME ATTACHMENT VIEWER.** Two computed attempts failed — one by hand,
   one by solving the Euler angles from the composition above — and the viewer produced usable
   numbers in a single pass. **It strips comments from the file it writes**, so re-add the header
@@ -255,7 +330,7 @@ slot a won one would.
   one. See `mod-inventory.md` and `item-tags.md`.
 - They carry **no model block of their own** — `StaticModel` and `WorldStaticModel` both point at
   the whole arrow's model, which is why a broken arrow renders lodged exactly as the whole one
-  does and why the four hip-transform blocks above cover all 21 items (11 arrows, 10 Broken).
+  does and why the fallback's hip-transform blocks above cover all 21 items (11 arrows, 10 Broken).
 - **Repair is the Arrow Repair Modal** (2026-09-29): right-click a broken arrow and choose Repair.
   A timed action rolls Fletching on the host at `20 + 4.5/level` (20..65%). It replaced the
   recipes and their `OnCreate` roll. `arrow-crafting.md` holds that half.

@@ -56,12 +56,17 @@ no let-off, and is repaired only by a second one. It is injected at 0.75x the li
 weight, capped on `PawnShopGuns` and `GunStoreRifles` where RadGunMod already crowds the 25%
 combined limit. Files are `Bow_ManufacturedRecurve*`, not `Bow_Recurve*` — that stem is the
 crafted bow (`mod-inventory.md`, `bow-color-variants.md`, `loot.md`).
+**2026-10-08 added two character-creation traits**, the mod's first: **Amateur Archer** (cost 4,
+Archery +2) and **Bowyer** (cost 4, Archery +1, Fletching +1), stackable. Their `radarchery:` ids
+must be registered in `registries.lua` or the trait script NPEs at parse; icons reuse vanilla
+Target Shooter and Hiker through `Texture =`. No XP code changed: Archery stays boost-gated, while
+Fletching takes the engine's 4x for a Bowyer by design (`archery-traits.md`).
 
 ## Layout
 
 ```
 42/media/          # all shipped game content
-  scripts/         # item defs (.txt): ammo/ bows/ crafting/ fixing/ models/ sounds/
+  scripts/         # item defs (.txt): ammo/ bows/ characters/ crafting/ fixing/ models/ sounds/
   lua/             # client/ server/ shared/ (incl. shared/TimedActions/ and shared/Translate/)
   AnimSets/player/ # animation graph nodes (.xml)
   anims_X/Bob/     # animation clips (Bob_Rad*)
@@ -285,6 +290,7 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `animation-masking.md` | the hand-mask collision surface with other mods |
 | `animation-clips.md` | clips, anim variables, limping, sound |
 | `archery-skill-xp.md` | the perk and XP interception |
+| `archery-traits.md` | the two creation traits -- why the ids must be registered, the vanilla icons, and why Archery and Fletching XP follow different boost rules |
 | `archery-skill-aiming.md` | the per-weapon Aiming replacement |
 | `muscle-strain.md` | bows tiring the arms -- and why `StrainModifier = 0` is the whole lever |
 | `bow-anim-health-check.md` | detecting that our own clips never loaded -- and falling back before the archer freezes |

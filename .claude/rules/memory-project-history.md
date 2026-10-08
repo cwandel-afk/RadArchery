@@ -201,6 +201,12 @@ Verified in SP and on an MP dedicated server with a second player watching on 20
 on main's `feat/single-item-compound-colours` and mirrored to the twin's
 `port/single-item-compound-colours`. Plan: `2026-10-06-single-item-compound-colours-plan.md`.
 
+## Archery traits added (2026-10-08)
+
+Amateur Archer and Bowyer, the mod's first character-creation traits, verified in SP and on a
+dedicated server. Icons reuse vanilla Target Shooter and Hiker rather than shipping art. See
+`archery-traits.md`.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

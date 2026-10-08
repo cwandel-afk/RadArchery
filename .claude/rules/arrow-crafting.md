@@ -309,7 +309,8 @@ on the host (to refuse). The replaced recipes were `AnySurfaceCraft`, and
   is 0..99.
 - **XP is a flat `ArrowRepairXpPerAttempt = 6` Fletching per arrow, win or lose.** It is awarded
   with arity-3 `addXp`, which dodges the `AddXP(HandWeapon, int)` overload. The recipe era's
-  `xpAward = Fletching:3` is gone.
+  `xpAward = Fletching:3` is gone. A **Bowyer** (Fletching boost 1) is not quartered and lands
+  the full 6, by design (`archery-traits.md`).
 - **`RadArchery.BrokenToArrowKey` is the only roster.** It is built from `BowArrows[*].broken`, and
   both the context menu and the action look an item up there. Never write a second list of the ten
   ids.

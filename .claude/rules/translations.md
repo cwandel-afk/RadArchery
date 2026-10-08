@@ -49,6 +49,9 @@ The loader is `Translator.tryFillMapFromFile`, verified against the shipped jar
   against vanilla and the bytecode and corrected in 1.4. Item names had never once been
   translated. The other four categories *are* free-form and match vanilla's conventions already
   (`IGUI_`, `Sandbox_`, `Tooltip_`, bare recipe names).
+- **Character-trait labels are `IGUI_RadArchery_Trait*` in `IG_UI.json`, not `UI_`.**
+  `Translator` sends `UI_` keys to a `UI.json` this mod does not ship; they resolve once at
+  script parse, so a language switch needs a restart (`archery-traits.md`).
 - **Every item a player can see needs an `ItemName` key**, or it renders its English
   `DisplayName` in all four languages — the same silence, arrived at by omission. The audit
   fails on a missing one; genuinely invisible items (the off-hand display props, the tracer

@@ -55,3 +55,24 @@ RadArchery.ArrowTag = ItemTag.register("radarchery:arrow")
 -- Never guarded -- a missing engine method must fail loudly.
 RadArchery.QuiverBodyLocationId = "radarchery:quiverarrows"
 RadArchery.QuiverBodyLocation = ItemBodyLocation.register("radarchery:quiverarrows")
+
+-- The two character-creation traits (scripts/characters/RadArcheryTraits.txt). A trait script
+-- names its trait with `CharacterTrait = <id>`, which CharacterTraitDefinitionScript resolves
+-- with Registries.CHARACTER_TRAIT.get -- a plain map get that returns NULL for an unregistered
+-- id. CharacterTraitDefinition.<init> then calls getName() on that null: an NPE at script
+-- parse, and the trait never exists. Registering here prevents it: ModRegistries.init() runs
+-- this file before ScriptManager.Load() on both the client and the dedicated server, and the
+-- server must know the ids to resolve the ones CreatePlayerPacket sends, or applyTraits skips
+-- them silently and the character spawns with no boost.
+--
+-- Namespaced because the register call goes through RegistryReset.createLocation, which
+-- refuses the base namespace for mods (registerBase is private). THIS IS THE ONLY PLACE THESE
+-- MAY BE CALLED -- Registry.register throws on a duplicate id. Never guarded.
+--
+-- The script cannot read these constants, so RadArcheryTraits.txt spells the same two strings;
+-- change both or neither. Each trait sets Texture to a vanilla icon: the default lookup would
+-- be media/ui/Traits/trait_<id path>.png, which the mod does not ship.
+RadArchery.AmateurArcherTraitId = "radarchery:amateur_archer"
+RadArchery.AmateurArcherTrait = CharacterTrait.register(RadArchery.AmateurArcherTraitId)
+RadArchery.BowyerTraitId = "radarchery:bowyer"
+RadArchery.BowyerTrait = CharacterTrait.register(RadArchery.BowyerTraitId)

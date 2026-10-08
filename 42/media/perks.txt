@@ -35,9 +35,10 @@ perk Archery
    not a separate "crafting ladder"). parent = Crafting groups it with Carving and Tailoring
    (ISCharacterInfo.lua:265-283) and gives it the CRAFTY trait's +30%. xpAward values on the
    Fletching recipes are authored at 4x their landed value to cancel IsoGameCharacter's
-   0.25x quartering for any perk no profession's XPBoostMap lists -- see arrow-crafting.md
-   for the landed number per craft; this file is not scanned by comment-audit.py, so this
-   header is not length-capped, but keep it honest anyway. */
+   0.25x quartering for a character whose XPBoostMap lacks Fletching. A character with a
+   Fletching boost (the Bowyer trait) is not quartered and so lands the full authored value,
+   deliberately -- see archery-traits.md. This file is not scanned by comment-audit.py, so
+   this header is not length-capped, but keep it honest anyway. */
 
 perk Fletching
 {

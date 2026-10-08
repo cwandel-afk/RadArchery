@@ -343,6 +343,9 @@ symptom is not.
 
 # Inventory icons must be exactly 32×32, and the hotbar is why
 
+*Item* icons only. Character-trait icons are 18×18, named by the engine from the trait id, and
+this mod reuses vanilla ones through `Texture =` (`archery-traits.md`).
+
 `ISHotbar:render()` draws an attached item's icon with the **unscaled** `drawTexture` overload
 and derives **both position terms from the texture's own dimensions** (`ISHotbar.lua:51-52`).
 With `slotWidth 60`, `slotPad 10`, `margins 10`, `height 82` (`:850-862`), a 32×32 icon lands at

@@ -180,10 +180,13 @@ that one constant and nothing else.**
 
 The distinction is load-bearing: `AddXP` sets `mod = 0.25` for any perk absent from the
 descriptor's XPBoostMap (`IsoGameCharacter.java:18169-18171`, exempting only
-Sprinting/Fitness/Strength), and **nothing in the game can ever put Archery in that map** — only
-professions populate it (`SurvivorDesc.java:151`). So the handler multiplies by **4** to cancel the
-quartering exactly, and hands `addXp` 3.2 to land 0.8. The ×4 is gated on `getPerkBoost(...) == 0`
-so it never stacks on a real boost. Above Archery 5 the award is **divided** by 2.7, mirroring
+Sprinting/Fitness/Strength). Professions populate that map (`SurvivorDesc.java:151`) and, since
+2026-10-08, so do this mod's **Amateur Archer** (Archery 2) and **Bowyer** (Archery 1) traits via
+`applyTraits` (`archery-traits.md`). So the handler multiplies by **4** to cancel the quartering
+for an unboosted character, and hands `addXp` 3.2 to land 0.8. The ×4 is gated on
+`getPerkBoost(...) == 0` so it never stacks on a real boost: boost 1 lands 0.8, boost 2 lands
+1.33x, boost 3 (both traits) 1.66x — verified in game. **Fletching deliberately has no such gate**:
+its awards are authored at 4x with no boost check, so a Bowyer lands 4x (`arrow-crafting.md`). Above Archery 5 the award is **divided** by 2.7, mirroring
 vanilla's ranged shape where that bonus applies only below level 5 (`XpUpdate.lua:79-83`) —
 written as a division so the constant stays the literal landed value at the levels players
 actually occupy.
@@ -230,8 +233,8 @@ append, so Archery lands after Glassmaking. Its label resolves through
 `Translator.getText("Sandbox_" + shortName)` (`SandboxOptions.java:1367`) where `shortName` is the
 segment after the dot (`:1341-1342`), hence `Sandbox_Archery` in `Translate/EN/Sandbox.json`.
 
-Custom perks also always train at 0.25× — the same rate Aiming trains at for a character with no
-firearm profession.
+Custom perks also train at 0.25× unless a trait or profession lists the perk — the same rate
+Aiming trains at for a character with no firearm profession.
 
 **Audit:** `python tools/archery-skill-audit.py` fails on `Events.OnWeaponHitCharacter.Add`, on a
 missing `Events.OnHitZombie.Add`, on the ambiguous static `IsoPlayer.isLocalPlayer(x)`, and on the

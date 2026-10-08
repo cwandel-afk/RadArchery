@@ -1,0 +1,30 @@
+module Base
+{
+    /* Two stackable creation traits; the ids mirror the TraitId constants in registries.lua,
+       which must register them first. Texture reuses vanilla icons (Hiker's is in UI2.pack).
+       Archery XP is boost-gated in Lua; Fletching is not, so Bowyer lands 4x. archery-traits.md */
+
+    character_trait_definition radarchery:amateur_archer
+    {
+        IsProfessionTrait = false,
+        DisabledInMultiplayer = false,
+        CharacterTrait = radarchery:amateur_archer,
+        Cost = 4,
+        UIName = IGUI_RadArchery_TraitAmateurArcher,
+        UIDescription = IGUI_RadArchery_TraitAmateurArcherDesc,
+        XPBoosts = Archery=2,
+        Texture = media/ui/Traits/trait_target_shooter.png,
+    }
+
+    character_trait_definition radarchery:bowyer
+    {
+        IsProfessionTrait = false,
+        DisabledInMultiplayer = false,
+        CharacterTrait = radarchery:bowyer,
+        Cost = 4,
+        UIName = IGUI_RadArchery_TraitBowyer,
+        UIDescription = IGUI_RadArchery_TraitBowyerDesc,
+        XPBoosts = Archery=1;Fletching=1,
+        Texture = media/ui/Traits/trait_hiker.png,
+    }
+}

@@ -7,8 +7,9 @@ paths:
 
 > **Retired audits.** `anim-audit.py`, `graph-audit.py`, `node-selection-audit.py` were removed on 2026-09-01 when the audit set was cut to its mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
-Every bow node under `AnimSets/player/` (idle, walk, run, sprint, the four sneak states, both
-strafe nodes, aim, aim-strafe and both fire nodes) sets `<m_Name>` to the **exact** vanilla node
+Every bow node under `AnimSets/player/` (idle, walk, run, sprint, the sneak states, both strafe
+nodes, aim, aim-strafe, both fire nodes, and since 2026-10-14 the get-up, vault, shove and sit
+nodes -- see "State-folder bow nodes" below) sets `<m_Name>` to the **exact** vanilla node
 name it shadows — `IdleRifle`, `walkrifle`, `runRifle`, `strafeRifle`, `FirearmSingle` and so on
 — while keeping its own `*_bow.xml` **filename**. This is required, not cosmetic:
 `AnimNode.findTransitionTo` matches a transition's `m_Target` against the **destination node's
@@ -66,9 +67,13 @@ the `m_ConditionPriority 500` band described below.
   postures it has no business overriding** — a prone Lethal Stealth player, a crawling character.
   Reading the old text against the current tree sends the next person to raise conditions instead
   of checking gates.
-- **The carve-outs are `ltsproneposition == false`** on the fourteen *standing* full-body nodes
-  (every node except the two masked fire nodes, the three masking shadows, and
-  `idle/prone_bow.xml` — see below) **and the `inTrees` gates** the six `movement`/`run` nodes
+- **The carve-outs are `ltsproneposition == false`** on the twenty-four *standing* full-body
+  nodes (fourteen locomotion/aim nodes plus the ten full-body state-folder nodes of 2026-10-14) --
+  every node except the two masked fire nodes, the two masked shoves, the five masking shadows,
+  the eight prone nodes (which gate it `true`), `aim/sneakAim_bow.xml` (kept out of prone by its
+  `sneaking == true` gate, which LS clears) and the two `actions/` reload nodes. Re-count with
+  `grep -rl "<m_Name>ltsproneposition</m_Name>" 42/media/AnimSets/player` before trusting the
+  number -- **and the `inTrees` gates** the six `movement`/`run` nodes
   already carried. `idle/prone_bow.xml` is the mirror image: it gates `ltsproneposition == **true**`
   and is the one full-body node meant to win while lying down. Without `ltsproneposition == false` a full-body node at 500 would also outrank Lethal
   Stealth's own prone nodes and pose a prone archer standing up; `LTSProneKeyHandler.lua` sets
@@ -103,7 +108,7 @@ the `m_ConditionPriority 500` band described below.
   perfectly on Windows and throws `FileNotFoundException` out of `refreshAnimSets` at **server
   startup** on Linux. The mechanics, and why the failure is invisible from a Windows dev box, are
   below under "Why `x_extends` FileNotFounds on a Linux server". `tools/graph-audit.py` fails on
-  either attribute; write every node as a self-contained merge instead, as all 19 already are.
+  either attribute; write every node as a self-contained merge instead, as every node in the tree already is.
 - **`x_extends` merges a NAMED child element by its `x_name` GUID and an UNNAMED one by
   POSITION.** A child `<m_Conditions>` carrying an `x_name` overrides the parent entry with that
   GUID; one *without* an `x_name` is matched against the parent element at the same **per-tag
@@ -190,6 +195,99 @@ load at all, which `node-selection-audit.py` models as present.
 - **`aim/sneakAim_bow.xml` still needs its own `sneaking == true` gate against `aim/aim_bow.xml`'s
   `sneaking == false`**, now that both sit at the identical `m_ConditionPriority 500` — the two are
   kept apart by that gate, not by a cp difference. See that file's header for the full reasoning.
+
+# State-folder bow nodes (getup, climbfence, shoveAim, shoveWithFirearm, sitonground-sitting)
+
+Added 2026-10-14 (Bow Animation Rework), verified in single player; the dedicated-server and
+second-observer pass is still owed before the 2.0 release. Twelve nodes in five new state
+folders, each named byte for byte after the vanilla rifle node it shadows. **Folder casing is
+vanilla's exactly** -- the engine walks these literally on Linux (`AnimState.java:75`), so
+`sitonground-sitting`, `shoveAim`, `shoveWithFirearm` and the `firearm` sub-folder must never be
+"tidied".
+
+| File | `m_Name` | Clip | Gates beyond `Weapon` + `RadArcheryRangedType` |
+|---|---|---|---|
+| `getup/fromScrambleRifle_bow.xml` | `fromScrambleRifle` | `Bob_Rad_ScrambleFloorToIdle_Bow` | LTS, **`getUpWalk == false`** |
+| `getup/fromScrambleToWalkRifle_bow.xml` | `fromScrambleToWalkRifle` | `Bob_Rad_ScrambleFloorToWalk_Bow` | LTS |
+| `getup/fromScrambleToRunRifle_bow.xml` | `fromScrambleToRunRifle` | `Bob_Rad_ScrambleFloorToRun_Bow` | LTS |
+| `getup/fromSitOnGround_Rifle_bow.xml` | `fromSitOnGround_Rifle` | `Bob_Rad_SitGround_Out_Bow` | LTS, **`getUpQuick == false`** |
+| `climbfence/climbFenceStartFirearm_bow.xml` | `climbFenceStartFirearm` | `Bob_Rad_VaultOver_Start_Bow` | LTS, **`ClimbFenceOutcome STRNEQ fall`** |
+| `climbfence/climbFenceEndFirearm_bow.xml` | `climbFenceEndFirearm` | `Bob_Rad_VaultOver_End_Bow` | LTS |
+| `climbfence/vaultOverRunFirearm_bow.xml` | `vaultOverRunFirearm` | `Bob_Rad_VaultOver_Run_Bow` | LTS |
+| `climbfence/vaultOverRunFailFirearm_bow.xml` | `vaultOverRunFailFirearm` | `Bob_Rad_VaultOver_RunFail_Bow` | LTS |
+| `climbfence/vaultOverSprintFirearm_bow.xml` | `vaultOverSprintFirearm` | `Bob_Rad_VaultOver_Sprint_Bow` | LTS |
+| `shoveAim/firearm/FirearmShove_bow.xml` | `FirearmShove` | `Bob_Rad_Shove_Bow` | none (masked); vanilla's `AttackFromBehind == false` **dropped** |
+| `shoveWithFirearm/firearm/FirearmShoveNoAim_bow.xml` | `FirearmShoveNoAim` | `Bob_Rad_Shove_Bow` | none (masked); `Weapon` itself is **added** -- vanilla has zero conditions |
+| `sitonground-sitting/sit_loop_Rifle_bow.xml` | `sit_loop_Rifle` | `Bob_Rad_SitGround_Idle_Bow` | LTS, **`hasTimedActions == false`**, **`ExtPlaying == false`** |
+
+LTS = `ltsproneposition == false`. Every added condition carries its own `x_name`.
+
+**They are flattened, not `x_extends`.** Every vanilla rifle node in these states is a fragment
+extending a base, sometimes two deep, and the attribute is banned here (above). So each file is
+the fully resolved vanilla node -- `PZXmlUtil.resolve` rules: the child wins per tag, a child
+element with an `x_name` merges into the parent element of that name, an unnamed one into the
+parent element at the same per-tag index (`PZXmlUtil.java:105-170, 430-440`) -- with only
+`m_AnimName`, `m_ConditionPriority 500` and the gates changed. Every event, transition, bone weight
+and speed scale is vanilla's. **The events are not decoration**: a node's events come from its
+XML, not its clip (`AnimNode.java:107-108`), and the states listen for them --
+`ClimbOverFenceState.java:70-79` (`VaultOverStarted`, `SetCollidable`, `FallenOnKnees`, and the
+`SetVariable` steps that advance the climb), `PlayerSitOnGroundState.java:150-160`,
+`SwipeStatePlayer.java:96` (`PistolWhipAnim`). A node that drops one breaks its state, not its
+look. The nodes were generated by a scratch resolver rather than hand-flattened, and the resolver
+was not kept (the audit set is closed); regenerate from the vanilla files, never by hand-merging.
+
+**A flattened node must keep every field the merge supplied -- transitions included.** Learned on
+`sprint/sprint_bow.xml`, which predates this section: vanilla `sprintFirearm` inherits
+`<m_speedScale>1</m_speedScale>` on its `strafeRifle` and `aim_rifle` transitions from
+`defaultSprint.xml:98,105` by the unnamed index merge, and our copy kept their blend times but
+dropped it. The transition track's speed then fell back to the destination node's
+(`AnimLayer.java:723-725`); sprint -> aim started two transition tracks, one stalled at weight
+1.0, and the strafe node never left `isTransitioningIn` (`LiveAnimNode.java:675-677`), so the
+archer froze in the last sprint frame. Restored 2026-10-14 (`sprint_bow.xml:148,154`). It only
+surfaced once the transition played our own clip; **why the vanilla clip did not stall is
+unproven.**
+
+**The trap: cp 500 outranks more specific vanilla siblings the rifle node never beat.** Vanilla's
+rifle nodes sit at cp 0 and lose, correctly, to siblings with more conditions. A bow node at 500
+with only the usual gates would win those too, so each bold gate above re-excludes exactly the
+case the vanilla rifle node lost:
+
+- **`ClimbFenceOutcome STRNEQ fall`** -- vanilla `vaultOverSprintFail` (3 conditions) beats
+  `climbFenceStartFirearm` (2) and carries `VaultSprintFallLanded`, whose handler drops the hand
+  items and knocks the player to their knees (`ClimbOverFenceState.java:358-361`). Stealing it
+  would skip the fall. **Accepted, not excluded:** outcome `falling` (no floor beyond the fence)
+  lets our Start beat vanilla `climbFenceStartFalling` -- both play a plain Start and set
+  `ClimbFenceStarted` at End, so only the clip differs. Excluding it would take Start to six
+  conditions and **tie** it with Run/Sprint/RunFail, two live nodes. Start must stay below six.
+- **`getUpWalk == false`** on the idle scramble get-up -- vanilla's `fromScramble` base has that
+  gate, but `fromScrambleRifle` reuses the base's condition GUID for its `Weapon` condition, so the
+  merge **overwrites** the gate instead of adding one. Flattened faithfully, the idle and walk
+  get-ups tie whenever the player gets up walking. Vanilla tolerates its own tie; ours restores
+  the gate.
+- **`getUpQuick == false`** -- the quick stand-up (`fromSitOnGroundQuick_Rifle`, 3 conditions,
+  its own clip) stays vanilla's.
+- **`hasTimedActions == false`, `ExtPlaying == false`** -- vanilla's timed-action pose
+  `sit_action` ties `sit_loop_Rifle` and `sit_ext_Rifle` beats it; both stay vanilla's.
+
+**`STRNEQ` passes when the variable is unset** (`AnimCondition.java:114-130`), so
+`ClimbFenceOutcome STRNEQ fall` is safe on a character that never climbed.
+
+**The shoves are masked, so they take no `ltsproneposition` carve-out** (the rule above). The
+unaimed shove keeps vanilla's upper-body mask: `Bip01_Spine1`, `Bip01_Neck`, `Bip01_BackPack`,
+`Bip01_Prop1`, `Bip01_Prop2` with descendants; `Bip01_Spine` without descendants at the default
+weight; `Bip01_Pelvis` without descendants at 0.5. **The aimed shove departs from vanilla twice,
+by the user's decision (2026-10-14).** It masks the whole body with a single `Bip01` binding,
+because the clip's motion is mostly the right leg and under the upper-body mask it read as a
+twitch. And it drops vanilla's `AttackFromBehind == false`, so at cp 500 it outranks
+`FirearmShoveBehind`: a bow never plays vanilla's rifle-butt `Bob_AttackRifleButt02_Hit`, and the
+shove plays whether or not a zombie is near or behind. A non-bow firearm still gets vanilla's.
+
+**Copied targets that name vanilla nodes a bow never lands on stay as they are** (`Idle`,
+`climbFenceStart`, `defaultSprint`, `runRifle`); those transitions crossfade at `m_BlendTime`,
+exactly as for a vanilla rifle. The vanilla transition clips copied in (`Bob_AimToIdle_Rifle` in
+both shoves, `Bob_SitGround_toActionIdle` in the sit loop) are deliberate. **The sit-DOWN
+(`sitonground/sit_in_Rifle`) has no bow node by decision** -- the snap into the rifle sit pose is
+accepted.
 
 ## Prone with a bow: a variable first, and now a pose of our own
 
@@ -288,7 +386,7 @@ marker before comparing so its clip assertions keep working mid-tune.
 
 **Run `python tools/node-selection-audit.py` after touching any bow node.** It replays the real
 comparator against vanilla + RadArchery + every installed workshop mod that ships AnimSets, and
-asserts a RadArchery node wins for nineteen bow scenarios (plus guards that assert we do *not*
+asserted a RadArchery node wins for nineteen bow scenarios when it was retired (plus guards that assert we do *not*
 win). Nothing else in the repo can see this defect class, because it only exists when two mods
 are installed together.
 

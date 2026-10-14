@@ -28,9 +28,10 @@
      transitions resolve against the DESTINATION NODE'S name (AnimNode.java:224); a uniquely named
      node would be unreachable by any transition. Full reasoning in idle/idle_bow.xml. Filename is
      unchanged. Transitions keep the vanilla RIFLE-state targets
-     (IdleRifle / runRifle / sprintRifle / strafeRifle / sneak) verbatim, and because the bow nodes
-     now share those names, those transitions resolve to the bow nodes with their clips, blend times
-     and speed scales intact; locomotion + footstep sounds behave EXACTLY as vanilla; only
+     (IdleRifle / runRifle / sprintRifle / strafeRifle / sneak) verbatim. Those the bow nodes share
+     a name with resolve to them, clips, blend times and speed scales intact. sprintRifle resolves
+     to nothing: no node anywhere, vanilla or ours, carries that name (ours is sprintFirearm), so
+     walk -> sprint is a plain crossfade, exactly as for a vanilla rifle; locomotion + footstep sounds behave EXACTLY as vanilla; only
      the walk pose clip changes. Revert by deleting this file; bows fall back to the vanilla rifle walk. -->
 <animNode>
 	<m_Name>walkrifle</m_Name>

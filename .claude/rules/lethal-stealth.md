@@ -242,7 +242,10 @@ is the one state where the grip does not matter, because the sentinel decides th
 **LS's condition-priority band tops out at 100** — 6 nodes at 100, 66 at 10, the rest lower, over
 247 node files. This mod's uniform band is 500, so no LS node can outrank a bow node
 ([[animation-nodes]]). LS's prone nodes nevertheless *win* while prone, and should: they gate on
-`ltsproneposition`, and every bow node carves that out.
+`ltsproneposition`, and every full-body bow node carves that out. The masked nodes -- both fire
+nodes, both shoves and the masking shadows -- do not, and need not: they composite over the prone
+pose rather than replacing it. The aimed shove has masked the whole body since 2026-10-14
+(`animation-nodes.md`) and was not tested prone.
 
 **Every LS `_rifle` prone node uses `x_extends`** — `LTS_Idle_prone_rifle.xml` is
 `<animNode x_extends="LTS_Idle_prone.xml">` adding a single `Weapon` condition. Per

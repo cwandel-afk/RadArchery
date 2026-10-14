@@ -56,8 +56,8 @@ bug when it is not.
 - Fancy Handwork's `FancyHands.nomask` table looks like an opt-out and is **dead** — defined at
   `aFancyHandwork.lua:15` and read nowhere. Injecting into it does nothing.
 - **All five masking shadows sit in the mod's `m_ConditionPriority 500` band and deliberately
-  take no `ltsproneposition` carve-out**, unlike the fourteen full-body bow nodes. The same
-  compositing argument that lets the two masked fire nodes win unconditionally applies here: a
+  take no `ltsproneposition` carve-out**, unlike the twenty-four standing full-body bow nodes.
+  The same compositing argument that lets the two masked fire nodes win unconditionally applies here: a
   masking node owns only a few bones via `m_SubStateBoneWeights` and composites over whatever the
   base layer is playing, so winning outright — even while prone — never overrides posture, only
   the grip. See `animation-nodes.md` for how the 500 band and its carve-outs work generally.

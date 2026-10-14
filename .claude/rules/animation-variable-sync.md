@@ -96,8 +96,8 @@ still animates — as the vanilla weapon whose node name the mod is shadowing.
 
 | Variable | Nodes | Set by |
 |---|---|---|
-| `RadArcheryRangedType` | 19 | `RadArcheryBowAnim.lua` |
-| `Weapon` | 19 | `RadArcheryNockedArrow.lua`, for TWO reasons — the grip, and the prone sentinel |
+| `RadArcheryRangedType` | 42 -- every node except the two `actions/` reload nodes | `RadArcheryBowAnim.lua` |
+| `Weapon` | 42 -- the same set | `RadArcheryNockedArrow.lua`, for TWO reasons — the grip, and the prone sentinel |
 | `RadArcheryNocked` | 2 (masking shadow nodes) | `RadArcheryNockedArrow.lua` |
 
 `Weapon` is a **vanilla** key and is here deliberately. `WeaponType.getWeaponType` returns `FIREARM`
@@ -119,7 +119,7 @@ for:
 
 The first is a correction: the value sent is what a remote would have computed anyway, except for
 the nocked bow. The second is not a correction at all. It is a sentinel chosen so that it matches
-**nothing** — every one of this mod's 19 bow nodes gates on `Weapon == firearm`, and so does every
+**nothing** — every one of this mod's 42 gated bow nodes tests `Weapon == firearm`, and so does every
 third-party prone *rifle* node, so writing it drops the character out of all of them at once and
 onto whatever un-gated weaponless pose the prone mod ships. See [[lethal-stealth]].
 
@@ -127,6 +127,25 @@ That makes the registration load-bearing for the **pose** as well as the grip. A
 sentinel would put the archer in a neutral prone pose on their own screen while every observer
 watched them lie there holding a rifle — the same failure as the original bug, arrived at from the
 other side.
+
+## The state-folder nodes' variables (2026-10-14)
+
+The get-up, vault, shove and sit nodes (`animation-nodes.md`, "State-folder bow nodes") add no
+variable of this mod's beyond `RadArcheryRangedType` and `Weapon`. Everything else they gate on is
+vanilla's own, copied from the vanilla rifle node, so an observer selects our node exactly where it
+would have selected vanilla's -- provided the engine gets each one to the observer:
+
+| Variable | Gates | How it reaches an observer |
+|---|---|---|
+| `ClimbFenceOutcome`, `VaultOverRun`, `VaultOverSprint` | the five vault nodes | `ClimbOverFenceState.enter` sets them from the state's synced params, with an explicit remote branch (`ClimbOverFenceState.java:88-91,125-128`) |
+| `sitonground` | sit loop, sit-out | the `PlayerActionsState.SITONGROUND` param (`PlayerActionsState.java:30,95,123,163`) |
+| `hasTimedActions`, `ExtPlaying` | sit loop (exclusions) | engine variables (`IsoGameCharacter.java:962`, `PlayerExtState.java:29-71`) |
+| `getUpWalk`, `getUpQuick` | scramble get-ups, sit-out | derived from the owner's **local** input (`PlayerGetUpState.java:41-47`) |
+| `AttackFromBehind` | none of ours any more | vanilla's aimed-shove gate, dropped from our node on 2026-10-14 |
+
+**`getUpWalk` / `getUpQuick` are the expected gap:** an observer may always see the idle get-up
+variant, as with a vanilla rifle. **None of this table has been watched from a second client yet**
+-- the MP pass is owed before the 2.0 release; record what it finds here.
 
 ## Traps
 
@@ -198,7 +217,7 @@ other side.
   the call site is the easier edit, since it touches none of the function's comments.
 - **The sentinel must be taken back when the archer stands up.** The engine recomputes `Weapon`
   only on hand-item changes, action start/stop, save load and teleport, so getting to your feet on
-  its own leaves it written — and then all 19 bow nodes fail their own gate and the archer reverts
+  its own leaves it written — and then every bow node fails its own gate and the archer reverts
   to vanilla rifle animations upright. `prone-audit.py` pins the falling-edge branch's shape, not
   merely the presence of the identifier it assigns.
 - **Names live once**, in `RadArcheryAnimVars.lua` — same discipline as the command constants in

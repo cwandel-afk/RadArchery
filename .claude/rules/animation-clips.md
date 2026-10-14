@@ -25,7 +25,8 @@ derived from the nock curve, not chosen**: see [[reload-speed]]. See `arrow-nock
 double-play mechanism.
 
 **Anim state variables:** `RadArcheryRangedType` (set by `RadArcheryBowAnim.lua`, gates every bow
-node: idle, walk, run, sprint, the four sneak states, both strafe nodes, aim and fire),
+node: locomotion, sneak, strafe, aim and fire, plus the get-up, vault, shove and sit nodes added
+2026-10-14),
 `RadArcheryFiring` and `RadArcheryBowShot` (fire bracket + release cue, both read by
 `RadArcheryBowFireSound.lua`), and `RadArcheryNocked` (set by `RadArcheryNockedArrow.lua`, gates
 only the two masking shadow nodes; see `animation-masking.md` for why it is distinct from
@@ -39,6 +40,56 @@ overload silently (`ItemContainer.AddItem`, `IsoPlayer.isLocalPlayer`).
 INTERNAL action name, not its filename, and merges every clip in a `.glb` into one global map — so
 internal name must equal filename on every export. `RadArcheryBowFireLock.lua` was deleted on
 2026-08-03 when the fire node moved to an upper-body mask.
+
+## Transition clips, and the dead-target rule
+
+The Bow Animation Rework (2026-10-14, SP-verified; MP pass owed before 2.0) re-exported the 34
+existing clips and added 22. Ten replace vanilla rifle transition clips at 22 sites in the
+locomotion nodes; eleven feed the state-folder nodes (`animation-nodes.md`); one is the aimed strafe
+forward slot.
+
+| Clip | Replaces | Sites |
+|---|---|---|
+| `Bob_Rad_IdleToRun_Bow` | `Bob_IdleToRun_Rifle` | `idle_bow.xml` |
+| `Bob_Rad_IdleToSprint_Bow` | `Bob_IdleToSprint_Rifle`, unarmed `Bob_IdleToSprint` | `idle_bow.xml`, both sneak-idle nodes, both sneak-walk nodes |
+| `Bob_Rad_RunToStop_Bow` | `Bob_RunToStop_Rifle` | `run_bow.xml` |
+| `Bob_Rad_SprintToStop_Bow` | `Bob_SprintToStop_Rifle` | `sprint_bow.xml` |
+| `Bob_Rad_RunSneakToStop_Bow` | `Bob_RunSneakToStop_Shotgun` | `sprint_bow.xml`, `sneakRunRifle_bow.xml` |
+| `Bob_Rad_SneakToSneakRun_Bow` | `Bob_SneakToSneakRun_Sgun` | both sneak-idle nodes |
+| `Bob_Rad_WalkSneakToStop_Bow` | `Bob_WalkSneakToStop_Sgun` | `sneakWalkRifle_bow.xml` |
+| `Bob_Rad_SprintToAim_Bow` | `Bob_SprintToAimRifle` | `sprint_bow.xml` (to `strafeRifle` and to `aim_rifle`) |
+| `Bob_Rad_WalkToWalkAim_Bow` | `Bob_WalkToWalkAimRifle` | walk, run, and the four sneak walk/run nodes |
+| `Bob_Rad_WalkAimToWalk_Bow` | `Bob_WalkAimRifleToWalk` | `strafeRifle_bow.xml` (aim release) |
+
+**A swapped clip plays only if the transition's `m_Target` names the `m_Name` of the node the bow
+actually lands on** (`AnimNode.findTransitionTo`, `AnimNode.java:216-232`). Otherwise the
+transition never fires and the change is a plain crossfade at `m_BlendTime`, silently. Check every
+new transition clip against that before calling it wired. Of the 22 sites, four were dead:
+
+- **Both sneak-walk -> sprint sites target `sprintRifle`, a name that exists nowhere** -- vanilla's
+  own `walkrifle.xml`, `sneakWalkRifle.xml` and `sneakWalkLowRifle.xml` carry the same dead target,
+  and our sprint node is `sprintFirearm`. Left dead on purpose: retargeting would play an
+  idle-start clip from a moving start. The clip name is swapped for consistency only.
+- **Both sneak-idle -> sprint sites targeted `defaultSprint`**, the unarmed sprint node a bow never
+  lands on. Retargeted to `sprintFirearm` so `Bob_Rad_IdleToSprint_Bow` plays.
+
+**Transition fields matter as much as the clip.** Swapping a clip into a transition that lost a
+field in an earlier flattening can expose it: `sprint_bow.xml`'s sprint -> aim froze the archer
+until vanilla's `m_speedScale 1` was restored (`animation-nodes.md`, "State-folder bow nodes").
+
+**`Bob_RadStrafeWalk_Bow` is the walk pose by design.** It differs from `Bob_RadWalk_Bow` only in
+`Translation_Data`; every bone rotation matches. It fills the forward slot (`m_XPos 0 / m_YPos 1`)
+of the **aimed** strafe node only; `strafeRifle_NoAim_bow.xml` keeps `Bob_RadWalk_Bow`.
+`Bob_Rad_WalkAimToWalk_Bow`'s first frame was re-exported to match it, which fixed the aim-release
+snap for sideways and diagonal releases. Releasing while walking straight along the aim still
+snaps about 90 degrees -- pre-existing, open as its own bug, `Aim Release Snaps When Aiming Along The Walk.md`.
+
+**Vanilla transition clips left in on purpose:** `Bob_AimToIdle_Rifle` (both shoves, back to idle)
+and `Bob_SitGround_toActionIdle` (the sit loop into a timed action), copied with their nodes.
+`Bob_Rad_AimToIdle_Bow` is the drop-in if the end of a shove is ever seen to pop.
+
+**Root motion:** the vaults and get-ups end on the same tile as vanilla's, with no pop (SP,
+2026-10-14).
 
 ## Limping is a blend slot, not a node
 

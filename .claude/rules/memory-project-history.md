@@ -271,6 +271,15 @@ packet. It reverses the 2026-09-20 torso-only decision on purpose. The anchor ge
 contributor's, credited in the Workshop description and release notes only, never in code. See
 `arrow-recovery.md`.
 
+## Bow Animation Rework (2026-10-14)
+
+Transition clips replace vanilla's rifle ones at 22 sites in the locomotion nodes, and twelve new
+flattened nodes give the bow its own get-ups, vaults, shoves and sit loop; the 34 existing clips
+were re-exported and 22 added. Verified in single player; the dedicated-server and watcher pass is
+owed before 2.0. Left vanilla on purpose: the sit-down, the quick stand-up, a failed sprint vault,
+and every unticked entry in the vault's transition TODO. The aimed shove plays whole-body even
+from behind, by the user's call. See `animation-nodes.md` and `animation-clips.md`.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

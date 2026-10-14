@@ -4,8 +4,9 @@
      bows strafed with vanilla rifle clips (Bob_StrafeAimRifle_Left/Right). The nine m_XPos/m_YPos
      pairs and eight blend triangles are copied verbatim from strafeDefault.xml so the blend
      triangles stay valid; only the clips change. All nine slots now hold a dedicated clip: centre
-     holds the drawn-bow pose Bob_RadBow_Aim (the same clip aim/aim_bow.xml uses), forward walk takes
-     Bob_RadWalk_Bow, backward walk takes Bob_RadWalkBwdAimRifle_Bow, and left/right take the two
+     holds the drawn-bow pose Bob_RadBow_Aim (the same clip aim/aim_bow.xml uses), forward walk
+     takes Bob_RadStrafeWalk_Bow (2026-10-13; the unaimed sibling strafeRifle_NoAim_bow.xml keeps
+     Bob_RadWalk_Bow), backward walk takes Bob_RadWalkBwdAimRifle_Bow, and left/right take the two
      Bob_RadStrafeAimRifle_*_Bow clips.
      DIAGONALS (2026-08-19): slots 6-9 used to borrow the cardinal strafe clip on their side, so a
      backward diagonal read as a pure sideways step. They now take the four authored diagonal clips,
@@ -69,7 +70,7 @@
 		<m_SpeedScale>0.80</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="2">
-		<m_AnimName>Bob_RadWalk_Bow</m_AnimName>
+		<m_AnimName>Bob_RadStrafeWalk_Bow</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>0.80</m_SpeedScale>
@@ -188,7 +189,7 @@
 	</m_2DBlendTri>
 	<m_Transitions>
 		<m_Target>walkRifle</m_Target>
-		<m_AnimName>Bob_WalkAimRifleToWalk</m_AnimName>
+		<m_AnimName>Bob_Rad_WalkAimToWalk_Bow</m_AnimName>
 		<m_blendInTime>0.3</m_blendInTime>
 		<m_blendOutTime>0.3</m_blendOutTime>
 		<m_speedScale>1</m_speedScale>

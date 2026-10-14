@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RadArchery: bow variant of vanilla climbfence/climbFenceStartFirearm.xml, resolved through its
+     x_extends chain (x_extends is banned here) and playing Bob_Rad_VaultOver_Start_Bow. Gates
+     added to vanilla's: RadArcheryRangedType==bow and ltsproneposition==false.
+     ClimbFenceOutcome!=fall keeps a failed sprint vault on vanilla vaultOverSprintFail, whose
+     VaultSprintFallLanded event this node lacks. m_ConditionPriority 500 beats every vanilla node
+     in this state, so those gates keep it off the cases where a more specific vanilla node must
+     still win. m_Name is vanilla's own ("climbFenceStartFirearm"), byte for byte, because a
+     transition matches the DESTINATION node's name (AnimNode.java:224). See animation-nodes.md.
+     Revert by deleting this file. -->
+<animNode>
+	<m_Name>climbFenceStartFirearm</m_Name>
+	<m_Priority>4</m_Priority>
+	<m_ConditionPriority>500</m_ConditionPriority>
+	<m_AnimName>Bob_Rad_VaultOver_Start_Bow</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.05</m_BlendTime>
+	<m_SpeedScale>1.04</m_SpeedScale>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions x_name="af8d87e3-d237-45b2-bd45-bedfafc972b9">
+		<m_Name>ClimbFenceStarted</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Events x_name="b4742470-b339-47ee-a6b8-e790907e500c">
+		<m_EventName>SetVariable</m_EventName>
+		<m_Time>End</m_Time>
+		<m_ParameterValue>ClimbFenceStarted=true</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="66ae8198-f59f-423c-8d67-e455a35b1141">
+		<m_EventName>PlayFenceSound</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue>ClimbOverFenceLow</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="245a3249-602e-4fbf-9711-2a9d70295003">
+		<m_EventName>PlayerVoiceSound</m_EventName>
+		<m_TimePc>0.15</m_TimePc>
+		<m_ParameterValue>JumpLow</m_ParameterValue>
+	</m_Events>
+	<m_Transitions>
+		<m_Target>Idle</m_Target>
+		<m_blendInTime>0.1</m_blendInTime>
+	</m_Transitions>
+	<m_Conditions x_name="e2745da1-7fc7-4050-91c9-503586dd40b3">
+		<m_Name>Weapon</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>firearm</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="a7c4e1d2-5b36-4f08-8d19-000000000501">
+		<m_Name>ClimbFenceOutcome</m_Name>
+		<m_Type>STRNEQ</m_Type>
+		<m_Value>fall</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="a7c4e1d2-5b36-4f08-8d19-000000000502">
+		<m_Name>RadArcheryRangedType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>bow</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="a7c4e1d2-5b36-4f08-8d19-000000000503">
+		<m_Name>ltsproneposition</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+</animNode>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RadArchery: bow variant of vanilla getup/fromSitOnGround_Rifle.xml, resolved through its
+     x_extends chain (x_extends is banned here) and playing Bob_Rad_SitGround_Out_Bow. Gates added
+     to vanilla's: RadArcheryRangedType==bow and ltsproneposition==false. getUpQuick==false leaves
+     the quick stand-up (fromSitOnGroundQuick_Rifle, 3 conditions) to vanilla. m_ConditionPriority
+     500 beats every vanilla node in this state, so those gates keep it off the cases where a more
+     specific vanilla node must still win. m_Name is vanilla's own ("fromSitOnGround_Rifle"), byte
+     for byte, because a transition matches the DESTINATION node's name (AnimNode.java:224). See
+     animation-nodes.md. Revert by deleting this file. -->
+<animNode>
+	<m_Name>fromSitOnGround_Rifle</m_Name>
+	<m_ConditionPriority>500</m_ConditionPriority>
+	<m_AnimName>Bob_Rad_SitGround_Out_Bow</m_AnimName>
+	<m_DeferredBoneName />
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_EarlyTransitionOut>true</m_EarlyTransitionOut>
+	<m_SpeedScale>1.28</m_SpeedScale>
+	<m_Conditions x_name="f222df65-abd6-47fb-be09-f6d725e5bf49">
+		<m_Name>sitonground</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Events x_name="c5f622c1-f5cb-4aa4-93c7-679f9c6c1440">
+		<m_EventName>FlagWhileAlive</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue>hideEquippedHandL</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="e34660b2-a2d0-420a-b8dc-acc1b10d0755">
+		<m_EventName>FlagWhileAlive</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue />
+	</m_Events>
+	<m_Conditions x_name="4b953c0f-b01e-46b9-bb96-5682650677e3">
+		<m_Name>Weapon</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>firearm</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="a7c4e1d2-5b36-4f08-8d19-000000000401">
+		<m_Name>getUpQuick</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="a7c4e1d2-5b36-4f08-8d19-000000000402">
+		<m_Name>RadArcheryRangedType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>bow</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="a7c4e1d2-5b36-4f08-8d19-000000000403">
+		<m_Name>ltsproneposition</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+</animNode>

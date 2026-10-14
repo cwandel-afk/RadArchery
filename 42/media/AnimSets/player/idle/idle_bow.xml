@@ -111,7 +111,7 @@
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>runRifle</m_Target>
-		<m_AnimName>Bob_IdleToRun_Rifle</m_AnimName>
+		<m_AnimName>Bob_Rad_IdleToRun_Bow</m_AnimName>
 		<m_blendInTime>0.1</m_blendInTime>
 		<m_blendOutTime>0.1</m_blendOutTime>
 		<m_Conditions x_name="966b9471-df21-49a6-837c-ce621db8564a">
@@ -132,7 +132,7 @@
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>sprintFirearm</m_Target>
-		<m_AnimName>Bob_IdleToSprint_Rifle</m_AnimName>
+		<m_AnimName>Bob_Rad_IdleToSprint_Bow</m_AnimName>
 		<m_blendInTime>0.1</m_blendInTime>
 		<m_blendOutTime>0.1</m_blendOutTime>
 		<m_Conditions x_name="c0d91e62-2702-45f0-aa27-d1d03f693ef5">

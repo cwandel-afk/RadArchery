@@ -97,7 +97,7 @@
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>sneakRunRifle</m_Target>
-		<m_AnimName>Bob_SneakToSneakRun_Sgun</m_AnimName>
+		<m_AnimName>Bob_Rad_SneakToSneakRun_Bow</m_AnimName>
 		<m_blendInTime>0.1</m_blendInTime>
 	</m_Transitions>
 	<m_Transitions>
@@ -107,8 +107,8 @@
 		<m_speedScale>1.5</m_speedScale>
 	</m_Transitions>
 	<m_Transitions>
-		<m_Target>defaultSprint</m_Target>
-		<m_AnimName>Bob_IdleToSprint</m_AnimName>
+		<m_Target>sprintFirearm</m_Target>
+		<m_AnimName>Bob_Rad_IdleToSprint_Bow</m_AnimName>
 		<m_blendInTime>0.5</m_blendInTime>
 		<m_Conditions x_name="e4d1c8a0-77b2-4e19-9a30-000000000101">
 			<m_Name>isTurningAround</m_Name>

@@ -164,7 +164,7 @@
 	</m_2DBlendTri>
 	<m_Transitions>
 		<m_Target>IdleRifle</m_Target>
-		<m_AnimName>Bob_RunToStop_Rifle</m_AnimName>
+		<m_AnimName>Bob_Rad_RunToStop_Bow</m_AnimName>
 		<m_blendInTime>0.5</m_blendInTime>
 		<m_speedScale>1</m_speedScale>
 		<m_Conditions x_name="e0953b73-dbda-42d5-9a96-6af057a3a947">
@@ -175,7 +175,7 @@
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>strafeRifle</m_Target>
-		<m_AnimName>Bob_WalkToWalkAimRifle</m_AnimName>
+		<m_AnimName>Bob_Rad_WalkToWalkAim_Bow</m_AnimName>
 		<m_blendInTime>0.3</m_blendInTime>
 		<m_blendOutTime>0.3</m_blendOutTime>
 		<m_Conditions x_name="d52180a1-18f1-406a-b9af-cf03b70dc2e7">

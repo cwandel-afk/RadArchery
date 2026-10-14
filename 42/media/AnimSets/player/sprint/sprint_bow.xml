@@ -118,7 +118,7 @@
 	</m_2DBlendTri>
 	<m_Transitions>
 		<m_Target>IdleRifle</m_Target>
-		<m_AnimName>Bob_SprintToStop_Rifle</m_AnimName>
+		<m_AnimName>Bob_Rad_SprintToStop_Bow</m_AnimName>
 		<m_blendInTime>0.5</m_blendInTime>
 		<m_blendOutTime>0.5</m_blendOutTime>
 		<m_speedScale>1</m_speedScale>
@@ -142,15 +142,17 @@
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>strafeRifle</m_Target>
-		<m_AnimName>Bob_SprintToAimRifle</m_AnimName>
+		<m_AnimName>Bob_Rad_SprintToAim_Bow</m_AnimName>
 		<m_blendInTime>0.1</m_blendInTime>
 		<m_blendOutTime>0.3</m_blendOutTime>
+		<m_speedScale>1</m_speedScale>
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>aim_rifle</m_Target>
-		<m_AnimName>Bob_SprintToAimRifle</m_AnimName>
+		<m_AnimName>Bob_Rad_SprintToAim_Bow</m_AnimName>
 		<m_blendInTime>0.1</m_blendInTime>
 		<m_blendOutTime>0.3</m_blendOutTime>
+		<m_speedScale>1</m_speedScale>
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>vaultOverSprint</m_Target>
@@ -171,7 +173,7 @@
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>sneakidleRifle</m_Target>
-		<m_AnimName>Bob_RunSneakToStop_Shotgun</m_AnimName>
+		<m_AnimName>Bob_Rad_RunSneakToStop_Bow</m_AnimName>
 		<m_blendInTime>0.5</m_blendInTime>
 		<m_blendOutTime>0.5</m_blendOutTime>
 		<m_speedScale>1</m_speedScale>

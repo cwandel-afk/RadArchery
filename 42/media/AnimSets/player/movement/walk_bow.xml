@@ -151,7 +151,7 @@
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>strafeRifle</m_Target>
-		<m_AnimName>Bob_WalkToWalkAimRifle</m_AnimName>
+		<m_AnimName>Bob_Rad_WalkToWalkAim_Bow</m_AnimName>
 		<m_blendInTime>0.1</m_blendInTime>
 		<m_blendOutTime>0.3</m_blendOutTime>
 		<m_Conditions x_name="39352a67-4b82-4e91-9aed-1cc1cd53d38a">

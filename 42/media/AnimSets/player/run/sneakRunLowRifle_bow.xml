@@ -154,7 +154,7 @@
 	</m_2DBlendTri>
 	<m_Transitions>
 		<m_Target>strafeRifle</m_Target>
-		<m_AnimName>Bob_WalkToWalkAimRifle</m_AnimName>
+		<m_AnimName>Bob_Rad_WalkToWalkAim_Bow</m_AnimName>
 		<m_blendInTime>0.3</m_blendInTime>
 		<m_blendOutTime>0.3</m_blendOutTime>
 		<m_Conditions x_name="e517820d-72a6-4f5c-c345-000000000201">

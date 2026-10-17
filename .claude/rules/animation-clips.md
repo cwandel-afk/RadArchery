@@ -81,8 +81,8 @@ until vanilla's `m_speedScale 1` was restored (`animation-nodes.md`, "State-fold
 `Translation_Data`; every bone rotation matches. It fills the forward slot (`m_XPos 0 / m_YPos 1`)
 of the **aimed** strafe node only; `strafeRifle_NoAim_bow.xml` keeps `Bob_RadWalk_Bow`.
 `Bob_Rad_WalkAimToWalk_Bow`'s first frame was re-exported to match it, which fixed the aim-release
-snap for sideways and diagonal releases. Releasing while walking straight along the aim still
-snaps about 90 degrees -- pre-existing, open as its own bug, `Aim Release Snaps When Aiming Along The Walk.md`.
+snap for sideways and diagonal releases. The forward release (walking straight along the aim) was
+fixed on 2026-10-17; that clip was re-exported again to start from the aimed pose (next section).
 
 **Vanilla transition clips left in on purpose:** `Bob_AimToIdle_Rifle` (both shoves, back to idle)
 and `Bob_SitGround_toActionIdle` (the sit loop into a timed action), copied with their nodes.
@@ -90,6 +90,50 @@ and `Bob_SitGround_toActionIdle` (the sit loop into a timed action), copied with
 
 **Root motion:** the vaults and get-ups end on the same tile as vanilla's, with no pop (SP,
 2026-10-14).
+
+## The aim-strafe overlay and the twist cancel
+
+Fixed 2026-10-17, verified in SP and on a dedicated server with a watcher. The bug: releasing aim
+while walking straight along the aim snapped the archer about 90 degrees.
+
+**While aiming and moving, a second layer plays on top of the strafe node.** Vanilla's
+`actiongroups/player/strafe/to_aim-strafe.xml` enters the `aim-strafe` sub-state whenever `Aim`
+is true in `strafe`, and `aim-strafe/aim_bow.xml` is our node there. It declares no
+`m_SubStateBoneWeights`, so the engine's defaults apply (`AnimNode.java:167-173`): Spine1 0.5,
+Neck 1.0, BackPack/Prop1/Prop2 1.0. Weights include descendants and both clavicles hang off
+`Bip01_Neck`, so the overlay owns the neck, head and **both arms**.
+
+**The engine hides an overlay/base disagreement only while `IsoPlayer.allowsTwist()` is true**
+(`IsoPlayer.java:4000-4008`). The twist correction (`AnimationPlayer.java:893-937, 973-1006`)
+realigns the head absolutely, so it silently cancels a head the overlay turned away from forward.
+The frame `Aim` clears it switches off at once, while the overlay is still fading out over its
+`m_BlendTime` 0.30 (`LiveAnimNode.java:391-402`). Whatever the correction was cancelling then
+shows in one frame. The overlay used to play the side-on stance clip `Bob_RadBow_Aim` over the
+plain-walk forward slot: offline that turned the head 83 degrees, against 3 to 9 for vanilla's
+rifle overlay over its own strafe clips. The cause was proved by zeroing the overlay's weights (no
+snap, arms at the sides). **That arms-down build is rejected as a fix in any form** (user, 2026-10-16).
+
+**Two clips, two jobs.** `Bob_RadBow_Aim` is the standing aim node and the strafe node's centre
+slot. `Bob_RadBow_AimStrafe` is the overlay only, with the upper body aiming along the walk. Its
+torso must match the base strafe clips, because the overlay's local rotations sit on the base's
+torso. Offline measure (frame-0 model, plan `2026-10-14-aim-release-snap-plan.md`): how far the
+composite head turns off the base clip's own head. The plan set the bound at 5 degrees forward and
+15 elsewhere. The shipped export measures 47 forward and 27 sideways or backward, and was accepted
+on how it looks in game. **Treat the number as a guide; the game is the arbiter.**
+
+**A transition clip that starts from the pose being left must fade in at `m_blendInTime` 0.01.**
+The release transition (`strafeRifle_bow.xml`, `walkRifle`, `Bob_Rad_WalkAimToWalk_Bow`, re-exported
+to start from the aimed pose) had 0.3. A transition clip starts at weight 0 and eases up over
+`m_blendInTime` (`LiveAnimNode.java:326-334`), while the destination's main clip gets the full node
+weight from the first frame (`AnimLayer.java:385-409`). So 0.3 showed the walk torso first, then
+snapped back to the transition's first frame. 0.05 nearly cured it; 0.01 (under one frame) is
+clean. **Never 0:** `LiveAnimNode.java:330` divides by the blend time. Keep `m_blendOutTime` 0.3;
+that is the hand-off into the walk. **Do not lower `m_blendInTime` on a transition with no clip.**
+There it is the only crossfade, and a small value is a hard cut.
+
+**Known and accepted:** sideways and backward releases keep a minimal snap. The `walkRifle`
+transition has no direction condition, so every release plays the one forward-aimed clip. Clean
+side releases would need a release clip per direction, as a new plan.
 
 ## Limping is a blend slot, not a node
 

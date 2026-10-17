@@ -190,7 +190,7 @@
 	<m_Transitions>
 		<m_Target>walkRifle</m_Target>
 		<m_AnimName>Bob_Rad_WalkAimToWalk_Bow</m_AnimName>
-		<m_blendInTime>0.3</m_blendInTime>
+		<m_blendInTime>0.01</m_blendInTime>
 		<m_blendOutTime>0.3</m_blendOutTime>
 		<m_speedScale>1</m_speedScale>
 		<m_Conditions x_name="f628931e-83b7-406d-d456-000000000201">

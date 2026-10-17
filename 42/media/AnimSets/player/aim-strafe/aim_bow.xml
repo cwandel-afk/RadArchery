@@ -4,9 +4,17 @@
      (strafe/strafeRifle_bow.xml -> legs/head/root) and layers this overlay on top to drive the arms
      and torso toward the target. Without a bow entry here the overlay falls back to vanilla
      aim-strafe/aim_rifle.xml -> rifle arms on a drawn bow. SELF-CONTAINED merge of vanilla
-     aim-strafe/aim.xml + aim-strafe/aim_rifle.xml, all six verticalAimAngle slots on Bob_RadBow_Aim
-     - the same pose the stationary aim node uses; the old design had a separate strafe-tuned pose
-     and the new clip set does not. No up/down arm blend on bows (all six slots identical). Aim-out
+     aim-strafe/aim.xml + aim-strafe/aim_rifle.xml, all six verticalAimAngle slots on
+     Bob_RadBow_AimStrafe: an aimed upper body meant to agree with the forward strafe walk, not
+     the side-on stance. Why a clip of its own: this node takes the engine's DEFAULT overlay bone
+     weights (no m_SubStateBoneWeights, AnimNode.java:167-173), which cover the neck, head and
+     both arms, so the stance clip Bob_RadBow_Aim turned the head about 83 degrees off forward
+     over the walk-pose base Bob_RadStrafeWalk_Bow. While aiming the engine twist cancelled that
+     (AnimationPlayer.updateTwistBoneInternal); at aim release IsoPlayer.allowsTwist() goes false
+     in one frame while this overlay is still fading over m_BlendTime, so walking along the aim
+     snapped about 90 degrees on release (animation-clips.md). Bob_RadBow_Aim still serves the
+     standing aim node (aim/aim_bow.xml) and the strafe centre slot.
+     No up/down arm blend on bows (all six slots identical). Aim-out
      plays the authored Bob_Rad_AimToIdle_Bow (2026-08-19; vanilla Bob_AimToIdle_Rifle before it
      existed), and never this clip reversed - reversing a static pose yields the same static pose
      (see aim/aim_bow.xml). Selected when Weapon==firearm AND
@@ -23,44 +31,44 @@
 	<m_Name>aim_rifle</m_Name>
 	<m_Priority>10</m_Priority>
 	<m_ConditionPriority>500</m_ConditionPriority>
-	<m_AnimName>Bob_RadBow_Aim</m_AnimName>
+	<m_AnimName>Bob_RadBow_AimStrafe</m_AnimName>
 	<m_BlendTime>0.30</m_BlendTime>
 	<m_SpeedScale>IdleSpeed</m_SpeedScale>
 	<m_maxTorsoTwist>45.00</m_maxTorsoTwist>
 	<m_Scalar>verticalAimAngle</m_Scalar>
 	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
 	<m_2DBlends referenceID="1">
-		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
+		<m_AnimName>Bob_RadBow_AimStrafe</m_AnimName>
 		<m_XPos>75.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="2">
-		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
+		<m_AnimName>Bob_RadBow_AimStrafe</m_AnimName>
 		<m_XPos>45.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="3">
-		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
+		<m_AnimName>Bob_RadBow_AimStrafe</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="4">
-		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
+		<m_AnimName>Bob_RadBow_AimStrafe</m_AnimName>
 		<m_XPos>-45.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="5">
-		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
+		<m_AnimName>Bob_RadBow_AimStrafe</m_AnimName>
 		<m_XPos>-75.00</m_XPos>
 		<m_YPos>0.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>
 	</m_2DBlends>
 	<m_2DBlends referenceID="6">
-		<m_AnimName>Bob_RadBow_Aim</m_AnimName>
+		<m_AnimName>Bob_RadBow_AimStrafe</m_AnimName>
 		<m_XPos>0.00</m_XPos>
 		<m_YPos>1.00</m_YPos>
 		<m_SpeedScale>1.00</m_SpeedScale>

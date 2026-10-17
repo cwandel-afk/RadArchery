@@ -280,6 +280,17 @@ owed before 2.0. Left vanilla on purpose: the sit-down, the quick stand-up, a fa
 and every unticked entry in the vault's transition TODO. The aimed shove plays whole-body even
 from behind, by the user's call. See `animation-nodes.md` and `animation-clips.md`.
 
+## The aim-release snap (2026-10-17)
+
+Releasing aim while walking along the aim snapped the archer about 90 degrees. The `aim-strafe`
+overlay played the side-on stance clip `Bob_RadBow_Aim` over a plain-walk base. The engine's twist
+correction hid the mismatch while aiming, then stopped in one frame at release. Zeroing the
+overlay's bone weights proved it, but that arms-down build was rejected as a fix. Shipped: the
+overlay's own clip `Bob_RadBow_AimStrafe`, and the release transition's `m_blendInTime` cut from
+0.3 to 0.01 with `Bob_Rad_WalkAimToWalk_Bow` re-exported from the aimed pose. Verified in SP and on
+a server with a watcher; sideways and backward releases keep a minimal snap, accepted. See
+`animation-clips.md`.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

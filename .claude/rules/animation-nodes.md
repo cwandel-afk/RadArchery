@@ -196,6 +196,17 @@ load at all, which `node-selection-audit.py` models as present.
   `sneaking == false`**, now that both sit at the identical `m_ConditionPriority 500` — the two are
   kept apart by that gate, not by a cp difference. See that file's header for the full reasoning.
 
+# `aim-strafe` is a second layer, not a state change
+
+While aiming and moving, `aim-strafe/aim_bow.xml` (`aim_rifle`) plays on a **sub-layer** over the
+root `strafe` node (`to_aim-strafe.xml`, `asSubstate`). A probe that logs only layer 0 never sees
+it. With no `m_SubStateBoneWeights` it takes the engine defaults (`AnimNode.java:167-173`), which
+cover the neck, head and both arms. On release it fades over its `m_BlendTime` 0.30, but the
+engine's twist correction stops in one frame (`IsoPlayer.allowsTwist()`). So any disagreement
+between the overlay clip and the base strafe clips shows as a snap at release. The clip side of
+this, and the 0.01 release blend-in, are in `animation-clips.md` ("The aim-strafe overlay and the
+twist cancel").
+
 # State-folder bow nodes (getup, climbfence, shoveAim, shoveWithFirearm, sitonground-sitting)
 
 Added 2026-10-14 (Bow Animation Rework), verified in single player; the dedicated-server and

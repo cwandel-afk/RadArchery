@@ -80,6 +80,38 @@ for name, entry in pairs(A) do
     check("  " .. name, RadArchery.loadedArrow(weapon(entry.item, nil)), entry)
 end
 
+-- The crossbow. Its bolts are a PARALLEL table, so the last-resort fallback must be launcher-
+-- aware: an unresolved crossbow falling back to an ARROW would lodge an arrow in the zombie.
+local B = RadArchery.CrossbowBolts
+
+local function typedWeapon(itemType, loaded, ammo)
+    local w = weapon(loaded, ammo)
+    w.getType = function() return itemType end
+    return w
+end
+
+print("Crossbow:")
+check("modData names the Fletched Bolt",
+      RadArchery.loadedArrow(typedWeapon("RadCrossbow", "Base.RadFletchedBolt", nil)), B.fletched)
+check("no modData falls back to the bolt AmmoType",
+      RadArchery.loadedArrow(typedWeapon("RadCrossbow", nil, "Base.RadFletchedBolt")), B.fletched)
+check("no modData, no AmmoType falls back to a BOLT",
+      RadArchery.loadedArrow(typedWeapon("RadCrossbow", nil, nil)), B.fletched)
+check("both unknown on a crossbow falls back to a BOLT",
+      RadArchery.loadedArrow(typedWeapon("RadCrossbow", "Base.Nope", "Base.AlsoNope")), B.fletched)
+check("a bow with getType still falls back to the arrow",
+      RadArchery.loadedArrow(typedWeapon("RadRecurveBow", nil, nil)), A.fletched)
+check("a bow's unresolved AmmoType still falls back to the arrow",
+      RadArchery.loadedArrow(typedWeapon("RadRecurveBow", nil, "Base.AlsoNope")), A.fletched)
+
+print("Every registry bolt resolves to itself:")
+local boltCount = 0
+for name, entry in pairs(B) do
+    boltCount = boltCount + 1
+    check("  " .. name, RadArchery.loadedArrow(typedWeapon("RadCrossbow", entry.item, nil)), entry)
+end
+check("at least one bolt row exists", boltCount > 0, true)
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

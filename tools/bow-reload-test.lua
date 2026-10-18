@@ -241,6 +241,30 @@ check("exactly at budget is NOT expired -- the check is a strict >",
 check("one millisecond past budget is expired",
       RadArchery.vehicleActionExpired(0, VEHICLE_BUDGET + 1), true)
 
+print("\ncrossbow step -- the server timer IS the client's end instant, by construction")
+-- The crossbow does not derive its speed from a target as the bow does: it plays at vanilla's
+-- ReloadSpeed and computes the end instant ONCE. If crossbowStepMs ever stops being exactly
+-- clip/speed - blend, the server and the client end the cock or the load at different times.
+local BLEND = RadArchery.CrossbowBlendOutMs
+local FLOOR = RadArchery.CrossbowStepFloorMs
+local CLIPS = { cock = RadArchery.CrossbowCockClipMs, load = RadArchery.CrossbowLoadClipMs }
+for name, clip in pairs(CLIPS) do
+    for _, speed in ipairs({ 0.8, 1.0, 1.4, 1.8 }) do
+        checkNear(string.format("%s clip %d ms at speed %.1f", name, clip, speed),
+                  RadArchery.crossbowStepMs(clip, speed), clip / speed - BLEND, 1e-9)
+    end
+    local zero = RadArchery.crossbowStepMs(clip, 0)
+    check(name .. " speed 0 is clamped to a finite step",
+          type(zero) == "number" and zero == zero and zero < math.huge and zero >= FLOOR, true)
+    local negative = RadArchery.crossbowStepMs(clip, -1)
+    check(name .. " a negative speed is clamped to a finite step",
+          type(negative) == "number" and negative < math.huge and negative >= FLOOR, true)
+    check(name .. " a nil speed reads as 1.0",
+          RadArchery.crossbowStepMs(clip, nil), clip - BLEND)
+end
+check("an absurd speed never goes below the floor",
+      RadArchery.crossbowStepMs(RadArchery.CrossbowLoadClipMs, 1000), FLOOR)
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d check(s)", failures))

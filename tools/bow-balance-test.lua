@@ -275,6 +275,92 @@ for key, entry in pairs(RadArchery.BowArrows) do
     end
 end
 
+-- CROSSBOW (2026-10-18-crossbow-plan.md). Its stats COPY vanilla MSR7T_Rifle (weapon.txt:19566),
+-- so the literal table below is the vanilla rifle's, not a third copy of a balance number of ours.
+local MSR7T = {
+    MinDamage = 1.2, MaxDamage = 2.0, CriticalChance = 35, CritDmgMultiplier = 4.0,
+    HitChance = 50, MaxRange = 40, MinRange = 0.61, RecoilDelay = 21,
+    AimingPerkCritModifier = 6, AimingPerkHitChanceModifier = 4,
+    AimingPerkMinAngleModifier = 0.01, AimingPerkRangeModifier = 0,
+}
+
+local function readCrossbowScript()
+    local f = io.open(here .. "/../42/media/scripts/crossbows/Crossbow_Standard.txt", "r")
+    if f == nil then return nil end
+    local text = f:read("*a")
+    f:close()
+    local fields = {}
+    for name in pairs(MSR7T) do
+        fields[name] = tonumber(text:match("\n%s*" .. name .. "%s*=%s*([%-%d%.]+)"))
+    end
+    fields.StrainModifier = tonumber(text:match("\n%s*StrainModifier%s*=%s*([%-%d%.]+)"))
+    return fields
+end
+
+print("Crossbow -- the script copies the MSR7T, and the Fletched Bolt IS an MSR7T shot:")
+local xb = readCrossbowScript()
+if xb == nil then
+    fail("Crossbow_Standard.txt", "not found -- the crossbow block cannot run")
+else
+    local names = {}
+    for name in pairs(MSR7T) do names[#names + 1] = name end
+    table.sort(names)
+    for _, name in ipairs(names) do
+        checkNear("script " .. name .. " = MSR7T", xb[name], MSR7T[name])
+    end
+    check("script StrainModifier = 0 (the cock is the strain)", xb.StrainModifier, 0)
+    checkNear("CrossbowRange.RadCrossbow = script MaxRange",
+              RadArchery.CrossbowRange.RadCrossbow, xb.MaxRange)
+
+    check("GripCrossbow = 1.0 (no off-hand display arrow)", RadArchery.GripCrossbow, 1.0)
+    check("GripBow = 0.5 (the off-hand display arrow)",     RadArchery.GripBow, 0.5)
+
+    local bolt = RadArchery.CrossbowBolts.fletched
+    if bolt == nil or xb.MinDamage == nil then
+        fail("Fletched Bolt vs MSR7T", "missing bolt row or script damage")
+    else
+        checkNear("Fletched Bolt shot = MSR7T shot, exactly",
+            RadArchery.expectedDamagePerShot(xb.MinDamage, xb.MaxDamage, xb.CriticalChance, 0,
+                                             bolt.damageMulti, bolt.critMulti)
+                * RadArchery.GripCrossbow,
+            RadArchery.expectedDamagePerShot(MSR7T.MinDamage, MSR7T.MaxDamage,
+                                             MSR7T.CriticalChance, 0, 1.0, 4.0))
+    end
+end
+
+print("Every bolt: crit multiplier 4.0 (= the script's), at or above the engine floor:")
+for key, entry in pairs(RadArchery.CrossbowBolts) do
+    check(key .. " critMulti = 4.0", entry.critMulti, 4.0)
+    check(key .. " critMulti >= 2.0", type(entry.critMulti) == "number" and entry.critMulti >= 2.0,
+          true)
+end
+
+-- The data table rounds each bolt multiplier to 4 dp, so the ladder is asserted to that precision.
+local function checkLadder(label, got, want)
+    if type(got) ~= "number" or type(want) ~= "number" or math.abs(got - want) > 5e-5 then
+        print(string.format("  *** %-46s got %s, want %s",
+                            label, tostring(got), tostring(want)))
+        failures = failures + 1
+    else
+        print(string.format("      %-46s %.4f", label, got))
+    end
+end
+
+print("The compressed bolt ladder -- 1 + (arrow / fletched arrow - 1) x compression:")
+checkNear("BoltDamageCompression = 1/9", RadArchery.BoltDamageCompression, 1 / 9)
+local fletchedArrow = RadArchery.BowArrows.fletched
+for key, bolt in pairs(RadArchery.CrossbowBolts) do
+    local arrow = RadArchery.BowArrows[key]
+    if arrow == nil then
+        fail("bolt " .. key, "no BowArrows row with the same key")
+    else
+        checkLadder(key .. " bolt damageMulti",
+            bolt.damageMulti,
+            1 + (arrow.damageMulti / fletchedArrow.damageMulti - 1)
+                * RadArchery.BoltDamageCompression)
+    end
+end
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

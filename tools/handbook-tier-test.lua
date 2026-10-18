@@ -97,6 +97,14 @@ check("a magazine", RadArchery.handbookPageForItem("Base.RadMagazineBowyerSkipSh
 check("the third magazine", RadArchery.handbookPageForItem("Base.RadMagazineBowyerSpecialArrows"),
     "skillBooksMagazines")
 check("the Firecracker Arrow", RadArchery.handbookPageForItem("Base.RadFirecrackerArrow"), "arrows")
+check("the crossbow", RadArchery.handbookPageForItem("Base.RadCrossbow"), "crossbow")
+check("a bolt", RadArchery.handbookPageForItem("Base.RadFletchedBolt"), "crossbow")
+check("a tipped bolt", RadArchery.handbookPageForItem("Base.RadBodkinBolt"), "crossbow")
+check("a Broken bolt resolves as a Broken arrow does",
+      RadArchery.handbookPageForItem("Base.RadBrokenFletchedBolt"),
+      RadArchery.handbookPageForItem("Base.RadBrokenFletchedArrow"))
+check("an arrow still opens the Arrows page",
+      RadArchery.handbookPageForItem("Base.RadFletchedArrow"), "arrows")
 check("not ours", RadArchery.handbookPageForItem("Base.Axe"), nil)
 check("non-string", RadArchery.handbookPageForItem(nil), nil)
 

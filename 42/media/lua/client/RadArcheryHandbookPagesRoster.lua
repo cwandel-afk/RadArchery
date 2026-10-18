@@ -1,4 +1,4 @@
--- The Archery Handbook's five "what exists" pages. Every number on them is generated at
+-- The Archery Handbook's six "what exists" pages. Every number on them is generated at
 -- page-build time from the registry or the SCRIPT item, never hand-typed, so a rebalance can
 -- never leave a stat here stale. Systems pages live in RadArcheryHandbookPagesSystems.lua.
 
@@ -187,6 +187,60 @@ end
 
 RadArchery.HandbookPanel.registerPage("arrows", "IGUI_RadArcheryHandbook_Page_Arrows", buildArrows,
     banner("Arrows"))
+
+-- Stats only, no tier bands: the crossbow copies a vanilla rifle and stands outside the bow ladder.
+local function crossbowRows(crossbowType)
+    local itemKey = "Base." .. crossbowType
+    local scriptItem = getScriptManager():getItem(itemKey)
+    if scriptItem == nil then return notInstalled(itemKey) end
+
+    local out = iconTag(itemKey) .. displayName(itemKey) .. "\n"
+    out = out .. fieldText("Source") .. " Loot only\n"
+    out = out .. statLine("Damage", nil, string.format("%.2f-%.2f",
+        scriptItem:getMinDamage(), scriptItem:getMaxDamage())) .. "\n"
+    out = out .. statLine("Range", nil,
+        string.format("%.0f tiles", scriptItem:getMaxRange())) .. "\n"
+    out = out .. statLine("MuscleStrain", nil,
+        string.format("%.2f", RadArchery.CrossbowCockStrain[crossbowType] or 0)) .. "\n"
+    out = out .. statLine("Condition", nil,
+        string.format("%d", scriptItem:getConditionMax())) .. "\n"
+    return out .. fieldText("Weight") .. " "
+        .. string.format("%.1f", scriptItem:getActualWeight()) .. "\n"
+end
+
+-- A bolt shares its arrow's recovery slider, so getRecoverChance reads the live server value.
+local function boltRows(boltKey)
+    local entry = RadArchery.CrossbowBolts[boltKey]
+    if entry == nil then return "" end
+    if getScriptManager():getItem(entry.item) == nil then return notInstalled(entry.item) end
+
+    local out = iconTag(entry.item) .. displayName(entry.item) .. "\n"
+    out = out .. statLine("Damage", nil, string.format("x%.2f", entry.damageMulti)) .. "\n"
+    if RadArchery.arrowDetonates(entry) then
+        out = out .. fieldText("Detonates") .. " " .. tierText("Yes") .. "\n"
+        out = out .. fieldText("Ignition") .. "\n"
+    else
+        out = out .. statLine("Recovery", nil,
+            string.format("%d%%", RadArchery.getRecoverChance(entry))) .. "\n"
+    end
+    return out .. fieldText("BreaksOnLoss") .. " "
+        .. tierText(entry.broken and "Yes" or "No") .. "\n"
+end
+
+local function buildCrossbow()
+    local out = getText("IGUI_RadArcheryHandbook_Body_Crossbow") .. " <BR> "
+    for crossbowType in pairs(RadArchery.Crossbows) do
+        out = out .. crossbowRows(crossbowType) .. "\n"
+    end
+    for _, boltKey in ipairs(ARROW_ORDER) do
+        out = out .. boltRows(boltKey) .. "\n"
+    end
+    return out
+end
+
+-- PLACEHOLDER banner (the Bows one) until the crossbow banner art lands.
+RadArchery.HandbookPanel.registerPage("crossbow", "IGUI_RadArcheryHandbook_Page_Crossbow",
+    buildCrossbow, banner("Bows"))
 
 local function buildArrowheadsShafts()
     local out = fieldText("Arrowheads") .. "\n\n"

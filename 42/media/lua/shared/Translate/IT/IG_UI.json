@@ -32,5 +32,7 @@
     "IGUI_RadArcheryRepair_Refused": "Una riparazione è stata rifiutata - non è stato consumato nulla.",
     "IGUI_RadArchery_AnimClipsMissing": "Le animazioni dell'arco di RadArchery non sono state caricate correttamente in questa sessione, probabilmente perché Steam non aveva terminato di installare o aggiornare la mod all'avvio del gioco. I tuoi archi verranno animati come un fucile per il resto della sessione, così il personaggio resta giocabile — riavvia il gioco quando ti è comodo per risolvere definitivamente il problema.",
     "IGUI_RadArcheryHandbook_Field_Detonates": "Scoppia dove si ferma:",
-    "IGUI_RadArcheryHandbook_Field_Ignition": "Serve un accendino o dei fiammiferi nell'inventario per incoccarla. Se non ne hai più quando si ferma, fa cilecca: nessuno scoppio, e la freccia si rompe comunque."
+    "IGUI_RadArcheryHandbook_Field_Ignition": "Serve un accendino o dei fiammiferi nell'inventario per incoccarla. Se non ne hai più quando si ferma, fa cilecca: nessuno scoppio, e la freccia si rompe comunque.",
+    "IGUI_RadArcheryHandbook_Page_Crossbow": "Balestra",
+    "IGUI_RadArcheryHandbook_Body_Crossbow": "La balestra si trova, non si costruisce. È un fucile con ricarica in due tempi: la prima pressione di ricarica la arma, cosa che richiede di stare fermi e stanca le braccia, e la seconda carica un quadrello, cosa che si può fare in movimento. Ricaricare una balestra carica estrae il quadrello e la lascia armata.\n\nI quadrelli si fabbricano con gli stessi materiali delle frecce, e si conficcano, si rompono e si riparano allo stesso modo. L'abilità Tiro con l'Arco non si applica alla balestra: mira, infligge critici e si allena come un'arma da fuoco."
 }

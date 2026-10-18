@@ -135,6 +135,25 @@ There it is the only crossfade, and a small value is a hard cut.
 transition has no direction condition, so every release plays the one forward-aimed clip. Clean
 side releases would need a release clip per direction, as a new plan.
 
+**Every transition with a clip must set `m_blendOutTime`.** Without one, the clip fades out over the
+**destination node's `m_BlendTime`** (`LiveAnimNode.getTransitionInBlendOutTime` returns
+`getBlendInTime`, `LiveAnimNode.java:470-492`). The fade starts at
+`duration - blendOutTime * speed` (`LiveAnimNode.java:321-325`). When the destination's
+`m_BlendTime` is as long as the clip, the clip fades out from its first frame and never shows.
+The bow raise (`Bob_Rad_IdleToAim_Bow`, 0.667 s, into `aim/aim_bow.xml`'s 1.00) was invisible this
+way until 2026-10-17. Editing the clip changed nothing in game, which is the tell. The sneak idle ->
+sneak run clip played only half-faded (0.50 destination). All 38 clip transitions now set it.
+
+**A transition clip plays on the layer of the node being LEFT, full-body if that is the root
+layer** (`AnimLayer.java:716-738`, `AnimationPlayer.java:446-451`: bone weights apply only on a
+sub-layer). Root motion comes from that node too. Transitions pair across layers
+(`AdvancedAnimator.java:538-565`), so a walk-node transition with `m_Target aim_rifle` does fire
+into the aim-strafe overlay. Tested 2026-10-17 with `Bob_Rad_IdleToAim_Bow`: the archer stopped
+walking for the clip. A walking draw clip with walk root motion fixed that, but it changed how
+strafing and aiming feel, so it was **removed by decision**. Aiming while walking keeps the plain
+crossfade (`walk_bow.xml`'s clip transition to `strafeRifle` needs `isMoving == false`, as vanilla's
+does).
+
 ## Limping is a blend slot, not a node
 
 **There is no limp node to shadow.** Added 2026-08-12 with six clips

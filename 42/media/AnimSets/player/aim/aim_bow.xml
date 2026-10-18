@@ -18,7 +18,9 @@
      bow-specific lower had to wait on an actual authored lowering clip rather than m_AnimReverse.
      The raise into this node is the mirror case: idle/idle_bow.xml's transition to aim_rifle plays
      Bob_Rad_IdleToAim_Bow. Note the raise and the lower live in the TRANSITIONS, not here - this
-     node itself still only samples a pose, and its m_BlendTime is what covers the transition clip.
+     node itself still only samples a pose. Every transition into it must set m_blendOutTime: one
+     without it fades the clip out over THIS node's m_BlendTime (1.00), longer than the 0.667s
+     raise, so the raise was invisible until 2026-10-17 (animation-clips.md).
      Selected when Weapon==firearm AND RadArcheryRangedType==bow (set by RadArcheryBowAnim.lua);
      m_ConditionPriority 500 is what outranks vanilla aim_rifle. m_Priority plays no part in
      selection.

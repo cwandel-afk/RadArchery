@@ -291,6 +291,15 @@ overlay's own clip `Bob_RadBow_AimStrafe`, and the release transition's `m_blend
 a server with a watcher; sideways and backward releases keep a minimal snap, accepted. See
 `animation-clips.md`.
 
+## Transition blend-outs and the walking draw (2026-10-17)
+
+The bow raise had never been visible: with no `m_blendOutTime`, its transition faded the clip out
+over the aim node's 1.00 s blend, longer than the clip. Every clip transition now sets one (the
+three raises, both sneak idle -> sneak run, two sneak idle -> sprint, run -> stop). A walking draw
+(`Bob_Rad_StrafeToAim_Bow`, a walk -> aim-overlay transition) worked, but it changed the feel of
+strafing and aiming, so it was removed and the clip deleted. Aiming while walking keeps the
+crossfade by decision. See `animation-clips.md`.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

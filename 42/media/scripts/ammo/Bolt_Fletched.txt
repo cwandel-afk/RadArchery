@@ -1,0 +1,20 @@
+module Base
+{
+    /* Fletched Bolt -- the crossbow's baseline round, an MSR7T exactly. No radarchery:arrow tag
+       (item-tags.md); no model block of its own. Stats in RadArchery.CrossbowBolts. */
+
+    item RadFletchedBolt
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Fletched Bolt,
+        /* PLACEHOLDER icon and model (the Fletched Arrow's) until the bolt art lands. */
+        Icon             = Arrow_Fletched,
+        Tooltip          = Tooltip_RadFletchedBolt,
+        Weight           = 0.05,
+        count            = 1,
+        StaticModel      = RadFletchedArrow,
+        WorldStaticModel = RadFletchedArrow,
+    }
+}

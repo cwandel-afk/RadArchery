@@ -113,4 +113,14 @@ module Base
         Weight           = 0.0,
         AmmoType         = radarchery:firecracker_arrow,
     }
+
+    item RadTracerCrossbowBolt
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Crossbow Bolt Tracer Registrar,
+        Weight           = 0.0,
+        AmmoType         = radarchery:crossbow_bolt,
+    }
 }

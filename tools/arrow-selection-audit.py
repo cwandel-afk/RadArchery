@@ -54,7 +54,10 @@ from pathlib import Path
 
 MOD = Path(__file__).resolve().parent.parent
 
-ACTIONS = ["RadArcheryNockAction", "RadArcheryUnnockAction"]
+# The crossbow's three are held to the identical rules: each is rebuilt server-side by name.
+ACTIONS = ["RadArcheryNockAction", "RadArcheryUnnockAction",
+           "RadArcheryCrossbowCockAction", "RadArcheryCrossbowLoadAction",
+           "RadArcheryCrossbowUnloadAction"]
 
 
 def _read(path):
@@ -978,6 +981,35 @@ def _fixture():
         "function RadArcheryUnnockAction:complete()\n"
         "    return true\n"
         "end\n", encoding="utf-8")
+    (actions / "RadArcheryCrossbowCockAction.lua").write_text(
+        'RadArcheryCrossbowCockAction = ISReloadWeaponAction:derive('
+        '"RadArcheryCrossbowCockAction")\n'
+        "function RadArcheryCrossbowCockAction:new(character, gun)\n"
+        "    return ISReloadWeaponAction.new(self, character, gun)\n"
+        "end\n"
+        "function RadArcheryCrossbowCockAction:complete()\n"
+        "    return true\n"
+        "end\n", encoding="utf-8")
+    (actions / "RadArcheryCrossbowLoadAction.lua").write_text(
+        'RadArcheryCrossbowLoadAction = ISReloadWeaponAction:derive('
+        '"RadArcheryCrossbowLoadAction")\n'
+        "function RadArcheryCrossbowLoadAction:new(character, gun, boltType)\n"
+        "    local o = ISReloadWeaponAction.new(self, character, gun)\n"
+        "    o.boltType = boltType\n"
+        "    return o\n"
+        "end\n"
+        "function RadArcheryCrossbowLoadAction:complete()\n"
+        "    return true\n"
+        "end\n", encoding="utf-8")
+    (actions / "RadArcheryCrossbowUnloadAction.lua").write_text(
+        'RadArcheryCrossbowUnloadAction = ISUnloadBulletsFromFirearm:derive('
+        '"RadArcheryCrossbowUnloadAction")\n'
+        "function RadArcheryCrossbowUnloadAction:new(character, gun)\n"
+        "    return ISUnloadBulletsFromFirearm.new(self, character, gun)\n"
+        "end\n"
+        "function RadArcheryCrossbowUnloadAction:complete()\n"
+        "    return true\n"
+        "end\n", encoding="utf-8")
     (shared / "RadArcheryRegistry.lua").write_text(
         'RadArchery.BowArrows = { carved = { item = "Base.CarvedArrow",\n'
         '    broken = "Base.BrokenCarvedArrow" } }\n', encoding="utf-8")
@@ -1006,6 +1038,18 @@ def _move_action_to_client(root):
     (root / "42/media/lua/client/RadArcheryNockAction.lua").write_text(
         nock.read_text(encoding="utf-8"), encoding="utf-8")
     nock.unlink()
+
+
+def _move_crossbow_action_to_client(root):
+    load = root / "42/media/lua/shared/TimedActions/RadArcheryCrossbowLoadAction.lua"
+    (root / "42/media/lua/client/RadArcheryCrossbowLoadAction.lua").write_text(
+        load.read_text(encoding="utf-8"), encoding="utf-8")
+    load.unlink()
+
+
+def _patch_crossbow_cock(root, old, new):
+    cock = root / "42/media/lua/shared/TimedActions/RadArcheryCrossbowCockAction.lua"
+    cock.write_text(cock.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
 
 
 def _patch_nock(root, old, new):
@@ -1099,7 +1143,14 @@ def _patch_prone_cmd(root, old, new):
 CASES = [
     ("action class under client/ instead of shared/", _move_action_to_client,
      "MUST be under lua/shared/TimedActions/"),
+    ("a crossbow action class under client/", _move_crossbow_action_to_client,
+     "MUST be under lua/shared/TimedActions/"),
+    ("a crossbow action loses its own complete()",
+     lambda root: _patch_crossbow_cock(root, "function RadArcheryCrossbowCockAction:complete()",
+                                       "function cockComplete()"),
+     "RadArcheryCrossbowCockAction does not define complete()"),
     ("new() parameter renamed but field not",
+
      lambda root: _patch_nock(root, "(character, gun, arrowType)", "(character, gun, arrowKey)"),
      "pairs parameters to fields BY NAME"),
     ("derive() name does not match the global",

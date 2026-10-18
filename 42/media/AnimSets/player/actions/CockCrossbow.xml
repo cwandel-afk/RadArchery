@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RadArchery: crossbow COCK node. Selected while RadArcheryCrossbowCockAction runs, which writes
+     WeaponReloadType = crossbowcock and isRacking = true BEFORE setActionAnim so an observer's
+     replicated action state carries both. Self-contained, no x_extends (animation-nodes.md).
+     The action completes on cockFinished at m_Time = End, so the clip named here MUST EXIST: a
+     missing clip yields no AnimationTrack (AnimationPlayer.java:427), no node callbacks
+     (LiveAnimNode.java:519) and no cockFinished, ever; the cock action's watchdog is the only
+     thing that ends it. m_BlendTime is inert visually but is CrossbowBlendOutMs, the blend the
+     server's step timer subtracts (reload-speed.md). -->
+<animNode>
+	<m_Name>CockCrossbow</m_Name>
+	<m_ConditionPriority>500</m_ConditionPriority>
+	<m_AnimName>Bob_Reload_Bolt_Rack</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_EarlyTransitionOut>true</m_EarlyTransitionOut>
+	<m_SpeedScale>ReloadSpeed</m_SpeedScale>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions x_name="28697385-018b-4bc2-bf90-38a19bb45201">
+		<m_Name>PerformingAction</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>Reload</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="28697385-018b-4bc2-bf90-38a19bb45202">
+		<m_Name>WeaponReloadType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>crossbowcock</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="28697385-018b-4bc2-bf90-38a19bb45203">
+		<m_Name>isRacking</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Events x_name="28697385-018b-4bc2-bf90-38a19bb45204">
+		<m_EventName>cockFinished</m_EventName>
+		<m_Time>End</m_Time>
+		<m_ParameterValue></m_ParameterValue>
+	</m_Events>
+</animNode>

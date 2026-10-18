@@ -47,6 +47,8 @@ MEDIA = ROOT / "42" / "media"
 HANDLER = MEDIA / "lua" / "client" / "RadArcheryShotAmmo.lua"
 REGISTRY = MEDIA / "lua" / "shared" / "RadArcheryRegistry.lua"
 SCRIPTS = MEDIA / "scripts" / "bows"
+# The crossbow ships MaxAmmo = 1 too, and RadArcheryShotAmmo.lua serves it as a launcher.
+CROSSBOW_SCRIPTS = MEDIA / "scripts" / "crossbows"
 
 PZ_CANDIDATES = [
     Path(r"D:/SteamLibrary/steamapps/common/ProjectZomboid"),
@@ -174,15 +176,19 @@ def check_bows_are_single_shot(defects):
     if not SCRIPTS.is_dir():
         defects.append("42/media/scripts/bows/ is missing.")
         return
+    if not CROSSBOW_SCRIPTS.is_dir():
+        defects.append("42/media/scripts/crossbows/ is missing.")
+        return
 
-    for path in sorted(SCRIPTS.glob("*.txt")):
+    for path in sorted(SCRIPTS.glob("*.txt")) + sorted(CROSSBOW_SCRIPTS.glob("*.txt")):
         text = strip_comments(path.read_text(encoding="utf-8"))
         match = re.search(r"\bMaxAmmo\s*=\s*(\d+)", text)
         if match is None:
             defects.append("{} declares no MaxAmmo.".format(path.name))
         elif match.group(1) != "1":
             defects.append(
-                "{} declares MaxAmmo = {}. The whole shot-ammo divergence "
+                "{} declares MaxAmmo = {}. Bows and crossbows alike: the whole shot-ammo divergence "
+
                 "(RadArcheryShotAmmo.lua) was diagnosed against MaxAmmo = 1, where the server "
                 "sticking at a phantom nock blocks the reload outright. With a larger "
                 "magazine it becomes a slow leak of capacity instead -- re-read that file's "

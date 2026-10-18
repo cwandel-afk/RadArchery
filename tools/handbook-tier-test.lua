@@ -82,7 +82,7 @@ local crossbowCount, boltCount = 0, 0
 for _ in pairs(RadArchery.Crossbows) do crossbowCount = crossbowCount + 1 end
 for _ in pairs(RadArchery.CrossbowBolts) do boltCount = boltCount + 1 end
 check("RadArchery.Crossbows has 1 entry", crossbowCount, 1)
-check("RadArchery.CrossbowBolts has 1 entry", boltCount, 1)
+check("RadArchery.CrossbowBolts has 10 entries", boltCount, 10)
 
 print("handbookPageForItem:")
 check("a bow", RadArchery.handbookPageForItem("Base.RadCrudeCarvedBow"), "bows")

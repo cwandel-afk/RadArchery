@@ -349,7 +349,9 @@ end
 print("The compressed bolt ladder -- 1 + (arrow / fletched arrow - 1) x compression:")
 checkNear("BoltDamageCompression = 1/9", RadArchery.BoltDamageCompression, 1 / 9)
 local fletchedArrow = RadArchery.BowArrows.fletched
+local ladderKeys = 0
 for key, bolt in pairs(RadArchery.CrossbowBolts) do
+    ladderKeys = ladderKeys + 1
     local arrow = RadArchery.BowArrows[key]
     if arrow == nil then
         fail("bolt " .. key, "no BowArrows row with the same key")
@@ -360,6 +362,20 @@ for key, bolt in pairs(RadArchery.CrossbowBolts) do
                 * RadArchery.BoltDamageCompression)
     end
 end
+check("the ladder spans ten bolts", ladderKeys, 10)
+
+-- The arrows' two deliberate ties carry over, and the top bolt is exactly 1.5x an MSR7T.
+local XB = RadArchery.CrossbowBolts
+print("Bolt ties and the top of the ladder:")
+check("stoneTipped bolt = boneTipped bolt", XB.stoneTipped.damageMulti, XB.boneTipped.damageMulti)
+check("broadhead bolt = pinpointCarbon bolt", XB.broadhead.damageMulti,
+      XB.pinpointCarbon.damageMulti)
+local topBolt = 0
+for _, bolt in pairs(XB) do
+    if bolt.damageMulti > topBolt then topBolt = bolt.damageMulti end
+end
+checkNear("top bolt damageMulti = 1.5", topBolt, 1.5)
+checkNear("broadheadCarbon bolt = 1.5", XB.broadheadCarbon.damageMulti, 1.5)
 
 print("")
 if failures > 0 then

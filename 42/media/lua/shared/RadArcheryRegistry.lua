@@ -38,11 +38,20 @@ RadArchery.BoltDamageCompression = 1 / 9
 
 -- PARALLEL to BowArrows, never rows in it: four tests and the bow radial iterate that table.
 RadArchery.CrossbowBolts = {
+    carved = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadCarvedBolt", recoverChance = 25, sandboxKey = "CarvedArrowRecovery", damageMulti = 0.9167, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenCarvedBolt", launcher = "crossbow", lookIndex = 2 },
     fletched = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadFletchedBolt", recoverChance = 40, sandboxKey = "FletchedArrowRecovery", damageMulti = 1.0, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenFletchedBolt", launcher = "crossbow", lookIndex = 3 },
+    stoneTipped = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadStoneTippedBolt", recoverChance = 50, sandboxKey = "StoneTippedArrowRecovery", damageMulti = 1.2778, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenStoneTippedBolt", launcher = "crossbow", lookIndex = 5 },
+    boneTipped = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBoneTippedBolt", recoverChance = 50, sandboxKey = "BoneTippedArrowRecovery", damageMulti = 1.2778, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBoneTippedBolt", launcher = "crossbow", lookIndex = 6 },
+    metalTipped = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadMetalTippedBolt", recoverChance = 55, sandboxKey = "MetalTippedArrowRecovery", damageMulti = 1.1667, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenMetalTippedBolt", launcher = "crossbow", lookIndex = 7 },
+    pinpointCarbon = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadPinpointCarbonBolt", recoverChance = 90, sandboxKey = "PinpointCarbonArrowRecovery", damageMulti = 1.4444, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenPinpointCarbonBolt", launcher = "crossbow", lookIndex = 8 },
+    bodkin = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBodkinBolt", recoverChance = 75, sandboxKey = "BodkinArrowRecovery", damageMulti = 1.3889, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBodkinBolt", launcher = "crossbow", lookIndex = 9 },
+    broadhead = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBroadheadBolt", recoverChance = 65, sandboxKey = "BroadheadArrowRecovery", damageMulti = 1.4444, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBroadheadBolt", launcher = "crossbow", lookIndex = 10 },
+    bulletPointCarbon = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBulletPointCarbonBolt", recoverChance = 90, sandboxKey = "BulletPointCarbonArrowRecovery", damageMulti = 1.4722, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBulletPointCarbonBolt", launcher = "crossbow", lookIndex = 11 },
+    broadheadCarbon = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBroadheadCarbonBolt", recoverChance = 85, sandboxKey = "BroadheadCarbonArrowRecovery", damageMulti = 1.5, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBroadheadCarbonBolt", launcher = "crossbow", lookIndex = 12 },
 }
 
 -- Auto-pick order, strongest first; same logic as BowArrowPreference.
-RadArchery.CrossbowBoltPreference = { "fletched" }
+RadArchery.CrossbowBoltPreference = { "broadheadCarbon", "bulletPointCarbon", "pinpointCarbon", "bodkin", "broadhead", "stoneTipped", "boneTipped", "metalTipped", "fletched", "carved" }
 
 RadArchery.BoltByItemKey = {}
 for _, entry in pairs(RadArchery.CrossbowBolts) do

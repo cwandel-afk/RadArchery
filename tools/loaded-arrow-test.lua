@@ -110,7 +110,7 @@ for name, entry in pairs(B) do
     boltCount = boltCount + 1
     check("  " .. name, RadArchery.loadedArrow(typedWeapon("RadCrossbow", entry.item, nil)), entry)
 end
-check("at least one bolt row exists", boltCount > 0, true)
+check("ten bolt rows (every plain bolt)", boltCount, 10)
 
 print("")
 if failures > 0 then

@@ -1,0 +1,21 @@
+module Base
+{
+    /* Inert wreckage of a lost recovery roll -- NOT ammo, so no radarchery:arrow tag
+       (item-tags.md) and no model block of its own (models-and-icons.md). Repaired through
+       the Arrow Repair window (arrow-crafting.md). */
+
+    item RadBrokenMetalTippedBolt
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Broken Metal-Tipped Bolt,
+        /* PLACEHOLDER: the Broken Metal-Tipped Arrow's icon and model until the bolt art. */
+        Icon             = Arrow_Metal_Broken,
+        Tooltip          = Tooltip_RadBrokenBolt,
+        Weight           = 0.05,
+        count            = 1,
+        StaticModel      = RadMetalTippedArrow,
+        WorldStaticModel = RadMetalTippedArrow,
+    }
+}

@@ -1,0 +1,22 @@
+module Base
+{
+    /* Pinpoint Carbon Bolt -- the Pinpoint Carbon Arrow's crossbow twin.
+       No radarchery:arrow tag (item-tags.md); no model block of its own.
+       Stats in RadArchery.CrossbowBolts. */
+
+    item RadPinpointCarbonBolt
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Pinpoint Carbon Bolt,
+        /* PLACEHOLDER: the Pinpoint Carbon Arrow's icon and model until the bolt art. */
+        Icon             = Arrow_Carbon_Pinpoint,
+        Tooltip          = Tooltip_RadPinpointCarbonBolt,
+        Weight           = 0.05,
+        count            = 1,
+        MetalValue       = 0.3,
+        StaticModel      = RadPinpointCarbonArrow,
+        WorldStaticModel = RadPinpointCarbonArrow,
+    }
+}

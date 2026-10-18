@@ -1,0 +1,21 @@
+module Base
+{
+    /* Stone-Tipped Bolt -- the Stone-Tipped Arrow's crossbow twin.
+       No radarchery:arrow tag (item-tags.md); no model block of its own.
+       Stats in RadArchery.CrossbowBolts. */
+
+    item RadStoneTippedBolt
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Stone-Tipped Bolt,
+        /* PLACEHOLDER: the Stone-Tipped Arrow's icon and model until the bolt art. */
+        Icon             = Arrow_Stone,
+        Tooltip          = Tooltip_RadStoneTippedBolt,
+        Weight           = 0.05,
+        count            = 1,
+        StaticModel      = RadStoneTippedArrow,
+        WorldStaticModel = RadStoneTippedArrow,
+    }
+}

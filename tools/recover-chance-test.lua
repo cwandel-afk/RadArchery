@@ -479,7 +479,7 @@ for key, bolt in pairs(RadArchery.CrossbowBolts) do
         end
     end
 end
-check("at least one bolt row", boltRows > 0, true)
+check("ten bolt rows (every plain bolt)", boltRows, 10)
 
 print("BrokenToAmmo -- every arrow and bolt broken id maps to its WHOLE row:")
 local ammoRows, wantRows = 0, 0

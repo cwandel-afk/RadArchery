@@ -11,6 +11,8 @@ require "RadArcheryHookGuard"
 require "RadArcheryQuiverStow"
 -- No cycle: RadArcheryVehicle reaches only Registry, Unnock and QuiverStow, none of which is this.
 require "RadArcheryVehicle"
+-- The crossbow's unload door; it requires RadArcheryCrossbow, which owns the shared helper.
+require "TimedActions/RadArcheryCrossbowUnloadAction"
 
 local function isBow(item)
     return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
@@ -38,7 +40,8 @@ end
 
 -- 2. THE ITEM SOURCE. Routed through the shared installer -- see arrow-nocking.md.
 local function removeBulletBow(callThrough, self)
-    if not isBow(self.gun) then
+    -- The crossbow too: its AmmoType is always the Fletched Bolt, whatever is loaded.
+    if not (isBow(self.gun) or RadArchery.isCrossbow(self.gun)) then
         return callThrough(self)
     end
 
@@ -72,7 +75,23 @@ local function installRackHook()
 
     -- Vanilla's guards in vanilla's order, minus the select-fire branch, unreachable for a bow.
     RadArchery._rackHook = function(player, gun, shift)
+        -- Crossbow: mid-step -> swallow, restore the step's clip; loaded -> unload; else nothing.
+
+        if RadArchery.isCrossbow(gun) then
+            local phase = RadArchery.crossbowPhase(player)
+            if phase then
+                player:setVariable("WeaponReloadType", RadArchery.CrossbowReloadAnim[phase])
+                return
+            end
+            if ISReloadWeaponAction.disableReloading then return end
+            if RadArchery.crossbowItemState(gun) == "loaded" then
+                RadArchery.crossbowUnload(player, gun)
+            end
+            return
+        end
+
         if not isBow(gun) then
+
             return vanilla(player, gun, shift)
         end
 

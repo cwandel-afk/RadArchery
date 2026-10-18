@@ -6,6 +6,7 @@
 require "TimedActions/ISReloadWeaponAction"
 require "RadArcheryRegistry"
 require "RadArcheryStrain"
+require "RadArcheryVehicle"
 
 -- Ammo wins over the flag, as crossbowState decides, so a bad save can never be unfireable.
 function RadArchery.crossbowItemState(item)
@@ -25,6 +26,18 @@ function RadArchery.crossbowPhase(player)
     if RadArchery.actionQueued(player, types.load) then return "load" end
     if RadArchery.actionQueued(player, types.unload) then return "unload" end
     return nil
+end
+
+-- THE ONE PLACE THAT QUEUES AN UNLOAD; the action global resolves at CALL time (it requires us).
+function RadArchery.crossbowUnload(character, gun)
+    if not (character and gun) then return end
+    if gun:getCurrentAmmoCount() <= 0 then return end
+    -- Seated, the queued action would hang on isUnloading, as the bow's un-nock does.
+    if RadArchery.inVehicle(character) then
+        HaloTextHelper.addBadText(character, getText("IGUI_RadArchery_NoCrossbowInVehicle"))
+        return
+    end
+    ISTimedActionQueue.add(RadArcheryCrossbowUnloadAction:new(character, gun))
 end
 
 -- One completed cock's strain. Archery never applies: strainCockImpulse passes it as 0.

@@ -911,6 +911,10 @@ RadArchery.StrainParts        = { "Hand_R", "ForeArm_R", "UpperArm_R" }
 RadArchery.StrainPartsOffHand = { "Hand_L", "ForeArm_L" }
 RadArchery.StrainOffHandRatio = 0.1
 
+-- The cock is a LEFT-arm pull: the crossbow swaps which side takes the full share.
+RadArchery.CrossbowStrainParts        = { "Hand_L", "ForeArm_L", "UpperArm_L" }
+RadArchery.CrossbowStrainPartsOffHand = { "Hand_R", "ForeArm_R" }
+
 -- Archery relief per level: ten levels halve a shot, deliberately gentler than vanilla's term.
 RadArchery.StrainArcheryPerLevel = 0.05
 

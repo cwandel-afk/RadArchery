@@ -45,7 +45,8 @@ function RadArchery.applyCockStrain(character, crossbowType)
     local _, strength = RadArchery.strainPerkLevels(character)
     if strength == nil then return 0 end
     return RadArchery.applyBowStrainAmount(character,
-        RadArchery.strainCockImpulse(crossbowType, strength))
+        RadArchery.strainCockImpulse(crossbowType, strength), nil,
+        RadArchery.CrossbowStrainParts, RadArchery.CrossbowStrainPartsOffHand)
 end
 
 -- EVERY host: an MP client left cocked hands the flag back on the condition-loss sync.

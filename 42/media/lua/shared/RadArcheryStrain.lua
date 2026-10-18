@@ -24,7 +24,7 @@ function RadArchery.strainPerkLevels(character)
 end
 
 -- Reads perks off `character`, never the wire, and treats a nil Perks.Archery as level 0.
-function RadArchery.applyBowStrainAmount(character, amount, offHandAmount)
+function RadArchery.applyBowStrainAmount(character, amount, offHandAmount, parts, offHandParts)
     if character == nil then return 0 end
     -- A bug tripwire on the registry formulas, not a guard: addStiffness must fail loudly.
     if type(amount) ~= "number" then return 0 end
@@ -51,11 +51,11 @@ function RadArchery.applyBowStrainAmount(character, amount, offHandAmount)
         offHand = amount * RadArchery.StrainOffHandRatio
     end
 
-    local parts = RadArchery.StrainParts
+    parts = parts or RadArchery.StrainParts
     for i = 1, #parts do
         strainPart(parts[i], amount)
     end
-    local offHandParts = RadArchery.StrainPartsOffHand
+    offHandParts = offHandParts or RadArchery.StrainPartsOffHand
     for i = 1, #offHandParts do
         strainPart(offHandParts[i], offHand)
     end

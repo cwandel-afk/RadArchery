@@ -177,6 +177,22 @@ local function onUnloadBulletsFromFirearmCrossbow(callThrough, playerObj, weapon
     Select.unload(playerObj, weapon)
 end
 
+local function onCockCrossbow(playerObj, weapon)
+    ISInventoryPaneContextMenu.equipWeapon(weapon, true, false, playerObj:getPlayerNum())
+    Select.cock(playerObj, weapon)
+end
+
+-- Uncocked, vanilla's "Insert 1 bolt" would be a cock in disguise: name the step instead.
+local function doBulletMenuCrossbow(callThrough, playerObj, weapon, context)
+    if not (RadArchery.isCrossbow(weapon)
+            and RadArchery.crossbowItemState(weapon) == "uncocked") then
+        return callThrough(playerObj, weapon, context)
+    end
+    context:addOption(getText("IGUI_RadArchery_CrossbowCock"), playerObj, onCockCrossbow, weapon)
+end
+
+RadArchery.installTableHook("doBulletMenu", ISInventoryPaneContextMenu,
+    "doBulletMenu", doBulletMenuCrossbow)
 RadArchery.installTableHook("onLoadBulletsIntoFirearm", ISInventoryPaneContextMenu,
     "onLoadBulletsIntoFirearm", onLoadBulletsIntoFirearmCrossbow)
 RadArchery.installTableHook("onUnloadBulletsFromFirearm", ISInventoryPaneContextMenu,

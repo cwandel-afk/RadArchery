@@ -31,6 +31,7 @@
     "Tooltip_RadPinpointCarbonBolt": "工厂制造的碳纤维弩箭，配有机加工的狩猎箭镞。致命且足够结实，可以反复射用。只能用弩射出。",
     "Tooltip_RadBulletPointCarbonBolt": "装在碳素箭杆上的量产锥形箭鏃弩箭。威力略强于碳素狩猎弩箭。只能用弩射出。",
     "Tooltip_RadBroadheadCarbonBolt": "装在碳素箭杆上的量产宽刃箭鏃弩箭。本模组中威力最大的弩箭。只能用弩射出。",
+    "Tooltip_RadFirecrackerBolt": "一支在箭头上绑了爆竹的带羽弩箭。物品栏中需有打火机或火柴才能装填。爆竹会在弩箭停下的地方炸响，弩箭随之损坏。只能用弩射出。",
     "Tooltip_RadBrokenBolt": "一支折断的弩箭，箭杆开裂，箭羽也被扯掉。已无法作为弹药使用。可以重新装羽，修复成可用的弩箭。",
     "Tooltip_RadPinpointCarbonArrowPack": "一包未开封的市售碳纤维狩猎箭。打开它即可取出箭矢。",
     "Tooltip_RadPinpointCarbonArrowCrate": "一只装着数包碳纤维狩猎箭的运输木箱。打开它即可取出整包箭矢。",

@@ -110,7 +110,9 @@ for name, entry in pairs(B) do
     boltCount = boltCount + 1
     check("  " .. name, RadArchery.loadedArrow(typedWeapon("RadCrossbow", entry.item, nil)), entry)
 end
-check("ten bolt rows (every plain bolt)", boltCount, 10)
+check("eleven bolt rows", boltCount, 11)
+check("the Firecracker Bolt resolves to itself",
+      RadArchery.loadedArrow(typedWeapon("RadCrossbow", "Base.RadFirecrackerBolt", nil)), B.firecracker)
 
 print("")
 if failures > 0 then

@@ -362,7 +362,7 @@ for key, bolt in pairs(RadArchery.CrossbowBolts) do
                 * RadArchery.BoltDamageCompression)
     end
 end
-check("the ladder spans ten bolts", ladderKeys, 10)
+check("the ladder spans eleven bolts", ladderKeys, 11)
 
 -- The arrows' two deliberate ties carry over, and the top bolt is exactly 1.5x an MSR7T.
 local XB = RadArchery.CrossbowBolts
@@ -376,6 +376,9 @@ for _, bolt in pairs(XB) do
 end
 checkNear("top bolt damageMulti = 1.5", topBolt, 1.5)
 checkNear("broadheadCarbon bolt = 1.5", XB.broadheadCarbon.damageMulti, 1.5)
+check("firecracker bolt = fletched bolt (damageMulti)", XB.firecracker.damageMulti,
+      XB.fletched.damageMulti)
+check("firecracker bolt = fletched bolt (critMulti)", XB.firecracker.critMulti, XB.fletched.critMulti)
 
 print("")
 if failures > 0 then

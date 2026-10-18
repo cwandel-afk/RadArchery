@@ -1611,6 +1611,100 @@ check("regression: a bow target hit still lodges", realResolve(xpShooter(), bow(
     "face")
 check("... and awards Archery XP exactly once",
     #xpCalls == 1 and xpCalls[1].perk, "Archery")
+
+-- FIRECRACKER BOLT: the arrow's three stop points again, through the crossbow. Its twin is the
+-- SHARED Broken Fletched Bolt, never a Broken Firecracker anything.
+local FC_BOLT        = RadArchery.CrossbowBolts.firecracker.item
+local FC_BOLT_BROKEN = RadArchery.CrossbowBolts.firecracker.broken
+check("Firecracker Bolt's twin is the Fletched Bolt's", FC_BOLT_BROKEN, BOLT_BROKEN)
+
+print("Firecracker Bolt: a zombie hit lodges the shared twin, no roll, one bang:")
+asSinglePlayer()
+fcReset(); zrReset()
+lighter = fcItem("Base.Lighter", true, 5)
+fz = fcZombie()
+hook(fz, fcShooter({ lighter }), TORSO_UPPER, crossbow(FC_BOLT))
+check("SP: no ZombRand at all across the listener", zr.total, 0)
+check("SP: the Broken Fletched Bolt takes the first slot", lodgedKeys(fz),
+    tostring(UPPER[1]) .. ":" .. BOLT_BROKEN)
+check("SP: the whole Firecracker Bolt is never lodged", lodgedKeys(fz):find(FC_BOLT, 1, true), nil)
+check("SP: one trap, at the zombie's square", #fc.newCalls == 1 and fc.newCalls[1].args[4], fz.sq)
+check("SP: one igniter use", lighter.used, 1)
+asMpServer()
+fcReset(); zrReset()
+lighter = fcItem("Base.Lighter", true, 5)
+fz = fcZombie()
+hook(fz, fcShooter({ lighter }, { localPlayer = false }), TORSO_UPPER, crossbow(FC_BOLT))
+check("MP server: no ZombRand", zr.total, 0)
+check("MP server: the Broken Fletched Bolt is lodged", lodgedKeys(fz),
+    tostring(UPPER[1]) .. ":" .. BOLT_BROKEN)
+check("MP server: place() once, at the zombie's square",
+    #fc.newCalls == 1 and fc.traps[1].placed == 1 and fc.newCalls[1].args[4], fz.sq)
+asMpClient()
+fcReset()
+lighter = fcItem("Base.Lighter", true, 5)
+fz = fcZombie()
+hook(fz, fcShooter({ lighter }), TORSO_UPPER, crossbow(FC_BOLT))
+check("MP client: nothing lodged, constructed or spent",
+    lodgedKeys(fz) .. ":" .. (#fc.newCalls + lighter.used), ":0")
+asSinglePlayer()
+fcReset()
+fz = fcZombie()
+hook(fz, fcShooter({ candle }), TORSO_UPPER, crossbow(FC_BOLT))
+check("no igniter: a dud still lodges the shared twin", lodgedKeys(fz),
+    tostring(UPPER[1]) .. ":" .. BOLT_BROKEN)
+check("... no trap, nothing spent", #fc.newCalls + candle.used, 0)
+
+print("Firecracker Bolt: a miss lands the shared twin and goes off there:")
+CELL.getGridSquare = function(self, x, y, z)
+    local sq = baseGetGridSquare(self, x, y, z)
+    if sq and not sq.getCell then sq.getCell = function() return CELL end end
+    return sq
+end
+resetWorld()
+fcReset(); zrReset()
+bandRoll = 1000
+SandboxVars = { RadArchery = { MissedArrowBreakChance = 0 } }
+lighter = fcItem("Base.Lighter", true, 5)
+result, drop = land(fcArcher({ lighter }), crossbow(FC_BOLT))
+check("reported as broken and detonated", result, "landed:broken+detonated")
+check("break chance 0 still lands the shared twin", drop and drop.item.itemKey, BOLT_BROKEN)
+check("no ZombRand(100) break roll consumed", zr.hundred, 0)
+check("one trap, on the square the twin was placed on",
+    #fc.newCalls == 1 and drop and fc.newCalls[1].args[4] == drop.square, true)
+check("one igniter use", lighter.used, 1)
+resetWorld()
+fcReset()
+result, drop = land(fcArcher({ candle }), crossbow(FC_BOLT))
+check("no igniter: a dud, the shared twin still lands",
+    result .. ":" .. tostring(drop and drop.item.itemKey), "landed:broken+dud:" .. BOLT_BROKEN)
+check("... no trap, nothing spent", #fc.newCalls + candle.used, 0)
+resetWorld()
+asMpClient()
+ok = pcall(RadArchery.landMissedArrow, fcArcher({ lighter }), crossbow(FC_BOLT))
+check("MP client: the miss mutator refuses a Firecracker Bolt", ok, false)
+asSinglePlayer()
+SandboxVars = nil
+CELL.getGridSquare = baseGetGridSquare
+
+print("Firecracker Bolt: an Archery Target hit lodges the shared twin and goes off there:")
+fcReset(); zrReset()
+xpCalls = {}
+lighter = fcItem("Base.Lighter", true, 5)
+tsq = targetSquare()
+check("returns face+detonated", realResolve(fcShooter({ lighter }), crossbow(FC_BOLT), tsq),
+    "face+detonated")
+check("the shared twin is lodged", tsq.placed[1] and tsq.placed[1].itemKey, BOLT_BROKEN)
+check("no ZombRand(100) recovery roll consumed", zr.hundred, 0)
+check("one trap, on the target's square", #fc.newCalls == 1 and fc.newCalls[1].args[4], tsq)
+check("one igniter use", lighter.used, 1)
+check("... and no Archery XP", #xpCalls, 0)
+fcReset()
+tsq = targetSquare()
+check("no igniter: face+dud", realResolve(fcShooter({ candle }), crossbow(FC_BOLT), tsq),
+    "face+dud")
+check("... the shared twin still lodged", tsq.placed[1] and tsq.placed[1].itemKey, BOLT_BROKEN)
+check("... no trap, nothing spent", #fc.newCalls + candle.used, 0)
 Perks, addXp = savedPerks, savedAddXp
 breakRoll = 99
 instanceItem = instanceBeforeTarget

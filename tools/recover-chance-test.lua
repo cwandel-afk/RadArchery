@@ -479,7 +479,10 @@ for key, bolt in pairs(RadArchery.CrossbowBolts) do
         end
     end
 end
-check("ten bolt rows (every plain bolt)", boltRows, 10)
+check("eleven bolt rows", boltRows, 11)
+check("the Firecracker Bolt detonates", RadArchery.arrowDetonates(RadArchery.CrossbowBolts.firecracker), true)
+check("... and its shared twin round-trips to the PLAIN fletched key",
+      RadArchery.BrokenToBoltKey[RadArchery.CrossbowBolts.firecracker.broken], "fletched")
 
 print("BrokenToAmmo -- every arrow and bolt broken id maps to its WHOLE row:")
 local ammoRows, wantRows = 0, 0

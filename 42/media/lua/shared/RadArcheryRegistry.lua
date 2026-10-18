@@ -48,10 +48,12 @@ RadArchery.CrossbowBolts = {
     broadhead = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBroadheadBolt", recoverChance = 65, sandboxKey = "BroadheadArrowRecovery", damageMulti = 1.4444, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBroadheadBolt", launcher = "crossbow", lookIndex = 10 },
     bulletPointCarbon = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBulletPointCarbonBolt", recoverChance = 90, sandboxKey = "BulletPointCarbonArrowRecovery", damageMulti = 1.4722, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBulletPointCarbonBolt", launcher = "crossbow", lookIndex = 11 },
     broadheadCarbon = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBroadheadCarbonBolt", recoverChance = 85, sandboxKey = "BroadheadCarbonArrowRecovery", damageMulti = 1.5, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBroadheadCarbonBolt", launcher = "crossbow", lookIndex = 12 },
+    -- detonates: always breaks into the Fletched Bolt's twin -- no roll, no sandboxKey.
+    firecracker = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadFirecrackerBolt", recoverChance = 0, damageMulti = 1.0, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenFletchedBolt", launcher = "crossbow", lookIndex = 4, detonates = true },
 }
 
 -- Auto-pick order, strongest first; same logic as BowArrowPreference.
-RadArchery.CrossbowBoltPreference = { "broadheadCarbon", "bulletPointCarbon", "pinpointCarbon", "bodkin", "broadhead", "stoneTipped", "boneTipped", "metalTipped", "fletched", "carved" }
+RadArchery.CrossbowBoltPreference = { "broadheadCarbon", "bulletPointCarbon", "pinpointCarbon", "bodkin", "broadhead", "stoneTipped", "boneTipped", "metalTipped", "fletched", "carved", "firecracker" }
 
 RadArchery.BoltByItemKey = {}
 for _, entry in pairs(RadArchery.CrossbowBolts) do

@@ -1,0 +1,21 @@
+module Base
+{
+    /* Fletched Bolt with a firecracker on the tip -- goes off where the shot stops and always
+       breaks (firecracker-arrow.md). Shares the Fletched Bolt's mesh, icon and Broken twin, so
+       no model block. No radarchery:arrow tag. Stats in RadArchery.CrossbowBolts. */
+
+    item RadFirecrackerBolt
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Firecracker Bolt,
+        /* PLACEHOLDER: the Fletched Bolt's icon and model until the bolt art. */
+        Icon             = Arrow_Fletched,
+        Tooltip          = Tooltip_RadFirecrackerBolt,
+        Weight           = 0.05,
+        count            = 1,
+        StaticModel      = RadFletchedArrow,
+        WorldStaticModel = RadFletchedArrow,
+    }
+}

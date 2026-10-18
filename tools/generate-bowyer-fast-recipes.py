@@ -3,13 +3,13 @@
 A dev-time generator, NOT one of the closed audits -- run by hand, never by the game.
 
   python tools/generate-bowyer-fast-recipes.py --patch-sources
-      One-time, idempotent. Gives each of the 27 source recipes its SLOW gate pair:
-      adds RadArcheryBowyerSlowSingleMenuGate/TestGate to the 27 Fletching singles.
+      One-time, idempotent. Gives each of the 35 source recipes its SLOW gate pair:
+      adds RadArcheryBowyerSlowSingleMenuGate/TestGate to the 35 Fletching singles.
 
   python tools/generate-bowyer-fast-recipes.py
-      Reads the patched sources and writes the 2 RadArcheryFast*.txt files (name + Fast,
+      Reads the patched sources and writes the 3 RadArcheryFast*.txt files (name + Fast,
       NeedToBeLearn = true, time x 0.7, Slow gate pair rewritten to the Fast pair, every
-      other line verbatim) and the 27 "<Name>Fast" keys in Translate/EN/Recipes.json.
+      other line verbatim) and the 35 "<Name>Fast" keys in Translate/EN/Recipes.json.
       Deterministic: re-running against an unchanged tree reproduces every byte, which is
       how completeness is proven (regenerate, then git diff must be empty).
 
@@ -34,11 +34,13 @@ EN_SUFFIX = " (Practiced)"
 FILE_MAP = [
     ("RadArcheryFletchingRecipes.txt", "RadArcheryFastFletchingRecipes.txt"),
     ("RadArcheryBowRecipes.txt", "RadArcheryFastBowRecipes.txt"),
+    ("RadArcheryBoltRecipes.txt", "RadArcheryFastBoltRecipes.txt"),
 ]
 
 EXPECTED_COUNTS = {
     "RadArcheryFletchingRecipes.txt": 6,
     "RadArcheryBowRecipes.txt": 21,
+    "RadArcheryBoltRecipes.txt": 8,
 }
 
 CATEGORY_KIND = {

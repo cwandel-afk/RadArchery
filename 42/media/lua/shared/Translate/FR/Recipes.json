@@ -80,5 +80,21 @@
     "RadArcheryPackArrows": "Emballer des flèches en carbone",
     "RadArcheryPackArrowCrate": "Emballer une caisse de flèches en carbone",
     "RadArcheryOpenShaftPack": "Ouvrir un paquet de tiges en carbone",
-    "RadArcheryPackShafts": "Emballer des tiges en carbone"
+    "RadArcheryPackShafts": "Emballer des tiges en carbone",
+    "SharpenFletchedShaftBolt": "Aiguiser une tige de flèche avec plumes en carreau",
+    "SharpenFletchedShaftBoltFast": "Aiguiser une tige de flèche avec plumes en carreau (expérimenté)",
+    "TipBoltStone": "Fixer une pointe en pierre sur un carreau",
+    "TipBoltStoneFast": "Fixer une pointe en pierre sur un carreau (expérimenté)",
+    "TipBoltBone": "Fixer une pointe en os sur un carreau",
+    "TipBoltBoneFast": "Fixer une pointe en os sur un carreau (expérimenté)",
+    "TipBoltMetal": "Fixer une pointe en métal de récupération sur un carreau",
+    "TipBoltMetalFast": "Fixer une pointe en métal de récupération sur un carreau (expérimenté)",
+    "TipBoltBodkin": "Fixer une pointe perce-armure sur un carreau",
+    "TipBoltBodkinFast": "Fixer une pointe perce-armure sur un carreau (expérimenté)",
+    "TipBoltBroadhead": "Fixer une pointe à lame large sur un carreau",
+    "TipBoltBroadheadFast": "Fixer une pointe à lame large sur un carreau (expérimenté)",
+    "TipBoltBulletPointCarbon": "Fixer une pointe perce-armure industrielle sur un carreau",
+    "TipBoltBulletPointCarbonFast": "Fixer une pointe perce-armure industrielle sur un carreau (expérimenté)",
+    "TipBoltBroadheadCarbon": "Fixer une pointe à lame large industrielle sur un carreau",
+    "TipBoltBroadheadCarbonFast": "Fixer une pointe à lame large industrielle sur un carreau (expérimenté)"
 }

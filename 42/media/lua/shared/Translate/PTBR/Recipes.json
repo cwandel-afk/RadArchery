@@ -80,5 +80,21 @@
     "RadArcheryPackArrows": "Empacotar Flechas de Carbono",
     "RadArcheryPackArrowCrate": "Encaixotar Flechas de Carbono",
     "RadArcheryOpenShaftPack": "Abrir Pacote de Hastes de Carbono",
-    "RadArcheryPackShafts": "Empacotar Hastes de Carbono"
+    "RadArcheryPackShafts": "Empacotar Hastes de Carbono",
+    "SharpenFletchedShaftBolt": "Afiar uma Haste de Flecha Empenada como Virote",
+    "SharpenFletchedShaftBoltFast": "Afiar uma Haste de Flecha Empenada como Virote (Experiente)",
+    "TipBoltStone": "Encaixar Ponta de Pedra em um Virote",
+    "TipBoltStoneFast": "Encaixar Ponta de Pedra em um Virote (Experiente)",
+    "TipBoltBone": "Encaixar Ponta de Osso em um Virote",
+    "TipBoltBoneFast": "Encaixar Ponta de Osso em um Virote (Experiente)",
+    "TipBoltMetal": "Encaixar Ponta de Metal em um Virote",
+    "TipBoltMetalFast": "Encaixar Ponta de Metal em um Virote (Experiente)",
+    "TipBoltBodkin": "Encaixar uma Ponta Bodkin em um Virote",
+    "TipBoltBodkinFast": "Encaixar uma Ponta Bodkin em um Virote (Experiente)",
+    "TipBoltBroadhead": "Encaixar uma Ponta Larga em um Virote",
+    "TipBoltBroadheadFast": "Encaixar uma Ponta Larga em um Virote (Experiente)",
+    "TipBoltBulletPointCarbon": "Encaixar uma Ponta Bodkin Industrial em um Virote",
+    "TipBoltBulletPointCarbonFast": "Encaixar uma Ponta Bodkin Industrial em um Virote (Experiente)",
+    "TipBoltBroadheadCarbon": "Encaixar uma Ponta Larga Industrial em um Virote",
+    "TipBoltBroadheadCarbonFast": "Encaixar uma Ponta Larga Industrial em um Virote (Experiente)"
 }

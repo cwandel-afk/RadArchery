@@ -41,7 +41,7 @@ local NEVER_LOOTABLE = {
 }
 
 -- Loot-only: the crossbow and the bolts that ride with it must each be findable somewhere.
-local CROSSBOW_LOOTABLE = { "RadCrossbow", "RadFletchedBolt" }
+local CROSSBOW_LOOTABLE = { "RadCrossbow", "RadFletchedBolt", "RadMetalTippedBolt" }
 
 local BOW_TIERS = { normal = "RadCompoundBow", heavy = "RadHeavyCompoundBow",
                     manufactured = "RadManufacturedRecurveBow" }

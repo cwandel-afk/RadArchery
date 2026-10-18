@@ -435,7 +435,7 @@ local CROSSBOW_EXCLUDED = {
 }
 
 -- Bolts ride with the crossbow at a multiple of its weight; an item spawns singly.
-local CROSSBOW_BOLTS = { RadFletchedBolt = 4 }
+local CROSSBOW_BOLTS = { RadFletchedBolt = 4, RadMetalTippedBolt = 2 }
 
 -- Derived from the bow tables, so a list retuned for the bows moves the crossbow with it.
 local function crossbowLists(lists, excluded)

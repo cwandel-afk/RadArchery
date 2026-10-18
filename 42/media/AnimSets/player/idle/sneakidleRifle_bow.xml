@@ -99,17 +99,20 @@
 		<m_Target>sneakRunRifle</m_Target>
 		<m_AnimName>Bob_Rad_SneakToSneakRun_Bow</m_AnimName>
 		<m_blendInTime>0.1</m_blendInTime>
+		<m_blendOutTime>0.2</m_blendOutTime>
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>aim_rifle</m_Target>
 		<m_AnimName>Bob_Rad_IdleToAim_Bow</m_AnimName>
-		<m_blendInTime>0.5</m_blendInTime>
+		<m_blendInTime>0.01</m_blendInTime>
+		<m_blendOutTime>0.2</m_blendOutTime>
 		<m_speedScale>1.5</m_speedScale>
 	</m_Transitions>
 	<m_Transitions>
 		<m_Target>sprintFirearm</m_Target>
 		<m_AnimName>Bob_Rad_IdleToSprint_Bow</m_AnimName>
 		<m_blendInTime>0.5</m_blendInTime>
+		<m_blendOutTime>0.15</m_blendOutTime>
 		<m_Conditions x_name="e4d1c8a0-77b2-4e19-9a30-000000000101">
 			<m_Name>isTurningAround</m_Name>
 			<m_Type>BOOL</m_Type>

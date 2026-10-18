@@ -115,7 +115,7 @@ function RadArchery.cancelArrowRepair(batchId)
     finishBatch(batchId)
 end
 
--- SCOPED by BrokenToArrowKey, so a whole arrow -- or anything else -- never shows the option.
+-- SCOPED by BrokenToAmmo, so a whole arrow -- or anything else -- never shows the option.
 local function onFillInventoryObjectContextMenu(playerNum, context, items)
     local character = getSpecificPlayer(playerNum)
     if character == nil then return end
@@ -128,7 +128,8 @@ local function onFillInventoryObjectContextMenu(playerNum, context, items)
             item = selected.items and selected.items[1]
         end
         -- The host re-finds the arrow in the character's own inventory, so a loot pane is refused.
-        if item and RadArchery.BrokenToArrowKey[item:getFullType()] ~= nil
+        if item and RadArchery.BrokenToAmmo[item:getFullType()] ~= nil
+
                 and character:getInventory():containsRecursive(item) then
             broken = item
             break

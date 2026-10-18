@@ -5,7 +5,7 @@
 require "RadArcheryRegistry"
 
 local function isBow(weapon)
-    return weapon and weapon.getType and RadArchery.Bows[weapon:getType()] ~= nil
+    return weapon and weapon.getType and RadArchery.Launchers[weapon:getType()] ~= nil
 end
 
 local function syncBow(weapon)

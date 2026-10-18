@@ -99,12 +99,15 @@ def check_handler(defects):
             "RadArcheryQuiverStow.lua's, which is correct: those files DECIDE something and "
             "must be the authority, this one only mirrors what the authority is computing.")
 
-    if "RadArchery.Bows[" not in code:
+    # Launchers = bows and the crossbow: both ship MaxAmmo = 1, so both need the mirror.
+    if "RadArchery.Launchers[" not in code:
         defects.append(
-            "RadArcheryShotAmmo.lua does not restrict itself to RadArchery.Bows. Every firearm "
-            "in the game has the same divergence and survives it -- only MaxAmmo = 1 makes it "
-            "fatal -- so widening this would put the mod in the middle of every gun mod's "
-            "reload for nothing.")
+            "RadArcheryShotAmmo.lua does not restrict itself to RadArchery.Launchers (the bows "
+            "and the crossbow). Every firearm in the game has the same divergence and survives "
+            "it -- only MaxAmmo = 1 makes it fatal -- so widening this would put the mod in the "
+            "middle of every gun mod's reload for nothing, and narrowing it back to "
+            "RadArchery.Bows would leave the crossbow unreloadable after a condition loss.")
+
 
     if "RadArchery.ammoAfterShot" not in code:
         defects.append(

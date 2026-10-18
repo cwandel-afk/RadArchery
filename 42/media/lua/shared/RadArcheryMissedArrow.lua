@@ -118,7 +118,8 @@ function RadArchery.landMissedArrow(player, weapon)
     -- Re-derived here, never taken from a caller: the key still names the arrow just fired.
     local arrow = RadArchery.loadedArrow(weapon)
     if arrow == nil then return nil end
-    local range = RadArchery.effectiveBowRange(weapon:getType(), archeryLevel(player),
+    local range = RadArchery.launcherRange(weapon:getType(), archeryLevel(player),
+
         arrow.rangeMulti or 1.0)
     if range == nil then return nil end
 

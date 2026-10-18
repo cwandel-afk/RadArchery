@@ -74,7 +74,7 @@ function RadArcheryArrowRepairAction:isValid()
     elseif not self.character:getInventory():containsRecursive(self.brokenItem) then
         return false
     end
-    if RadArchery.BrokenToArrowKey[self.brokenItem:getFullType()] == nil then return false end
+    if RadArchery.BrokenToAmmo[self.brokenItem:getFullType()] == nil then return false end
     return RadArchery.arrowRepairHasSurface(self.character)
 end
 
@@ -125,7 +125,7 @@ function RadArcheryArrowRepairAction:complete()
     local refusal = nil
     if broken == nil or not inventory:containsRecursive(broken) then
         refusal = "the broken arrow is gone"
-    elseif RadArchery.BrokenToArrowKey[broken:getFullType()] == nil then
+    elseif RadArchery.BrokenToAmmo[broken:getFullType()] == nil then
         refusal = "not a broken arrow: " .. tostring(broken:getFullType())
     elseif cost == nil then
         refusal = "not a repair material: " .. tostring(self.materialType)
@@ -148,8 +148,8 @@ function RadArcheryArrowRepairAction:complete()
         return true
     end
 
-    local arrowKey = RadArchery.BrokenToArrowKey[broken:getFullType()]
-    local arrow = RadArchery.BowArrows[arrowKey]
+    local arrow = RadArchery.BrokenToAmmo[broken:getFullType()]
+
     -- The server's OWN Fletching level; the client's displayed chance is never consulted.
     local chance = RadArchery.arrowRepairChance(character:getPerkLevel(Perks.Fletching))
     local success = ZombRand(100) < chance

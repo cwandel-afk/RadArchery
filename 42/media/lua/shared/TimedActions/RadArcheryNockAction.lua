@@ -41,6 +41,8 @@ function RadArcheryNockAction:initVars()
     self.nockMs = nockMs
 
     if not self.arrowType then return end
+    -- A bolt, or any unknown key, is never nocked into a bow: refused before self.bullets is set.
+    if RadArchery.ArrowByItemKey[self.arrowType] == nil then return end
 
     -- THE authoritative refusal, on every host: no bullets -> start forceStops, serverStart ends.
     if RadArchery.arrowDetonates(RadArchery.ArrowByItemKey[self.arrowType])

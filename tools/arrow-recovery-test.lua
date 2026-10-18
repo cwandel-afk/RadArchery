@@ -667,6 +667,48 @@ check("MP client never broadcasts either (recoveryRunsHere blocks it first)",
     #sentAttach, 0)
 
 -- ---------------------------------------------------------------------------------------
+-- THE CROSSBOW (2026-10-18-crossbow-plan.md). Not a bow: it joins recovery through
+-- RadArchery.Launchers, and its bolts are a PARALLEL table. A hit must lodge a BOLT, and a lost
+-- roll the Broken BOLT, down the identical path and into the identical slot as an arrow.
+-- ---------------------------------------------------------------------------------------
+local CROSSBOW_TYPE = next(RadArchery.Crossbows)
+local function crossbow(boltItem)
+    return {
+        getType    = function() return CROSSBOW_TYPE end,
+        getModData = function() return { RadArchery_loadedArrow = boltItem } end,
+    }
+end
+local BOLT        = RadArchery.CrossbowBolts.fletched.item
+local BOLT_BROKEN = RadArchery.CrossbowBolts.fletched.broken
+
+print("Crossbow -- a zombie hit, in all three deployments:")
+asSinglePlayer()
+check("SP: winning roll lodges the Fletched BOLT",
+    fire(player{ localPlayer = true }, crossbow(BOLT), 0), FIRST .. BOLT)
+check("SP: losing roll lodges the BROKEN bolt in the same slot",
+    fire(player{ localPlayer = true }, crossbow(BOLT), 99), FIRST .. BOLT_BROKEN)
+check("SP: an unresolved crossbow lodges a BOLT, never an arrow",
+    fire(player{ localPlayer = true }, crossbow(nil), 0), FIRST .. BOLT)
+check("SP: a shove with a crossbow recovers nothing",
+    fire(player{ localPlayer = true, shove = true }, crossbow(BOLT), 0), "none")
+check("SP: regression -- an arrow-nocked BOW is unchanged",
+    fire(player{ localPlayer = true }, bow(HUNTING), 0), FIRST .. HUNTING)
+asMpServer()
+check("MP server: winning roll lodges the BOLT",
+    fire(player{ localPlayer = false }, crossbow(BOLT), 0), FIRST .. BOLT)
+check("MP server: losing roll lodges the BROKEN bolt",
+    fire(player{ localPlayer = false }, crossbow(BOLT), 99), FIRST .. BOLT_BROKEN)
+check("MP server: a shove recovers nothing",
+    fire(player{ localPlayer = false, shove = true }, crossbow(BOLT), 0), "none")
+fire(player{ localPlayer = false }, crossbow(BOLT), 0)
+check("MP server: the bolt's attach is broadcast exactly once", #sentAttach, 1)
+asMpClient()
+check("MP client: a crossbow hit defers to the server",
+    fire(player{ localPlayer = true }, crossbow(BOLT), 0), "none")
+check("MP client: and broadcasts nothing", #sentAttach, 0)
+asSinglePlayer()
+
+-- ---------------------------------------------------------------------------------------
 -- The chance actually used is the sandbox option when there is one, and the registry default
 -- otherwise. Checked here rather than in recover-chance-test.lua because what matters is that
 -- the LISTENER reads it, on the server, where SandboxVars is the server's own copy.
@@ -1100,6 +1142,37 @@ check("isClient() true raises", ok, false)
 check("... and placed nothing", #world.placed, 0)
 asSinglePlayer()
 
+print("Crossbow -- a missed bolt lands, through launcherRange:")
+check("effectiveBowRange has no crossbow row (why launcherRange exists)",
+    RadArchery.effectiveBowRange(CROSSBOW_TYPE, 0, 1.0), nil)
+check("launcherRange gives the crossbow its own range",
+    RadArchery.launcherRange(CROSSBOW_TYPE, 0, 1.0), RadArchery.CrossbowRange[CROSSBOW_TYPE])
+check("launcherRange still folds a bow exactly as effectiveBowRange",
+    RadArchery.launcherRange(bowType, 3, 1.1), RadArchery.effectiveBowRange(bowType, 3, 1.1))
+check("launcherRange of an unknown type is nil", RadArchery.launcherRange("NotALauncher", 0, 1.0), nil)
+resetWorld()
+bandRoll, breakRoll = 1000, RadArchery.MissBreakChanceDefault
+result, drop, count = land(archer(), crossbow(BOLT))
+check("an open line lands exactly one bolt (the range is not nil)", count, 1)
+check("... the whole BOLT on a roll at the break chance", drop and drop.item.itemKey, BOLT)
+local xbSteps = math.ceil(RadArchery.launcherRange(CROSSBOW_TYPE, 0, 1.0)
+    * RadArchery.MissStepsPerTile)
+check("... out at the crossbow's own range, not a bow's",
+    drop and drop.square:getX(), stepX(100.5, xbSteps))
+resetWorld()
+breakRoll = 0
+result, drop = land(archer(), crossbow(BOLT))
+check("a roll below MissedArrowBreakChance lands the BROKEN bolt",
+    drop and drop.item.itemKey, BOLT_BROKEN)
+check("... reported as broken", result, "landed:broken")
+resetWorld()
+asMpClient()
+ok = pcall(RadArchery.landMissedArrow, archer(), crossbow(BOLT))
+check("MP client: the mutator still refuses for a crossbow", ok, false)
+check("... and placed nothing", #world.placed, 0)
+asSinglePlayer()
+breakRoll = 99
+
 -- ---------------------------------------------------------------------------------------
 -- The server command. lua/server runs in all three deployments, so the handler must be inert
 -- everywhere but a real server, and on the server it re-derives everything the wire omits.
@@ -1511,7 +1584,37 @@ fcReset()
 tsq = targetSquare()
 check("no igniter: face+dud", realResolve(fcShooter({ candle }), bow(FC_ARROW), tsq), "face+dud")
 check("... no trap, nothing spent", #fc.newCalls + candle.used, 0)
+
+-- Archery is a BOW skill: a crossbow target hit credits and lodges, and must award none of it.
+print("Crossbow -- an Archery Target hit lodges the bolt and awards NO Archery XP:")
+local xpCalls = {}
+local savedPerks, savedAddXp = Perks, addXp
+Perks = { Archery = "Archery" }
+function addXp(_, perk, amount) table.insert(xpCalls, { perk = perk, amount = amount }) end
+local function xpShooter()
+    local s = fcShooter({})
+    s.getPerkLevel = function() return 0 end
+    s.getXp = function()
+        return { getPerkBoost = function() return 1 end, getXP = function() return 0 end }
+    end
+    return s
+end
+fcReset()
+breakRoll = 0
+tsq = targetSquare()
+check("a crossbow target hit lodges in the face", realResolve(xpShooter(), crossbow(BOLT), tsq),
+    "face")
+check("... the Fletched BOLT", tsq.placed[1] and tsq.placed[1].itemKey, BOLT)
+check("... and addXp is never called", #xpCalls, 0)
+tsq = targetSquare()
+check("regression: a bow target hit still lodges", realResolve(xpShooter(), bow(HUNTING), tsq),
+    "face")
+check("... and awards Archery XP exactly once",
+    #xpCalls == 1 and xpCalls[1].perk, "Archery")
+Perks, addXp = savedPerks, savedAddXp
+breakRoll = 99
 instanceItem = instanceBeforeTarget
+
 ZombRand = zombRandBeforeFc
 fcReset()
 

@@ -137,7 +137,7 @@ function RadArchery.raycastForTarget(owner, weapon)
     if owner == nil or weapon == nil or weapon.getType == nil then return nil end
 
     local arrow = RadArchery.loadedArrow(weapon)
-    local range = RadArchery.effectiveBowRange(weapon:getType(), archeryLevel(owner),
+    local range = RadArchery.launcherRange(weapon:getType(), archeryLevel(owner),
         arrow and arrow.rangeMulti or 1.0)
     if range == nil then return nil end
 
@@ -230,24 +230,29 @@ function RadArchery.resolveTargetHit(player, weapon, square)
     local arrow = RadArchery.loadedArrow(weapon)
     if arrow == nil then return nil end
 
-    local archery = archeryLevel(player)
-    local cap = RadArchery.getTargetXpCapLevel()
-    -- Cap 0 means NO CAP. No Perks.Archery means RadArcheryXP.lua already printed why.
-    if Perks and Perks.Archery and not (cap ~= 0 and archery >= cap) then
-        local xp = RadArchery.archeryXpAmount(archery,
-            player:getXp():getPerkBoost(Perks.Archery) == 0, 1, RadArchery.TargetArcheryXpPerHit)
-        local before = DEBUG and player:getXp():getXP(Perks.Archery)
-        addXp(player, Perks.Archery, xp)
-        -- Counted, not assumed: what actually LANDED, which the engine scales after addXp.
-        if DEBUG then
-            local after = player:getXp():getXP(Perks.Archery)
-            print(("[RadArchery] target XP: Archery %d, cap %d, passed %.3f, %.3f -> %.3f"
-                .. " (landed %.3f)"):format(archery, cap, xp, before, after, after - before))
+    -- Archery is a BOW skill: a crossbow hit still credits and lodges, but awards none.
+    if RadArchery.Bows[weapon:getType()] ~= nil then
+        local archery = archeryLevel(player)
+        local cap = RadArchery.getTargetXpCapLevel()
+        -- Cap 0 means NO CAP. No Perks.Archery means RadArcheryXP.lua already printed why.
+        if Perks and Perks.Archery and not (cap ~= 0 and archery >= cap) then
+            local xp = RadArchery.archeryXpAmount(archery,
+                player:getXp():getPerkBoost(Perks.Archery) == 0, 1,
+                RadArchery.TargetArcheryXpPerHit)
+            local before = DEBUG and player:getXp():getXP(Perks.Archery)
+            addXp(player, Perks.Archery, xp)
+            -- Counted, not assumed: what actually LANDED, which the engine scales after addXp.
+            if DEBUG then
+                local after = player:getXp():getXP(Perks.Archery)
+                print(("[RadArchery] target XP: Archery %d, cap %d, passed %.3f, %.3f -> %.3f"
+                    .. " (landed %.3f)"):format(archery, cap, xp, before, after, after - before))
+            end
+        elseif DEBUG then
+            print(("[RadArchery] target XP: none -- Archery %d is at or over the cap %d")
+                :format(archery, cap))
         end
-    elseif DEBUG then
-        print(("[RadArchery] target XP: none -- Archery %d is at or over the cap %d")
-            :format(archery, cap))
     end
+
 
     -- A detonating arrow skips the roll and ALWAYS lodges its Broken twin, then goes off.
     local detonates = RadArchery.arrowDetonates(arrow)

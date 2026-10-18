@@ -6,11 +6,13 @@
      missing clip yields no AnimationTrack (AnimationPlayer.java:427), no node callbacks
      (LiveAnimNode.java:519) and no cockFinished, ever; the cock action's watchdog is the only
      thing that ends it. m_BlendTime is inert visually but is CrossbowBlendOutMs, the blend the
-     server's step timer subtracts (reload-speed.md). -->
+     server's step timer subtracts (reload-speed.md). The clip resolves by its INTERNAL
+     action name, Bob_RadNock_Crossbow; the .glb's stray [Action Stash] actions are never
+     selected, and reload-timing-audit.py reads the named one for the clip length. -->
 <animNode>
 	<m_Name>CockCrossbow</m_Name>
 	<m_ConditionPriority>500</m_ConditionPriority>
-	<m_AnimName>Bob_Reload_Bolt_Rack</m_AnimName>
+	<m_AnimName>Bob_RadNock_Crossbow</m_AnimName>
 	<m_Looped>false</m_Looped>
 	<m_BlendTime>0.20</m_BlendTime>
 	<m_EarlyTransitionOut>true</m_EarlyTransitionOut>

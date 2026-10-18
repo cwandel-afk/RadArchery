@@ -190,9 +190,9 @@ function RadArchery.crossbowNextStep(state)
     return nil
 end
 
--- Clip lengths; reload-timing-audit.py re-derives them from the .glb.
-RadArchery.CrossbowCockClipMs = 1400
-RadArchery.CrossbowLoadClipMs = 790
+-- Bob_RadNock_Crossbow / Bob_RadReload_Crossbow; reload-timing-audit.py re-derives both.
+RadArchery.CrossbowCockClipMs = 2000
+RadArchery.CrossbowLoadClipMs = 1000
 
 -- = the crossbow nodes' m_BlendTime; the client's end event fires this early.
 RadArchery.CrossbowBlendOutMs = 200

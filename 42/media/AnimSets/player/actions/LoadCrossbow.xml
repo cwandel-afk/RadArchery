@@ -6,11 +6,13 @@
      clip yields no AnimationTrack (AnimationPlayer.java:427), no node callbacks
      (LiveAnimNode.java:519) and no loadFinished, ever; the load action's watchdog is the only
      thing that ends it. m_BlendTime is inert visually but is CrossbowBlendOutMs, the blend the
-     server's step timer subtracts (reload-speed.md). -->
+     server's step timer subtracts (reload-speed.md). The clip resolves by its INTERNAL
+     action name, Bob_RadReload_Crossbow; the .glb's stray [Action Stash] actions are never
+     selected, and reload-timing-audit.py reads the named one for the clip length. -->
 <animNode>
 	<m_Name>LoadCrossbow</m_Name>
 	<m_ConditionPriority>500</m_ConditionPriority>
-	<m_AnimName>Bob_Reload_Shotgun_Load</m_AnimName>
+	<m_AnimName>Bob_RadReload_Crossbow</m_AnimName>
 	<m_Looped>false</m_Looped>
 	<m_BlendTime>0.20</m_BlendTime>
 	<m_EarlyTransitionOut>true</m_EarlyTransitionOut>

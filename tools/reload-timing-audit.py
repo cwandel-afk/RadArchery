@@ -43,6 +43,16 @@ RadArchery.bowNockMs now returns the real duration directly and serverStart emul
 figure. So this audit no longer requires a constant to be USED; it requires getReloadTime NOT
 to be called, because calling it would divide a second time and halve every nock.
 
+THE CROSSBOW (2026-10-18) gets the same guarantee by a different construction. It plays at
+vanilla's own ReloadSpeed, and RadArchery.crossbowStepMs(clipMs, speed) computes the client's
+end instant, clipMs/speed - blendMs, ONCE, in each action's initVars. So: CrossbowCockClipMs and
+CrossbowLoadClipMs are re-derived from the named action in each .glb (the files also carry
+stray "[Action Stash]" actions, which never count), CrossbowBlendOutMs from the three crossbow
+nodes, the unload node must play the load clip, every crossbow initVars must call
+crossbowStepMs with the BARE clip constant (an already-divided value divides twice), every
+serverStart must emulate ONCE (emulateAnimEvent repeats) at self.stepMs, and no crossbow action
+may call getReloadTime.
+
 Usage:  python RadArchery/tools/reload-timing-audit.py
 """
 
@@ -63,6 +73,24 @@ ANIMS = MEDIA / "anims_X" / "Bob"
 REGISTRY = MEDIA / "lua" / "shared" / "RadArcheryRegistry.lua"
 ACTION = MEDIA / "lua" / "shared" / "TimedActions" / "RadArcheryNockAction.lua"
 UNLOAD_ACTION = MEDIA / "lua" / "shared" / "TimedActions" / "RadArcheryUnnockAction.lua"
+ACTIONS_DIR = MEDIA / "lua" / "shared" / "TimedActions"
+NODES_DIR = MEDIA / "AnimSets" / "player" / "actions"
+
+# The crossbow's three nodes: (file, the registry clip constant its clip must equal).
+CROSSBOW_NODES = (("CockCrossbow.xml", "CrossbowCockClipMs"),
+                  ("LoadCrossbow.xml", "CrossbowLoadClipMs"),
+                  ("UnloadCrossbow.xml", "CrossbowLoadClipMs"))
+
+# The crossbow's three actions: (file, class, the clip constant its initVars steps from,
+# the event(s) its serverStart must emulate ONCE at self.stepMs).
+CROSSBOW_ACTIONS = (
+    ("RadArcheryCrossbowCockAction.lua", "RadArcheryCrossbowCockAction",
+     "CrossbowCockClipMs", ("cockFinished",)),
+    ("RadArcheryCrossbowLoadAction.lua", "RadArcheryCrossbowLoadAction",
+     "CrossbowLoadClipMs", ("loadFinished",)),
+    ("RadArcheryCrossbowUnloadAction.lua", "RadArcheryCrossbowUnloadAction",
+     "CrossbowLoadClipMs", ("unloadFinished",)),
+)
 
 # One constant serves both actions, so the two nodes have to agree on when their End event
 # lands. They are the same clip today (UnloadBow just plays it with m_AnimReverse); if someone
@@ -216,7 +244,108 @@ def min_nock_ms(registry_text):
     return min(values) / ((1 + 10 * per) * quiver)
 
 
-def audit(node_paths, anims_dir, registry_path, action_paths):
+def audit_crossbow(xnode_paths, anims_dir, registry_text, xaction_paths):
+    """The crossbow's timing contract. Every argument is required: a skipped check is a pass."""
+    defects = []
+
+    clips, blends = {}, {}
+    for label, node_path in xnode_paths:
+        clip_ms, blend_ms, defect = clip_and_blend(label, node_path, anims_dir)
+        if defect:
+            defects.append(defect)
+        else:
+            clips[label], blends[label] = clip_ms, blend_ms
+
+    constants = dict(CROSSBOW_NODES)
+    for label, clip_ms in sorted(clips.items()):
+        name = constants.get(label)
+        declared = lua_number_text(registry_text, name) if name else None
+        if declared is None:
+            defects.append("RadArcheryRegistry.lua: RadArchery.{} is not declared".format(name))
+        elif abs(declared - clip_ms) > TOLERANCE_MS:
+            defects.append(
+                "RadArchery.{} is {:.0f} but {}'s clip is {:.0f} ms -- the server would end "
+                "the step at a different instant from the client".format(
+                    name, declared, label, clip_ms))
+
+    if len(set(round(v) for v in blends.values())) > 1:
+        defects.append(
+            "the crossbow nodes no longer blend out together ({}) -- one shared "
+            "RadArchery.CrossbowBlendOutMs cannot match all three".format(
+                ", ".join("{} at {:.0f} ms".format(k, v) for k, v in sorted(blends.items()))))
+    elif blends:
+        declared = lua_number_text(registry_text, "CrossbowBlendOutMs")
+        derived = list(blends.values())[0]
+        if declared is None:
+            defects.append("RadArcheryRegistry.lua: RadArchery.CrossbowBlendOutMs is not declared")
+        elif abs(declared - derived) > TOLERANCE_MS:
+            defects.append(
+                "RadArchery.CrossbowBlendOutMs is {:.0f} but the crossbow nodes say {:.0f} ms "
+                "-- the end event fires one blend-out early, so this term sets when the step "
+                "ends".format(declared, derived))
+
+    step_floor = lua_number_text(registry_text, "CrossbowStepFloorMs")
+    if step_floor is None or step_floor <= 0:
+        defects.append(
+            "RadArchery.CrossbowStepFloorMs is {} -- a non-positive emulated delay fires every "
+            "server tick, not once".format(step_floor))
+
+    for filename, cls, clip_const, events in CROSSBOW_ACTIONS:
+        try:
+            text = xaction_paths[filename].read_text(encoding="utf-8")
+        except (OSError, KeyError):
+            defects.append("{}: missing or unreadable".format(filename))
+            continue
+        code = strip_lua_comments(text)
+
+        if "getReloadTime" in code:
+            defects.append(
+                "{}: calls ISReloadWeaponAction.getReloadTime. crossbowStepMs already divides "
+                "by ReloadSpeed; getReloadTime would divide again.".format(filename))
+
+        # Anchored on the "(" so a renamed initVarsDISABLED cannot satisfy the check.
+        init = re.search(r"function %s:initVars\s*\((.*?)^end" % cls, code, re.S | re.M)
+        if init is None:
+            defects.append(
+                "{}: no initVars override, so the step is never computed and the server "
+                "emulates at nil".format(filename))
+        else:
+            call = re.search(r"RadArchery\.crossbowStepMs\(\s*([^,]*),", init.group(0))
+            if call is None:
+                defects.append(
+                    "{}: initVars does not compute self.stepMs with RadArchery.crossbowStepMs"
+                    .format(filename))
+            elif call.group(1).strip() != "RadArchery." + clip_const:
+                defects.append(
+                    "{}: initVars passes crossbowStepMs `{}` instead of the bare "
+                    "RadArchery.{} -- an already-divided or wrong clip shifts the server's end"
+                    .format(filename, call.group(1).strip(), clip_const))
+
+        start = re.search(r"function %s:serverStart\s*\((.*?)^end" % cls, code, re.S | re.M)
+
+        if start is None:
+            defects.append(
+                "{}: no serverStart override -- the server would fall back to vanilla's "
+                "hardcoded timers".format(filename))
+            continue
+        body = start.group(0)
+        if "self:initVars()" not in body:
+            defects.append("{}: serverStart does not call self:initVars()".format(filename))
+        if re.search(r"\bemulateAnimEvent\s*\(", body):
+            defects.append(
+                "{}: serverStart calls emulateAnimEvent, which REPEATS every duration until the "
+                "action ends -- use emulateAnimEventOnce".format(filename))
+        for event in events:
+            if not re.search(r'emulateAnimEventOnce\(\s*self\.netAction\s*,\s*self\.stepMs\s*,'
+                             r'\s*"%s"' % re.escape(event), body):
+                defects.append(
+                    "{}: serverStart does not emulate \"{}\" once at self.stepMs".format(
+                        filename, event))
+
+    return defects
+
+
+def audit(node_paths, anims_dir, registry_path, action_paths, xnode_paths, xaction_paths):
     defects = []
 
     clips, blends = {}, {}
@@ -246,6 +375,8 @@ def audit(node_paths, anims_dir, registry_path, action_paths):
     except OSError:
         defects.append("{}: unreadable".format(registry_path))
         return defects
+
+    defects.extend(audit_crossbow(xnode_paths, anims_dir, registry_text, xaction_paths))
 
     for name, derived, why in (
             ("NockClipMs", list(clips.values())[0],
@@ -485,13 +616,59 @@ CASES = [
      lambda root: _set_lua(root, "ISUnloadBulletsFromFirearm.update(self)",
                            "local _skipped = self",
                            action="RadArcheryUnnockAction.lua")),
+    ("crossbow cock clip re-exported longer, constant left behind",
+     lambda root: _set_named_clip_duration(root, "CockCrossbow.xml", 2.5)),
+    ("crossbow load clip re-exported shorter, constant left behind",
+     lambda root: _set_named_clip_duration(root, "LoadCrossbow.xml", 0.8)),
+    ("crossbow m_BlendTime raised on one node",
+     lambda root: _set_node_field(root, "CockCrossbow.xml", "m_BlendTime", "0.40")),
+    ("crossbow unload node plays a different clip than load",
+     lambda root: _set_node_field(root, "UnloadCrossbow.xml", "m_AnimName",
+                                  "Bob_RadNock_Crossbow")),
+    ("crossbow step floor set to 0",
+     lambda root: _set_lua(root, "RadArchery.CrossbowStepFloorMs = 100",
+                           "RadArchery.CrossbowStepFloorMs = 0")),
+    ("crossbow cock initVars override deleted",
+     lambda root: _set_lua(root, "function RadArcheryCrossbowCockAction:initVars",
+                           "function RadArcheryCrossbowCockAction:initVarsDISABLED",
+                           action="RadArcheryCrossbowCockAction.lua")),
+    ("crossbow cock steps from an already-divided clip",
+     lambda root: _set_lua(root, "RadArchery.crossbowStepMs(RadArchery.CrossbowCockClipMs,",
+                           "RadArchery.crossbowStepMs(RadArchery.CrossbowCockClipMs"
+                           " / self.character:getVariableFloat(\"ReloadSpeed\", 1.0),",
+                           action="RadArcheryCrossbowCockAction.lua")),
+    ("crossbow load steps from the cock clip",
+     lambda root: _set_lua(root, "RadArchery.crossbowStepMs(RadArchery.CrossbowLoadClipMs,",
+                           "RadArchery.crossbowStepMs(RadArchery.CrossbowCockClipMs,",
+                           action="RadArcheryCrossbowLoadAction.lua")),
+    ("crossbow load serverStart emulates a REPEATING event",
+     lambda root: _set_lua(root, "emulateAnimEventOnce(self.netAction, self.stepMs, \"loadFinished\"",
+                           "emulateAnimEvent(self.netAction, self.stepMs, \"loadFinished\"",
+                           action="RadArcheryCrossbowLoadAction.lua")),
+    ("crossbow cock serverStart emulates at a hardcoded figure",
+     lambda root: _set_lua(root, "self.stepMs, \"cockFinished\"", "1200, \"cockFinished\"",
+                           action="RadArcheryCrossbowCockAction.lua")),
+    ("crossbow load serverStart override deleted",
+     lambda root: _set_lua(root, "function RadArcheryCrossbowLoadAction:serverStart",
+                           "function RadArcheryCrossbowLoadAction:serverStartDISABLED",
+                           action="RadArcheryCrossbowLoadAction.lua")),
+    ("crossbow load puts getReloadTime back",
+     lambda root: _set_lua(root, "self.stepMs = RadArchery.crossbowStepMs(",
+                           "self.stepMs = ISReloadWeaponAction.getReloadTime(self.character, 1)"
+                           " or RadArchery.crossbowStepMs(",
+                           action="RadArcheryCrossbowLoadAction.lua")),
+    ("crossbow unload emulates unloadFinished at a hardcoded figure",
+     lambda root: _set_lua(root, "self.stepMs, \"unloadFinished\"", "2300, \"unloadFinished\"",
+                           action="RadArcheryCrossbowUnloadAction.lua")),
 ]
 
 
 def _paths(root):
     nodes = tuple((label, root / label) for label, _ in NODES)
     actions = {filename: root / filename for filename, _, _, _, _, _, _ in ACTIONS}
-    return (nodes, root / "anims", root / "registry.lua", actions)
+    xnodes = tuple((label, root / label) for label, _ in CROSSBOW_NODES)
+    xactions = {filename: root / filename for filename, _, _, _ in CROSSBOW_ACTIONS}
+    return (nodes, root / "anims", root / "registry.lua", actions, xnodes, xactions)
 
 
 def _set_node_field(root, node_file, tag, value):
@@ -511,6 +688,20 @@ def _set_clip_duration(root, seconds):
     for accessor in gltf["accessors"]:
         if accessor.get("max"):
             accessor["max"] = [seconds]
+    _write_glb(path, gltf)
+
+
+def _set_named_clip_duration(root, node_file, seconds):
+    """Rewrite ONLY the named action's accessors, so the stray [Action Stash] ones stay put."""
+    anim_name, _ = node_fields(root / node_file)
+    path = root / "anims" / (anim_name + ".glb")
+    data = path.read_bytes()
+    length = struct.unpack("<I", data[12:16])[0]
+    gltf = json.loads(data[20:20 + length].decode("utf-8"))
+    for anim in gltf.get("animations", []):
+        if anim.get("name") == anim_name:
+            for sampler in anim.get("samplers", []):
+                gltf["accessors"][sampler["input"]]["max"] = [seconds]
     _write_glb(path, gltf)
 
 
@@ -553,6 +744,14 @@ def _fixture():
     shutil.copy(REGISTRY, root / "registry.lua")
     shutil.copy(ACTION, root / "RadArcheryNockAction.lua")
     shutil.copy(UNLOAD_ACTION, root / "RadArcheryUnnockAction.lua")
+    for label, _ in CROSSBOW_NODES:
+        shutil.copy(NODES_DIR / label, root / label)
+        anim_name, _ = node_fields(NODES_DIR / label)
+        clip = ANIMS / (anim_name + ".glb")
+        if clip.exists():
+            shutil.copy(clip, root / "anims" / clip.name)
+    for filename, _, _, _ in CROSSBOW_ACTIONS:
+        shutil.copy(ACTIONS_DIR / filename, root / filename)
     return root
 
 
@@ -579,7 +778,10 @@ def negative_tests():
 def main():
     defects = audit(NODES, ANIMS, REGISTRY,
                     {"RadArcheryNockAction.lua": ACTION,
-                     "RadArcheryUnnockAction.lua": UNLOAD_ACTION})
+                     "RadArcheryUnnockAction.lua": UNLOAD_ACTION},
+                    tuple((label, NODES_DIR / label) for label, _ in CROSSBOW_NODES),
+                    {filename: ACTIONS_DIR / filename for filename, _, _, _ in CROSSBOW_ACTIONS})
+
     for defect in defects:
         print(defect)
 

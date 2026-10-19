@@ -9,15 +9,14 @@ module Base
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Crossbow,
-        /* PLACEHOLDER icon until the crossbow art lands. */
-        Icon             = Bow_Recurve,
+        Icon             = Crossbow_Standard,
         WeaponSprite     = RadCrossbow_Uncocked,
         StaticModel      = RadCrossbow_Uncocked,
         WorldStaticModel = RadCrossbow_Uncocked,
         /* Held look follows item state (RadArcheryCrossbowLook.lua); on the ground: uncocked. */
         WeaponSpritesByIndex     = RadCrossbow_Uncocked;RadCrossbow_Cocked;RadCrossbow_Loaded_Carved;RadCrossbow_Loaded_Fletched;RadCrossbow_Loaded_Firecracker;RadCrossbow_Loaded_StoneTipped;RadCrossbow_Loaded_BoneTipped;RadCrossbow_Loaded_MetalTipped;RadCrossbow_Loaded_PinpointCarbon;RadCrossbow_Loaded_Bodkin;RadCrossbow_Loaded_Broadhead;RadCrossbow_Loaded_BulletPointCarbon;RadCrossbow_Loaded_BroadheadCarbon,
         WorldStaticModelsByIndex = RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked,
-        IconsForTexture          = Bow_Recurve;Bow_Recurve;Bow_Recurve;Bow_Recurve;Bow_Recurve;Bow_Recurve;Bow_Recurve;Bow_Recurve;Bow_Recurve;Bow_Recurve;Bow_Recurve;Bow_Recurve;Bow_Recurve,
+        IconsForTexture          = Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard,
         Tooltip          = Tooltip_RadCrossbow,
 
         AmmoType         = radarchery:crossbow_bolt,
@@ -87,9 +86,8 @@ module Base
 
     model RadCrossbow_Uncocked
     {
-        /* PLACEHOLDER mesh and texture (the recurve) until the crossbow art lands. */
-        mesh    = Bow_Recurve,
-        texture = Bow_Recurve,
+        mesh    = Crossbow_Standard_Uncocked,
+        texture = Crossbow_Standard,
         scale   = 0.01,
 
         /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
@@ -130,9 +128,8 @@ module Base
 
     model RadCrossbow_Cocked
     {
-        /* PLACEHOLDER mesh and texture (the recurve) until the crossbow art lands. */
-        mesh    = Bow_Recurve,
-        texture = Bow_Recurve,
+        mesh    = Crossbow_Standard_Cocked,
+        texture = Crossbow_Standard,
         scale   = 0.01,
 
         /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
@@ -173,9 +170,8 @@ module Base
 
     model RadCrossbow_Loaded_Carved
     {
-        /* PLACEHOLDER mesh and texture (the recurve) until the crossbow art lands. */
-        mesh    = Bow_Recurve,
-        texture = Bow_Recurve,
+        mesh    = Crossbow_Standard_Loaded,
+        texture = Crossbow_Standard,
         scale   = 0.01,
 
         /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
@@ -216,9 +212,8 @@ module Base
 
     model RadCrossbow_Loaded_Fletched
     {
-        /* PLACEHOLDER mesh and texture (the recurve) until the crossbow art lands. */
-        mesh    = Bow_Recurve,
-        texture = Bow_Recurve,
+        mesh    = Crossbow_Standard_Loaded,
+        texture = Crossbow_Standard,
         scale   = 0.01,
 
         /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
@@ -259,9 +254,8 @@ module Base
 
     model RadCrossbow_Loaded_Firecracker
     {
-        /* PLACEHOLDER mesh and texture (the recurve) until the crossbow art lands. */
-        mesh    = Bow_Recurve,
-        texture = Bow_Recurve,
+        mesh    = Crossbow_Standard_Loaded,
+        texture = Crossbow_Standard,
         scale   = 0.01,
 
         /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
@@ -302,9 +296,8 @@ module Base
 
     model RadCrossbow_Loaded_StoneTipped
     {
-        /* PLACEHOLDER mesh and texture (the recurve) until the crossbow art lands. */
-        mesh    = Bow_Recurve,
-        texture = Bow_Recurve,
+        mesh    = Crossbow_Standard_Loaded,
+        texture = Crossbow_Standard,
         scale   = 0.01,
 
         /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
@@ -345,9 +338,8 @@ module Base
 
     model RadCrossbow_Loaded_BoneTipped
     {
-        /* PLACEHOLDER mesh and texture (the recurve) until the crossbow art lands. */
-        mesh    = Bow_Recurve,
-        texture = Bow_Recurve,
+        mesh    = Crossbow_Standard_Loaded,
+        texture = Crossbow_Standard,
         scale   = 0.01,
 
         /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
@@ -388,9 +380,8 @@ module Base
 
     model RadCrossbow_Loaded_MetalTipped
     {
-        /* PLACEHOLDER mesh and texture (the recurve) until the crossbow art lands. */
-        mesh    = Bow_Recurve,
-        texture = Bow_Recurve,
+        mesh    = Crossbow_Standard_Loaded,
+        texture = Crossbow_Standard,
         scale   = 0.01,
 
         /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
@@ -431,9 +422,8 @@ module Base
 
     model RadCrossbow_Loaded_PinpointCarbon
     {
-        /* PLACEHOLDER mesh and texture (the recurve) until the crossbow art lands. */
-        mesh    = Bow_Recurve,
-        texture = Bow_Recurve,
+        mesh    = Crossbow_Standard_Loaded,
+        texture = Crossbow_Standard,
         scale   = 0.01,
 
         /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
@@ -474,9 +464,8 @@ module Base
 
     model RadCrossbow_Loaded_Bodkin
     {
-        /* PLACEHOLDER mesh and texture (the recurve) until the crossbow art lands. */
-        mesh    = Bow_Recurve,
-        texture = Bow_Recurve,
+        mesh    = Crossbow_Standard_Loaded,
+        texture = Crossbow_Standard,
         scale   = 0.01,
 
         /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
@@ -517,9 +506,8 @@ module Base
 
     model RadCrossbow_Loaded_Broadhead
     {
-        /* PLACEHOLDER mesh and texture (the recurve) until the crossbow art lands. */
-        mesh    = Bow_Recurve,
-        texture = Bow_Recurve,
+        mesh    = Crossbow_Standard_Loaded,
+        texture = Crossbow_Standard,
         scale   = 0.01,
 
         /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
@@ -560,9 +548,8 @@ module Base
 
     model RadCrossbow_Loaded_BulletPointCarbon
     {
-        /* PLACEHOLDER mesh and texture (the recurve) until the crossbow art lands. */
-        mesh    = Bow_Recurve,
-        texture = Bow_Recurve,
+        mesh    = Crossbow_Standard_Loaded,
+        texture = Crossbow_Standard,
         scale   = 0.01,
 
         /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
@@ -603,9 +590,8 @@ module Base
 
     model RadCrossbow_Loaded_BroadheadCarbon
     {
-        /* PLACEHOLDER mesh and texture (the recurve) until the crossbow art lands. */
-        mesh    = Bow_Recurve,
-        texture = Bow_Recurve,
+        mesh    = Crossbow_Standard_Loaded,
+        texture = Crossbow_Standard,
         scale   = 0.01,
 
         /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */

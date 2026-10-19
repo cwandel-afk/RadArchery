@@ -198,6 +198,11 @@ local function crossbowRows(crossbowType)
     out = out .. fieldText("Source") .. " Loot only\n"
     out = out .. statLine("Damage", nil, string.format("%.2f-%.2f",
         scriptItem:getMinDamage(), scriptItem:getMaxDamage())) .. "\n"
+    -- Registry copies: the script Item has no crit/hit getter; bow-balance-test.lua compares.
+    out = out .. statLine("HitChance", nil,
+        string.format("%d%%", RadArchery.CrossbowHitChance[crossbowType] or 0)) .. "\n"
+    out = out .. statLine("CritChance", nil,
+        string.format("%d%%", RadArchery.CrossbowCritChance[crossbowType] or 0)) .. "\n"
     out = out .. statLine("Range", nil,
         string.format("%.0f tiles", scriptItem:getMaxRange())) .. "\n"
     out = out .. statLine("MuscleStrain", nil,

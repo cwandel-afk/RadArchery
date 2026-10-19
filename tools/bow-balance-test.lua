@@ -311,6 +311,10 @@ else
     check("script StrainModifier = 0 (the cock is the strain)", xb.StrainModifier, 0)
     checkNear("CrossbowRange.RadCrossbow = script MaxRange",
               RadArchery.CrossbowRange.RadCrossbow, xb.MaxRange)
+    checkNear("CrossbowCritChance.RadCrossbow = script CriticalChance",
+              RadArchery.CrossbowCritChance.RadCrossbow, xb.CriticalChance)
+    checkNear("CrossbowHitChance.RadCrossbow = script HitChance",
+              RadArchery.CrossbowHitChance.RadCrossbow, xb.HitChance)
 
     check("GripCrossbow = 1.0 (no off-hand display arrow)", RadArchery.GripCrossbow, 1.0)
     check("GripBow = 0.5 (the off-hand display arrow)",     RadArchery.GripBow, 0.5)

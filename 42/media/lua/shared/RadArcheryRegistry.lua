@@ -232,6 +232,14 @@ RadArchery.CrossbowRange = {
     RadCrossbow = 40.0,
 }
 
+-- DUPLICATE the script's CriticalChance / HitChance: Item has no getter for either field.
+RadArchery.CrossbowCritChance = {
+    RadCrossbow = 35,
+}
+RadArchery.CrossbowHitChance = {
+    RadCrossbow = 50,
+}
+
 -- The engine's one-handed halving: bows lose half to the off-hand display arrow, crossbows none.
 RadArchery.GripBow = 0.5
 RadArchery.GripCrossbow = 1.0

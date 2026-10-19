@@ -423,7 +423,7 @@ local CROSSBOW_NEVER = {
     "GarageCarpentry", "GarageMechanics", "GarageMetalwork", "GarageTools",
 }
 local CROSSBOW_SERVED_ROOMS = { "hunting", "hunterstorage", "gunstore", "camping" }
-local CROSSBOW_BOLT_TYPES = { "RadFletchedBolt", "RadMetalTippedBolt" }
+local CROSSBOW_BOLT_TYPES = { "RadFletchedBolt", "RadMetalTippedBolt", "RadPinpointCarbonBolt" }
 
 local function lootRoots()
     return {

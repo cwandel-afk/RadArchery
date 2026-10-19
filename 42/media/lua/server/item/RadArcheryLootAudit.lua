@@ -34,14 +34,15 @@ local NEVER_LOOTABLE = {
     "RadTracerBodkin", "RadTracerBroadhead",
     "RadTracerBulletPointCarbon", "RadTracerBroadheadCarbon",
     "RadTracerFirecracker", "RadTracerCrossbowBolt",
-    -- Craft-only bolts, as their arrows; only the Fletched and Metal-Tipped Bolts are loot.
+    -- Craft-only bolts, as their arrows; only the Fletched, Metal-Tipped and Pinpoint are loot.
     "RadCarvedBolt", "RadFirecrackerBolt", "RadStoneTippedBolt", "RadBoneTippedBolt",
-    "RadBodkinBolt", "RadBroadheadBolt", "RadPinpointCarbonBolt",
+    "RadBodkinBolt", "RadBroadheadBolt",
     "RadBulletPointCarbonBolt", "RadBroadheadCarbonBolt",
 }
 
 -- Loot-only: the crossbow and the bolts that ride with it must each be findable somewhere.
-local CROSSBOW_LOOTABLE = { "RadCrossbow", "RadFletchedBolt", "RadMetalTippedBolt" }
+local CROSSBOW_LOOTABLE = { "RadCrossbow", "RadFletchedBolt", "RadMetalTippedBolt",
+                            "RadPinpointCarbonBolt" }
 
 local BOW_TIERS = { normal = "RadCompoundBow", heavy = "RadHeavyCompoundBow",
                     manufactured = "RadManufacturedRecurveBow" }

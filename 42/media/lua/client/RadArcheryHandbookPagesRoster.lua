@@ -243,9 +243,8 @@ local function buildCrossbow()
     return out
 end
 
--- PLACEHOLDER banner (the Bows one) until the crossbow banner art lands.
 RadArchery.HandbookPanel.registerPage("crossbow", "IGUI_RadArcheryHandbook_Page_Crossbow",
-    buildCrossbow, banner("Bows"))
+    buildCrossbow, banner("Crossbow"))
 
 local function buildArrowheadsShafts()
     local out = fieldText("Arrowheads") .. "\n\n"

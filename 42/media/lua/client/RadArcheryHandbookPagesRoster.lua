@@ -223,7 +223,7 @@ local function boltRows(boltKey)
     out = out .. statLine("Damage", nil, string.format("x%.2f", entry.damageMulti)) .. "\n"
     if RadArchery.arrowDetonates(entry) then
         out = out .. fieldText("Detonates") .. " " .. tierText("Yes") .. "\n"
-        out = out .. fieldText("Ignition") .. "\n"
+        out = out .. fieldText("IgnitionBolt") .. "\n"
     else
         out = out .. statLine("Recovery", nil,
             string.format("%d%%", RadArchery.getRecoverChance(entry))) .. "\n"

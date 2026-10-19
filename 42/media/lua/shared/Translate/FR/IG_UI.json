@@ -70,6 +70,7 @@
     "IGUI_RadArcheryHandbook_Field_Recovery": "Chance de récupération :",
     "IGUI_RadArcheryHandbook_Field_Detonates": "Éclate là où elle s'arrête :",
     "IGUI_RadArcheryHandbook_Field_Ignition": "Il faut un briquet ou des allumettes dans l'inventaire pour l'encocher. Si vous n'en avez plus quand elle s'arrête, c'est un raté : pas d'éclat, et la flèche se brise quand même.",
+    "IGUI_RadArcheryHandbook_Field_IgnitionBolt": "Il faut un briquet ou des allumettes dans l'inventaire pour le charger. Si vous n'en avez plus quand il s'arrête, c'est un raté : pas d'éclat, et le carreau se brise quand même.",
     "IGUI_RadArcheryHandbook_Field_HitBonus": "Bonus de toucher :",
     "IGUI_RadArcheryHandbook_Field_BreaksOnLoss": "Se casse au lieu d'être perdue :",
     "IGUI_RadArcheryHandbook_Field_Gate": "Nécessite :",

@@ -70,6 +70,7 @@
     "IGUI_RadArcheryHandbook_Field_Recovery": "回收概率：",
     "IGUI_RadArcheryHandbook_Field_Detonates": "停下处爆炸：",
     "IGUI_RadArcheryHandbook_Field_Ignition": "背包里需要有打火机或火柴才能搭箭。若箭矢落地时你身上已没有点火工具，它就是哑弹：不会爆炸，箭矢依然会损坏。",
+    "IGUI_RadArcheryHandbook_Field_IgnitionBolt": "背包里需要有打火机或火柴才能装填。若弩箭落地时你身上已没有点火工具，它就是哑弹：不会爆炸，弩箭依然会损坏。",
     "IGUI_RadArcheryHandbook_Field_HitBonus": "命中加成：",
     "IGUI_RadArcheryHandbook_Field_BreaksOnLoss": "失败时损坏而非丢失：",
     "IGUI_RadArcheryHandbook_Field_Gate": "需要：",

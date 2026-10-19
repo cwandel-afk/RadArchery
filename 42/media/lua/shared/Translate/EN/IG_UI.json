@@ -70,6 +70,7 @@
     "IGUI_RadArcheryHandbook_Field_Recovery": "Recovery chance:",
     "IGUI_RadArcheryHandbook_Field_Detonates": "Goes off where it stops:",
     "IGUI_RadArcheryHandbook_Field_Ignition": "Needs a lighter or matches in your inventory to nock. If you no longer carry one when it lands, it is a dud: no bang, and the arrow still breaks.",
+    "IGUI_RadArcheryHandbook_Field_IgnitionBolt": "Needs a lighter or matches in your inventory to load. If you no longer carry one when it lands, it is a dud: no bang, and the bolt still breaks.",
     "IGUI_RadArcheryHandbook_Field_HitBonus": "Hit bonus:",
     "IGUI_RadArcheryHandbook_Field_BreaksOnLoss": "Breaks instead of being lost:",
     "IGUI_RadArcheryHandbook_Field_Gate": "Needs:",

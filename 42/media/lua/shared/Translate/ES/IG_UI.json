@@ -70,6 +70,7 @@
     "IGUI_RadArcheryHandbook_Field_Recovery": "Probabilidad de recuperación:",
     "IGUI_RadArcheryHandbook_Field_Detonates": "Estalla donde se detiene:",
     "IGUI_RadArcheryHandbook_Field_Ignition": "Necesitas un mechero o cerillas en el inventario para encocharla. Si ya no llevas ninguno cuando impacta, falla: no estalla y la flecha se rompe igualmente.",
+    "IGUI_RadArcheryHandbook_Field_IgnitionBolt": "Necesitas un mechero o cerillas en el inventario para cargarlo. Si ya no llevas ninguno cuando impacta, falla: no estalla y el virote se rompe igualmente.",
     "IGUI_RadArcheryHandbook_Field_HitBonus": "Bonificación de acierto:",
     "IGUI_RadArcheryHandbook_Field_BreaksOnLoss": "Se rompe en vez de perderse:",
     "IGUI_RadArcheryHandbook_Field_Gate": "Requiere:",

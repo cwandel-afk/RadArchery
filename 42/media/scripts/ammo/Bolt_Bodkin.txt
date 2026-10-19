@@ -10,7 +10,7 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Bodkin Bolt,
-        /* PLACEHOLDER: the Bodkin Arrow's icon and model until the bolt art. */
+        /* The Bodkin Arrow's icon and model, by decision: no bolt art yet. */
         Icon             = Arrow_Bodkin,
         Tooltip          = Tooltip_RadBodkinBolt,
         Weight           = 0.05,

@@ -10,7 +10,7 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Broken Bone-Tipped Bolt,
-        /* PLACEHOLDER: the Broken Bone-Tipped Arrow's icon and model until the bolt art. */
+        /* The Broken Bone-Tipped Arrow's icon and model, by decision: no bolt art yet. */
         Icon             = Arrow_Bone_Broken,
         Tooltip          = Tooltip_RadBrokenBolt,
         Weight           = 0.05,

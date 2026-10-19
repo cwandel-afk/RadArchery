@@ -10,7 +10,7 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Bullet Point Carbon Bolt,
-        /* PLACEHOLDER: the Bullet Point Carbon Arrow's icon and model until the bolt art. */
+        /* The Bullet Point Carbon Arrow's icon and model, by decision: no bolt art yet. */
         Icon             = Arrow_Carbon_BulletPoint,
         Tooltip          = Tooltip_RadBulletPointCarbonBolt,
         Weight           = 0.05,

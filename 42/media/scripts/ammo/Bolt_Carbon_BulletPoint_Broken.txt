@@ -10,7 +10,7 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Broken Bullet Point Carbon Bolt,
-        /* PLACEHOLDER: the Broken Bullet Point Carbon Arrow's icon and model until the bolt art. */
+        /* The Broken Bullet Point Carbon Arrow's icon and model, by decision: no bolt art yet. */
         Icon             = Arrow_Carbon_BulletPoint_Broken,
         Tooltip          = Tooltip_RadBrokenBolt,
         Weight           = 0.05,

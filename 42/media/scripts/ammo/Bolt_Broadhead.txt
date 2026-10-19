@@ -10,7 +10,7 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Broadhead Bolt,
-        /* PLACEHOLDER: the Broadhead Arrow's icon and model until the bolt art. */
+        /* The Broadhead Arrow's icon and model, by decision: no bolt art yet. */
         Icon             = Arrow_Broadhead,
         Tooltip          = Tooltip_RadBroadheadBolt,
         Weight           = 0.05,

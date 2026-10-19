@@ -10,7 +10,7 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Broken Fletched Bolt,
-        /* PLACEHOLDER icon and model (the Broken Fletched Arrow's) until the bolt art lands. */
+        /* The Broken Fletched Arrow's icon and model, by decision: no bolt art yet. */
         Icon             = Arrow_Fletched_Broken,
         Tooltip          = Tooltip_RadBrokenBolt,
         Weight           = 0.05,

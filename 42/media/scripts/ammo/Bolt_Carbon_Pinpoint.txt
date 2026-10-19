@@ -10,7 +10,7 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Pinpoint Carbon Bolt,
-        /* PLACEHOLDER: the Pinpoint Carbon Arrow's icon and model until the bolt art. */
+        /* The Pinpoint Carbon Arrow's icon and model, by decision: no bolt art yet. */
         Icon             = Arrow_Carbon_Pinpoint,
         Tooltip          = Tooltip_RadPinpointCarbonBolt,
         Weight           = 0.05,

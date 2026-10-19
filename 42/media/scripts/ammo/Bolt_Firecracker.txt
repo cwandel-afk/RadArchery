@@ -10,7 +10,7 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Firecracker Bolt,
-        /* PLACEHOLDER: the Fletched Bolt's icon and model until the bolt art. */
+        /* Reuses the Fletched Bolt's icon and model, as the Firecracker Arrow does Fletched's. */
         Icon             = Arrow_Fletched,
         Tooltip          = Tooltip_RadFirecrackerBolt,
         Weight           = 0.05,

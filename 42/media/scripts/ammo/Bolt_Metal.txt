@@ -10,7 +10,7 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Metal-Tipped Bolt,
-        /* PLACEHOLDER: the Metal-Tipped Arrow's icon and model until the bolt art. */
+        /* The Metal-Tipped Arrow's icon and model, by decision: no bolt art yet. */
         Icon             = Arrow_Metal,
         Tooltip          = Tooltip_RadMetalTippedBolt,
         Weight           = 0.05,

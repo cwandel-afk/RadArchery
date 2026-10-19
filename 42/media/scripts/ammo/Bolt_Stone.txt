@@ -10,7 +10,7 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Stone-Tipped Bolt,
-        /* PLACEHOLDER: the Stone-Tipped Arrow's icon and model until the bolt art. */
+        /* The Stone-Tipped Arrow's icon and model, by decision: no bolt art yet. */
         Icon             = Arrow_Stone,
         Tooltip          = Tooltip_RadStoneTippedBolt,
         Weight           = 0.05,

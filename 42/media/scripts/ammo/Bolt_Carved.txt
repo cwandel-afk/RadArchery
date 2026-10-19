@@ -10,7 +10,7 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Carved Bolt,
-        /* PLACEHOLDER: the Carved Arrow's icon and model until the bolt art. */
+        /* The Carved Arrow's icon and model, by decision: no bolt art yet. */
         Icon             = Arrow_Carved,
         Tooltip          = Tooltip_RadCarvedBolt,
         Weight           = 0.05,

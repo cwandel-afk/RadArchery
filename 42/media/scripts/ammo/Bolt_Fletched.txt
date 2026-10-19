@@ -9,7 +9,7 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Fletched Bolt,
-        /* PLACEHOLDER icon and model (the Fletched Arrow's) until the bolt art lands. */
+        /* The Fletched Arrow's icon and model, by decision: no bolt art yet. */
         Icon             = Arrow_Fletched,
         Tooltip          = Tooltip_RadFletchedBolt,
         Weight           = 0.05,

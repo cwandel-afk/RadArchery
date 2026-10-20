@@ -320,6 +320,17 @@ was removed from them). All 21 bolt scripts point at them; icons stay the arrows
 and on a dedicated server with a watcher; no mesh re-export. See `crossbow.md`,
 `2026-10-20-crossbow-bolt-meshes-plan.md`.
 
+## The crossbow collapsed to two model blocks (2026-10-20)
+
+Once the bolt moved to the rail, the 11 `RadCrossbow_Loaded_*` blocks in `Crossbow_Standard.txt`
+were byte-identical copies of `RadCrossbow_Cocked`, kept only because `applyLook` passed the look
+index straight to `setModelIndex`. They were deleted. The look index (0..12, synced, frozen) and
+the model index (0 uncocked, 1 cocked) are now separate, joined by the pure
+`RadArchery.crossbowModelIndex`; the three by-index lists are 2 long. The look values did not
+change. A crossbow saved loaded by a pre-collapse test build (model index 2..12) throws at load,
+accepted because no real saves existed. Verified in SP and on a dedicated server with a watcher:
+the crossbow looks as it did. See `crossbow.md`, `2026-10-20-crossbow-two-model-collapse-plan.md`.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

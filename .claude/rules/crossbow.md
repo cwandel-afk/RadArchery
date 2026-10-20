@@ -96,32 +96,49 @@ and `BrokenToAmmo` (broken full type → row, the repair roster).
 - **Recipes:** 8 slow + 8 Fast twins (`generate-bowyer-fast-recipes.py`) + `RigFirecrackerBolt`.
   The Carved Bolt has none, as the Carved Arrow has none.
 
-## The 13 held looks: a synced anim variable
+## 13 synced look values over 2 model indexes
 
-**Index order, frozen once saves exist:** 0 uncocked, 1 cocked, then carved 2, fletched 3,
+**Look index order, frozen once saves exist:** 0 uncocked, 1 cocked, then carved 2, fletched 3,
 firecracker 4, stoneTipped 5, boneTipped 6, metalTipped 7, pinpointCarbon 8, bodkin 9,
-broadhead 10, bulletPointCarbon 11, broadheadCarbon 12 (`lookIndex` on each row). Reordering
-`WeaponSpritesByIndex` after release changes every saved crossbow's look.
+broadhead 10, bulletPointCarbon 11, broadheadCarbon 12 (`lookIndex` on each row). The look index
+is what is synced and what keys `crossbowBoltByLookIndex`; it is **not** a model index.
+
+**Only 2 model indexes exist** (since 2026-10-20): 0 `RadCrossbow_Uncocked`, 1 `RadCrossbow_Cocked`.
+`RadArchery.crossbowModelIndex` (pure, `RadArcheryRegistry.lua`) maps look -> model: 0 -> 0,
+1..12 -> 1, anything that is not a look index -> nil. `applyLook` passes the **model** index to
+`getModelIndex`/`setModelIndex` and the full **look** index to `crossbowBoltByLookIndex`; a nil
+model changes nothing. Reordering the 2 models, or any look value, after release changes every
+saved crossbow's look. **A hand-written `setModelIndex(lookIndex)` throws**: the held model is
+`weaponSpritesByIndex.get(modelIndex)`, unguarded (`HandWeapon.java:2257-2263`), so any index
+past 1 is an `IndexOutOfBounds` at render. The same holds for saves: the model index is saved
+with the item, so a crossbow saved loaded (model index 2..12) by a pre-collapse test build throws
+at load -- accepted, test worlds only (`2026-10-20-crossbow-two-model-collapse-plan.md`).
 
 **There is no replicated lever for "this held item changed model".** `SyncHandWeaponFieldsPacket`
 goes to the owner only and does not carry `modelIndex`; observers learn an item at equip, from the
 server's copy (`EquipPacket.java:44-85`); a server-side re-equip flushes to the owner only
 (`IsoGameCharacter.java:9354-9357`), so it refreshes nobody.
 
-So (`RadArcheryCrossbowLook.lua`): the **owner** derives the index from item state each
+So (`RadArcheryCrossbowLook.lua`): the **owner** derives the look index from item state each
 `OnPlayerUpdate` and writes it to the synced variable `RadArcheryCrossbowLook`
 (`animation-variable-sync.md`); **every client** applies it to its own copy of that player's
-crossbow with `setModelIndex` + `resetEquippedHandsModels`, observers by polling
+crossbow, mapped to a model index, with `setModelIndex` + `resetEquippedHandsModels`, and puts
+that look's bolt on the rail; observers by polling
 `getOnlinePlayers()` from `OnTick` every `CrossbowLookPollTicks` (5), because `OnPlayerUpdate`
 never fires for a remote player. The server needs nothing: its stale `modelIndex` is overwritten by
 each observer's poll. **Verified on a watcher 2026-10-20.**
 
-- `WorldStaticModelsByIndex` is 13 × uncocked and `IconsForTexture` 13 × `Crossbow_Standard`: a
-  dropped crossbow never shows a state, and `synchWithVisual`'s unguarded icon `get` needs the
-  list as long as `WeaponSpritesByIndex` (`muzzle-attachment-audit.py` checks the lengths).
-- **Meshes (mechanism B):** `Crossbow_Standard_Uncocked` and `_Cocked`; **the 11 Loaded blocks use
-  the Cocked mesh**. The baked-bolt `Crossbow_Standard_Loaded.fbx` is retired (unreferenced since
-  2026-10-20): the bolt on the rail is a separate prop, below, so it can be the bolt actually loaded.
+- **All three by-index lists are 2 long:** `WeaponSpritesByIndex` Uncocked;Cocked,
+  `WorldStaticModelsByIndex` 2 × uncocked, `IconsForTexture` 2 × `Crossbow_Standard`. A dropped
+  crossbow never shows a state, and `setModelIndex` -> `synchWithVisual`'s unguarded icon `get`
+  needs the icon list as long as `WeaponSpritesByIndex` (`muzzle-attachment-audit.py` checks the
+  lengths; `loaded-arrow-test.lua` pins the 2 entries and that `crossbowModelIndex` stays in range).
+- **Meshes (mechanism B):** two model blocks, `RadCrossbow_Uncocked` (`Crossbow_Standard_Uncocked`)
+  and `RadCrossbow_Cocked` (`_Cocked`). The 11 `RadCrossbow_Loaded_*` blocks were byte-identical
+  copies of Cocked and were **deleted** 2026-10-20; every loaded look is the Cocked block plus the
+  rail bolt. The baked-bolt `Crossbow_Standard_Loaded.fbx` is retired too: the bolt on the rail is
+  a separate prop, below, so it can be the bolt actually loaded. **Verified 2026-10-20** in SP and
+  on a dedicated server with a watcher: uncocked, cocked and all 11 loaded looks unchanged.
 
 ## The loaded bolt: a local attached item on the rail
 
@@ -227,7 +244,7 @@ per-shot firearm strain would land on top.
 ## Muzzle, sound, loot, repair
 
 - **Muzzle** is the vanilla long-gun frame, bore along `Bip01_Prop1` **+Y** (bows: −Z):
-  `0 0.4968 0` / `-90 0 180`, identical on all 13 blocks (`muzzle-attachment.md`). The crossbow
+  `0 0.4968 0` / `-90 0 180`, identical on both blocks (`muzzle-attachment.md`). The crossbow
   has no `MuzzleFlashModelKey`, so no flash model draws; the 18-tile flash *light* is put out by
   `RadArcheryMuzzleFlash.lua` like a bow's (`muzzle-flash.md`).
 - **Fire sound:** `BowRelease`, played locally by `RadArcheryCrossbowFireSound.lua`. Kept by

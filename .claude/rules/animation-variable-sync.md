@@ -129,8 +129,9 @@ watched them lie there holding a rifle — the same failure as the original bug,
 other side.
 
 **A fourth registered name, `RadArcheryCrossbowLook`** (2026-10-20), gates no node: it carries the
-crossbow's held-look index from the owner to every observer, who apply it with `setModelIndex` +
-`resetEquippedHandsModels` from an `OnTick` poll, since `OnPlayerUpdate` never fires for a remote
+crossbow's held-look index from the owner to every observer, who map it to a model index and
+apply it with `setModelIndex` + `resetEquippedHandsModels`, and put its bolt on the rail, from an
+`OnTick` poll, since `OnPlayerUpdate` never fires for a remote
 player. Verified on a watcher on a dedicated server (`crossbow.md`).
 
 ## The state-folder nodes' variables (2026-10-14)

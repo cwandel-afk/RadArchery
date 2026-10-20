@@ -28,7 +28,8 @@ bolt shows on the crossbow's rail to every player.
   reverting a commit; the Leather Quiver is a rebuild, and the crossbow was rebuilt 2026-10 as a
   loot-only rifle-posed weapon (`memory-project-history.md`).
 - **The crossbow is in `Crossbows`, never `Bows`**; a handler serves it only by testing
-  `Launchers`. Its 13 held-look indexes are frozen once saves exist (`crossbow.md`).
+  `Launchers`. Its 13 held-look values are frozen once saves exist; they map to 2 model blocks
+  (`crossbow.md`).
 - `broadhead` and `pinpointCarbon` tie on damage, and Horn ties the light Compound, on purpose
   (`bow-damage-model.md`).
 - Trait ids must be registered in `registries.lua` or the trait script NPEs at parse
@@ -261,7 +262,7 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `archery-target.md` | the buildable target -- our own raycast, the server re-check, arrows lodged as world items, and moving it (tile properties only) |
 | `bow-back-attachment.md` | `AttachmentType = Rifle` and back-slot fit |
 | `muzzle-attachment.md` | the `muzzle` block — it controls hit registration, not visuals |
-| `crossbow.md` | the crossbow -- `Launchers` vs `Bows`, the cocked flag, bolts as a parallel table, the 13 synced held looks, the loaded bolt on the rail (a client-local attached item), the bolts' own model blocks, and its three actions |
+| `crossbow.md` | the crossbow -- `Launchers` vs `Bows`, the cocked flag, bolts as a parallel table, the 13 synced held looks over 2 model blocks, the loaded bolt on the rail (a client-local attached item), the bolts' own model blocks, and its three actions |
 | `muzzle-flash.md` | putting the gunshot light out — and why the arrow tracer cannot be one |
 | `bow-color-variants.md` | one item, many colours -- the by-index lists, the frozen colour order, and adding a colour |
 | `bow-repair.md` | the `fixing` blocks -- why every block holds exactly ONE fixer |

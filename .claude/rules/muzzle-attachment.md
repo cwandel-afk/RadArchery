@@ -97,7 +97,7 @@ trade a non-issue for a real aiming error.
 `muzzle-attachment-audit.py` splits the classes: `−Z` for anything in `scripts/bows/`, `+Y` for
 `scripts/crossbows/`, every `WeaponSpritesByIndex` model included. Shipped and verified from all
 eight facings on 2026-10-19: `offset = 0.0000 0.4968 0.0000, rotate = -90.0000 0.0000 180.0000`
-on all 13 crossbow blocks (`crossbow.md`).
+on both crossbow blocks (`crossbow.md`).
 
 **The bore-axis offset never moves the shot.** `BallisticsController.getMuzzlePositionAtCharacterPlane`
 (`:210-228`) projects the muzzle point onto the character's plane along the shot direction, so the

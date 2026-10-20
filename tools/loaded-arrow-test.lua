@@ -114,6 +114,27 @@ check("eleven bolt rows", boltCount, 11)
 check("the Firecracker Bolt resolves to itself",
       RadArchery.loadedArrow(typedWeapon("RadCrossbow", "Base.RadFirecrackerBolt", nil)), B.firecracker)
 
+print("crossbowBoltByLookIndex (the inverse of crossbowLookIndex):")
+local seenIndex = {}
+for name, row in pairs(B) do
+    check("  " .. name .. " round trip",
+          RadArchery.crossbowBoltByLookIndex(RadArchery.crossbowLookIndex("loaded", row)), row)
+    seenIndex[row.lookIndex] = true
+end
+for i = 2, 12 do check("  index " .. i .. " is some bolt's", seenIndex[i], true) end
+check("  index 0 (uncocked) has no bolt", RadArchery.crossbowBoltByLookIndex(0), nil)
+check("  index 1 (cocked) has no bolt", RadArchery.crossbowBoltByLookIndex(1), nil)
+check("  index 13 has no bolt", RadArchery.crossbowBoltByLookIndex(13), nil)
+check("  index -1 has no bolt", RadArchery.crossbowBoltByLookIndex(-1), nil)
+check("  index 2.5 has no bolt", RadArchery.crossbowBoltByLookIndex(2.5), nil)
+check("  nil has no bolt", RadArchery.crossbowBoltByLookIndex(nil), nil)
+check("  the string '3' is not an index", RadArchery.crossbowBoltByLookIndex("3"), nil)
+check("  index 4 is the Firecracker Bolt", RadArchery.crossbowBoltByLookIndex(4), B.firecracker)
+check("  the Firecracker row's item", RadArchery.crossbowBoltByLookIndex(4).item, "Base.RadFirecrackerBolt")
+check("  index 3 is the Fletched Bolt", RadArchery.crossbowBoltByLookIndex(3), B.fletched)
+check("  location constant", RadArchery.CrossbowBoltLocation, "zRadBolt Rail")
+check("  attachment constant", RadArchery.CrossbowBoltAttachment, "Bip01_Prop1")
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

@@ -117,7 +117,7 @@ the 2026-09-20 "a head shot lodges in the torso, deliberately" decision on purpo
   the test asserts that, because a name on one layer only is the bug.
 - **An unregistered location THROWS** in both `getAttachedItem` and `setAttachedItem`
   (`AttachedItems.java:40,65` -> `AttachedLocationGroup.java:64-76`), and rendering dereferences
-  the location (`AttachedModelNames.java:42-43`). So the file is in `shared/` and runs on SP, every
+  the location (`AttachedModelNames.java:41`). So the file is in `shared/` and runs on SP, every
   client and the server, on `OnGameBoot` **and** `OnGameStart` (both idempotent; a Lua reset or a
   re-entered world rebuilds the `ModelScript`s). Expect `lodge anchors: 48 added, 0 already
   existed, 0 failed` at boot, then `0 added, 48 already existed` at game start. A reconnecting
@@ -144,6 +144,14 @@ For an attached item the self attachment has the **same name** as the parent
 transform is null (`AnimatedModel.java:1476-1478`) and the pose is exactly the anchor's `rotate`.
 Tune an angle in the registrar's geometry tables, not on 10 arrow models. The contributor's
 rotations were **adopted as-is**: the user judged every angle good in SP on 2026-10-07.
+
+**A bolt lodges exactly as an arrow does** -- same anchors, same path -- but draws its own mesh
+from its bolt block (`crossbow.md`). No bolt block declares a `zradarrow_*` block either, so the
+pose is the anchor's `rotate` plus the `Bolt_*.fbx` mesh's own origin and axis, which were
+exported like the arrows'. Observed 2026-10-20: lodged bolts looked right in SP and to a watcher
+on a dedicated server (reported as a whole, no per-anchor notes). A bolt lodged backwards or
+sideways on every body part is a mesh re-export, not an anchor tune. The loaded bolt shown on a
+held crossbow is a separate, client-local attached item (`crossbow.md`, *The loaded bolt*).
 
 `DEBUG` in `RadArcheryRecovery.lua` prints `lodge: <item> category=... source=reaction|fallback
 reaction=... at <location>` per hit.

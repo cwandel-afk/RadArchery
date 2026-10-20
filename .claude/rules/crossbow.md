@@ -2,6 +2,7 @@
 paths:
   - "42/media/scripts/crossbows/**"
   - "42/media/scripts/ammo/Bolt_*.txt"
+  - "42/media/scripts/models/RadArcheryBoltModels.txt"
   - "42/media/scripts/crafting/RadArcheryBoltRecipes.txt"
   - "42/media/scripts/crafting/RadArcheryFastBoltRecipes.txt"
   - "42/media/lua/shared/RadArcheryCrossbow.lua"
@@ -86,7 +87,12 @@ and `BrokenToAmmo` (broken full type → row, the repair roster).
   equal to the script's `CritDmgMultiplier`. **Grip:** `GripCrossbow = 1.0` -- no off-hand display
   arrow, so the engine's one-handed halving the bows pay never applies (`bow-damage-model.md`).
 - **Recovery** reuses each arrow's `sandboxKey` and `recoverChance`: zero new sandbox options.
-- **Art is the arrows'** by decision: each bolt's `StaticModel`/`WorldStaticModel` is its arrow's.
+- **Models are the bolts' own** (2026-10-20): ten `model` blocks in
+  `scripts/models/RadArcheryBoltModels.txt`, named by item id, on nine `Bolt_*.fbx` meshes with
+  the arrow twins' PNGs (the carbon bolts use `Arrow_Carbon`). The Carved Bolt is `Bolt_Fletched`
+  with `Arrow_Carved.png`, the Firecracker Bolt draws `RadFletchedBolt`, and each Broken bolt its
+  intact twin's block. `StaticModel` == `WorldStaticModel` on all 21, or a bolt on the rail or in a
+  zombie is invisible (`models-and-icons.md`). **Icons are still the arrows'**, by decision.
 - **Recipes:** 8 slow + 8 Fast twins (`generate-bowyer-fast-recipes.py`) + `RigFirecrackerBolt`.
   The Carved Bolt has none, as the Carved Arrow has none.
 
@@ -113,8 +119,58 @@ each observer's poll. **Verified on a watcher 2026-10-20.**
 - `WorldStaticModelsByIndex` is 13 × uncocked and `IconsForTexture` 13 × `Crossbow_Standard`: a
   dropped crossbow never shows a state, and `synchWithVisual`'s unguarded icon `get` needs the
   list as long as `WeaponSpritesByIndex` (`muzzle-attachment-audit.py` checks the lengths).
-- **Meshes (mechanism B):** `Crossbow_Standard_Uncocked`, `_Cocked`, and one `_Loaded` shared by
-  all 11 loaded blocks. Per-bolt looks on the crossbow are a separate feature, not more meshes.
+- **Meshes (mechanism B):** `Crossbow_Standard_Uncocked` and `_Cocked`; **the 11 Loaded blocks use
+  the Cocked mesh**. The baked-bolt `Crossbow_Standard_Loaded.fbx` is retired (unreferenced since
+  2026-10-20): the bolt on the rail is a separate prop, below, so it can be the bolt actually loaded.
+
+## The loaded bolt: a local attached item on the rail
+
+A loaded crossbow shows **that** bolt's own model on its rail, to the owner and to every watcher.
+**Verified 2026-10-20 in SP and on a dedicated server with a second player watching**, all 11
+bolts (`2026-10-20-crossbow-bolt-meshes-plan.md`, its `## Verification` section).
+
+**The lever is the engine's attached-item list, edited locally on every client.**
+`ModelManager.DoCharacterModelEquipped` draws every `getAttachedItems()` entry from its
+`getStaticModelException()` on the location's `attachmentName`, with no inventory gate
+(`ModelManager.java:623-629`). So each client puts a display bolt (built once per player per bolt
+with `instanceItem`, never in any inventory) at `RadArchery.CrossbowBoltLocation`
+(`"zRadBolt Rail"`) with **`player:getAttachedItems():setItem(location, item|nil)`** -- a pure
+list edit: no network, no event (`AttachedItems.java:40-62`).
+
+- **Never `setAttachedItem` / `removeAttachedItem` for this location.** On an MP client both send
+  (`IsoGameCharacter.java:3902-3929`; remove routes through set). The packet carries the item's
+  container and id; a display bolt has neither, so the server resolves `null`, clears the slot and
+  **relays the clear to everyone else** -- the owner would see the bolt and nobody else would.
+- **The driver is the look index**, not a new signal. Every client already reads the synced
+  `RadArcheryCrossbowLook` variable to set the held model (above); `RadArcheryCrossbowLook.lua`
+  maps the same index to a bolt row (`RadArchery.crossbowBoltByLookIndex`) and applies the bolt in
+  the same pass, owner from `OnPlayerUpdate`, observers from the `OnTick` poll.
+- **Registration is client-only** (`RadArcheryCrossbowBoltLocation.lua`). Nothing ever sends the
+  bolt, so the server never holds it and never resolves the location; a join packet writes the
+  server's own list, which has none. An unregistered location **throws** from `setItem` and
+  `getItem` (`AttachedLocationGroup.java:64-76`), so the location is read back after binding and
+  `RadArchery.boltDisplayReady` gates every apply. `AttachedLocations.Reset()` empties the group
+  on a Lua reset and on exit to menu (`Core.java:3918`, `IngameState.java:982`); `OnGameBoot` and
+  `OnGameStart` re-register. Expect `bolt display: zRadBolt Rail ready` in `console.txt`.
+- **Compare against the engine's own list, every pass**: `getAttachedItem(location) == want`
+  before any write, so a list something else changed heals on the next tick and a steady state
+  writes nothing. A hotbar attach touches only its own location and cannot clear ours.
+- **Death:** an SP corpse copies the attached list (`IsoDeadBody.java:326`), so
+  `OnCharacterDeath` (which fires before `becomeCorpse`) clears the bolt. An MP corpse skips a
+  non-inventory item on its own. Observed: no bolt on the corpse.
+- **Two constants:** `RadArchery.CrossbowBoltLocation = "zRadBolt Rail"` and
+  `RadArchery.CrossbowBoltAttachment = "Bip01_Prop1"`, the character attachment the held weapon is
+  bound to (`ModelManager.java:703`).
+
+**The rail block lives only on the ten bolt blocks; the arrows carry none.** The bolt's placement
+is the item model's own `attachment Bip01_Prop1` block (bone x character attachment x the item
+attachment of the same name, `AnimatedModel.java:1461-1479`); a missing block draws the bolt at
+identity on the bone, silently. All ten carry the same values, tuned in game on `RadFletchedBolt`
+on 2026-10-20 and fanned out by text edit with no per-bolt exception: `offset = 0.0000 0.0087
+0.0403`, `rotate = 0.0000 0.0000 0.0000`. `loaded-arrow-test.lua` asserts the rail is on every
+bolt block and on no arrow block.
+
+**Accepted, by decision:** a back-worn or dropped loaded crossbow shows cocked-empty (no bolt).
 
 ## The three actions
 

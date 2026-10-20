@@ -70,7 +70,10 @@ not in `ArrowByItemKey` — they appear there only as the `broken` **field** of 
 row, read by the loss branch and by `RadArchery.BrokenToArrowKey`, the repair roster. They declare **no model block of their own**: both
 `StaticModel` and `WorldStaticModel` point at the whole arrow's model, which is what makes a broken
 arrow render lodged exactly as a whole one does. `Type = Normal`, not `Weapon` — there is nothing
-to fire.
+to fire. **The ten Broken bolts follow the same rule with bolt blocks** (2026-10-20): each points
+both fields at its intact twin's **bolt** block in `RadArcheryBoltModels.txt`, never at an arrow
+model, and `Base.RadBrokenFletchedBolt` draws `RadFletchedBolt`, the block the Firecracker Bolt
+shares (`crossbow.md`).
 
 Three bows are the **carved line** -- Crude Carved Bow, Carved Bow, Fine Carved Bow -- crafted
 with the vanilla **Carving** skill at **no gate / 3 / 5** and craft-only, in no loot table.

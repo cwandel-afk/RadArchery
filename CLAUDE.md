@@ -15,7 +15,8 @@ repaired through the right-click Arrow Repair Modal. Seven arrowhead materials (
 behind a forge-gated Blacksmithing tier), the loot-only Carbon Arrow Shaft and its five sealed
 packs, the Leather Quiver, three recipe magazines and two creation traits. One loot-only,
 rifle-posed **crossbow** (`RadCrossbow`, cock then load) firing 11 bolts with 10 Broken twins --
-not a bow, no Archery (`crossbow.md`).
+not a bow, no Archery (`crossbow.md`). The bolts draw their own meshes everywhere, and the loaded
+bolt shows on the crossbow's rail to every player.
 
 **Standing rules from past changes:**
 - **Every `Base.*` id is prefixed `Rad`; recipe names are not** (`mod-inventory.md` — the rename
@@ -260,7 +261,7 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `archery-target.md` | the buildable target -- our own raycast, the server re-check, arrows lodged as world items, and moving it (tile properties only) |
 | `bow-back-attachment.md` | `AttachmentType = Rifle` and back-slot fit |
 | `muzzle-attachment.md` | the `muzzle` block — it controls hit registration, not visuals |
-| `crossbow.md` | the crossbow -- `Launchers` vs `Bows`, the cocked flag, bolts as a parallel table, the 13 synced held looks, and its three actions |
+| `crossbow.md` | the crossbow -- `Launchers` vs `Bows`, the cocked flag, bolts as a parallel table, the 13 synced held looks, the loaded bolt on the rail (a client-local attached item), the bolts' own model blocks, and its three actions |
 | `muzzle-flash.md` | putting the gunshot light out — and why the arrow tracer cannot be one |
 | `bow-color-variants.md` | one item, many colours -- the by-index lists, the frozen colour order, and adding a colour |
 | `bow-repair.md` | the `fixing` blocks -- why every block holds exactly ONE fixer |

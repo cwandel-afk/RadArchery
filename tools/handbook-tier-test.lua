@@ -78,6 +78,11 @@ for _ in pairs(RadArchery.Bows) do bowCount = bowCount + 1 end
 for _ in pairs(RadArchery.BowArrows) do arrowCount = arrowCount + 1 end
 check("RadArchery.Bows has 8 entries", bowCount, 8)
 check("RadArchery.BowArrows has 11 entries", arrowCount, 11)
+local crossbowCount, boltCount = 0, 0
+for _ in pairs(RadArchery.Crossbows) do crossbowCount = crossbowCount + 1 end
+for _ in pairs(RadArchery.CrossbowBolts) do boltCount = boltCount + 1 end
+check("RadArchery.Crossbows has 1 entry", crossbowCount, 1)
+check("RadArchery.CrossbowBolts has 11 entries", boltCount, 11)
 
 print("handbookPageForItem:")
 check("a bow", RadArchery.handbookPageForItem("Base.RadCrudeCarvedBow"), "bows")
@@ -92,6 +97,14 @@ check("a magazine", RadArchery.handbookPageForItem("Base.RadMagazineBowyerSkipSh
 check("the third magazine", RadArchery.handbookPageForItem("Base.RadMagazineBowyerSpecialArrows"),
     "skillBooksMagazines")
 check("the Firecracker Arrow", RadArchery.handbookPageForItem("Base.RadFirecrackerArrow"), "arrows")
+check("the crossbow", RadArchery.handbookPageForItem("Base.RadCrossbow"), "crossbow")
+check("a bolt", RadArchery.handbookPageForItem("Base.RadFletchedBolt"), "crossbow")
+check("a tipped bolt", RadArchery.handbookPageForItem("Base.RadBodkinBolt"), "crossbow")
+check("a Broken bolt resolves as a Broken arrow does",
+      RadArchery.handbookPageForItem("Base.RadBrokenFletchedBolt"),
+      RadArchery.handbookPageForItem("Base.RadBrokenFletchedArrow"))
+check("an arrow still opens the Arrows page",
+      RadArchery.handbookPageForItem("Base.RadFletchedArrow"), "arrows")
 check("not ours", RadArchery.handbookPageForItem("Base.Axe"), nil)
 check("non-string", RadArchery.handbookPageForItem(nil), nil)
 

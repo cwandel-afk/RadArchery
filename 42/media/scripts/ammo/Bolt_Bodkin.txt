@@ -1,0 +1,22 @@
+module Base
+{
+    /* Bodkin Bolt -- the Bodkin Arrow's crossbow twin.
+       No radarchery:arrow tag (item-tags.md); model block RadBodkinBolt in
+       RadArcheryBoltModels.txt. Stats in RadArchery.CrossbowBolts. */
+
+    item RadBodkinBolt
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Bodkin Bolt,
+        /* The Bodkin Arrow's icon, by decision: no bolt icon yet. */
+        Icon             = Arrow_Bodkin,
+        Tooltip          = Tooltip_RadBodkinBolt,
+        Weight           = 0.05,
+        count            = 1,
+        MetalValue       = 0.2,
+        StaticModel      = RadBodkinBolt,
+        WorldStaticModel = RadBodkinBolt,
+    }
+}

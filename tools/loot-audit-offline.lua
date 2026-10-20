@@ -410,6 +410,104 @@ local bookOk = checkBooks()
 print("  " .. (bookOk and "PASS" or "FAIL"))
 
 -- ---------------------------------------------------------------------------
+-- THE CROSSBOW (2026-10-18-crossbow-plan.md): rare, never in the shelf/workshop-garage lists or
+-- the two RadGunMod-capped ones, never in the case rack, findable from a served room, rarer than
+-- the Heavy Compound mod-wide, and its bolts only where it is. The lists are written out here,
+-- never read from the loot module, so the check cannot agree with the code by construction.
+-- ---------------------------------------------------------------------------
+print("")
+print("Crossbow placement:")
+local CROSSBOW_NEVER = {
+    "PawnShopGuns", "GunStoreRifles", "GunStoreCases",
+    "ShelfGeneric", "OtherGeneric", "Locker", "CrateRandomJunk",
+    "GarageCarpentry", "GarageMechanics", "GarageMetalwork", "GarageTools",
+}
+local CROSSBOW_SERVED_ROOMS = { "hunting", "hunterstorage", "gunstore", "camping" }
+local CROSSBOW_BOLT_TYPES = { "RadFletchedBolt", "RadMetalTippedBolt", "RadPinpointCarbonBolt" }
+
+local function lootRoots()
+    return {
+        { label = "container", lists = ProceduralDistributions.list },
+        { label = "outfit", lists = Distributions[1].all },
+        { label = "vehicle", lists = VehicleDistributions or {} },
+    }
+end
+
+local function weightIn(list, fullType)
+    local total = 0
+    if type(list) == "table" and type(list.items) == "table" then
+        for i = 1, #list.items - 1, 2 do
+            if list.items[i] == fullType then total = total + (tonumber(list.items[i + 1]) or 0) end
+        end
+    end
+    return total
+end
+
+local function weightEverywhere(fullType)
+    local total = 0
+    for _, root in ipairs(lootRoots()) do
+        for _, list in pairs(root.lists) do total = total + weightIn(list, fullType) end
+    end
+    return total
+end
+
+local function checkCrossbow()
+    local ok = true
+    local function bad(msg) print("  *** " .. msg); ok = false end
+
+    for _, listName in ipairs(CROSSBOW_NEVER) do
+        if weightIn(ProceduralDistributions.list[listName], "Base.RadCrossbow") > 0 then
+            bad("Base.RadCrossbow is injected into " .. listName)
+        end
+    end
+
+    local reached = {}
+    for listName, list in pairs(ProceduralDistributions.list) do
+        if weightIn(list, "Base.RadCrossbow") > 0 then
+            for roomName in pairs(roomsByList[listName] or {}) do reached[roomName] = true end
+        end
+    end
+    local served = 0
+    for _, roomName in ipairs(CROSSBOW_SERVED_ROOMS) do
+        if reached[roomName] then served = served + 1 end
+    end
+    if served == 0 then bad("no served room can draw a list holding Base.RadCrossbow") end
+    print(string.format("  served rooms reaching a crossbow list: %d/%d", served,
+        #CROSSBOW_SERVED_ROOMS))
+
+    local crossbow = weightEverywhere("Base.RadCrossbow")
+    local heavy = weightEverywhere("Base.RadHeavyCompoundBow")
+    if crossbow <= 0 then bad("Base.RadCrossbow appears in no list at all") end
+    if not (crossbow < heavy) then
+        bad(string.format("the crossbow (%.3f) is not rarer than the Heavy Compound (%.3f)",
+            crossbow, heavy))
+    end
+    print(string.format("  total weight: crossbow %.3f < heavy compound %.3f", crossbow, heavy))
+
+    for _, boltType in ipairs(CROSSBOW_BOLT_TYPES) do
+        local fullType = "Base." .. boltType
+        local where = 0
+        for _, root in ipairs(lootRoots()) do
+            for listName, list in pairs(root.lists) do
+                if weightIn(list, fullType) > 0 then
+                    where = where + 1
+                    if weightIn(list, "Base.RadCrossbow") == 0 then
+                        bad(fullType .. " is in " .. root.label .. ":" .. tostring(listName)
+                            .. " but the crossbow is not")
+                    end
+                end
+            end
+        end
+        if where == 0 then bad(fullType .. " appears in no list at all") end
+        print(string.format("  %s: %d lists, every one also holds the crossbow", fullType, where))
+    end
+    return ok
+end
+
+local crossbowOk = checkCrossbow()
+print("  " .. (crossbowOk and "PASS" or "FAIL"))
+
+-- ---------------------------------------------------------------------------
 -- Negative tests: an audit that can only ever pass proves nothing. Break the tables on
 -- purpose and confirm each defect class is reported.
 -- ---------------------------------------------------------------------------
@@ -661,7 +759,8 @@ allOk = bookCheck("the room map coming back empty", function()
 end) and allOk
 
 print("")
-allOk = allOk and bookOk
+allOk = allOk and bookOk and crossbowOk
+
 if allOk then
     print("RESULT: PASS")
 else

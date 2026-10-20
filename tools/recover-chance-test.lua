@@ -454,6 +454,54 @@ check("lastClear beyond the band -> the band step",
       RadArchery.missLandingStep(N - 1, N, 0), lowStep)
 check("a negative lastClear floors at 0", RadArchery.missLandingStep(-2, N, 0.5), 0)
 
+-- CROSSBOW BOLTS (2026-10-18-crossbow-plan.md). A bolt reuses its ARROW's sandbox slider, so a
+-- bolt row's key, default and option must be the arrow row's exactly -- zero new options.
+print("CrossbowBolts -- each bolt shares its arrow's recovery default and sandbox option:")
+local boltRows = 0
+for key, bolt in pairs(RadArchery.CrossbowBolts) do
+    boltRows = boltRows + 1
+    if RadArchery.arrowDetonates(bolt) then
+        check(key .. " (detonating) has no sandboxKey", bolt.sandboxKey, nil)
+    else
+        local arrow = RadArchery.BowArrows[key]
+        if arrow == nil then
+            fail("bolt '" .. key .. "' has an arrow", "no BowArrows row with the same key")
+        else
+            check(key .. " recoverChance = the arrow's", bolt.recoverChance, arrow.recoverChance)
+            check(key .. " sandboxKey = the arrow's",    bolt.sandboxKey, arrow.sandboxKey)
+            SandboxVars = { RadArchery = { [arrow.sandboxKey] = 13 } }
+            check(key .. " follows the arrow's slider",  RadArchery.getRecoverChance(bolt), 13)
+            check(key .. " ... and so does the arrow",   RadArchery.getRecoverChance(arrow), 13)
+            SandboxVars = nil
+            check(key .. " falls back to the default",   RadArchery.getRecoverChance(bolt),
+                  arrow.recoverChance)
+            check(key .. " BrokenToBoltKey round trip",  RadArchery.BrokenToBoltKey[bolt.broken], key)
+        end
+    end
+end
+check("eleven bolt rows", boltRows, 11)
+check("the Firecracker Bolt detonates", RadArchery.arrowDetonates(RadArchery.CrossbowBolts.firecracker), true)
+check("... and its shared twin round-trips to the PLAIN fletched key",
+      RadArchery.BrokenToBoltKey[RadArchery.CrossbowBolts.firecracker.broken], "fletched")
+
+print("BrokenToAmmo -- every arrow and bolt broken id maps to its WHOLE row:")
+local ammoRows, wantRows = 0, 0
+for _ in pairs(RadArchery.BrokenToAmmo) do ammoRows = ammoRows + 1 end
+for _, tbl in ipairs({ RadArchery.BowArrows, RadArchery.CrossbowBolts }) do
+    for key, entry in pairs(tbl) do
+        if not RadArchery.arrowDetonates(entry) then
+            wantRows = wantRows + 1
+            check(entry.broken .. " -> " .. key, RadArchery.BrokenToAmmo[entry.broken], entry)
+        end
+    end
+end
+check("one row per broken id, no extras", ammoRows, wantRows)
+check("shared Fletched Arrow twin -> the PLAIN fletched row",
+      RadArchery.BrokenToAmmo[RadArchery.BowArrows.fletched.broken], RadArchery.BowArrows.fletched)
+check("Fletched Bolt twin -> the PLAIN fletched bolt",
+      RadArchery.BrokenToAmmo[RadArchery.CrossbowBolts.fletched.broken],
+      RadArchery.CrossbowBolts.fletched)
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

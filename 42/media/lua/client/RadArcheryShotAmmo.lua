@@ -5,7 +5,7 @@
 require "RadArcheryRegistry"
 
 local function isBow(item)
-    return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
+    return item ~= nil and item.getType ~= nil and RadArchery.Launchers[item:getType()] ~= nil
 end
 
 local function onWeaponSwingHitPoint(player, weapon)

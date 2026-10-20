@@ -423,11 +423,50 @@ local function injectMagazines()
     end
 end
 
+-- The crossbow: loot-only and rare, a quarter of the light compound's weight per list.
+local CROSSBOW_ID = "Base.RadCrossbow"
+local CROSSBOW_SHARE = 0.25
+
+-- Never household shelving, the workshop garages, or the two lists RadGunMod caps. loot.md
+local CROSSBOW_EXCLUDED = {
+    ShelfGeneric = true, OtherGeneric = true, Locker = true, CrateRandomJunk = true,
+    GarageCarpentry = true, GarageMechanics = true, GarageMetalwork = true, GarageTools = true,
+    PawnShopGuns = true, GunStoreRifles = true,
+}
+
+-- Bolts ride with the crossbow at a multiple of its weight; an item spawns singly.
+local CROSSBOW_BOLTS = { RadFletchedBolt = 4, RadMetalTippedBolt = 2, RadPinpointCarbonBolt = 1 }
+
+-- Derived from the bow tables, so a list retuned for the bows moves the crossbow with it.
+local function crossbowLists(lists, excluded)
+    local out = {}
+    for listName, weight in pairs(lists) do
+        if not (excluded and excluded[listName]) then
+            out[listName] = weight * CROSSBOW_SHARE
+        end
+    end
+    return out
+end
+
+local CROSSBOW_LISTS = crossbowLists(BOW_LISTS, CROSSBOW_EXCLUDED)
+local VEHICLE_CROSSBOW = crossbowLists(VEHICLE_BOWS)
+local OUTFIT_CROSSBOW = crossbowLists(OUTFIT_BOWS)
+
+local function addCrossbow(adder, lists)
+    for listName, weight in pairs(lists) do
+        adder(listName, CROSSBOW_ID, weight, "bows")
+        for boltType, factor in pairs(CROSSBOW_BOLTS) do
+            adder(listName, "Base." .. boltType, weight * factor, "arrows")
+        end
+    end
+end
+
 -- ---------------------------------------------------------------------------
 
 local function injectLoot()
     addBows(BOW_LISTS)
     addManufactured(addItem, BOW_LISTS, MANUFACTURED_CAPS)
+    addCrossbow(addItem, CROSSBOW_LISTS)
     addFlat("RadPinpointCarbonArrow", ARROW_LISTS, "arrows")
     addFlat("RadPinpointCarbonArrowPack", PACK_LISTS, "arrows")
     addFlat("RadPinpointCarbonArrowCrate", CRATE_LISTS, "arrows")
@@ -438,6 +477,7 @@ local function injectLoot()
 
     addVehicleBows(VEHICLE_BOWS)
     addManufactured(addVehicle, VEHICLE_BOWS)
+    addCrossbow(addVehicle, VEHICLE_CROSSBOW)
     addVehicleFlat("RadPinpointCarbonArrow", VEHICLE_ARROWS, "arrows")
     addVehicleFlat("RadPinpointCarbonArrowPack", VEHICLE_PACKS, "arrows")
     addVehicleFlat("RadPinpointCarbonArrowCrate", VEHICLE_CRATES, "arrows")
@@ -445,6 +485,8 @@ local function injectLoot()
 
     addOutfitBows(OUTFIT_BOWS)
     addManufactured(addOutfit, OUTFIT_BOWS)
+    addCrossbow(addOutfit, OUTFIT_CROSSBOW)
+
     addOutfitFlat("RadPinpointCarbonArrow", OUTFIT_ARROWS, "arrows")
 
     injectBooks()

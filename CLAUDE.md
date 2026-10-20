@@ -13,7 +13,10 @@ colours, and the loot-only `RadManufacturedRecurveBow` rolling one of 4. 11 arro
 twins (a lost recovery roll breaks an arrow; the Firecracker Arrow shares the Fletched one's),
 repaired through the right-click Arrow Repair Modal. Seven arrowhead materials (bodkin/broadhead
 behind a forge-gated Blacksmithing tier), the loot-only Carbon Arrow Shaft and its five sealed
-packs, the Leather Quiver, three recipe magazines and two creation traits. No crossbow.
+packs, the Leather Quiver, three recipe magazines and two creation traits. One loot-only,
+rifle-posed **crossbow** (`RadCrossbow`, cock then load) firing 11 bolts with 10 Broken twins --
+not a bow, no Archery (`crossbow.md`). The bolts draw their own meshes everywhere, and the loaded
+bolt shows on the crossbow's rail to every player.
 
 **Standing rules from past changes:**
 - **Every `Base.*` id is prefixed `Rad`; recipe names are not** (`mod-inventory.md` — the rename
@@ -22,7 +25,11 @@ packs, the Leather Quiver, three recipe magazines and two creation traits. No cr
 - **A bow colour is rolled per instance on one item**, through the by-index fields; the
   colour-index order is frozen once saves exist (`bow-color-variants.md`).
 - **The crossbow and the original quivers were deleted on purpose** and cannot be restored by
-  reverting a commit; the Leather Quiver is a rebuild (`memory-project-history.md`).
+  reverting a commit; the Leather Quiver is a rebuild, and the crossbow was rebuilt 2026-10 as a
+  loot-only rifle-posed weapon (`memory-project-history.md`).
+- **The crossbow is in `Crossbows`, never `Bows`**; a handler serves it only by testing
+  `Launchers`. Its 13 held-look values are frozen once saves exist; they map to 2 model blocks
+  (`crossbow.md`).
 - `broadhead` and `pinpointCarbon` tie on damage, and Horn ties the light Compound, on purpose
   (`bow-damage-model.md`).
 - Trait ids must be registered in `registries.lua` or the trait script NPEs at parse
@@ -102,16 +109,16 @@ removed, where each one's knowledge went, and the three checks that are now manu
 |---|---|
 | `python tools/tracer-config-audit.py` | every AmmoType is script-declared (else firing crashes) |
 | `python tools/comment-audit.py` | shipped comments -- the `//` / unpaired `/*` that drop a whole script file at parse time, plus block/line length and bare doc names. **Blocks a release on both** since 2026-09-04, when the Lua backlog was cleared and `sync-workshop.ps1` moved to `--all`. `/cleanup-comments` clears them |
-| `python tools/arrow-selection-audit.py` | the nock path, and the rack door `x` opens into it (catches MP-only silent failures) |
+| `python tools/arrow-selection-audit.py` | the nock path and the crossbow's three actions, and the rack door `x` opens into it (catches MP-only silent failures) |
 | `python tools/bow-reload-audit.py` | the nock-speed table -- roster, agreement with the `BowStrain` ladder, and that the derived clip speed stays watchable |
 | `luajit tools/bow-reload-test.lua` | the nock curve and its corners -- 1.55 s at Archery 0 with a heavy compound, 0.62 s at Archery 10 with a crude bow |
-| `python tools/reload-timing-audit.py` | server nock/un-nock timers still match the bow clip, and neither re-divides by `ReloadSpeed` |
-| `python tools/shot-ammo-sync-audit.py` | the client spends its own arrow on the shot -- else a bow that loses condition is unreloadable for the session (MP only) |
+| `python tools/reload-timing-audit.py` | server nock/un-nock and crossbow cock/load timers still match their clips, and none re-divides by `ReloadSpeed` |
+| `python tools/shot-ammo-sync-audit.py` | the client spends its own arrow or bolt on the shot -- else a bow or crossbow that loses condition is unreloadable for the session (MP only) |
 | `luajit tools/shot-ammo-sync-test.lua` | replays the two-host packet order behind that bug, with and without the fix |
 | `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` -- the nocked state itself |
 | `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance`, and the missed-arrow break chance, walk and landing step |
 | `luajit tools/arrow-recovery-test.lua` | where the recovered arrow ends up, in all three deployments -- the hit-reaction to body-part mapping and its torso fallback, the 24-anchor registrar (both naming layers, no duplicate adds), the guarded fall-back to the vanilla anchors, the occupied-slot fallback, and the ground drop's `[0,1]` offset and object-not-string overload contract; plus where a missed shot lands (walls, low fences, windows, upper floors), the miss command in all three deployments, and the once-per-shot decide step |
-| `python tools/muzzle-attachment-audit.py` | every bow's `muzzle` aims down the bore (else hits are culled before damage) -- including every `WeaponSpritesByIndex` model, and that the by-index lists are the same length |
+| `python tools/muzzle-attachment-audit.py` | every bow's (−Z) and crossbow's (+Y) `muzzle` aims down the bore (else hits are culled before damage) -- including every `WeaponSpritesByIndex` model, and that the by-index lists are the same length |
 | `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod, and that a skill book is reachable in every camping/fishing/hunting store and library |
 | `luajit tools/loot-sandbox-scaling-test.lua` | the five sandbox loot percent sliders — the multiplicative math and that every category reaches all four injection roots (container, vehicle, outfit, books) |
 | `luajit tools/bow-balance-test.lua` | `RadArchery.shotsToKill` -- the damage model's shots-to-kill curve, including the x100 script-scale conversion (`bow-damage-model.md`) |
@@ -255,6 +262,7 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `archery-target.md` | the buildable target -- our own raycast, the server re-check, arrows lodged as world items, and moving it (tile properties only) |
 | `bow-back-attachment.md` | `AttachmentType = Rifle` and back-slot fit |
 | `muzzle-attachment.md` | the `muzzle` block — it controls hit registration, not visuals |
+| `crossbow.md` | the crossbow -- `Launchers` vs `Bows`, the cocked flag, bolts as a parallel table, the 13 synced held looks over 2 model blocks, the loaded bolt on the rail (a client-local attached item), the bolts' own model blocks, and its three actions |
 | `muzzle-flash.md` | putting the gunshot light out — and why the arrow tracer cannot be one |
 | `bow-color-variants.md` | one item, many colours -- the by-index lists, the frozen colour order, and adding a colour |
 | `bow-repair.md` | the `fixing` blocks -- why every block holds exactly ONE fixer |

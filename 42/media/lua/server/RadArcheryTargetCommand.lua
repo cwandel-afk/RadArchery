@@ -40,8 +40,9 @@ local function onClientCommand(module, command, player, args)
 
     -- The bow and the arrow come from the server's own copy; the wire names neither.
     local weapon = player:getPrimaryHandItem()
-    if weapon == nil or weapon.getType == nil or RadArchery.Bows[weapon:getType()] == nil then
-        return reject(player, "not holding a bow")
+    if weapon == nil or weapon.getType == nil or RadArchery.Launchers[weapon:getType()] == nil then
+        return reject(player, "not holding a bow or crossbow")
+
     end
     local arrow = RadArchery.loadedArrow(weapon)
     if arrow == nil then

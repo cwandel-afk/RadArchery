@@ -5,6 +5,7 @@
 require "TimedActions/ISReloadWeaponAction"
 require "RadArcheryRegistry"
 require "RadArcheryHookGuard"
+require "RadArcheryCrossbow"
 
 local function isBow(item)
     return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
@@ -68,7 +69,21 @@ local function installReloadHook()
     Events.OnPressReloadButton.Remove(vanilla)
 
     RadArchery._reloadHook = function(player, gun)
+        -- Crossbow: the bow path's swallow-plus-tail, re-asserting the in-flight step's clip.
+        if RadArchery.isCrossbow(gun) then
+            local phase = RadArchery.crossbowPhase(player)
+            if phase == nil then
+                return vanilla(player, gun)
+            end
+            local prev = ISReloadWeaponAction.disableReloading
+            ISReloadWeaponAction.disableReloading = true
+            player:setVariable("WeaponReloadType", RadArchery.CrossbowReloadAnim[phase])
+            armReloadTail(prev)
+            return
+        end
+
         if not isBow(gun) then
+
             return vanilla(player, gun)
         end
 

@@ -1,0 +1,22 @@
+module Base
+{
+    /* Broadhead Carbon Bolt -- the Broadhead Carbon Arrow's crossbow twin.
+       No radarchery:arrow tag (item-tags.md); model block RadBroadheadCarbonBolt in
+       RadArcheryBoltModels.txt. Stats in RadArchery.CrossbowBolts. */
+
+    item RadBroadheadCarbonBolt
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Broadhead Carbon Bolt,
+        /* The Broadhead Carbon Arrow's icon, by decision: no bolt icon yet. */
+        Icon             = Arrow_Carbon_Broadhead,
+        Tooltip          = Tooltip_RadBroadheadCarbonBolt,
+        Weight           = 0.05,
+        count            = 1,
+        MetalValue       = 0.2,
+        StaticModel      = RadBroadheadCarbonBolt,
+        WorldStaticModel = RadBroadheadCarbonBolt,
+    }
+}

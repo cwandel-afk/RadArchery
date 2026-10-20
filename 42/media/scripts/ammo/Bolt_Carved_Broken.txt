@@ -1,0 +1,21 @@
+module Base
+{
+    /* Inert wreckage of a lost recovery roll -- NOT ammo, so no radarchery:arrow tag
+       (item-tags.md). Draws the intact twin's RadCarvedBolt, RadArcheryBoltModels.txt.
+       Repaired through the Arrow Repair window (arrow-crafting.md). */
+
+    item RadBrokenCarvedBolt
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Broken Carved Bolt,
+        /* The Broken Carved Arrow's icon, by decision: no bolt icon yet. */
+        Icon             = Arrow_Carved_Broken,
+        Tooltip          = Tooltip_RadBrokenBolt,
+        Weight           = 0.05,
+        count            = 1,
+        StaticModel      = RadCarvedBolt,
+        WorldStaticModel = RadCarvedBolt,
+    }
+}

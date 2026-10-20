@@ -1,0 +1,21 @@
+module Base
+{
+    /* Carved Bolt -- the Carved Arrow's crossbow twin.
+       No radarchery:arrow tag (item-tags.md); model block RadCarvedBolt in
+       RadArcheryBoltModels.txt. Stats in RadArchery.CrossbowBolts. */
+
+    item RadCarvedBolt
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Carved Bolt,
+        /* The Carved Arrow's icon, by decision: no bolt icon yet. */
+        Icon             = Arrow_Carved,
+        Tooltip          = Tooltip_RadCarvedBolt,
+        Weight           = 0.05,
+        count            = 1,
+        StaticModel      = RadCarvedBolt,
+        WorldStaticModel = RadCarvedBolt,
+    }
+}

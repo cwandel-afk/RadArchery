@@ -1,0 +1,187 @@
+module Base
+{
+    /* The bolts craft exactly as their arrows do -- same inputs, gates, time and XP; only the
+       name and output differ. No recipe makes the Carved Bolt (none makes the Carved Arrow).
+       Fast twins are generated from this file. arrow-crafting.md, bowyer-magazines.md */
+
+    /* Awards Carving, not Fletching, as SharpenFletchedShaft does. No SkillRequired. */
+    craftRecipe SharpenFletchedShaftBolt
+    {
+        time = 34,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Carving:1,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
+        inputs
+        {
+            item 1 tags[base:sharpknife] mode:keep flags[Prop1;IsNotDull;MayDegradeLight],
+            item 1 [Base.RadFletchedArrowShaft] mode:destroy flags[Prop2],
+        }
+        outputs
+        {
+            item 1 Base.RadFletchedBolt,
+        }
+    }
+
+    craftRecipe TipBoltStone
+    {
+        time = 34,
+        SkillRequired = Fletching:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:18,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
+        inputs
+        {
+            item 1 [Base.RadFletchedArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.RadStoneArrowhead] mode:destroy,
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
+        }
+        outputs
+        {
+            item 1 Base.RadStoneTippedBolt,
+        }
+    }
+
+    craftRecipe TipBoltBone
+    {
+        time = 34,
+        SkillRequired = Fletching:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:18,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
+        inputs
+        {
+            item 1 [Base.RadFletchedArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.RadBoneArrowhead] mode:destroy,
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
+        }
+        outputs
+        {
+            item 1 Base.RadBoneTippedBolt,
+        }
+    }
+
+    craftRecipe TipBoltMetal
+    {
+        time = 34,
+        SkillRequired = Fletching:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:20,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
+        inputs
+        {
+            item 1 [Base.RadFletchedArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.RadMetalArrowhead] mode:destroy,
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
+        }
+        outputs
+        {
+            item 1 Base.RadMetalTippedBolt,
+        }
+    }
+
+    craftRecipe TipBoltBodkin
+    {
+        time = 34,
+        SkillRequired = Fletching:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:24,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
+        inputs
+        {
+            item 1 [Base.RadFletchedArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.RadBodkinArrowhead] mode:destroy,
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
+        }
+        outputs
+        {
+            item 1 Base.RadBodkinBolt,
+        }
+    }
+
+    craftRecipe TipBoltBroadhead
+    {
+        time = 34,
+        SkillRequired = Fletching:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:24,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
+        inputs
+        {
+            item 1 [Base.RadFletchedArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.RadBroadheadArrowhead] mode:destroy,
+            item 2 [1:Base.Twine;1:Base.DentalFloss;1:Base.Thread_Sinew;2:Base.Thread;1:Base.Glue],
+        }
+        outputs
+        {
+            item 1 Base.RadBroadheadBolt,
+        }
+    }
+
+    craftRecipe TipBoltBulletPointCarbon
+    {
+        time = 34,
+        SkillRequired = Fletching:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:26,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
+        inputs
+        {
+            item 1 [Base.RadCarbonArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.RadBulletPointArrowhead] mode:destroy,
+        }
+        outputs
+        {
+            item 1 Base.RadBulletPointCarbonBolt,
+        }
+    }
+
+    craftRecipe TipBoltBroadheadCarbon
+    {
+        time = 34,
+        SkillRequired = Fletching:1,
+        NeedToBeLearn = false,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:26,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSlowSingleMenuGate,
+        OnTest = RadArcheryBowyerSlowSingleTestGate,
+        inputs
+        {
+            item 1 [Base.RadCarbonArrowShaft] mode:destroy flags[Prop2],
+            item 1 [Base.RadBroadheadCarbonArrowhead] mode:destroy,
+        }
+        outputs
+        {
+            item 1 Base.RadBroadheadCarbonBolt,
+        }
+    }
+}

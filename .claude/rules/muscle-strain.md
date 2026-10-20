@@ -41,6 +41,14 @@ zeroing it has no other effect anywhere.
 `StrainModifier` could cancel just the skill factor "without also changing the base strain rate".
 True — and the wrong thing to want. **Do not "restore" `StrainModifier` to 1.**
 
+**The crossbow ships `StrainModifier = 0` for a different reason** (2026-10-20): it is not a bow
+and its strain is the **cock**, applied inside `RadArcheryCrossbowCockAction` on both copies --
+`CrossbowCockStrain.RadCrossbow = 4.2` through `RadArchery.strainCockImpulse` with Archery passed as
+0, on the **left** arm (`CrossbowStrainParts`) with the 0.1 share on the right, about 10 cocks to
+the Pain moodle at Strength 5. Left at 1, vanilla's per-shot firearm strain would land on top.
+It is in none of `BowStrain`, `StrainBowFamilyStems`, the draw/hold drain or the strain command
+(`crossbow.md`).
+
 ## Where the numbers live
 
 `RadArchery.BowStrain` in `RadArcheryRegistry.lua` — base stiffness per shot per primary arm part,

@@ -24,4 +24,27 @@ module Base
             item 1 Base.RadFirecrackerArrow,
         }
     }
+
+    /* The crossbow's twin: a Fletched BOLT, not an arrow, takes the firecracker. */
+    craftRecipe RigFirecrackerBolt
+    {
+        time = 34,
+        NeedToBeLearn = true,
+        Tags = AnySurfaceCraft,
+        timedAction = SharpenStakeWood,
+        xpAward = Fletching:18,
+        category = Fletching,
+        OnAddToMenu = RadArcheryBowyerSpecialMenuGate,
+        OnTest = RadArcheryBowyerSpecialTestGate,
+        inputs
+        {
+            item 1 [Base.RadFletchedBolt] mode:destroy flags[Prop2],
+            item 1 [Base.Firecracker;Base.Firecracker_Crafted] mode:destroy,
+            item 1 [Base.DuctTape;Base.Scotchtape;Base.Twine],
+        }
+        outputs
+        {
+            item 1 Base.RadFirecrackerBolt,
+        }
+    }
 }

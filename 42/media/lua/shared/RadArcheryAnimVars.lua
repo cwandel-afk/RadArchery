@@ -11,6 +11,8 @@ RadArchery.AnimVars = {
     Weapon     = "Weapon",
     -- "true" while OUR display arrow is the off-hand item. Read only by the masking shadow nodes.
     Nocked     = "RadArcheryNocked",
+    -- The crossbow's LOOK index as a string; observers map it to a model index and a rail bolt.
+    CrossbowLook = "RadArcheryCrossbowLook",
 }
 
 -- Registered in a fixed order so the audit can assert the list rather than a set.
@@ -18,6 +20,7 @@ RadArchery.SyncedAnimVars = {
     RadArchery.AnimVars.RangedType,
     RadArchery.AnimVars.Weapon,
     RadArchery.AnimVars.Nocked,
+    RadArchery.AnimVars.CrossbowLook,
 }
 
 -- Unguarded and at load, both deliberately (animation-variable-sync.md).

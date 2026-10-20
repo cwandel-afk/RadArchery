@@ -216,6 +216,8 @@ function RadArchery.handbookPageForItem(fullType)
     local bareType = fullType:match("^Base%.(.+)$")
     if bareType and RadArchery.Bows[bareType] then return "bows" end
     if RadArchery.ArrowByItemKey[fullType] then return "arrows" end
+    if bareType and RadArchery.Crossbows[bareType] then return "crossbow" end
+    if RadArchery.BoltByItemKey[fullType] then return "crossbow" end
     if bareType and RadArchery.Quivers[bareType] then return "quiver" end
 
     for _, row in ipairs(RadArchery.HandbookArrowheads) do

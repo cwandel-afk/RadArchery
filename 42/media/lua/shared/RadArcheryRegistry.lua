@@ -33,6 +33,52 @@ for _, entry in pairs(RadArchery.BowArrows) do
     RadArchery.ArrowByItemKey[entry.item] = entry
 end
 
+-- The bolt ladder's compression: 1 + (arrow ratio - 1) x this, so the top bolt is 1.5x an MSR7T.
+RadArchery.BoltDamageCompression = 1 / 9
+
+-- PARALLEL to BowArrows, never rows in it: four tests and the bow radial iterate that table.
+RadArchery.CrossbowBolts = {
+    carved = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadCarvedBolt", recoverChance = 25, sandboxKey = "CarvedArrowRecovery", damageMulti = 0.9167, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenCarvedBolt", launcher = "crossbow", lookIndex = 2 },
+    fletched = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadFletchedBolt", recoverChance = 40, sandboxKey = "FletchedArrowRecovery", damageMulti = 1.0, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenFletchedBolt", launcher = "crossbow", lookIndex = 3 },
+    stoneTipped = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadStoneTippedBolt", recoverChance = 50, sandboxKey = "StoneTippedArrowRecovery", damageMulti = 1.2778, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenStoneTippedBolt", launcher = "crossbow", lookIndex = 5 },
+    boneTipped = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBoneTippedBolt", recoverChance = 50, sandboxKey = "BoneTippedArrowRecovery", damageMulti = 1.2778, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBoneTippedBolt", launcher = "crossbow", lookIndex = 6 },
+    metalTipped = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadMetalTippedBolt", recoverChance = 55, sandboxKey = "MetalTippedArrowRecovery", damageMulti = 1.1667, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenMetalTippedBolt", launcher = "crossbow", lookIndex = 7 },
+    pinpointCarbon = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadPinpointCarbonBolt", recoverChance = 90, sandboxKey = "PinpointCarbonArrowRecovery", damageMulti = 1.4444, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenPinpointCarbonBolt", launcher = "crossbow", lookIndex = 8 },
+    bodkin = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBodkinBolt", recoverChance = 75, sandboxKey = "BodkinArrowRecovery", damageMulti = 1.3889, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBodkinBolt", launcher = "crossbow", lookIndex = 9 },
+    broadhead = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBroadheadBolt", recoverChance = 65, sandboxKey = "BroadheadArrowRecovery", damageMulti = 1.4444, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBroadheadBolt", launcher = "crossbow", lookIndex = 10 },
+    bulletPointCarbon = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBulletPointCarbonBolt", recoverChance = 90, sandboxKey = "BulletPointCarbonArrowRecovery", damageMulti = 1.4722, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBulletPointCarbonBolt", launcher = "crossbow", lookIndex = 11 },
+    broadheadCarbon = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBroadheadCarbonBolt", recoverChance = 85, sandboxKey = "BroadheadCarbonArrowRecovery", damageMulti = 1.5, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBroadheadCarbonBolt", launcher = "crossbow", lookIndex = 12 },
+    -- detonates: always breaks into the Fletched Bolt's twin -- no roll, no sandboxKey.
+    firecracker = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadFirecrackerBolt", recoverChance = 0, damageMulti = 1.0, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenFletchedBolt", launcher = "crossbow", lookIndex = 4, detonates = true },
+}
+
+-- Auto-pick order, strongest first; same logic as BowArrowPreference.
+RadArchery.CrossbowBoltPreference = { "broadheadCarbon", "bulletPointCarbon", "pinpointCarbon", "bodkin", "broadhead", "stoneTipped", "boneTipped", "metalTipped", "fletched", "carved", "firecracker" }
+
+RadArchery.BoltByItemKey = {}
+for _, entry in pairs(RadArchery.CrossbowBolts) do
+    RadArchery.BoltByItemKey[entry.item] = entry
+end
+
+-- The AttachedLocation the loaded bolt is shown at. Applied per client, never sent on the network.
+RadArchery.CrossbowBoltLocation = "zRadBolt Rail"
+-- The character attachment it binds to; every bolt model's item-side block must carry this name.
+RadArchery.CrossbowBoltAttachment = "Bip01_Prop1"
+
+RadArchery.BoltByLookIndex = {}
+for _, entry in pairs(RadArchery.CrossbowBolts) do
+    RadArchery.BoltByLookIndex[entry.lookIndex] = entry
+end
+
+-- Arrows AND bolts, read only by loadedArrow; ArrowByItemKey stays arrows-only for the bow doors.
+RadArchery.AmmoByItemKey = {}
+for itemKey, entry in pairs(RadArchery.ArrowByItemKey) do
+    RadArchery.AmmoByItemKey[itemKey] = entry
+end
+for itemKey, entry in pairs(RadArchery.BoltByItemKey) do
+    RadArchery.AmmoByItemKey[itemKey] = entry
+end
+
 -- What is nocked, or the sticky choice while empty. ONE key, NEVER cleared (arrow-nocking.md).
 function RadArchery.loadedArrow(weapon)
     if weapon == nil then return nil end
@@ -40,15 +86,20 @@ function RadArchery.loadedArrow(weapon)
     local md = weapon.getModData and weapon:getModData()
     local key = md and md.RadArchery_loadedArrow
     if type(key) == "string" then
-        local entry = RadArchery.ArrowByItemKey[key]
+        local entry = RadArchery.AmmoByItemKey[key]
         if entry ~= nil then return entry end
     end
 
     -- getItemKey() is the stable string identity; the raw object misses silently every call.
     local at = weapon.getAmmoType and weapon:getAmmoType()
     if at ~= nil then
-        local entry = RadArchery.ArrowByItemKey[at:getItemKey()]
+        local entry = RadArchery.AmmoByItemKey[at:getItemKey()]
         if entry ~= nil then return entry end
+    end
+
+    -- An unresolved crossbow must lodge a BOLT; a stub with no getType is still a bow.
+    if weapon.getType ~= nil and RadArchery.Crossbows[weapon:getType()] then
+        return RadArchery.CrossbowBolts.fletched
     end
 
     -- Fletched, not legacy carved: 0.0 was inert, a 0.4x multiplier is not (bow-damage-model.md).
@@ -96,6 +147,132 @@ RadArchery.Bows = {
     RadCompoundBow            = true,
     RadHeavyCompoundBow       = true,
 }
+
+-- NOT bows: a crossbow joins only the handlers that test Launchers, never one that tests Bows.
+RadArchery.Crossbows = {
+    RadCrossbow = true,
+}
+
+-- Bows and crossbows: the shot, recovery, target and miss handlers serve both.
+RadArchery.Launchers = {}
+for bowType in pairs(RadArchery.Bows) do
+    RadArchery.Launchers[bowType] = true
+end
+for crossbowType in pairs(RadArchery.Crossbows) do
+    RadArchery.Launchers[crossbowType] = true
+end
+
+function RadArchery.isLauncher(item)
+    return item ~= nil and item.getType ~= nil and RadArchery.Launchers[item:getType()] ~= nil
+end
+
+function RadArchery.isCrossbow(item)
+    return item ~= nil and item.getType ~= nil and RadArchery.Crossbows[item:getType()] ~= nil
+end
+
+-- The crossbow's runtime WeaponReloadType per step -- ours, never breakaction or bownock.
+RadArchery.CrossbowReloadAnim = {
+    cock = "crossbowcock",
+    load = "crossbowload",
+    unload = "crossbowunload",
+}
+
+-- Must equal each action file's derive() string: NetTimedAction resolves the global by name.
+RadArchery.CrossbowActionTypes = {
+    cock = "RadArcheryCrossbowCockAction",
+    load = "RadArcheryCrossbowLoadAction",
+    unload = "RadArcheryCrossbowUnloadAction",
+}
+
+-- modData flag on the crossbow item; ammo cannot tell cocked-empty from uncocked.
+RadArchery.CrossbowCockedKey = "RadArchery_cocked"
+
+-- PURE. Ammo wins, so an inconsistent save can never produce an unfireable state.
+function RadArchery.crossbowState(cocked, ammoCount)
+    if type(ammoCount) == "number" and ammoCount > 0 then return "loaded" end
+    if cocked == true then return "cocked" end
+    return "uncocked"
+end
+
+-- PURE. The LOOK index (synced; crossbowModelIndex maps it to a model); frozen once saves exist.
+function RadArchery.crossbowLookIndex(state, boltRow)
+    if state == "cocked" then return 1 end
+    if state == "loaded" then
+        return (boltRow and boltRow.lookIndex) or RadArchery.CrossbowBolts.fletched.lookIndex
+    end
+    return 0
+end
+
+-- PURE. Inverse of crossbowLookIndex: 2-12 -> its bolt row, else nil. Observers hold only an index.
+function RadArchery.crossbowBoltByLookIndex(index)
+    if type(index) ~= "number" then return nil end
+    return RadArchery.BoltByLookIndex[index]
+end
+
+-- PURE. Look -> model index: 0 uncocked, 1 cocked AND every loaded look (rail bolt); else nil.
+function RadArchery.crossbowModelIndex(index)
+    if type(index) ~= "number" then return nil end
+    if index == 0 then return 0 end
+    if index == 1 or RadArchery.BoltByLookIndex[index] ~= nil then return 1 end
+    return nil
+end
+
+-- PURE. What one R tap does in each state.
+function RadArchery.crossbowNextStep(state)
+    if state == "uncocked" then return "cock" end
+    if state == "cocked" then return "load" end
+    if state == "loaded" then return "unload" end
+    return nil
+end
+
+-- Bob_RadNock_Crossbow / Bob_RadReload_Crossbow; reload-timing-audit.py re-derives both.
+RadArchery.CrossbowCockClipMs = 2000
+RadArchery.CrossbowLoadClipMs = 1000
+
+-- = the crossbow nodes' m_BlendTime; the client's end event fires this early.
+RadArchery.CrossbowBlendOutMs = 200
+
+-- A non-positive emulated delay fires every server tick, not once.
+RadArchery.CrossbowStepFloorMs = 100
+
+-- PURE. The instant the client's end event fires. Divided by speed HERE and nowhere else.
+function RadArchery.crossbowStepMs(clipMs, speed)
+    local s = type(speed) == "number" and speed or 1.0
+    if s ~= s or s < 0.05 then s = 0.05 end
+    local ms = clipMs / s - RadArchery.CrossbowBlendOutMs
+    if ms ~= ms or ms < RadArchery.CrossbowStepFloorMs then
+        return RadArchery.CrossbowStepFloorMs
+    end
+    return ms
+end
+
+-- Strain per completed cock, per primary arm part, before scaling (muscle-strain.md).
+RadArchery.CrossbowCockStrain = {
+    RadCrossbow = 4.2,
+}
+
+-- DUPLICATES the script's MaxRange; bow-balance-test.lua compares the two.
+RadArchery.CrossbowRange = {
+    RadCrossbow = 40.0,
+}
+
+-- DUPLICATE the script's CriticalChance / HitChance: Item has no getter for either field.
+RadArchery.CrossbowCritChance = {
+    RadCrossbow = 35,
+}
+RadArchery.CrossbowHitChance = {
+    RadCrossbow = 50,
+}
+
+-- The engine's one-handed halving: bows lose half to the off-hand display arrow, crossbows none.
+RadArchery.GripBow = 0.5
+RadArchery.GripCrossbow = 1.0
+
+-- Who sees the held look: observers poll remote players this often.
+RadArchery.CrossbowLookPollTicks = 5
+
+-- PLACEHOLDER until the crossbow's own sound ships.
+RadArchery.CrossbowFireSound = "BowRelease"
 
 -- Synthetic knowledge markers -- never a real craftRecipe name. bowyer-magazines.md.
 RadArchery.BowyerMag1Marker = "RadArcheryBowyerMag1Learned"
@@ -424,6 +601,23 @@ for key, entry in pairs(RadArchery.BowArrows) do
     end
 end
 
+-- The bolts' twin of BrokenToArrowKey, built the same way.
+RadArchery.BrokenToBoltKey = {}
+for key, entry in pairs(RadArchery.CrossbowBolts) do
+    if entry.broken ~= nil and not entry.detonates then
+        RadArchery.BrokenToBoltKey[entry.broken] = key
+    end
+end
+
+-- Broken full type -> the WHOLE row, arrows and bolts: the repair roster's one lookup.
+RadArchery.BrokenToAmmo = {}
+for broken, key in pairs(RadArchery.BrokenToArrowKey) do
+    RadArchery.BrokenToAmmo[broken] = RadArchery.BowArrows[key]
+end
+for broken, key in pairs(RadArchery.BrokenToBoltKey) do
+    RadArchery.BrokenToAmmo[broken] = RadArchery.CrossbowBolts[key]
+end
+
 -- The ONE firecracker profile set off, whichever went into the recipe -- ammo cannot remember.
 RadArchery.FirecrackerItem = "Base.Firecracker"
 -- Igniter uses spent per detonation, at impact and never at nock.
@@ -473,6 +667,15 @@ function RadArchery.effectiveBowRange(bowType, archeryLevel, arrowRangeMulti)
     local multi = type(arrowRangeMulti) == "number" and arrowRangeMulti or 1.0
     local raw = scaling.maxRange * multi + RadArchery.archeryRangeBonus(level)
     return mathMin(RadArchery.MaxEffectiveRange, raw)
+end
+
+-- Bows fold Archery in; a crossbow has no Archery. nil here makes a missed shot VANISH.
+function RadArchery.launcherRange(launcherType, archeryLevel, ammoRangeMulti)
+    local bowRange = RadArchery.effectiveBowRange(launcherType, archeryLevel, ammoRangeMulti)
+    if bowRange ~= nil then return bowRange end
+    local crossbowRange = launcherType and RadArchery.CrossbowRange[launcherType]
+    if type(crossbowRange) ~= "number" then return nil end
+    return mathMin(RadArchery.MaxEffectiveRange, crossbowRange)
 end
 
 -- SHOTS-TO-KILL: the design sheet's OWN predictive model, never a copy of the damage pipeline.
@@ -751,6 +954,10 @@ RadArchery.StrainParts        = { "Hand_R", "ForeArm_R", "UpperArm_R" }
 RadArchery.StrainPartsOffHand = { "Hand_L", "ForeArm_L" }
 RadArchery.StrainOffHandRatio = 0.1
 
+-- The cock is a LEFT-arm pull: the crossbow swaps which side takes the full share.
+RadArchery.CrossbowStrainParts        = { "Hand_L", "ForeArm_L", "UpperArm_L" }
+RadArchery.CrossbowStrainPartsOffHand = { "Hand_R", "ForeArm_R" }
+
 -- Archery relief per level: ten levels halve a shot, deliberately gentler than vanilla's term.
 RadArchery.StrainArcheryPerLevel = 0.05
 
@@ -861,6 +1068,14 @@ function RadArchery.strainDrawImpulse(bowType, archeryLevel, strengthLevel)
     if type(base) ~= "number" then return 0 end
 
     return base * RadArchery.StrainImpulseScale * strainScale(archeryLevel, strengthLevel)
+end
+
+-- One completed cock. Archery is passed as 0: the crossbow gets no Archery relief.
+function RadArchery.strainCockImpulse(crossbowType, strengthLevel)
+    local base = crossbowType and RadArchery.CrossbowCockStrain[crossbowType]
+    if type(base) ~= "number" then return 0 end
+
+    return base * RadArchery.StrainImpulseScale * strainScale(0, strengthLevel)
 end
 
 -- DELIBERATELY NOT MONOTONIC against the full ladder -- the let-off is the point.

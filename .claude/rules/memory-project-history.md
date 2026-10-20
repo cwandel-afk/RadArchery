@@ -52,7 +52,15 @@ Along with `WoodenArrow` -> `CarvedArrow` and the AmmoType rename `radarchery:wo
 Three arrows became six. Twigs were removed as an arrow source in response to near-unanimous v1.0
 feedback — **do not add them back.** See `arrow-crafting.md`.
 
-## The crossbow is fully gone (2026-08-07)
+## The crossbow is fully gone (2026-08-07) -- and rebuilt (2026-10-20)
+
+**Rebuilt 2026-10-20 as a loot-only, rifle-posed weapon with 11 bolts** (`crossbow.md`,
+`2026-10-18-crossbow-plan.md`). That is new code and new art, **not a revert**: nothing from
+4cedeac / 03a6f25 / 04cbb65 / a13b61b was restored except the old script as a stat reference. The
+rebuild reuses the old names `RadArchery.Crossbows`, `radarchery:crossbow_bolt` and
+`Load`/`UnloadCrossbow.xml`, with new contents; the bolts first reused the arrows' art by decision
+(their own meshes followed the same day, *The loaded bolt and the bolt meshes* below). The
+section below is the record of the deletion.
 
 RadArchery ships no reference to one. The items, `Load`/`UnloadCrossbow.xml`,
 `Bob_Reload_Crossbow.glb`, the three `RadArcheryCrossbow*.lua` handlers, `RadArchery.Crossbows`,
@@ -299,6 +307,29 @@ three raises, both sneak idle -> sneak run, two sneak idle -> sprint, run -> sto
 (`Bob_Rad_StrafeToAim_Bow`, a walk -> aim-overlay transition) worked, but it changed the feel of
 strafing and aiming, so it was removed and the clip deleted. Aiming while walking keeps the
 crossfade by decision. See `animation-clips.md`.
+
+## The loaded bolt and the bolt meshes (2026-10-20)
+
+The baked-bolt `Crossbow_Standard_Loaded` mesh was retired: the 11 Loaded held-look blocks now use
+the Cocked mesh, and the bolt actually loaded is drawn on the rail as a client-local entry in the
+attached-item list, driven by the synced look index (`RadArcheryCrossbowLook.lua`,
+`RadArcheryCrossbowBoltLocation.lua`). The same day the bolts stopped borrowing arrow models:
+nine `Bolt_*.fbx` meshes and ten bolt `model` blocks in `scripts/models/RadArcheryBoltModels.txt`,
+the only blocks carrying the rail block `Bip01_Prop1` (it was briefly on the ten arrow models and
+was removed from them). All 21 bolt scripts point at them; icons stay the arrows'. Verified in SP
+and on a dedicated server with a watcher; no mesh re-export. See `crossbow.md`,
+`2026-10-20-crossbow-bolt-meshes-plan.md`.
+
+## The crossbow collapsed to two model blocks (2026-10-20)
+
+Once the bolt moved to the rail, the 11 `RadCrossbow_Loaded_*` blocks in `Crossbow_Standard.txt`
+were byte-identical copies of `RadCrossbow_Cocked`, kept only because `applyLook` passed the look
+index straight to `setModelIndex`. They were deleted. The look index (0..12, synced, frozen) and
+the model index (0 uncocked, 1 cocked) are now separate, joined by the pure
+`RadArchery.crossbowModelIndex`; the three by-index lists are 2 long. The look values did not
+change. A crossbow saved loaded by a pre-collapse test build (model index 2..12) throws at load,
+accepted because no real saves existed. Verified in SP and on a dedicated server with a watcher:
+the crossbow looks as it did. See `crossbow.md`, `2026-10-20-crossbow-two-model-collapse-plan.md`.
 
 ## Deleted handlers
 

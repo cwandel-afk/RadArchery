@@ -15,7 +15,7 @@ local sweepDue = false
 local windowStart = 0
 
 local function isBow(item)
-    return item and item.getType and RadArchery.Bows[item:getType()] ~= nil
+    return item and item.getType and RadArchery.Launchers[item:getType()] ~= nil
 end
 
 local function lamppostStack()

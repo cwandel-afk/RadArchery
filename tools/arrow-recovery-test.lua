@@ -667,6 +667,48 @@ check("MP client never broadcasts either (recoveryRunsHere blocks it first)",
     #sentAttach, 0)
 
 -- ---------------------------------------------------------------------------------------
+-- THE CROSSBOW (2026-10-18-crossbow-plan.md). Not a bow: it joins recovery through
+-- RadArchery.Launchers, and its bolts are a PARALLEL table. A hit must lodge a BOLT, and a lost
+-- roll the Broken BOLT, down the identical path and into the identical slot as an arrow.
+-- ---------------------------------------------------------------------------------------
+local CROSSBOW_TYPE = next(RadArchery.Crossbows)
+local function crossbow(boltItem)
+    return {
+        getType    = function() return CROSSBOW_TYPE end,
+        getModData = function() return { RadArchery_loadedArrow = boltItem } end,
+    }
+end
+local BOLT        = RadArchery.CrossbowBolts.fletched.item
+local BOLT_BROKEN = RadArchery.CrossbowBolts.fletched.broken
+
+print("Crossbow -- a zombie hit, in all three deployments:")
+asSinglePlayer()
+check("SP: winning roll lodges the Fletched BOLT",
+    fire(player{ localPlayer = true }, crossbow(BOLT), 0), FIRST .. BOLT)
+check("SP: losing roll lodges the BROKEN bolt in the same slot",
+    fire(player{ localPlayer = true }, crossbow(BOLT), 99), FIRST .. BOLT_BROKEN)
+check("SP: an unresolved crossbow lodges a BOLT, never an arrow",
+    fire(player{ localPlayer = true }, crossbow(nil), 0), FIRST .. BOLT)
+check("SP: a shove with a crossbow recovers nothing",
+    fire(player{ localPlayer = true, shove = true }, crossbow(BOLT), 0), "none")
+check("SP: regression -- an arrow-nocked BOW is unchanged",
+    fire(player{ localPlayer = true }, bow(HUNTING), 0), FIRST .. HUNTING)
+asMpServer()
+check("MP server: winning roll lodges the BOLT",
+    fire(player{ localPlayer = false }, crossbow(BOLT), 0), FIRST .. BOLT)
+check("MP server: losing roll lodges the BROKEN bolt",
+    fire(player{ localPlayer = false }, crossbow(BOLT), 99), FIRST .. BOLT_BROKEN)
+check("MP server: a shove recovers nothing",
+    fire(player{ localPlayer = false, shove = true }, crossbow(BOLT), 0), "none")
+fire(player{ localPlayer = false }, crossbow(BOLT), 0)
+check("MP server: the bolt's attach is broadcast exactly once", #sentAttach, 1)
+asMpClient()
+check("MP client: a crossbow hit defers to the server",
+    fire(player{ localPlayer = true }, crossbow(BOLT), 0), "none")
+check("MP client: and broadcasts nothing", #sentAttach, 0)
+asSinglePlayer()
+
+-- ---------------------------------------------------------------------------------------
 -- The chance actually used is the sandbox option when there is one, and the registry default
 -- otherwise. Checked here rather than in recover-chance-test.lua because what matters is that
 -- the LISTENER reads it, on the server, where SandboxVars is the server's own copy.
@@ -1100,6 +1142,37 @@ check("isClient() true raises", ok, false)
 check("... and placed nothing", #world.placed, 0)
 asSinglePlayer()
 
+print("Crossbow -- a missed bolt lands, through launcherRange:")
+check("effectiveBowRange has no crossbow row (why launcherRange exists)",
+    RadArchery.effectiveBowRange(CROSSBOW_TYPE, 0, 1.0), nil)
+check("launcherRange gives the crossbow its own range",
+    RadArchery.launcherRange(CROSSBOW_TYPE, 0, 1.0), RadArchery.CrossbowRange[CROSSBOW_TYPE])
+check("launcherRange still folds a bow exactly as effectiveBowRange",
+    RadArchery.launcherRange(bowType, 3, 1.1), RadArchery.effectiveBowRange(bowType, 3, 1.1))
+check("launcherRange of an unknown type is nil", RadArchery.launcherRange("NotALauncher", 0, 1.0), nil)
+resetWorld()
+bandRoll, breakRoll = 1000, RadArchery.MissBreakChanceDefault
+result, drop, count = land(archer(), crossbow(BOLT))
+check("an open line lands exactly one bolt (the range is not nil)", count, 1)
+check("... the whole BOLT on a roll at the break chance", drop and drop.item.itemKey, BOLT)
+local xbSteps = math.ceil(RadArchery.launcherRange(CROSSBOW_TYPE, 0, 1.0)
+    * RadArchery.MissStepsPerTile)
+check("... out at the crossbow's own range, not a bow's",
+    drop and drop.square:getX(), stepX(100.5, xbSteps))
+resetWorld()
+breakRoll = 0
+result, drop = land(archer(), crossbow(BOLT))
+check("a roll below MissedArrowBreakChance lands the BROKEN bolt",
+    drop and drop.item.itemKey, BOLT_BROKEN)
+check("... reported as broken", result, "landed:broken")
+resetWorld()
+asMpClient()
+ok = pcall(RadArchery.landMissedArrow, archer(), crossbow(BOLT))
+check("MP client: the mutator still refuses for a crossbow", ok, false)
+check("... and placed nothing", #world.placed, 0)
+asSinglePlayer()
+breakRoll = 99
+
 -- ---------------------------------------------------------------------------------------
 -- The server command. lua/server runs in all three deployments, so the handler must be inert
 -- everywhere but a real server, and on the server it re-derives everything the wire omits.
@@ -1511,7 +1584,131 @@ fcReset()
 tsq = targetSquare()
 check("no igniter: face+dud", realResolve(fcShooter({ candle }), bow(FC_ARROW), tsq), "face+dud")
 check("... no trap, nothing spent", #fc.newCalls + candle.used, 0)
+
+-- Archery is a BOW skill: a crossbow target hit credits and lodges, and must award none of it.
+print("Crossbow -- an Archery Target hit lodges the bolt and awards NO Archery XP:")
+local xpCalls = {}
+local savedPerks, savedAddXp = Perks, addXp
+Perks = { Archery = "Archery" }
+function addXp(_, perk, amount) table.insert(xpCalls, { perk = perk, amount = amount }) end
+local function xpShooter()
+    local s = fcShooter({})
+    s.getPerkLevel = function() return 0 end
+    s.getXp = function()
+        return { getPerkBoost = function() return 1 end, getXP = function() return 0 end }
+    end
+    return s
+end
+fcReset()
+breakRoll = 0
+tsq = targetSquare()
+check("a crossbow target hit lodges in the face", realResolve(xpShooter(), crossbow(BOLT), tsq),
+    "face")
+check("... the Fletched BOLT", tsq.placed[1] and tsq.placed[1].itemKey, BOLT)
+check("... and addXp is never called", #xpCalls, 0)
+tsq = targetSquare()
+check("regression: a bow target hit still lodges", realResolve(xpShooter(), bow(HUNTING), tsq),
+    "face")
+check("... and awards Archery XP exactly once",
+    #xpCalls == 1 and xpCalls[1].perk, "Archery")
+
+-- FIRECRACKER BOLT: the arrow's three stop points again, through the crossbow. Its twin is the
+-- SHARED Broken Fletched Bolt, never a Broken Firecracker anything.
+local FC_BOLT        = RadArchery.CrossbowBolts.firecracker.item
+local FC_BOLT_BROKEN = RadArchery.CrossbowBolts.firecracker.broken
+check("Firecracker Bolt's twin is the Fletched Bolt's", FC_BOLT_BROKEN, BOLT_BROKEN)
+
+print("Firecracker Bolt: a zombie hit lodges the shared twin, no roll, one bang:")
+asSinglePlayer()
+fcReset(); zrReset()
+lighter = fcItem("Base.Lighter", true, 5)
+fz = fcZombie()
+hook(fz, fcShooter({ lighter }), TORSO_UPPER, crossbow(FC_BOLT))
+check("SP: no ZombRand at all across the listener", zr.total, 0)
+check("SP: the Broken Fletched Bolt takes the first slot", lodgedKeys(fz),
+    tostring(UPPER[1]) .. ":" .. BOLT_BROKEN)
+check("SP: the whole Firecracker Bolt is never lodged", lodgedKeys(fz):find(FC_BOLT, 1, true), nil)
+check("SP: one trap, at the zombie's square", #fc.newCalls == 1 and fc.newCalls[1].args[4], fz.sq)
+check("SP: one igniter use", lighter.used, 1)
+asMpServer()
+fcReset(); zrReset()
+lighter = fcItem("Base.Lighter", true, 5)
+fz = fcZombie()
+hook(fz, fcShooter({ lighter }, { localPlayer = false }), TORSO_UPPER, crossbow(FC_BOLT))
+check("MP server: no ZombRand", zr.total, 0)
+check("MP server: the Broken Fletched Bolt is lodged", lodgedKeys(fz),
+    tostring(UPPER[1]) .. ":" .. BOLT_BROKEN)
+check("MP server: place() once, at the zombie's square",
+    #fc.newCalls == 1 and fc.traps[1].placed == 1 and fc.newCalls[1].args[4], fz.sq)
+asMpClient()
+fcReset()
+lighter = fcItem("Base.Lighter", true, 5)
+fz = fcZombie()
+hook(fz, fcShooter({ lighter }), TORSO_UPPER, crossbow(FC_BOLT))
+check("MP client: nothing lodged, constructed or spent",
+    lodgedKeys(fz) .. ":" .. (#fc.newCalls + lighter.used), ":0")
+asSinglePlayer()
+fcReset()
+fz = fcZombie()
+hook(fz, fcShooter({ candle }), TORSO_UPPER, crossbow(FC_BOLT))
+check("no igniter: a dud still lodges the shared twin", lodgedKeys(fz),
+    tostring(UPPER[1]) .. ":" .. BOLT_BROKEN)
+check("... no trap, nothing spent", #fc.newCalls + candle.used, 0)
+
+print("Firecracker Bolt: a miss lands the shared twin and goes off there:")
+CELL.getGridSquare = function(self, x, y, z)
+    local sq = baseGetGridSquare(self, x, y, z)
+    if sq and not sq.getCell then sq.getCell = function() return CELL end end
+    return sq
+end
+resetWorld()
+fcReset(); zrReset()
+bandRoll = 1000
+SandboxVars = { RadArchery = { MissedArrowBreakChance = 0 } }
+lighter = fcItem("Base.Lighter", true, 5)
+result, drop = land(fcArcher({ lighter }), crossbow(FC_BOLT))
+check("reported as broken and detonated", result, "landed:broken+detonated")
+check("break chance 0 still lands the shared twin", drop and drop.item.itemKey, BOLT_BROKEN)
+check("no ZombRand(100) break roll consumed", zr.hundred, 0)
+check("one trap, on the square the twin was placed on",
+    #fc.newCalls == 1 and drop and fc.newCalls[1].args[4] == drop.square, true)
+check("one igniter use", lighter.used, 1)
+resetWorld()
+fcReset()
+result, drop = land(fcArcher({ candle }), crossbow(FC_BOLT))
+check("no igniter: a dud, the shared twin still lands",
+    result .. ":" .. tostring(drop and drop.item.itemKey), "landed:broken+dud:" .. BOLT_BROKEN)
+check("... no trap, nothing spent", #fc.newCalls + candle.used, 0)
+resetWorld()
+asMpClient()
+ok = pcall(RadArchery.landMissedArrow, fcArcher({ lighter }), crossbow(FC_BOLT))
+check("MP client: the miss mutator refuses a Firecracker Bolt", ok, false)
+asSinglePlayer()
+SandboxVars = nil
+CELL.getGridSquare = baseGetGridSquare
+
+print("Firecracker Bolt: an Archery Target hit lodges the shared twin and goes off there:")
+fcReset(); zrReset()
+xpCalls = {}
+lighter = fcItem("Base.Lighter", true, 5)
+tsq = targetSquare()
+check("returns face+detonated", realResolve(fcShooter({ lighter }), crossbow(FC_BOLT), tsq),
+    "face+detonated")
+check("the shared twin is lodged", tsq.placed[1] and tsq.placed[1].itemKey, BOLT_BROKEN)
+check("no ZombRand(100) recovery roll consumed", zr.hundred, 0)
+check("one trap, on the target's square", #fc.newCalls == 1 and fc.newCalls[1].args[4], tsq)
+check("one igniter use", lighter.used, 1)
+check("... and no Archery XP", #xpCalls, 0)
+fcReset()
+tsq = targetSquare()
+check("no igniter: face+dud", realResolve(fcShooter({ candle }), crossbow(FC_BOLT), tsq),
+    "face+dud")
+check("... the shared twin still lodged", tsq.placed[1] and tsq.placed[1].itemKey, BOLT_BROKEN)
+check("... no trap, nothing spent", #fc.newCalls + candle.used, 0)
+Perks, addXp = savedPerks, savedAddXp
+breakRoll = 99
 instanceItem = instanceBeforeTarget
+
 ZombRand = zombRandBeforeFc
 fcReset()
 

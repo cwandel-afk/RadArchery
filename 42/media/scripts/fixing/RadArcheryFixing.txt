@@ -46,7 +46,17 @@ module Base
         ConditionModifier = 1.0,
     }
 
+    /* CROSSBOW -- the same item, 50 x 1.0 = 50%. No Archery gate: the crossbow uses none. */
+
+    fixing RadArcheryRepairCrossbow
+    {
+        Require = Base.RadCrossbow,
+        Fixer = Base.RadCrossbow; Maintenance=1,
+        ConditionModifier = 1.0,
+    }
+
     /* CARVED -- wood + cordage 50%, wood glue 35%, duct tape 20%. bow-repair.md */
+
 
     fixing RadArcheryRepairCarvedBowTwine
     {

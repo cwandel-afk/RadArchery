@@ -11,6 +11,7 @@ require "RadArcheryRegistry"
 require "RadArcheryVehicle"
 require "RadArcheryHookGuard"
 require "RadArcheryFirecracker"
+require "RadArcheryCrossbowSelect"
 
 RadArchery.Select = RadArchery.Select or {}
 
@@ -96,6 +97,10 @@ end
 -- Hold R: a slice per arrow carried, plus un-nock. Rebuilt -- vanilla's classes are file-locals.
 local function fillMenuBow(callThrough, self)
     local weapon = self:getWeapon()
+    -- The crossbow has its own ring; one hook per field, never a second one (RadArcheryHookGuard).
+    if RadArchery.isCrossbow(weapon) then
+        return RadArchery.CrossbowSelect.fillMenu(self)
+    end
     if not isBow(weapon) then
         return callThrough(self)
     end
@@ -137,7 +142,12 @@ RadArchery.installTableHook("fillMenu", ISFirearmRadialMenu, "fillMenu", fillMen
 
 -- Tap R, and the gamepad reload button, which routes through the same function.
 local function beginAutomaticReloadBow(callThrough, playerObj, gun)
+    -- Never calls through for a crossbow: vanilla would load a bolt into an uncocked one.
+    if RadArchery.isCrossbow(gun) then
+        return RadArchery.CrossbowSelect.tapReload(playerObj, gun)
+    end
     if not isBow(gun) then
+
         return callThrough(playerObj, gun)
     end
     -- Gamepad RB has no queue gate (unlike keyboard's ISFirearmRadialMenu.checkKey).

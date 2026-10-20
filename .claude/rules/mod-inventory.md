@@ -14,6 +14,8 @@ eight colours when it spawns, and the Manufactured Recurve (2026-10-07) one of f
 (`bow-color-variants.md`). Until 2026-10-06 each compound colour was its own item, twenty-one bow
 items in all. Plus **eleven arrows** — ten with a **Broken counterpart** of their own since 2026-09-20,
 and the Firecracker Arrow, which shares the Fletched Arrow's — twenty-one arrow items in all.
+**Since 2026-10-20, one crossbow and its 21 bolts** (11 bolts, 10 Broken; the Firecracker Bolt
+shares the Fletched Bolt's twin) -- 22 more items, in their own tables (`crossbow.md`).
 
 **Every `Base.*` id is prefixed `Rad`** — `Base.RadHornBow`, not `Base.HornBow`. Ids still live in
 `module Base`; only the identifier gains the prefix. The reason is that an id collision with
@@ -68,7 +70,10 @@ not in `ArrowByItemKey` — they appear there only as the `broken` **field** of 
 row, read by the loss branch and by `RadArchery.BrokenToArrowKey`, the repair roster. They declare **no model block of their own**: both
 `StaticModel` and `WorldStaticModel` point at the whole arrow's model, which is what makes a broken
 arrow render lodged exactly as a whole one does. `Type = Normal`, not `Weapon` — there is nothing
-to fire.
+to fire. **The ten Broken bolts follow the same rule with bolt blocks** (2026-10-20): each points
+both fields at its intact twin's **bolt** block in `RadArcheryBoltModels.txt`, never at an arrow
+model, and `Base.RadBrokenFletchedBolt` draws `RadFletchedBolt`, the block the Firecracker Bolt
+shares (`crossbow.md`).
 
 Three bows are the **carved line** -- Crude Carved Bow, Carved Bow, Fine Carved Bow -- crafted
 with the vanilla **Carving** skill at **no gate / 3 / 5** and craft-only, in no loot table.
@@ -190,9 +195,11 @@ engine-wide and both are wash-blood context menus (`ISWorldObjectContextMenuLogi
 through the `ItemVisuals` / `ClothingItem` path, where that rule does not apply and `WeaponSprite`
 is meaningless. See `nocked-arrow-display.md` and `models-and-icons.md`.
 
-**There is no crossbow.** It was removed before/around v1, as were the original two quivers — see
-`memory-project-history.md` before assuming either can be restored by reverting a commit. The
-current quiver is a fresh build, not that code revived.
+**The crossbow is a rebuild.** The original was removed before/around v1, as were the original two
+quivers — see `memory-project-history.md` before assuming either can be restored by reverting a
+commit. `Base.RadCrossbow` (2026-10-20) and the current quiver are fresh builds, not that code
+revived. **Bolts are not rows of `BowArrows`**: they live in `RadArchery.CrossbowBolts`, and the
+crossbow is in `RadArchery.Crossbows`, never `Bows` (`crossbow.md`).
 
 ## `RadArchery.BowArrows` — what each field means
 

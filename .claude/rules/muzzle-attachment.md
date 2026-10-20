@@ -1,6 +1,7 @@
 ---
 paths:
   - "42/media/scripts/bows/**/*.txt"
+  - "42/media/scripts/crossbows/**/*.txt"
   - "tools/muzzle-attachment-audit.py"
 ---
 
@@ -56,7 +57,7 @@ Three consequences that are easy to get wrong:
   axis), so vanilla's trailing `-180` only rolls the muzzle flash.
 - **`offset` is in bone-local metres** and is **not** scaled by the model's `scale = 0.01`. It is
   also independent of `rotate`, so the two can be tuned separately without interacting.
-- Both fields live in the frame of the shared **`Bip01_Prop1`** bone (`ModelManager.java:704`),
+- Both fields live in the frame of the shared **`Bip01_Prop1`** bone (`ModelManager.java:703`),
   **not** in mesh space. So one identical block is correct for every bow even though the five
   bows use five different meshes. **There is nothing to re-tune per mesh** — if you find yourself
   trying to, the axis is wrong, and no offset can fix a wrong direction.
@@ -88,6 +89,22 @@ it is formally on that singularity. **This is not a practical risk.** The branch
 three off-diagonal differences below `1.0E-4f`, and those are `2·sin(θ)·axis`, so it only triggers
 within roughly **0.003° of exactly 180°**. Do not perturb the angle to "avoid" it — you would
 trade a non-issue for a real aiming error.
+
+## The second weapon class: the crossbow's bore is +Y
+
+**The crossbow is rifle-posed** (vanilla aim, fire and idle nodes), so on it `Bip01_Prop1`'s local
+**+Y** is the bore, exactly as on a vanilla long gun -- the bows' `−Z` does not apply.
+`muzzle-attachment-audit.py` splits the classes: `−Z` for anything in `scripts/bows/`, `+Y` for
+`scripts/crossbows/`, every `WeaponSpritesByIndex` model included. Shipped and verified from all
+eight facings on 2026-10-19: `offset = 0.0000 0.4968 0.0000, rotate = -90.0000 0.0000 180.0000`
+on both crossbow blocks (`crossbow.md`).
+
+**The bore-axis offset never moves the shot.** `BallisticsController.getMuzzlePositionAtCharacterPlane`
+(`:210-228`) projects the muzzle point onto the character's plane along the shot direction, so the
+Y offset is thrown away for the origin; the removed distance comes back as `muzzleOffsetDistance`,
+which only scales spread by `1/(1+d)` (`CombatManager.java:3620-3621`). Moving X or Z moves the
+line; Y only tightens spread. A weapon with no `MuzzleFlashModelKey` (the crossbow) draws no flash
+model, so what moves in game is the debug ballistics line.
 
 ## Do not use the in-game attachment editor on this block
 

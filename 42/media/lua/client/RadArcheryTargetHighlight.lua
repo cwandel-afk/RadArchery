@@ -16,7 +16,7 @@ local highlightColor = ColorInfo.new(
     RadArchery.TargetHighlightColor.b, RadArchery.TargetHighlightColor.a)
 
 local function isBow(item)
-    return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
+    return item ~= nil and item.getType ~= nil and RadArchery.Launchers[item:getType()] ~= nil
 end
 
 -- One player. renderOnce MUST be false: FBORenderObjectHighlight.java:151 flashes it off if true.

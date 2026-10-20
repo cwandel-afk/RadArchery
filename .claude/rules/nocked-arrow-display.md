@@ -16,6 +16,10 @@ non-weapon there only under `overrideHandModels` (`:746`). `overrideSecondaryHan
 reached from Lua — public field, no setter, and every reflection global is `Core.debug`-gated
 (`LuaManager.java:6588`).
 
+**The crossbow's loaded bolt is the other display prop, and it does not use the off-hand**: it is a
+client-local entry in the attached-item list on the rail (`crossbow.md`, *The loaded bolt*), so
+it never touches the secondary hand or `Weapon`.
+
 **This file is the sole owner of the off-hand slot and of the `Weapon` variable.** Nothing else in
 the mod touches either. It is mesh-agnostic and data-driven by `RadArchery.BowArrows[*].nockedDisplay`,
 so a third arrow needs no change here.

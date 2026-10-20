@@ -1,0 +1,264 @@
+---
+paths:
+  - "42/media/scripts/crossbows/**"
+  - "42/media/scripts/ammo/Bolt_*.txt"
+  - "42/media/scripts/models/RadArcheryBoltModels.txt"
+  - "42/media/scripts/crafting/RadArcheryBoltRecipes.txt"
+  - "42/media/scripts/crafting/RadArcheryFastBoltRecipes.txt"
+  - "42/media/lua/shared/RadArcheryCrossbow.lua"
+  - "42/media/lua/shared/TimedActions/RadArcheryCrossbow*.lua"
+  - "42/media/lua/client/RadArcheryCrossbow*.lua"
+  - "42/media/AnimSets/player/actions/*Crossbow.xml"
+---
+
+# The crossbow: a vanilla rifle with a two-step reload
+
+`Base.RadCrossbow` is loot-only, rifle-posed and **not a bow**. R once **cocks** it (stand still;
+the arms tire), R again **loads** a bolt (walking is fine), and R on a loaded crossbow **unloads**
+the bolt and leaves it cocked. Aim, fire, idle and walk are vanilla's rifle nodes, and the stats
+are vanilla `MSR7T_Rifle`'s (`weapon.txt:19566`). It fires 11 bolts that mirror the 11 shootable
+arrows, with 10 Broken twins (the Firecracker Bolt shares the Fletched Bolt's) -- **22 items**.
+**Shipped 2026-10-20, verified in single player and on a dedicated server with a second player
+watching** (`2026-10-18-crossbow-plan.md`, its `## Verification` section). It is a rebuild, not
+a revert: the 2026-08 crossbow was deleted on purpose (`memory-project-history.md`).
+
+## Two predicates: `Launchers` and `Bows`
+
+The crossbow is in `RadArchery.Crossbows`, **never in `RadArchery.Bows`** or any bow table
+(`BowNockMs`, `BowStrain`, `BowArcheryScaling`, `BowReloadAnim`, `StrainBowFamilyStems`).
+`RadArchery.Launchers` is derived as bows ∪ crossbows, and a handler joins the crossbow only by
+testing `Launchers` (or `RadArchery.isLauncher`). Putting it in `Bows` with exclusions would have
+pulled it into ~20 handlers by default, including Archery XP, the bow aim nodes
+(`RangedType = "bow"`) and the wrong muzzle axis.
+
+| Serves the crossbow (`Launchers`) | Does not (`Bows`, and why) |
+|---|---|
+| damage/crit sync (`RadArcheryBow.lua`), client shot-ammo spend, recovery/break/lodge, target and miss (client + server), target highlight, muzzle-flash suppression, rack door (`x`), reload-press swallow, repair modal | bow anim gate (crossbow stays `RangedType = "none"`), anim health check, off-hand nocked display, unequip/un-nock door (a loaded crossbow keeps its bolt), prone, vehicle, strain draw/hold, Archery aiming, Archery XP, nock XP, nock-speed curve, traits, bow fire sound |
+
+**No Archery at all.** A crossbow hit on an Archery Target still lodges and credits, but
+`resolveTargetHit` gates the Archery XP on `RadArchery.Bows` (`RadArcheryTarget.lua`). Aiming XP
+and the AimingPerk modifiers are vanilla's.
+
+**Range goes through `RadArchery.launcherRange`**, never `effectiveBowRange`, which returns nil for
+a type absent from `BowArcheryScaling` -- the target raycast would never hit and a missed bolt
+would vanish. `CrossbowRange` duplicates the script's `MaxRange`; `bow-balance-test.lua` compares.
+
+## State: a modData flag plus the ammo count
+
+`cocked` is `item:getModData().RadArchery_cocked` (`RadArchery.CrossbowCockedKey`). The chamber
+fields cannot carry it: with `HaveChamber = FALSE` the only fire gate is `ammo > 0`, and using
+`roundChambered` as "cocked" would let a cocked-empty crossbow fire and make `onShoot` re-chamber
+ammo it does not have (`ISReloadWeaponAction.lua:408-423, 493-521`).
+
+- `RadArchery.crossbowState(cocked, ammo)` is pure: `loaded` if `ammo > 0`, else `cocked` if the
+  flag, else `uncocked`. **Ammo wins**, so an inconsistent save can never produce an unfireable
+  state. Loaded implies cocked.
+- Written only on the authoritative host (`not isClient()`) at `cockFinished`, then
+  `syncHandWeaponFields` -- the same owner-only channel `RadArchery_loadedArrow` rides
+  (`arrow-nocking.md`).
+- **The shot clears it on EVERY host**, client included (`RadArcheryCrossbow.lua`,
+  `OnWeaponSwingHitPoint`). `SyncItemFieldsPacket` on a condition loss wipes and replaces the
+  server's modData with the client's, so a client still holding `cocked = true` would hand the
+  server a free cock (the durability trap, `arrow-nocking.md`).
+- `JamGunChance = 0` and no `RackAfterShoot`, so vanilla's auto-rack never queues.
+
+**Bolts ride the arrow's modData key.** The loaded bolt is `RadArchery_loadedArrow`, so
+`RadArchery.loadedArrow`, the sticky pick and every recovery consumer are reused unchanged.
+`loadedArrow`'s last-resort fallback is launcher-aware (`CrossbowBolts.fletched` for a crossbow),
+or an unresolved crossbow would lodge an **arrow**.
+
+## Bolts: a parallel table, one AmmoType
+
+`RadArchery.CrossbowBolts` is a separate table, not rows in `BowArrows`: four tests and the bow
+radial iterate `BowArrows`, and mixing bolts in breaks or silently widens all of them.
+`ArrowByItemKey` stays **arrows only**, so no bow door can offer or nock a bolt, and
+`RadArcheryNockAction:initVars` refuses any `arrowType` absent from it. Derived beside it:
+`BoltByItemKey`, `AmmoByItemKey` (arrows ∪ bolts, read only by `loadedArrow`), `BrokenToBoltKey`,
+and `BrokenToAmmo` (broken full type → row, the repair roster).
+
+- **One AmmoType** `radarchery:crossbow_bolt` → `Base.RadFletchedBolt`, **one registrar**
+  `RadTracerCrossbowBolt` (`ammo-types.md`). The weapon's AmmoType only anchors the tracer and the
+  fallback; the real bolt is the modData key.
+- **No tag** on any bolt or Broken bolt (`item-tags.md`): not quiver-admissible, never an arrow
+  recipe input. **No quiver, no packs.**
+- **Damage** is a compressed ladder: `1 + (arrowMulti / 0.4 − 1) × BoltDamageCompression`,
+  `BoltDamageCompression = 1/9`. The Fletched Bolt is exactly an MSR7T, the Broadhead Carbon Bolt
+  1.5×, the Carved 0.92×; the arrows' order and ties carry over. `critMulti = 4.0` on every row,
+  equal to the script's `CritDmgMultiplier`. **Grip:** `GripCrossbow = 1.0` -- no off-hand display
+  arrow, so the engine's one-handed halving the bows pay never applies (`bow-damage-model.md`).
+- **Recovery** reuses each arrow's `sandboxKey` and `recoverChance`: zero new sandbox options.
+- **Models are the bolts' own** (2026-10-20): ten `model` blocks in
+  `scripts/models/RadArcheryBoltModels.txt`, named by item id, on nine `Bolt_*.fbx` meshes with
+  the arrow twins' PNGs (the carbon bolts use `Arrow_Carbon`). The Carved Bolt is `Bolt_Fletched`
+  with `Arrow_Carved.png`, the Firecracker Bolt draws `RadFletchedBolt`, and each Broken bolt its
+  intact twin's block. `StaticModel` == `WorldStaticModel` on all 21, or a bolt on the rail or in a
+  zombie is invisible (`models-and-icons.md`). **Icons are still the arrows'**, by decision.
+- **Recipes:** 8 slow + 8 Fast twins (`generate-bowyer-fast-recipes.py`) + `RigFirecrackerBolt`.
+  The Carved Bolt has none, as the Carved Arrow has none.
+
+## 13 synced look values over 2 model indexes
+
+**Look index order, frozen once saves exist:** 0 uncocked, 1 cocked, then carved 2, fletched 3,
+firecracker 4, stoneTipped 5, boneTipped 6, metalTipped 7, pinpointCarbon 8, bodkin 9,
+broadhead 10, bulletPointCarbon 11, broadheadCarbon 12 (`lookIndex` on each row). The look index
+is what is synced and what keys `crossbowBoltByLookIndex`; it is **not** a model index.
+
+**Only 2 model indexes exist** (since 2026-10-20): 0 `RadCrossbow_Uncocked`, 1 `RadCrossbow_Cocked`.
+`RadArchery.crossbowModelIndex` (pure, `RadArcheryRegistry.lua`) maps look -> model: 0 -> 0,
+1..12 -> 1, anything that is not a look index -> nil. `applyLook` passes the **model** index to
+`getModelIndex`/`setModelIndex` and the full **look** index to `crossbowBoltByLookIndex`; a nil
+model changes nothing. Reordering the 2 models, or any look value, after release changes every
+saved crossbow's look. **A hand-written `setModelIndex(lookIndex)` throws**: the held model is
+`weaponSpritesByIndex.get(modelIndex)`, unguarded (`HandWeapon.java:2257-2263`), so any index
+past 1 is an `IndexOutOfBounds` at render. The same holds for saves: the model index is saved
+with the item, so a crossbow saved loaded (model index 2..12) by a pre-collapse test build throws
+at load -- accepted, test worlds only (`2026-10-20-crossbow-two-model-collapse-plan.md`).
+
+**There is no replicated lever for "this held item changed model".** `SyncHandWeaponFieldsPacket`
+goes to the owner only and does not carry `modelIndex`; observers learn an item at equip, from the
+server's copy (`EquipPacket.java:44-85`); a server-side re-equip flushes to the owner only
+(`IsoGameCharacter.java:9354-9357`), so it refreshes nobody.
+
+So (`RadArcheryCrossbowLook.lua`): the **owner** derives the look index from item state each
+`OnPlayerUpdate` and writes it to the synced variable `RadArcheryCrossbowLook`
+(`animation-variable-sync.md`); **every client** applies it to its own copy of that player's
+crossbow, mapped to a model index, with `setModelIndex` + `resetEquippedHandsModels`, and puts
+that look's bolt on the rail; observers by polling
+`getOnlinePlayers()` from `OnTick` every `CrossbowLookPollTicks` (5), because `OnPlayerUpdate`
+never fires for a remote player. The server needs nothing: its stale `modelIndex` is overwritten by
+each observer's poll. **Verified on a watcher 2026-10-20.**
+
+- **All three by-index lists are 2 long:** `WeaponSpritesByIndex` Uncocked;Cocked,
+  `WorldStaticModelsByIndex` 2 × uncocked, `IconsForTexture` 2 × `Crossbow_Standard`. A dropped
+  crossbow never shows a state, and `setModelIndex` -> `synchWithVisual`'s unguarded icon `get`
+  needs the icon list as long as `WeaponSpritesByIndex` (`muzzle-attachment-audit.py` checks the
+  lengths; `loaded-arrow-test.lua` pins the 2 entries and that `crossbowModelIndex` stays in range).
+- **Meshes (mechanism B):** two model blocks, `RadCrossbow_Uncocked` (`Crossbow_Standard_Uncocked`)
+  and `RadCrossbow_Cocked` (`_Cocked`). The 11 `RadCrossbow_Loaded_*` blocks were byte-identical
+  copies of Cocked and were **deleted** 2026-10-20; every loaded look is the Cocked block plus the
+  rail bolt. The baked-bolt `Crossbow_Standard_Loaded.fbx` is retired too: the bolt on the rail is
+  a separate prop, below, so it can be the bolt actually loaded. **Verified 2026-10-20** in SP and
+  on a dedicated server with a watcher: uncocked, cocked and all 11 loaded looks unchanged.
+
+## The loaded bolt: a local attached item on the rail
+
+A loaded crossbow shows **that** bolt's own model on its rail, to the owner and to every watcher.
+**Verified 2026-10-20 in SP and on a dedicated server with a second player watching**, all 11
+bolts (`2026-10-20-crossbow-bolt-meshes-plan.md`, its `## Verification` section).
+
+**The lever is the engine's attached-item list, edited locally on every client.**
+`ModelManager.DoCharacterModelEquipped` draws every `getAttachedItems()` entry from its
+`getStaticModelException()` on the location's `attachmentName`, with no inventory gate
+(`ModelManager.java:623-629`). So each client puts a display bolt (built once per player per bolt
+with `instanceItem`, never in any inventory) at `RadArchery.CrossbowBoltLocation`
+(`"zRadBolt Rail"`) with **`player:getAttachedItems():setItem(location, item|nil)`** -- a pure
+list edit: no network, no event (`AttachedItems.java:40-62`).
+
+- **Never `setAttachedItem` / `removeAttachedItem` for this location.** On an MP client both send
+  (`IsoGameCharacter.java:3902-3929`; remove routes through set). The packet carries the item's
+  container and id; a display bolt has neither, so the server resolves `null`, clears the slot and
+  **relays the clear to everyone else** -- the owner would see the bolt and nobody else would.
+- **The driver is the look index**, not a new signal. Every client already reads the synced
+  `RadArcheryCrossbowLook` variable to set the held model (above); `RadArcheryCrossbowLook.lua`
+  maps the same index to a bolt row (`RadArchery.crossbowBoltByLookIndex`) and applies the bolt in
+  the same pass, owner from `OnPlayerUpdate`, observers from the `OnTick` poll.
+- **Registration is client-only** (`RadArcheryCrossbowBoltLocation.lua`). Nothing ever sends the
+  bolt, so the server never holds it and never resolves the location; a join packet writes the
+  server's own list, which has none. An unregistered location **throws** from `setItem` and
+  `getItem` (`AttachedLocationGroup.java:64-76`), so the location is read back after binding and
+  `RadArchery.boltDisplayReady` gates every apply. `AttachedLocations.Reset()` empties the group
+  on a Lua reset and on exit to menu (`Core.java:3918`, `IngameState.java:982`); `OnGameBoot` and
+  `OnGameStart` re-register. Expect `bolt display: zRadBolt Rail ready` in `console.txt`.
+- **Compare against the engine's own list, every pass**: `getAttachedItem(location) == want`
+  before any write, so a list something else changed heals on the next tick and a steady state
+  writes nothing. A hotbar attach touches only its own location and cannot clear ours.
+- **Death:** an SP corpse copies the attached list (`IsoDeadBody.java:326`), so
+  `OnCharacterDeath` (which fires before `becomeCorpse`) clears the bolt. An MP corpse skips a
+  non-inventory item on its own. Observed: no bolt on the corpse.
+- **Two constants:** `RadArchery.CrossbowBoltLocation = "zRadBolt Rail"` and
+  `RadArchery.CrossbowBoltAttachment = "Bip01_Prop1"`, the character attachment the held weapon is
+  bound to (`ModelManager.java:703`).
+
+**The rail block lives only on the ten bolt blocks; the arrows carry none.** The bolt's placement
+is the item model's own `attachment Bip01_Prop1` block (bone x character attachment x the item
+attachment of the same name, `AnimatedModel.java:1461-1479`); a missing block draws the bolt at
+identity on the bone, silently. All ten carry the same values, tuned in game on `RadFletchedBolt`
+on 2026-10-20 and fanned out by text edit with no per-bolt exception: `offset = 0.0000 0.0087
+0.0403`, `rotate = 0.0000 0.0000 0.0000`. `loaded-arrow-test.lua` asserts the rail is on every
+bolt block and on no arrow block.
+
+**Accepted, by decision:** a back-worn or dropped loaded crossbow shows cocked-empty (no bolt).
+
+## The three actions
+
+`RadArcheryCrossbowCockAction` and `…LoadAction` derive `ISReloadWeaponAction`;
+`…UnloadAction` derives `ISUnloadBulletsFromFirearm`. All three live in `shared/TimedActions/`
+(`NetTimedAction` resolves the global by name on the server) and **override every method that
+matters, `complete()` included**, so no Gunworks or Hot Brass wrapper on the base class is
+reached (`arrow-nocking.md`); `isValid` and `getDuration` are inherited.
+
+- **Variables before `setActionAnim`.** `PlayerActionsState.setParams` captures the action's anim
+  variables when the sub-state is entered (`PlayerActionsState.java:92-113`), so
+  `WeaponReloadType` and `isRacking` / `isLoading` / `isUnloading` are written first. Observers
+  saw all three clips on the server.
+- **Authority is `initVars`**, which runs on all three hosts and sets `self.refused` (cock: not
+  uncocked; load: not cocked-empty, no bolt, Firecracker Bolt without an igniter, or seated).
+- **Timing:** clips `Bob_RadNock_Crossbow` (cock, 2000 ms) and `Bob_RadReload_Crossbow` (load,
+  1000 ms); unload plays the load clip reversed. `stepMs = crossbowStepMs(clipMs, ReloadSpeed)` =
+  `clipMs / speed − CrossbowBlendOutMs (200)`, floor 100 ms, computed **once** in `initVars` and
+  emulated on the server with `emulateAnimEventOnce`. Never `getReloadTime`, which divides by speed
+  itself (`reload-speed.md`). `reload-timing-audit.py` re-derives both clip lengths from the `.glb`.
+- **Speeds** are vanilla's `setReloadSpeed`: cock the racking branch, load the loading branch.
+  **Reloading XP** on load only, the vanilla block under `not isClient()`.
+- **Cock is stand-still and whole-body:** `CockCrossbow.xml` binds `Bip01`; an action node with no
+  `m_SubStateBoneWeights` plays only on head, neck and arms (`AnimNode.java:167-173`). The load
+  node keeps the default set so the legs still walk.
+- **Watchdogs on Cock and Load only.** A missing clip means no end event, ever. **Unload carries
+  none on purpose**: the un-nock watchdog fired in SP for an unknown cause
+  (`unnock-watchdog-recurve-bug`), and Unload reuses the Load clip, whose watchdog catches it first.
+
+**Cock strain** (`muscle-strain.md`): `CrossbowCockStrain.RadCrossbow = 4.2`, through
+`strainCockImpulse` with Archery passed as 0, on the **left** arm (`CrossbowStrainParts`) with the
+0.1 off-hand share on the right. About **10 cocks to the Pain moodle** at Strength 5. Applied
+inside the action on both copies -- no client command. Script `StrainModifier = 0`, or vanilla's
+per-shot firearm strain would land on top.
+
+## The doors
+
+- **Tap R / RB:** `beginAutomaticReloadBow` dispatches a crossbow to
+  `RadArchery.CrossbowSelect.tapReload` first and **never calls through**, so neither Gunworks'
+  wrapper nor vanilla's `ammo >= max` early return is reached. Uncocked → cock, cocked → load the
+  auto-pick (strongest carried, `CrossbowBoltPreference`, Firecracker never auto-picked), loaded →
+  unload.
+- **Hold R:** `fillMenuBow` dispatches to `CrossbowSelect.fillMenu`.
+- **Inventory context menu:** three `installTableHook`s on `ISInventoryPaneContextMenu`.
+  `doBulletMenu` offers **"Cock crossbow"** on an uncocked crossbow (vanilla only ever offered
+  "Insert … into", which would load an uncocked one); `onLoadBulletsIntoFirearm` and
+  `onUnloadBulletsFromFirearm` route to our doors, because vanilla's unload returns
+  `getAmmoType()`'s item (a Fletched Bolt) whatever is loaded. **One hook per field** -- a second
+  `installTableHook` on a hooked field cycles (`RadArcheryHookGuard.lua`).
+- **`x` and R mid-step:** `RadArcheryRack.lua` and `RadArcheryReload.lua` carry crossbow branches
+  keyed on `RadArchery.crossbowPhase`, with the bows' swallow-plus-tail shape.
+- Doors refuse seated; the action is the authority, the door is courtesy.
+
+## Muzzle, sound, loot, repair
+
+- **Muzzle** is the vanilla long-gun frame, bore along `Bip01_Prop1` **+Y** (bows: −Z):
+  `0 0.4968 0` / `-90 0 180`, identical on both blocks (`muzzle-attachment.md`). The crossbow
+  has no `MuzzleFlashModelKey`, so no flash model draws; the 18-tile flash *light* is put out by
+  `RadArcheryMuzzleFlash.lua` like a bow's (`muzzle-flash.md`).
+- **Fire sound:** `BowRelease`, played locally by `RadArcheryCrossbowFireSound.lua`. Kept by
+  decision; `CrossbowFireSound` is the one place to change it.
+- **Loot** (`RadArcheryLoot.lua`): the crossbow at **0.25 ×** the light compound's weight in each
+  bow list, except shelving, garages and the two lists RadGunMod caps (`PawnShopGuns`,
+  `GunStoreRifles`); in containers, vehicles and outfits. Bolts ride with it at a multiple of the
+  crossbow's weight: Fletched 4, Metal Tipped 2, Pinpoint Carbon 1 (`loot.md`).
+- **Repair:** one self-donor fixing block, `Maintenance = 1`, no Archery gate (`bow-repair.md`).
+  Broken bolts repair through the Arrow Repair Modal via `BrokenToAmmo`.
+
+## Not yet observed
+
+The four-mod pass named in the plan (Hot Brass, Gunworks, TacHold, 3D Gun Racks with the crossbow
+reloading on exactly two presses) is designed for, not recorded as observed. If a reload with one
+of those mods misbehaves, start from the door table above: every crossbow door is ours and never
+calls through.

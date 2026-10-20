@@ -25,11 +25,17 @@ axis. This audit therefore does not string-compare the rotate triple -- it compo
 matrix and checks which axis comes out, so an equivalent-but-differently-written value
 passes and a wrong one is reported with the axis it actually selects.
 
-On our custom aim animation the bore is bone-local -Z. Every vanilla long gun instead uses
-`rotate = -90 0 -180` with `offset = 0 <barrel-length> <~0.03>` (models_weapons.txt: M16
-0.3993, M14 0.5004), which selects bone +Y -- correct for the vanilla rifle pose, and 90
-degrees wrong here. Copying a vanilla value is the most likely way to reintroduce the bug,
+On our custom bow aim animation the bore is bone-local -Z. Every vanilla long gun instead
+uses `rotate = -90 0 -180` with `offset = 0 <barrel-length> <~0.03>` (models_weapons.txt: M16
+0.3993, M14 0.5004), which selects bone +Y -- wrong for a bow, and right for the rifle-posed
+crossbow. Copying a vanilla value onto a bow is the most likely way to reintroduce the bug,
 so it gets a dedicated message.
+
+TWO WEAPON CLASSES. A script under a `crossbows/` directory is the `crossbow` class: it is
+aimed and fired on the VANILLA rifle nodes, so its bore is bone-local +Y and its offset may
+reach barrel length (0.60 m limit). Everything else is the `bow` class: -Z, 0.05 m. Drift is
+checked within a class only -- the two classes are never compared. A muzzle on the other
+class's axis culls every target exactly as a wrong bow axis does.
 
 Checks, per ranged weapon:
   * EVERY model it can be drawn with: StaticModel, then each WeaponSpritesByIndex name.
@@ -48,14 +54,15 @@ Checks, per ranged weapon:
   * it has a `muzzle` attachment at all -- without one, calculateMuzzlePosition leaves the
     position and direction stale and only whispers "muzzle attachment == null" into a
     Ballistics debug channel (BallisticsController.java:86-90)
-  * `rotate` selects bone-local -Z
+  * `rotate` selects the class's bore: bone-local -Z for a bow, +Y for a crossbow
   * `offset` stays near the bone. It is in bone-local METRES, is NOT scaled by the model's
     `scale`, and is independent of `rotate`. A large value means somebody tried to
     compensate a wrong axis with position, which cannot work: offset moves where the ray
     starts, never where it points.
-  * no drift between bows. Both fields live in the bone-local frame of the shared
+  * no drift within a class. Both fields live in the bone-local frame of the shared
     Bip01_Prop1 bone rather than in mesh space, so all bows must carry the SAME numbers
-    even though they use different meshes. Divergence means one got retuned alone.
+    even though they use different meshes, and so must all crossbow models. Divergence
+    means one got retuned alone.
   * the explanatory comment is still present. AttachmentEditorState.writeScript rewrites
     the whole model block and deletes every comment inside it, which has already destroyed
     this documentation once. A muzzle block that has lost its comment is the fingerprint of
@@ -85,6 +92,23 @@ AXIS_TOLERANCE = 1e-3
 # offset is bone-local metres. The correct value sits at the hand, ~0.001 from the bone.
 # The pre-fix value was 0.3505, and a barrel-length vanilla value is 0.4-0.5.
 MAX_OFFSET_METRES = 0.05
+
+# The crossbow is held on the vanilla rifle pose, whose bore is bone-local +Y, and its
+# muzzle sits at the end of a barrel (vanilla long guns: 0.4-0.5 m).
+CROSSBOW_AXIS = (0.0, 1.0, 0.0)
+CROSSBOW_AXIS_NAME = "+Y"
+CROSSBOW_MAX_OFFSET_METRES = 0.60
+
+# class -> (required axis, its name, offset limit in metres)
+CLASSES = {
+    "bow": (REQUIRED_AXIS, REQUIRED_AXIS_NAME, MAX_OFFSET_METRES),
+    "crossbow": (CROSSBOW_AXIS, CROSSBOW_AXIS_NAME, CROSSBOW_MAX_OFFSET_METRES),
+}
+
+
+def weapon_class(path):
+    """A script under a `crossbows/` directory is the crossbow class; anything else a bow."""
+    return "crossbow" if "crossbows" in Path(path).parts else "bow"
 
 COMMENT_MARKER = "muzzle-attachment.md"
 
@@ -175,11 +199,12 @@ def name_list(body, name):
     return [n.strip() for n in raw.split(";") if n.strip()]
 
 
-def check_model(item, where, model_name, models, defects):
-    """Run the per-model muzzle checks on one model a bow can be drawn with.
+def check_model(item, where, model_name, models, defects, cls="bow"):
+    """Run the per-model muzzle checks on one model a weapon can be drawn with.
 
     Returns the report row, or None when the model could not be checked at all.
     """
+    required_axis, required_name, max_offset = CLASSES[cls]
     if model_name not in models:
         defects.append("{}: names model {} but no `model {}` block exists"
                        .format(where, model_name, model_name))
@@ -214,28 +239,32 @@ def check_model(item, where, model_name, models, defects):
 
     axis = selected_axis(rotate)
     name = axis_name(axis)
-    ok = all(abs(axis[i] - REQUIRED_AXIS[i]) < AXIS_TOLERANCE for i in range(3))
+    ok = all(abs(axis[i] - required_axis[i]) < AXIS_TOLERANCE for i in range(3))
 
     if not ok:
         msg = ("{}: model {} muzzle rotate = {:g} {:g} {:g} selects bone-local {}, "
-               "but the bore is {}. Arrows will fire off-axis and "
+               "but the {} bore is {}. Shots will fire off-axis and "
                "removeUnhittableBallisticsTargets will cull the zombies you aim at."
                .format(where, model_name, rotate[0], rotate[1], rotate[2],
-                       name, REQUIRED_AXIS_NAME))
-        if name == "+Y":
+                       name, cls, required_name))
+        if cls == "bow" and name == "+Y":
             msg += (" +Y is the vanilla long-gun value (rotate = -90 0 -180), which "
-                    "assumes the vanilla rifle pose; our aim animation differs. See "
-                    ".claude/rules/muzzle-attachment.md")
+                    "assumes the vanilla rifle pose -- wrong for a bow, right only for "
+                    "the rifle-posed crossbow. See .claude/rules/muzzle-attachment.md")
+        if cls == "crossbow" and name == "-Z":
+            msg += (" -Z is the bows' value (rotate = 180 0 0) for our custom bow aim "
+                    "animation; the crossbow is aimed on the vanilla rifle pose, whose "
+                    "bore is +Y (rotate = -90 0 -180). See .claude/rules/muzzle-attachment.md")
         defects.append(msg)
 
     magnitude = math.sqrt(sum(c * c for c in offset))
-    if magnitude > MAX_OFFSET_METRES:
+    if magnitude > max_offset:
         defects.append(
             "{}: model {} muzzle offset = {:g} {:g} {:g} is {:.4f}m from the bone, over "
             "the {:g}m sanity limit. offset is bone-local metres and cannot change what "
             "you hit -- if it was raised to correct the aim, the axis is what is wrong."
             .format(where, model_name, offset[0], offset[1], offset[2],
-                    magnitude, MAX_OFFSET_METRES)
+                    magnitude, max_offset)
         )
 
     if COMMENT_MARKER not in model_raw:
@@ -253,6 +282,7 @@ def check_model(item, where, model_name, models, defects):
         "offset": offset,
         "axis": name,
         "ok": ok,
+        "class": cls,
     }
 
 
@@ -288,6 +318,7 @@ def audit(scripts_dir):
     rows = []
     for item, path, static_model, sprites, worlds, icons in sorted(ranged, key=lambda r: r[0]):
         where = "{} ({})".format(item, path.name)
+        cls = weapon_class(path)
 
         if not static_model:
             defects.append("{}: Ranged = TRUE but no StaticModel, so it has no in-hand "
@@ -321,27 +352,31 @@ def audit(scripts_dir):
                 models_to_check.append(model_name)
 
         for model_name in models_to_check:
-            row = check_model(item, where, model_name, models, defects)
+            row = check_model(item, where, model_name, models, defects, cls)
             if row is not None:
                 rows.append(row)
 
-    # Drift: bone-local values must not vary per mesh.
-    variants = {}
-    for row in rows:
-        variants.setdefault((row["rotate"], row["offset"]), []).append(row["item"])
-    if len(variants) > 1:
-        summary = "; ".join(
-            "rotate {:g} {:g} {:g} / offset {:g} {:g} {:g} on {}".format(
-                r[0], r[1], r[2], o[0], o[1], o[2],
-                "{} bow(s): {}".format(len(items), ", ".join(sorted(items)[:4])
-                                       + (" ..." if len(items) > 4 else "")))
-            for (r, o), items in sorted(variants.items())
-        )
-        defects.append(
-            "muzzle values diverge between bows ({} distinct blocks). Both fields are in "
-            "the bone-local frame of the shared Bip01_Prop1 bone, not mesh space, so every "
-            "bow must carry identical numbers: {}".format(len(variants), summary)
-        )
+    # Drift: bone-local values must not vary per mesh -- within a class. The bow and
+    # crossbow classes are held on different poses, so they are never compared.
+    for cls in sorted(CLASSES):
+        variants = {}
+        for row in rows:
+            if row["class"] == cls:
+                variants.setdefault((row["rotate"], row["offset"]), []).append(row["item"])
+        if len(variants) > 1:
+            summary = "; ".join(
+                "rotate {:g} {:g} {:g} / offset {:g} {:g} {:g} on {}".format(
+                    r[0], r[1], r[2], o[0], o[1], o[2],
+                    "{} {}(s): {}".format(len(items), cls, ", ".join(sorted(items)[:4])
+                                          + (" ..." if len(items) > 4 else "")))
+                for (r, o), items in sorted(variants.items())
+            )
+            defects.append(
+                "muzzle values diverge between {}s ({} distinct blocks). Both fields are in "
+                "the bone-local frame of the shared Bip01_Prop1 bone, not mesh space, so "
+                "every {} must carry identical numbers: {}"
+                .format(cls, len(variants), cls, summary)
+            )
 
     return defects, rows
 
@@ -401,6 +436,34 @@ def _fixture_by_index(root, rotate_b="180.0000 0.0000 0.0000",
         encoding="utf-8")
 
 
+def _fixture_crossbow(root, name="TestCrossbow", rotate="-90.0000 0.0000 -180.0000",
+                      offset="0.0000 0.4000 0.0300"):
+    """A known-good crossbow: under crossbows/, with the vanilla rifle-frame muzzle (+Y)."""
+    folder = root / "crossbows"
+    folder.mkdir(exist_ok=True)
+    (folder / (name + ".txt")).write_text(
+        "module Base\n{\n"
+        "    item " + name + "\n    {\n"
+        "        Type = Weapon,\n"
+        "        Ranged = TRUE,\n"
+        "        StaticModel = " + name + ",\n"
+        "    }\n"
+        "    model " + name + "\n    {\n"
+        "        mesh = TestCrossbow,\n"
+        "        /* see .claude/rules/muzzle-attachment.md */\n"
+        "        attachment muzzle\n        {\n"
+        "            offset = " + offset + ",\n"
+        "            rotate = " + rotate + ",\n"
+        "        }\n    }\n}\n",
+        encoding="utf-8")
+
+
+def _clear(root):
+    """Empty the fixture tree, the crossbows/ subdirectory included."""
+    for stale in root.rglob("*.txt"):
+        stale.unlink()
+
+
 def negative_tests():
     """An audit that can only ever pass proves nothing. Break a known-good tree on
     purpose and confirm each defect class is reported."""
@@ -422,8 +485,7 @@ def negative_tests():
             return False
         print("  {:<46} {}".format("known-good tree passes", "ok"))
 
-        for stale in root.glob("*.txt"):
-            stale.unlink()
+        _clear(root)
         _fixture_by_index(root)
         baseline, rows = audit(root)
         if baseline:
@@ -469,20 +531,26 @@ def negative_tests():
              lambda: (root / "bow.txt").write_text(
                  "module Base\n{\n    item TestBow\n    {\n        Ranged = TRUE,\n"
                  "    }\n}\n", encoding="utf-8")),
+            ("crossbow with the bows' 180 0 0 (selects -Z)",
+             lambda: _fixture_crossbow(root, rotate="180.0000 0.0000 0.0000")),
+            ("crossbow offset of 0.9 m",
+             lambda: _fixture_crossbow(root, offset="0.0000 0.9000 0.0300")),
+            ("two crossbow models with different offsets",
+             lambda: (_fixture_crossbow(root),
+                      _fixture_crossbow(root, name="OtherCrossbow",
+                                        offset="0.0000 0.4500 0.0300"))),
             # The loop below already empties the directory, so this case writes nothing.
             ("nothing scanned at all", lambda: None),
         ]
         for label, break_it in cases:
-            for stale in root.glob("*.txt"):
-                stale.unlink()
+            _clear(root)
             break_it()
             detected = bool(audit(root)[0])
             print("  {:<46} {}".format(label, "detected" if detected else "*** MISSED ***"))
             all_ok = all_ok and detected
 
         # Drift between two bows that are individually valid.
-        for stale in root.glob("*.txt"):
-            stale.unlink()
+        _clear(root)
         _fixture(root)
         (root / "other.txt").write_text(
             "module Base\n{\n    item OtherBow\n    {\n        Ranged = TRUE,\n"
@@ -498,10 +566,23 @@ def negative_tests():
                                    "detected" if detected else "*** MISSED ***"))
         all_ok = all_ok and detected
 
+        # The crossbow class: the known-good rifle-frame block passes on its own, and a
+        # bow and a crossbow carrying different blocks are NOT drift.
+        _clear(root)
+        _fixture_crossbow(root)
+        clean = not audit(root)[0]
+        print("  {:<46} {}".format("known-good crossbow (+Y, 0.40 m) passes",
+                                   "ok" if clean else "*** FALSE POSITIVE ***"))
+        all_ok = all_ok and clean
+        _fixture(root)
+        clean = not audit(root)[0]
+        print("  {:<46} {}".format("bow and crossbow blocks differ: not drift",
+                                   "ok" if clean else "*** FALSE POSITIVE ***"))
+        all_ok = all_ok and clean
+
         # An equivalent-but-differently-written rotate must NOT be flagged. 180 0 0 and
         # 180 0 -360 compose to the same matrix; a string comparison would reject it.
-        for stale in root.glob("*.txt"):
-            stale.unlink()
+        _clear(root)
         _fixture(root, rotate="180.0000 0.0000 -360.0000")
         clean = not audit(root)[0]
         print("  {:<46} {}".format("equivalent rotate accepted (no false positive)",
@@ -516,10 +597,11 @@ def main():
     defects, rows = audit(SCRIPTS)
 
     print("ranged weapons checked : {}".format(len(rows)))
-    print("bore must be bone-local {} (custom aim animation)".format(REQUIRED_AXIS_NAME))
-    for row in sorted(rows, key=lambda r: r["item"]):
-        print("  [{}] {:<24} model {:<24} rotate {:>9g} {:>4g} {:>9g} -> {}".format(
-            "ok  " if row["ok"] else "FAIL", row["item"], row["model"],
+    print("bore must be bone-local {} for a bow (custom aim animation), {} for a crossbow "
+          "(vanilla rifle pose)".format(REQUIRED_AXIS_NAME, CROSSBOW_AXIS_NAME))
+    for row in sorted(rows, key=lambda r: (r["class"], r["item"])):
+        print("  [{}] {:<8} {:<24} model {:<30} rotate {:>9g} {:>4g} {:>9g} -> {}".format(
+            "ok  " if row["ok"] else "FAIL", row["class"], row["item"], row["model"],
             row["rotate"][0], row["rotate"][1], row["rotate"][2], row["axis"]))
 
     if defects:

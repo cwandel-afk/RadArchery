@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RadArchery: crossbow UNLOAD node; LoadCrossbow.xml's clip played BACKWARDS
+     (m_AnimReverse), as UnloadBow.xml does for the bows. Selected while
+     RadArcheryCrossbowUnloadAction runs (WeaponReloadType = crossbowunload, isUnloading = true,
+     both written BEFORE setActionAnim). The bolt returns on playReloadSound/unload at Start and
+     the action ends on unloadFinished at End, so the clip MUST EXIST: a missing clip fires
+     neither event (AnimationPlayer.java:427, LiveAnimNode.java:519). The unload action carries
+     no watchdog by decision; the load action's watchdog catches a missing clip first. -->
+<animNode>
+	<m_Name>UnloadCrossbow</m_Name>
+	<m_ConditionPriority>500</m_ConditionPriority>
+	<m_AnimName>Bob_RadReload_Crossbow</m_AnimName>
+	<m_AnimReverse>true</m_AnimReverse>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_EarlyTransitionOut>true</m_EarlyTransitionOut>
+	<m_SpeedScale>ReloadSpeed</m_SpeedScale>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions x_name="b3d36348-0a88-470c-937a-c623c0f2b001">
+		<m_Name>PerformingAction</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>Reload</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="b3d36348-0a88-470c-937a-c623c0f2b002">
+		<m_Name>WeaponReloadType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>crossbowunload</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="b3d36348-0a88-470c-937a-c623c0f2b003">
+		<m_Name>isUnloading</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Events x_name="b3d36348-0a88-470c-937a-c623c0f2b004">
+		<m_EventName>unloadFinished</m_EventName>
+		<m_Time>End</m_Time>
+		<m_ParameterValue></m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="b3d36348-0a88-470c-937a-c623c0f2b005">
+		<m_EventName>playReloadSound</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue>unload</m_ParameterValue>
+	</m_Events>
+</animNode>

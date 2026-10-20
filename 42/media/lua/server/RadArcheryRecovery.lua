@@ -9,7 +9,7 @@ require "RadArcheryFirecracker"
 local DEBUG = false
 
 local function isBow(weapon)
-    return weapon ~= nil and weapon.getType ~= nil and RadArchery.Bows[weapon:getType()] ~= nil
+    return weapon ~= nil and weapon.getType ~= nil and RadArchery.Launchers[weapon:getType()] ~= nil
 end
 
 -- WHICH HOST MAY RECOVER: `not isClient()` mirrors the gate on DoZombieInventory exactly.

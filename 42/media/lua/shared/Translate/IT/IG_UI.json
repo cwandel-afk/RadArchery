@@ -1,7 +1,7 @@
 {
     "HEADER_IG_UI_IT_RadArchery": "RadArchery",
     "IGUI_perks_Archery": "Tiro con l'Arco",
-    "IGUI_perks_Archery_Description": "Aumenta la tua possibilità di colpire un bersaglio con archi e balestre, di infliggere danni extra e estende la loro portata efficace.",
+    "IGUI_perks_Archery_Description": "Aumenta la tua possibilità di colpire un bersaglio con archi, di infliggere danni extra e estende la loro portata efficace.",
     "IGUI_CraftingCategories_Fletching": "Impennaggio",
     "IGUI_perks_Fletching": "Impennaggio",
     "IGUI_perks_Fletching_Description": "Tagliare le penne, intagliare le aste delle frecce e legare le due cose insieme — la metà più meccanica della costruzione di una freccia, distinta dal forgiare una punta.",
@@ -14,6 +14,11 @@
     "IGUI_RadArchery_NockInBow": "Incocca in %1",
     "IGUI_RadArchery_NoNockInVehicle": "Impossibile incoccare una freccia in un veicolo.",
     "IGUI_RadArchery_NoIgniter": "Serve un accendino o dei fiammiferi per scoccare una freccia petardo.",
+    "IGUI_RadArchery_CrossbowCock": "Arma la balestra",
+    "IGUI_RadArchery_CrossbowLoad": "Carica %1",
+    "IGUI_RadArchery_CrossbowUnload": "Rimuovi %1",
+    "IGUI_RadArchery_NoCrossbowInVehicle": "Impossibile ricaricare una balestra in un veicolo.",
+    "IGUI_RadArchery_CrossbowNoBolts": "Nessun quadrello",
     "IGUI_RadArchery_RepairContextOption": "Ripara",
     "IGUI_RadArcheryRepair_Title": "Ripara Freccia",
     "IGUI_RadArcheryRepair_Chance": "Probabilità di riparazione: %1",
@@ -27,5 +32,8 @@
     "IGUI_RadArcheryRepair_Refused": "Una riparazione è stata rifiutata - non è stato consumato nulla.",
     "IGUI_RadArchery_AnimClipsMissing": "Le animazioni dell'arco di RadArchery non sono state caricate correttamente in questa sessione, probabilmente perché Steam non aveva terminato di installare o aggiornare la mod all'avvio del gioco. I tuoi archi verranno animati come un fucile per il resto della sessione, così il personaggio resta giocabile — riavvia il gioco quando ti è comodo per risolvere definitivamente il problema.",
     "IGUI_RadArcheryHandbook_Field_Detonates": "Scoppia dove si ferma:",
-    "IGUI_RadArcheryHandbook_Field_Ignition": "Serve un accendino o dei fiammiferi nell'inventario per incoccarla. Se non ne hai più quando si ferma, fa cilecca: nessuno scoppio, e la freccia si rompe comunque."
+    "IGUI_RadArcheryHandbook_Field_Ignition": "Serve un accendino o dei fiammiferi nell'inventario per incoccarla. Se non ne hai più quando si ferma, fa cilecca: nessuno scoppio, e la freccia si rompe comunque.",
+    "IGUI_RadArcheryHandbook_Field_IgnitionBolt": "Serve un accendino o dei fiammiferi nell'inventario per caricarlo. Se non ne hai più quando si ferma, fa cilecca: nessuno scoppio, e il quadrello si rompe comunque.",
+    "IGUI_RadArcheryHandbook_Page_Crossbow": "Balestra",
+    "IGUI_RadArcheryHandbook_Body_Crossbow": "La balestra si trova, non si costruisce. È un fucile con ricarica in due tempi: la prima pressione di ricarica la arma, cosa che richiede di stare fermi e stanca le braccia, e la seconda carica un quadrello, cosa che si può fare in movimento. Ricaricare una balestra carica estrae il quadrello e la lascia armata.\n\nI quadrelli si fabbricano con gli stessi materiali delle frecce, e si conficcano, si rompono e si riparano allo stesso modo. L'abilità Tiro con l'Arco non si applica alla balestra: mira, infligge critici e si allena come un'arma da fuoco."
 }

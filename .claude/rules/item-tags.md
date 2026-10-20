@@ -91,6 +91,9 @@ and pick up all eight, plus any arrow added later, without hardcoding our IDs.
 engine-managed props created straight into the secondary hand slot; a tag would offer them to
 recipes as real arrows. See `nocked-arrow-display.md`.
 
+**Bolts carry no tag at all** (2026-10-20), nor do their Broken twins: a bolt is not quiver
+admissible and must never match an arrow recipe input (`crossbow.md`).
+
 Before adding any tag to any item, check what consumes it — in vanilla scripts *and* in the engine.
 A tag is a promise to every recipe in every mod the player has installed, not a label.
 

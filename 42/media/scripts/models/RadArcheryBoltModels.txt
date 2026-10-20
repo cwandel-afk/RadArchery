@@ -1,0 +1,387 @@
+module Base
+{
+    /* The ten bolt model blocks, shared: each is named by its bolt and that bolt's Broken twin,
+       and the Firecracker Bolt shares RadFletchedBolt. The rail block Bip01_Prop1 is
+       RadArchery.CrossbowBoltAttachment. See models-and-icons.md and crossbow.md. */
+
+    model RadCarvedBolt
+    {
+        mesh    = Bolt_Fletched,
+        texture = Arrow_Carved,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0072,
+            rotate = 90.0000 0.0040 0.0000,
+        }
+
+        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0000 0.0140,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+
+        /* Hip angles authored on the Bodkin in the attachment viewer -- re-author there. */
+        attachment belt_right
+        {
+            offset = 0.0009 0.1539 -0.2158,
+            rotate = 116.1722 -5.6568 -14.2975,
+        }
+
+        attachment belt_left
+        {
+            offset = -0.0881 0.1080 0.2045,
+            rotate = 60.7820 -8.4650 -148.8036,
+        }
+
+        attachment wrench_right
+        {
+            offset = -0.1438 0.2671 -0.0735,
+            rotate = 106.0575 4.7106 -83.4978,
+        }
+    }
+
+    model RadFletchedBolt
+    {
+        mesh    = Bolt_Fletched,
+        texture = Arrow_Fletched,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0069,
+            rotate = 89.9072 0.0073 0.0000,
+        }
+
+        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0000 0.0140,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+
+        attachment belt_right
+        {
+            offset = 0.0009 0.1539 -0.2158,
+            rotate = 116.1722 -5.6568 -14.2975,
+        }
+
+        attachment belt_left
+        {
+            offset = -0.0881 0.1080 0.2045,
+            rotate = 60.7820 -8.4650 -148.8036,
+        }
+
+        attachment wrench_right
+        {
+            offset = -0.1438 0.2671 -0.0735,
+            rotate = 106.0575 4.7106 -83.4978,
+        }
+    }
+
+    model RadStoneTippedBolt
+    {
+        mesh    = Bolt_Stone,
+        texture = Arrow_Stone,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0072,
+            rotate = 90.0000 0.0040 0.0000,
+        }
+
+        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0000 0.0140,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+
+        attachment belt_right
+        {
+            offset = 0.0009 0.1539 -0.2158,
+            rotate = 116.1722 -5.6568 -14.2975,
+        }
+
+        attachment belt_left
+        {
+            offset = -0.0881 0.1080 0.2045,
+            rotate = 60.7820 -8.4650 -148.8036,
+        }
+
+        attachment wrench_right
+        {
+            offset = -0.1438 0.2671 -0.0735,
+            rotate = 106.0575 4.7106 -83.4978,
+        }
+    }
+
+    model RadBoneTippedBolt
+    {
+        mesh    = Bolt_Bone,
+        texture = Arrow_Bone,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0072,
+            rotate = 90.0000 0.0040 0.0000,
+        }
+
+        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0000 0.0140,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+
+        attachment belt_right
+        {
+            offset = 0.0009 0.1539 -0.2158,
+            rotate = 116.1722 -5.6568 -14.2975,
+        }
+
+        attachment belt_left
+        {
+            offset = -0.0881 0.1080 0.2045,
+            rotate = 60.7820 -8.4650 -148.8036,
+        }
+
+        attachment wrench_right
+        {
+            offset = -0.1438 0.2671 -0.0735,
+            rotate = 106.0575 4.7106 -83.4978,
+        }
+    }
+
+    model RadMetalTippedBolt
+    {
+        mesh    = Bolt_Metal,
+        texture = Arrow_Metal,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0072,
+            rotate = 90.0000 0.0040 0.0000,
+        }
+
+        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0000 0.0140,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+
+        attachment belt_right
+        {
+            offset = 0.0009 0.1539 -0.2158,
+            rotate = 116.1722 -5.6568 -14.2975,
+        }
+
+        attachment belt_left
+        {
+            offset = -0.0881 0.1080 0.2045,
+            rotate = 60.7820 -8.4650 -148.8036,
+        }
+
+        attachment wrench_right
+        {
+            offset = -0.1438 0.2671 -0.0735,
+            rotate = 106.0575 4.7106 -83.4978,
+        }
+    }
+
+    model RadPinpointCarbonBolt
+    {
+        mesh    = Bolt_Carbon_Pinpoint,
+        texture = Arrow_Carbon,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0069,
+            rotate = 89.9072 0.0073 0.0000,
+        }
+
+        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0000 0.0140,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+
+        attachment belt_right
+        {
+            offset = 0.0009 0.1539 -0.2158,
+            rotate = 116.1722 -5.6568 -14.2975,
+        }
+
+        attachment belt_left
+        {
+            offset = -0.0881 0.1080 0.2045,
+            rotate = 60.7820 -8.4650 -148.8036,
+        }
+
+        attachment wrench_right
+        {
+            offset = -0.1438 0.2671 -0.0735,
+            rotate = 106.0575 4.7106 -83.4978,
+        }
+    }
+
+    model RadBodkinBolt
+    {
+        mesh    = Bolt_Bodkin,
+        texture = Arrow_Bodkin,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0072,
+            rotate = 90.0000 0.0040 0.0000,
+        }
+
+        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0000 0.0140,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+
+        attachment belt_right
+        {
+            offset = 0.0009 0.1539 -0.2158,
+            rotate = 116.1722 -5.6568 -14.2975,
+        }
+
+        attachment belt_left
+        {
+            offset = -0.0881 0.1080 0.2045,
+            rotate = 60.7820 -8.4650 -148.8036,
+        }
+
+        attachment wrench_right
+        {
+            offset = -0.1438 0.2671 -0.0735,
+            rotate = 106.0575 4.7106 -83.4978,
+        }
+    }
+
+    model RadBroadheadBolt
+    {
+        mesh    = Bolt_Broadhead,
+        texture = Arrow_Broadhead,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0072,
+            rotate = 90.0000 0.0040 0.0000,
+        }
+
+        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0000 0.0140,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+
+        attachment belt_right
+        {
+            offset = 0.0009 0.1539 -0.2158,
+            rotate = 116.1722 -5.6568 -14.2975,
+        }
+
+        attachment belt_left
+        {
+            offset = -0.0881 0.1080 0.2045,
+            rotate = 60.7820 -8.4650 -148.8036,
+        }
+
+        attachment wrench_right
+        {
+            offset = -0.1438 0.2671 -0.0735,
+            rotate = 106.0575 4.7106 -83.4978,
+        }
+    }
+
+    model RadBulletPointCarbonBolt
+    {
+        mesh    = Bolt_Carbon_BulletPoint,
+        texture = Arrow_Carbon,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0069,
+            rotate = 89.9072 0.0073 0.0000,
+        }
+
+        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0000 0.0140,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+
+        attachment belt_right
+        {
+            offset = 0.0009 0.1539 -0.2158,
+            rotate = 116.1722 -5.6568 -14.2975,
+        }
+
+        attachment belt_left
+        {
+            offset = -0.0881 0.1080 0.2045,
+            rotate = 60.7820 -8.4650 -148.8036,
+        }
+
+        attachment wrench_right
+        {
+            offset = -0.1438 0.2671 -0.0735,
+            rotate = 106.0575 4.7106 -83.4978,
+        }
+    }
+
+    model RadBroadheadCarbonBolt
+    {
+        mesh    = Bolt_Carbon_Broadhead,
+        texture = Arrow_Carbon,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 -0.0000 -0.0069,
+            rotate = 89.9072 0.0073 0.0000,
+        }
+
+        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0000 0.0140,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+
+        attachment belt_right
+        {
+            offset = 0.0009 0.1539 -0.2158,
+            rotate = 116.1722 -5.6568 -14.2975,
+        }
+
+        attachment belt_left
+        {
+            offset = -0.0881 0.1080 0.2045,
+            rotate = 60.7820 -8.4650 -148.8036,
+        }
+
+        attachment wrench_right
+        {
+            offset = -0.1438 0.2671 -0.0735,
+            rotate = 106.0575 4.7106 -83.4978,
+        }
+    }
+}

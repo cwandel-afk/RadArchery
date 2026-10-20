@@ -1,9 +1,6 @@
 module Base
 {
-    /* Crossbow -- loot-only, rifle-posed, two-step reload (cock, then load). Not a bow: in none
-       of the bow tables. The 13 model blocks are in look-index order, frozen once saves exist.
-       Rules: muzzle-attachment.md, muscle-strain.md, arrow-nocking.md */
-    item RadCrossbow
+	item RadCrossbow
     {
         DisplayCategory  = Weapon,
         Type             = Weapon,
@@ -13,7 +10,7 @@ module Base
         WeaponSprite     = RadCrossbow_Uncocked,
         StaticModel      = RadCrossbow_Uncocked,
         WorldStaticModel = RadCrossbow_Uncocked,
-        /* Held look follows item state (RadArcheryCrossbowLook.lua); on the ground: uncocked. */
+        
         WeaponSpritesByIndex     = RadCrossbow_Uncocked;RadCrossbow_Cocked;RadCrossbow_Loaded_Carved;RadCrossbow_Loaded_Fletched;RadCrossbow_Loaded_Firecracker;RadCrossbow_Loaded_StoneTipped;RadCrossbow_Loaded_BoneTipped;RadCrossbow_Loaded_MetalTipped;RadCrossbow_Loaded_PinpointCarbon;RadCrossbow_Loaded_Bodkin;RadCrossbow_Loaded_Broadhead;RadCrossbow_Loaded_BulletPointCarbon;RadCrossbow_Loaded_BroadheadCarbon,
         WorldStaticModelsByIndex = RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked;RadCrossbow_Uncocked,
         IconsForTexture          = Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard;Crossbow_Standard,
@@ -26,7 +23,7 @@ module Base
         ManuallyRemoveSpentRounds = FALSE,
         InsertAllBulletsReload = FALSE,
 
-        /* Copied from vanilla MSR7T_Rifle (weapon.txt:19566); bow-damage-model.md */
+        
         MinDamage        = 1.2,
         MaxDamage        = 2.0,
         CriticalChance   = 35,
@@ -40,7 +37,7 @@ module Base
         AimingPerkMinAngleModifier = 0.01,
         AimingPerkRangeModifier = 0,
 
-        /* STARTING VALUES from the old crossbow (4cedeac^) -- confirm in game. */
+        
         Weight           = 2.5,
         SoundRadius      = 10,
         SoundVolume      = 8,
@@ -56,17 +53,17 @@ module Base
         FireMode              = Single,
         FireModePossibilities = Single,
 
-        /* 0 disables the engine's per-shot strain; the cock applies its own. muscle-strain.md */
+        
         StrainModifier   = 0,
 
-        /* Never jams: a jam would arm vanilla's rack path, which this weapon does not use. */
+        
         JamGunChance     = 0,
 
         Tags             = Firearm,
         IsAimedFirearm   = TRUE,
         ProjectileCount  = 1,
 
-        /* One zombie per bolt -- the engine default is 1000. mod-inventory.md */
+        
         MaxHitCount      = 1,
         MultipleHitConditionAffected = FALSE,
         Ranged           = TRUE,
@@ -77,556 +74,538 @@ module Base
         RequiresEquippedBothHands = TRUE,
         TwoHandWeapon    = TRUE,
 
-        /* Dry fire; reuses the bows' click. Sound: radarchery_sounds.txt */
+        
         ClickSound       = BowDryFire,
         SwingSound       = null,
         HitSound         = BulletImpact,
         ImpactSound      = null,
     }
-
-    model RadCrossbow_Uncocked
+	model RadCrossbow_Uncocked
     {
         mesh    = Crossbow_Standard_Uncocked,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
-        /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
+        
         attachment world
         {
-            offset = 0.0219 -0.0190 0.0000,
-            rotate = 0.0000 -0.0000 90.0000,
+            offset = 0.0300 -0.0190 -0.0419,
+            rotate = -0.0000 54.3864 90.0000,
         }
 
-        /* Vanilla rifle frame (+Y bore), identical on every crossbow block. muzzle-attachment.md */
+        
         attachment muzzle
         {
-            offset = 0.0000 0.4000 0.0300,
-            rotate = -90.0000 0.0000 -180.0000,
+            offset = 0.0000 0.4968 0.0000,
+            rotate = -90.0000 0.0000 180.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. */
+        
         attachment Bip01_Prop1
         {
             offset = 0.0003 0.0103 0.0077,
-            rotate = -90.3748 0.0000 0.0000,
+            rotate = -0.0304 0.0000 0.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back
         {
-            offset = 0.0000 0.1000 0.0700,
-            rotate = 0.0000 -10.0000 0.0000,
+            offset = 0.0115 0.1964 -0.0174,
+            rotate = 138.2140 -78.5837 18.9207,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back_bag
         {
-            offset = 0.0000 0.0000 0.0000,
-            rotate = 90.0000 0.0000 0.0000,
+            offset = 0.0213 0.1772 0.0310,
+            rotate = -137.2234 -77.6451 30.0631,
         }
     }
-
-    model RadCrossbow_Cocked
+	model RadCrossbow_Cocked
     {
         mesh    = Crossbow_Standard_Cocked,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
-        /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
         attachment world
         {
-            offset = 0.0219 -0.0190 0.0000,
-            rotate = 0.0000 -0.0000 90.0000,
+            offset = 0.0300 -0.0190 -0.0419,
+            rotate = -0.0000 54.3864 90.0000,
         }
 
-        /* Vanilla rifle frame (+Y bore), identical on every crossbow block. muzzle-attachment.md */
         attachment muzzle
         {
-            offset = 0.0000 0.4000 0.0300,
-            rotate = -90.0000 0.0000 -180.0000,
+            offset = 0.0000 0.4968 0.0000,
+            rotate = -90.0000 0.0000 180.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. */
         attachment Bip01_Prop1
         {
             offset = 0.0003 0.0103 0.0077,
-            rotate = -90.3748 0.0000 0.0000,
+            rotate = -0.0304 0.0000 0.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
         attachment rifle_back
         {
-            offset = 0.0000 0.1000 0.0700,
-            rotate = 0.0000 -10.0000 0.0000,
+            offset = 0.0115 0.1964 -0.0174,
+            rotate = 138.2140 -78.5837 18.9207,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
         attachment rifle_back_bag
         {
-            offset = 0.0000 0.0000 0.0000,
-            rotate = 90.0000 0.0000 0.0000,
+            offset = 0.0213 0.1772 0.0310,
+            rotate = -137.2234 -77.6451 30.0631,
         }
     }
-
-    model RadCrossbow_Loaded_Carved
+	model RadCrossbow_Loaded_Carved
     {
         mesh    = Crossbow_Standard_Loaded,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
-        /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
+        
         attachment world
         {
-            offset = 0.0219 -0.0190 0.0000,
-            rotate = 0.0000 -0.0000 90.0000,
+            offset = 0.0300 -0.0190 -0.0419,
+            rotate = -0.0000 54.3864 90.0000,
         }
 
-        /* Vanilla rifle frame (+Y bore), identical on every crossbow block. muzzle-attachment.md */
+        
         attachment muzzle
         {
-            offset = 0.0000 0.4000 0.0300,
-            rotate = -90.0000 0.0000 -180.0000,
+            offset = 0.0000 0.4968 0.0000,
+            rotate = -90.0000 0.0000 180.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. */
+        
         attachment Bip01_Prop1
         {
             offset = 0.0003 0.0103 0.0077,
-            rotate = -90.3748 0.0000 0.0000,
+            rotate = -0.0304 0.0000 0.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back
         {
-            offset = 0.0000 0.1000 0.0700,
-            rotate = 0.0000 -10.0000 0.0000,
+            offset = 0.0115 0.1964 -0.0174,
+            rotate = 138.2140 -78.5837 18.9207,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back_bag
         {
-            offset = 0.0000 0.0000 0.0000,
-            rotate = 90.0000 0.0000 0.0000,
+            offset = 0.0213 0.1772 0.0310,
+            rotate = -137.2234 -77.6451 30.0631,
         }
     }
-
-    model RadCrossbow_Loaded_Fletched
+	model RadCrossbow_Loaded_Fletched
     {
         mesh    = Crossbow_Standard_Loaded,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
-        /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
+        
         attachment world
         {
-            offset = 0.0219 -0.0190 0.0000,
-            rotate = 0.0000 -0.0000 90.0000,
+            offset = 0.0300 -0.0190 -0.0419,
+            rotate = -0.0000 54.3864 90.0000,
         }
 
-        /* Vanilla rifle frame (+Y bore), identical on every crossbow block. muzzle-attachment.md */
+        
         attachment muzzle
         {
-            offset = 0.0000 0.4000 0.0300,
-            rotate = -90.0000 0.0000 -180.0000,
+            offset = 0.0000 0.4968 0.0000,
+            rotate = -90.0000 0.0000 180.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. */
+        
         attachment Bip01_Prop1
         {
             offset = 0.0003 0.0103 0.0077,
-            rotate = -90.3748 0.0000 0.0000,
+            rotate = -0.0304 0.0000 0.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back
         {
-            offset = 0.0000 0.1000 0.0700,
-            rotate = 0.0000 -10.0000 0.0000,
+            offset = 0.0115 0.1964 -0.0174,
+            rotate = 138.2140 -78.5837 18.9207,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back_bag
         {
-            offset = 0.0000 0.0000 0.0000,
-            rotate = 90.0000 0.0000 0.0000,
+            offset = 0.0213 0.1772 0.0310,
+            rotate = -137.2234 -77.6451 30.0631,
         }
     }
-
-    model RadCrossbow_Loaded_Firecracker
+	model RadCrossbow_Loaded_Firecracker
     {
         mesh    = Crossbow_Standard_Loaded,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
-        /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
+        
         attachment world
         {
-            offset = 0.0219 -0.0190 0.0000,
-            rotate = 0.0000 -0.0000 90.0000,
+            offset = 0.0300 -0.0190 -0.0419,
+            rotate = -0.0000 54.3864 90.0000,
         }
 
-        /* Vanilla rifle frame (+Y bore), identical on every crossbow block. muzzle-attachment.md */
+        
         attachment muzzle
         {
-            offset = 0.0000 0.4000 0.0300,
-            rotate = -90.0000 0.0000 -180.0000,
+            offset = 0.0000 0.4968 0.0000,
+            rotate = -90.0000 0.0000 180.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. */
+        
         attachment Bip01_Prop1
         {
             offset = 0.0003 0.0103 0.0077,
-            rotate = -90.3748 0.0000 0.0000,
+            rotate = -0.0304 0.0000 0.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back
         {
-            offset = 0.0000 0.1000 0.0700,
-            rotate = 0.0000 -10.0000 0.0000,
+            offset = 0.0115 0.1964 -0.0174,
+            rotate = 138.2140 -78.5837 18.9207,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back_bag
         {
-            offset = 0.0000 0.0000 0.0000,
-            rotate = 90.0000 0.0000 0.0000,
+            offset = 0.0213 0.1772 0.0310,
+            rotate = -137.2234 -77.6451 30.0631,
         }
     }
-
-    model RadCrossbow_Loaded_StoneTipped
+	model RadCrossbow_Loaded_StoneTipped
     {
         mesh    = Crossbow_Standard_Loaded,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
-        /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
+        
         attachment world
         {
-            offset = 0.0219 -0.0190 0.0000,
-            rotate = 0.0000 -0.0000 90.0000,
+            offset = 0.0300 -0.0190 -0.0419,
+            rotate = -0.0000 54.3864 90.0000,
         }
 
-        /* Vanilla rifle frame (+Y bore), identical on every crossbow block. muzzle-attachment.md */
+        
         attachment muzzle
         {
-            offset = 0.0000 0.4000 0.0300,
-            rotate = -90.0000 0.0000 -180.0000,
+            offset = 0.0000 0.4968 0.0000,
+            rotate = -90.0000 0.0000 180.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. */
+        
         attachment Bip01_Prop1
         {
             offset = 0.0003 0.0103 0.0077,
-            rotate = -90.3748 0.0000 0.0000,
+            rotate = -0.0304 0.0000 0.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back
         {
-            offset = 0.0000 0.1000 0.0700,
-            rotate = 0.0000 -10.0000 0.0000,
+            offset = 0.0115 0.1964 -0.0174,
+            rotate = 138.2140 -78.5837 18.9207,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back_bag
         {
-            offset = 0.0000 0.0000 0.0000,
-            rotate = 90.0000 0.0000 0.0000,
+            offset = 0.0213 0.1772 0.0310,
+            rotate = -137.2234 -77.6451 30.0631,
         }
     }
-
-    model RadCrossbow_Loaded_BoneTipped
+	model RadCrossbow_Loaded_BoneTipped
     {
         mesh    = Crossbow_Standard_Loaded,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
-        /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
+        
         attachment world
         {
-            offset = 0.0219 -0.0190 0.0000,
-            rotate = 0.0000 -0.0000 90.0000,
+            offset = 0.0300 -0.0190 -0.0419,
+            rotate = -0.0000 54.3864 90.0000,
         }
 
-        /* Vanilla rifle frame (+Y bore), identical on every crossbow block. muzzle-attachment.md */
+        
         attachment muzzle
         {
-            offset = 0.0000 0.4000 0.0300,
-            rotate = -90.0000 0.0000 -180.0000,
+            offset = 0.0000 0.4968 0.0000,
+            rotate = -90.0000 0.0000 180.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. */
+        
         attachment Bip01_Prop1
         {
             offset = 0.0003 0.0103 0.0077,
-            rotate = -90.3748 0.0000 0.0000,
+            rotate = -0.0304 0.0000 0.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back
         {
-            offset = 0.0000 0.1000 0.0700,
-            rotate = 0.0000 -10.0000 0.0000,
+            offset = 0.0115 0.1964 -0.0174,
+            rotate = 138.2140 -78.5837 18.9207,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back_bag
         {
-            offset = 0.0000 0.0000 0.0000,
-            rotate = 90.0000 0.0000 0.0000,
+            offset = 0.0213 0.1772 0.0310,
+            rotate = -137.2234 -77.6451 30.0631,
         }
     }
-
-    model RadCrossbow_Loaded_MetalTipped
+	model RadCrossbow_Loaded_MetalTipped
     {
         mesh    = Crossbow_Standard_Loaded,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
-        /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
+        
         attachment world
         {
-            offset = 0.0219 -0.0190 0.0000,
-            rotate = 0.0000 -0.0000 90.0000,
+            offset = 0.0300 -0.0190 -0.0419,
+            rotate = -0.0000 54.3864 90.0000,
         }
 
-        /* Vanilla rifle frame (+Y bore), identical on every crossbow block. muzzle-attachment.md */
+        
         attachment muzzle
         {
-            offset = 0.0000 0.4000 0.0300,
-            rotate = -90.0000 0.0000 -180.0000,
+            offset = 0.0000 0.4968 0.0000,
+            rotate = -90.0000 0.0000 180.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. */
+        
         attachment Bip01_Prop1
         {
             offset = 0.0003 0.0103 0.0077,
-            rotate = -90.3748 0.0000 0.0000,
+            rotate = -0.0304 0.0000 0.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back
         {
-            offset = 0.0000 0.1000 0.0700,
-            rotate = 0.0000 -10.0000 0.0000,
+            offset = 0.0115 0.1964 -0.0174,
+            rotate = 138.2140 -78.5837 18.9207,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back_bag
         {
-            offset = 0.0000 0.0000 0.0000,
-            rotate = 90.0000 0.0000 0.0000,
+            offset = 0.0213 0.1772 0.0310,
+            rotate = -137.2234 -77.6451 30.0631,
         }
     }
-
-    model RadCrossbow_Loaded_PinpointCarbon
+	model RadCrossbow_Loaded_PinpointCarbon
     {
         mesh    = Crossbow_Standard_Loaded,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
-        /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
+        
         attachment world
         {
-            offset = 0.0219 -0.0190 0.0000,
-            rotate = 0.0000 -0.0000 90.0000,
+            offset = 0.0300 -0.0190 -0.0419,
+            rotate = -0.0000 54.3864 90.0000,
         }
 
-        /* Vanilla rifle frame (+Y bore), identical on every crossbow block. muzzle-attachment.md */
+        
         attachment muzzle
         {
-            offset = 0.0000 0.4000 0.0300,
-            rotate = -90.0000 0.0000 -180.0000,
+            offset = 0.0000 0.4968 0.0000,
+            rotate = -90.0000 0.0000 180.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. */
+        
         attachment Bip01_Prop1
         {
             offset = 0.0003 0.0103 0.0077,
-            rotate = -90.3748 0.0000 0.0000,
+            rotate = -0.0304 0.0000 0.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back
         {
-            offset = 0.0000 0.1000 0.0700,
-            rotate = 0.0000 -10.0000 0.0000,
+            offset = 0.0115 0.1964 -0.0174,
+            rotate = 138.2140 -78.5837 18.9207,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back_bag
         {
-            offset = 0.0000 0.0000 0.0000,
-            rotate = 90.0000 0.0000 0.0000,
+            offset = 0.0213 0.1772 0.0310,
+            rotate = -137.2234 -77.6451 30.0631,
         }
     }
-
-    model RadCrossbow_Loaded_Bodkin
+	model RadCrossbow_Loaded_Bodkin
     {
         mesh    = Crossbow_Standard_Loaded,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
-        /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
+        
         attachment world
         {
-            offset = 0.0219 -0.0190 0.0000,
-            rotate = 0.0000 -0.0000 90.0000,
+            offset = 0.0300 -0.0190 -0.0419,
+            rotate = -0.0000 54.3864 90.0000,
         }
 
-        /* Vanilla rifle frame (+Y bore), identical on every crossbow block. muzzle-attachment.md */
+        
         attachment muzzle
         {
-            offset = 0.0000 0.4000 0.0300,
-            rotate = -90.0000 0.0000 -180.0000,
+            offset = 0.0000 0.4968 0.0000,
+            rotate = -90.0000 0.0000 180.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. */
+        
         attachment Bip01_Prop1
         {
             offset = 0.0003 0.0103 0.0077,
-            rotate = -90.3748 0.0000 0.0000,
+            rotate = -0.0304 0.0000 0.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back
         {
-            offset = 0.0000 0.1000 0.0700,
-            rotate = 0.0000 -10.0000 0.0000,
+            offset = 0.0115 0.1964 -0.0174,
+            rotate = 138.2140 -78.5837 18.9207,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back_bag
         {
-            offset = 0.0000 0.0000 0.0000,
-            rotate = 90.0000 0.0000 0.0000,
+            offset = 0.0213 0.1772 0.0310,
+            rotate = -137.2234 -77.6451 30.0631,
         }
     }
-
-    model RadCrossbow_Loaded_Broadhead
+	model RadCrossbow_Loaded_Broadhead
     {
         mesh    = Crossbow_Standard_Loaded,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
-        /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
+        
         attachment world
         {
-            offset = 0.0219 -0.0190 0.0000,
-            rotate = 0.0000 -0.0000 90.0000,
+            offset = 0.0300 -0.0190 -0.0419,
+            rotate = -0.0000 54.3864 90.0000,
         }
 
-        /* Vanilla rifle frame (+Y bore), identical on every crossbow block. muzzle-attachment.md */
+        
         attachment muzzle
         {
-            offset = 0.0000 0.4000 0.0300,
-            rotate = -90.0000 0.0000 -180.0000,
+            offset = 0.0000 0.4968 0.0000,
+            rotate = -90.0000 0.0000 180.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. */
+        
         attachment Bip01_Prop1
         {
             offset = 0.0003 0.0103 0.0077,
-            rotate = -90.3748 0.0000 0.0000,
+            rotate = -0.0304 0.0000 0.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back
         {
-            offset = 0.0000 0.1000 0.0700,
-            rotate = 0.0000 -10.0000 0.0000,
+            offset = 0.0115 0.1964 -0.0174,
+            rotate = 138.2140 -78.5837 18.9207,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back_bag
         {
-            offset = 0.0000 0.0000 0.0000,
-            rotate = 90.0000 0.0000 0.0000,
+            offset = 0.0213 0.1772 0.0310,
+            rotate = -137.2234 -77.6451 30.0631,
         }
     }
-
-    model RadCrossbow_Loaded_BulletPointCarbon
+	model RadCrossbow_Loaded_BulletPointCarbon
     {
         mesh    = Crossbow_Standard_Loaded,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
-        /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
+        
         attachment world
         {
-            offset = 0.0219 -0.0190 0.0000,
-            rotate = 0.0000 -0.0000 90.0000,
+            offset = 0.0300 -0.0190 -0.0419,
+            rotate = -0.0000 54.3864 90.0000,
         }
 
-        /* Vanilla rifle frame (+Y bore), identical on every crossbow block. muzzle-attachment.md */
+        
         attachment muzzle
         {
-            offset = 0.0000 0.4000 0.0300,
-            rotate = -90.0000 0.0000 -180.0000,
+            offset = 0.0000 0.4968 0.0000,
+            rotate = -90.0000 0.0000 180.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. */
+        
         attachment Bip01_Prop1
         {
             offset = 0.0003 0.0103 0.0077,
-            rotate = -90.3748 0.0000 0.0000,
+            rotate = -0.0304 0.0000 0.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back
         {
-            offset = 0.0000 0.1000 0.0700,
-            rotate = 0.0000 -10.0000 0.0000,
+            offset = 0.0115 0.1964 -0.0174,
+            rotate = 138.2140 -78.5837 18.9207,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back_bag
         {
-            offset = 0.0000 0.0000 0.0000,
-            rotate = 90.0000 0.0000 0.0000,
+            offset = 0.0213 0.1772 0.0310,
+            rotate = -137.2234 -77.6451 30.0631,
         }
     }
-
-    model RadCrossbow_Loaded_BroadheadCarbon
+	model RadCrossbow_Loaded_BroadheadCarbon
     {
         mesh    = Crossbow_Standard_Loaded,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
-        /* STARTING VALUES from RadRecurveBow -- re-tune in-game. bow-back-attachment.md */
+        
         attachment world
         {
-            offset = 0.0219 -0.0190 0.0000,
-            rotate = 0.0000 -0.0000 90.0000,
+            offset = 0.0300 -0.0190 -0.0419,
+            rotate = -0.0000 54.3864 90.0000,
         }
 
-        /* Vanilla rifle frame (+Y bore), identical on every crossbow block. muzzle-attachment.md */
+        
         attachment muzzle
         {
-            offset = 0.0000 0.4000 0.0300,
-            rotate = -90.0000 0.0000 -180.0000,
+            offset = 0.0000 0.4968 0.0000,
+            rotate = -90.0000 0.0000 180.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. */
+        
         attachment Bip01_Prop1
         {
             offset = 0.0003 0.0103 0.0077,
-            rotate = -90.3748 0.0000 0.0000,
+            rotate = -0.0304 0.0000 0.0000,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back
         {
-            offset = 0.0000 0.1000 0.0700,
-            rotate = 0.0000 -10.0000 0.0000,
+            offset = 0.0115 0.1964 -0.0174,
+            rotate = 138.2140 -78.5837 18.9207,
         }
 
-        /* STARTING VALUE, needs in-game tuning. bow-back-attachment.md */
+        
         attachment rifle_back_bag
         {
-            offset = 0.0000 0.0000 0.0000,
-            rotate = 90.0000 0.0000 0.0000,
+            offset = 0.0213 0.1772 0.0310,
+            rotate = -137.2234 -77.6451 30.0631,
         }
     }
 }

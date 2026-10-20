@@ -32,6 +32,13 @@ module Base
             rotate = 89.9072 0.0073 0.0000,
         }
 
+        /* The crossbow rail, when drawn on a held crossbow; same on all bolt models. crossbow.md */
+        attachment Bip01_Prop1
+        {
+            offset = 0.0000 0.0000 0.0140,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+
         attachment belt_right
         {
             offset = 0.0009 0.1539 -0.2158,

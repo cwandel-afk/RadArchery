@@ -135,6 +135,85 @@ check("  index 3 is the Fletched Bolt", RadArchery.crossbowBoltByLookIndex(3), B
 check("  location constant", RadArchery.CrossbowBoltLocation, "zRadBolt Rail")
 check("  attachment constant", RadArchery.CrossbowBoltAttachment, "Bip01_Prop1")
 
+-- The bolt on the rail is drawn from the bolt's StaticModel through that model's item-side
+-- Bip01_Prop1 block. Both failures are SILENT in game: an attached item with no StaticModel is
+-- invisible (arrow-recovery.md), and a model with no block draws at identity on the bone.
+-- Item id -> script filename, explicit: filenames deliberately do not match ids
+-- (models-and-icons.md), so this can never be a concat.
+local BOLT_FILE = {
+    ["Base.RadCarvedBolt"]            = "Bolt_Carved.txt",
+    ["Base.RadFletchedBolt"]          = "Bolt_Fletched.txt",
+    ["Base.RadFirecrackerBolt"]       = "Bolt_Firecracker.txt",
+    ["Base.RadStoneTippedBolt"]       = "Bolt_Stone.txt",
+    ["Base.RadBoneTippedBolt"]        = "Bolt_Bone.txt",
+    ["Base.RadMetalTippedBolt"]       = "Bolt_Metal.txt",
+    ["Base.RadPinpointCarbonBolt"]    = "Bolt_Carbon_Pinpoint.txt",
+    ["Base.RadBodkinBolt"]            = "Bolt_Bodkin.txt",
+    ["Base.RadBroadheadBolt"]         = "Bolt_Broadhead.txt",
+    ["Base.RadBulletPointCarbonBolt"] = "Bolt_Carbon_BulletPoint.txt",
+    ["Base.RadBroadheadCarbonBolt"]   = "Bolt_Carbon_Broadhead.txt",
+}
+-- The ten files that host the bolt models' `model` blocks.
+local MODEL_HOSTS = {
+    "models/RadArcheryModels.txt",
+    "ammo/Arrow_Carved.txt", "ammo/Arrow_Stone.txt", "ammo/Arrow_Bone.txt", "ammo/Arrow_Metal.txt",
+    "ammo/Arrow_Carbon_Pinpoint.txt", "ammo/Arrow_Bodkin.txt", "ammo/Arrow_Broadhead.txt",
+    "ammo/Arrow_Carbon_BulletPoint.txt", "ammo/Arrow_Carbon_Broadhead.txt",
+}
+
+local function readScript(rel)
+    local f = io.open(here .. "/../42/media/scripts/" .. rel, "r")
+    if f == nil then return nil end
+    local text = f:read("*a")
+    f:close()
+    return text
+end
+
+-- The body of `model <name> { ... }` across MODEL_HOSTS, braces counted; nil when absent.
+local function modelBlock(name)
+    for _, rel in ipairs(MODEL_HOSTS) do
+        local text = readScript(rel)
+        if text ~= nil then
+            local s, e = text:find("%f[%w]model%s+" .. name .. "%f[^%w_]")
+            if s ~= nil then
+                local open = text:find("{", e, true)
+                local depth, i = 0, open
+                while i ~= nil and i <= #text do
+                    local c = text:sub(i, i)
+                    if c == "{" then depth = depth + 1 elseif c == "}" then depth = depth - 1 end
+                    if depth == 0 then return text:sub(open, i) end
+                    i = i + 1
+                end
+                return nil
+            end
+        end
+    end
+    return nil
+end
+
+print("Every bolt's script and model carry the rail display:")
+local railPattern = "attachment%s+" .. RadArchery.CrossbowBoltAttachment:gsub("_", "%%_") .. "%s*{"
+for name, row in pairs(B) do
+    local file = BOLT_FILE[row.item]
+    local text = file and readScript("ammo/" .. file)
+    if text == nil then
+        check("  " .. name .. " script found", tostring(file), "a readable Bolt_*.txt")
+    else
+        local static = text:match("%f[%w]StaticModel%s*=%s*([%w_]+)")
+        local world = text:match("WorldStaticModel%s*=%s*([%w_]+)")
+        check("  " .. name .. " has a StaticModel", static ~= nil and static ~= "", true)
+        check("  " .. name .. " StaticModel == WorldStaticModel", static, world)
+        local block = static and modelBlock(static)
+        check("  " .. name .. " model " .. tostring(static) .. " found", block ~= nil, true)
+        check("  " .. name .. " model has the rail block",
+              block ~= nil and block:find(railPattern) ~= nil, true)
+    end
+end
+local crossbowText = readScript("crossbows/Crossbow_Standard.txt")
+check("  Crossbow_Standard.txt readable", crossbowText ~= nil, true)
+check("  Crossbow_Standard.txt names no _Loaded mesh",
+      crossbowText ~= nil and crossbowText:find("Crossbow_Standard_Loaded", 1, true) == nil, true)
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

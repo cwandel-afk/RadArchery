@@ -16,10 +16,10 @@ module Base
             rotate = 90.0000 0.0040 0.0000,
         }
 
-        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        /* The crossbow rail on a held crossbow; tuned in game 2026-10-20. crossbow.md */
         attachment Bip01_Prop1
         {
-            offset = 0.0000 0.0000 0.0140,
+            offset = 0.0000 0.0087 0.0403,
             rotate = 0.0000 0.0000 0.0000,
         }
 
@@ -55,10 +55,10 @@ module Base
             rotate = 89.9072 0.0073 0.0000,
         }
 
-        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        /* The crossbow rail on a held crossbow; tuned in game 2026-10-20. crossbow.md */
         attachment Bip01_Prop1
         {
-            offset = 0.0000 0.0000 0.0140,
+            offset = 0.0000 0.0087 0.0403,
             rotate = 0.0000 0.0000 0.0000,
         }
 
@@ -93,10 +93,10 @@ module Base
             rotate = 90.0000 0.0040 0.0000,
         }
 
-        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        /* The crossbow rail on a held crossbow; tuned in game 2026-10-20. crossbow.md */
         attachment Bip01_Prop1
         {
-            offset = 0.0000 0.0000 0.0140,
+            offset = 0.0000 0.0087 0.0403,
             rotate = 0.0000 0.0000 0.0000,
         }
 
@@ -131,10 +131,10 @@ module Base
             rotate = 90.0000 0.0040 0.0000,
         }
 
-        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        /* The crossbow rail on a held crossbow; tuned in game 2026-10-20. crossbow.md */
         attachment Bip01_Prop1
         {
-            offset = 0.0000 0.0000 0.0140,
+            offset = 0.0000 0.0087 0.0403,
             rotate = 0.0000 0.0000 0.0000,
         }
 
@@ -169,10 +169,10 @@ module Base
             rotate = 90.0000 0.0040 0.0000,
         }
 
-        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        /* The crossbow rail on a held crossbow; tuned in game 2026-10-20. crossbow.md */
         attachment Bip01_Prop1
         {
-            offset = 0.0000 0.0000 0.0140,
+            offset = 0.0000 0.0087 0.0403,
             rotate = 0.0000 0.0000 0.0000,
         }
 
@@ -207,10 +207,10 @@ module Base
             rotate = 89.9072 0.0073 0.0000,
         }
 
-        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        /* The crossbow rail on a held crossbow; tuned in game 2026-10-20. crossbow.md */
         attachment Bip01_Prop1
         {
-            offset = 0.0000 0.0000 0.0140,
+            offset = 0.0000 0.0087 0.0403,
             rotate = 0.0000 0.0000 0.0000,
         }
 
@@ -245,10 +245,10 @@ module Base
             rotate = 90.0000 0.0040 0.0000,
         }
 
-        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        /* The crossbow rail on a held crossbow; tuned in game 2026-10-20. crossbow.md */
         attachment Bip01_Prop1
         {
-            offset = 0.0000 0.0000 0.0140,
+            offset = 0.0000 0.0087 0.0403,
             rotate = 0.0000 0.0000 0.0000,
         }
 
@@ -283,10 +283,10 @@ module Base
             rotate = 90.0000 0.0040 0.0000,
         }
 
-        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        /* The crossbow rail on a held crossbow; tuned in game 2026-10-20. crossbow.md */
         attachment Bip01_Prop1
         {
-            offset = 0.0000 0.0000 0.0140,
+            offset = 0.0000 0.0087 0.0403,
             rotate = 0.0000 0.0000 0.0000,
         }
 
@@ -321,10 +321,10 @@ module Base
             rotate = 89.9072 0.0073 0.0000,
         }
 
-        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        /* The crossbow rail on a held crossbow; tuned in game 2026-10-20. crossbow.md */
         attachment Bip01_Prop1
         {
-            offset = 0.0000 0.0000 0.0140,
+            offset = 0.0000 0.0087 0.0403,
             rotate = 0.0000 0.0000 0.0000,
         }
 
@@ -359,10 +359,10 @@ module Base
             rotate = 89.9072 0.0073 0.0000,
         }
 
-        /* The crossbow rail on a held crossbow; tune on RadFletchedBolt, then copy. crossbow.md */
+        /* The crossbow rail on a held crossbow; tuned in game 2026-10-20. crossbow.md */
         attachment Bip01_Prop1
         {
-            offset = 0.0000 0.0000 0.0140,
+            offset = 0.0000 0.0087 0.0403,
             rotate = 0.0000 0.0000 0.0000,
         }
 

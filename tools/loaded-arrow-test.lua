@@ -153,12 +153,55 @@ local BOLT_FILE = {
     ["Base.RadBulletPointCarbonBolt"] = "Bolt_Carbon_BulletPoint.txt",
     ["Base.RadBroadheadCarbonBolt"]   = "Bolt_Carbon_Broadhead.txt",
 }
--- The ten files that host the bolt models' `model` blocks.
-local MODEL_HOSTS = {
-    "models/RadArcheryModels.txt",
-    "ammo/Arrow_Carved.txt", "ammo/Arrow_Stone.txt", "ammo/Arrow_Bone.txt", "ammo/Arrow_Metal.txt",
-    "ammo/Arrow_Carbon_Pinpoint.txt", "ammo/Arrow_Bodkin.txt", "ammo/Arrow_Broadhead.txt",
-    "ammo/Arrow_Carbon_BulletPoint.txt", "ammo/Arrow_Carbon_Broadhead.txt",
+-- The ONE file that hosts the bolt models' `model` blocks (models-and-icons.md).
+local BOLT_HOST = "models/RadArcheryBoltModels.txt"
+-- The ten arrow-model hosts: none may carry the crossbow rail any more.
+local ARROW_HOSTS = { "models/RadArcheryModels.txt", "ammo/Arrow_Carved.txt", "ammo/Arrow_Stone.txt",
+    "ammo/Arrow_Bone.txt", "ammo/Arrow_Metal.txt", "ammo/Arrow_Carbon_Pinpoint.txt",
+    "ammo/Arrow_Bodkin.txt", "ammo/Arrow_Broadhead.txt", "ammo/Arrow_Carbon_BulletPoint.txt",
+    "ammo/Arrow_Carbon_Broadhead.txt" }
+-- Item id -> the bolt model block its StaticModel must name. An arrow block name here would draw
+-- an arrow on the rail, on the ground and in the zombie, with no error. The Firecracker Bolt
+-- shares the Fletched Bolt's block by decision (no Firecracker mesh).
+local BOLT_BLOCK = {
+    ["Base.RadCarvedBolt"]            = "RadCarvedBolt",
+    ["Base.RadFletchedBolt"]          = "RadFletchedBolt",
+    ["Base.RadFirecrackerBolt"]       = "RadFletchedBolt",
+    ["Base.RadStoneTippedBolt"]       = "RadStoneTippedBolt",
+    ["Base.RadBoneTippedBolt"]        = "RadBoneTippedBolt",
+    ["Base.RadMetalTippedBolt"]       = "RadMetalTippedBolt",
+    ["Base.RadPinpointCarbonBolt"]    = "RadPinpointCarbonBolt",
+    ["Base.RadBodkinBolt"]            = "RadBodkinBolt",
+    ["Base.RadBroadheadBolt"]         = "RadBroadheadBolt",
+    ["Base.RadBulletPointCarbonBolt"] = "RadBulletPointCarbonBolt",
+    ["Base.RadBroadheadCarbonBolt"]   = "RadBroadheadCarbonBolt",
+}
+-- Block -> its mesh and texture. Pins the Carved Bolt's reuse of Bolt_Fletched with the Carved
+-- texture, and the carbon bolts' shared Arrow_Carbon: a misnamed one renders nothing, silently.
+local BLOCK_ART = {
+    RadCarvedBolt            = { mesh = "Bolt_Fletched",           texture = "Arrow_Carved" },
+    RadFletchedBolt          = { mesh = "Bolt_Fletched",           texture = "Arrow_Fletched" },
+    RadStoneTippedBolt       = { mesh = "Bolt_Stone",              texture = "Arrow_Stone" },
+    RadBoneTippedBolt        = { mesh = "Bolt_Bone",               texture = "Arrow_Bone" },
+    RadMetalTippedBolt       = { mesh = "Bolt_Metal",              texture = "Arrow_Metal" },
+    RadPinpointCarbonBolt    = { mesh = "Bolt_Carbon_Pinpoint",    texture = "Arrow_Carbon" },
+    RadBodkinBolt            = { mesh = "Bolt_Bodkin",             texture = "Arrow_Bodkin" },
+    RadBroadheadBolt         = { mesh = "Bolt_Broadhead",          texture = "Arrow_Broadhead" },
+    RadBulletPointCarbonBolt = { mesh = "Bolt_Carbon_BulletPoint", texture = "Arrow_Carbon" },
+    RadBroadheadCarbonBolt   = { mesh = "Bolt_Carbon_Broadhead",   texture = "Arrow_Carbon" },
+}
+-- Broken item id -> script filename, explicit for the same reason as BOLT_FILE.
+local BROKEN_FILE = {
+    ["Base.RadBrokenCarvedBolt"]            = "Bolt_Carved_Broken.txt",
+    ["Base.RadBrokenFletchedBolt"]          = "Bolt_Fletched_Broken.txt",
+    ["Base.RadBrokenStoneTippedBolt"]       = "Bolt_Stone_Broken.txt",
+    ["Base.RadBrokenBoneTippedBolt"]        = "Bolt_Bone_Broken.txt",
+    ["Base.RadBrokenMetalTippedBolt"]       = "Bolt_Metal_Broken.txt",
+    ["Base.RadBrokenPinpointCarbonBolt"]    = "Bolt_Carbon_Pinpoint_Broken.txt",
+    ["Base.RadBrokenBodkinBolt"]            = "Bolt_Bodkin_Broken.txt",
+    ["Base.RadBrokenBroadheadBolt"]         = "Bolt_Broadhead_Broken.txt",
+    ["Base.RadBrokenBulletPointCarbonBolt"] = "Bolt_Carbon_BulletPoint_Broken.txt",
+    ["Base.RadBrokenBroadheadCarbonBolt"]   = "Bolt_Carbon_Broadhead_Broken.txt",
 }
 
 local function readScript(rel)
@@ -169,26 +212,42 @@ local function readScript(rel)
     return text
 end
 
--- The body of `model <name> { ... }` across MODEL_HOSTS, braces counted; nil when absent.
+local function modelPattern(name)
+    return "%f[%w]model%s+" .. name .. "%f[^%w_]"
+end
+
+-- The body of `model <name> { ... }` in BOLT_HOST, braces counted; nil when absent.
 local function modelBlock(name)
-    for _, rel in ipairs(MODEL_HOSTS) do
-        local text = readScript(rel)
-        if text ~= nil then
-            local s, e = text:find("%f[%w]model%s+" .. name .. "%f[^%w_]")
-            if s ~= nil then
-                local open = text:find("{", e, true)
-                local depth, i = 0, open
-                while i ~= nil and i <= #text do
-                    local c = text:sub(i, i)
-                    if c == "{" then depth = depth + 1 elseif c == "}" then depth = depth - 1 end
-                    if depth == 0 then return text:sub(open, i) end
-                    i = i + 1
-                end
-                return nil
-            end
-        end
+    local text = readScript(BOLT_HOST)
+    if text == nil then return nil end
+    local s, e = text:find(modelPattern(name))
+    if s == nil then return nil end
+    local open = text:find("{", e, true)
+    local depth, i = 0, open
+    while i ~= nil and i <= #text do
+        local c = text:sub(i, i)
+        if c == "{" then depth = depth + 1 elseif c == "}" then depth = depth - 1 end
+        if depth == 0 then return text:sub(open, i) end
+        i = i + 1
     end
     return nil
+end
+
+-- How many times `model <name>` is declared in BOLT_HOST. A second declaration is silently
+-- overwritten at parse, and muzzle-attachment-audit.py indexes by name the same way.
+local function modelCount(name)
+    local text = readScript(BOLT_HOST)
+    if text == nil then return 0 end
+    local n, init = 0, 1
+    while true do
+        local s, e = text:find(modelPattern(name), init)
+        if s == nil then return n end
+        n, init = n + 1, e + 1
+    end
+end
+
+local function staticModels(text)
+    return text:match("%f[%w]StaticModel%s*=%s*([%w_]+)"), text:match("WorldStaticModel%s*=%s*([%w_]+)")
 end
 
 print("Every bolt's script and model carry the rail display:")
@@ -199,15 +258,66 @@ for name, row in pairs(B) do
     if text == nil then
         check("  " .. name .. " script found", tostring(file), "a readable Bolt_*.txt")
     else
-        local static = text:match("%f[%w]StaticModel%s*=%s*([%w_]+)")
-        local world = text:match("WorldStaticModel%s*=%s*([%w_]+)")
+        local static, world = staticModels(text)
         check("  " .. name .. " has a StaticModel", static ~= nil and static ~= "", true)
         check("  " .. name .. " StaticModel == WorldStaticModel", static, world)
+        check("  " .. name .. " StaticModel is its bolt block", static, BOLT_BLOCK[row.item])
         local block = static and modelBlock(static)
-        check("  " .. name .. " model " .. tostring(static) .. " found", block ~= nil, true)
+        check("  " .. name .. " model " .. tostring(static) .. " found in " .. BOLT_HOST,
+              block ~= nil, true)
+        check("  " .. name .. " model declared exactly once", static and modelCount(static) or 0, 1)
+        local art = static and BLOCK_ART[static]
         check("  " .. name .. " model has the rail block",
               block ~= nil and block:find(railPattern) ~= nil, true)
+        check("  " .. name .. " model scale 0.01",
+              block ~= nil and block:find("scale   = 0.01", 1, true) ~= nil, true)
+        check("  " .. name .. " model mesh",
+              block ~= nil and art ~= nil and block:find("mesh    = " .. art.mesh .. ",", 1, true) ~= nil, true)
+        check("  " .. name .. " model texture",
+              block ~= nil and art ~= nil and block:find("texture = " .. art.texture .. ",", 1, true) ~= nil,
+              true)
+        for _, att in ipairs({ "world", "belt_right", "belt_left", "wrench_right" }) do
+            check("  " .. name .. " model has attachment " .. att,
+                  block ~= nil and block:find("attachment%s+" .. att .. "%s*{") ~= nil, true)
+        end
     end
+end
+
+-- A Broken bolt draws its intact twin's bolt block (no Broken meshes, by decision). The
+-- Firecracker Bolt breaks into the Fletched Bolt's twin, so both rows must agree on its block.
+print("Every Broken bolt draws its intact twin's bolt block:")
+local brokenBlock, brokenCount = {}, 0
+for name, row in pairs(B) do
+    local want = BOLT_BLOCK[row.item]
+    if brokenBlock[row.broken] == nil then
+        brokenBlock[row.broken] = want
+        brokenCount = brokenCount + 1
+    else
+        check("  " .. name .. " agrees on " .. row.broken .. "'s block", want, brokenBlock[row.broken])
+    end
+end
+check("  ten distinct Broken bolts", brokenCount, 10)
+check("  Base.RadBrokenFletchedBolt is RadFletchedBolt", brokenBlock["Base.RadBrokenFletchedBolt"],
+      "RadFletchedBolt")
+for broken, want in pairs(brokenBlock) do
+    local file = BROKEN_FILE[broken]
+    local text = file and readScript("ammo/" .. file)
+    if text == nil then
+        check("  " .. broken .. " script found", tostring(file), "a readable Bolt_*_Broken.txt")
+    else
+        local static, world = staticModels(text)
+        check("  " .. broken .. " StaticModel", static, want)
+        check("  " .. broken .. " WorldStaticModel", world, want)
+    end
+end
+
+-- The rail is bolt-only: an arrow never sits in the rail slot, so a block there is dead weight
+-- that a later rail tune would be wrongly applied to.
+print("No arrow model carries the crossbow rail:")
+for _, rel in ipairs(ARROW_HOSTS) do
+    local text = readScript(rel)
+    check("  " .. rel .. " readable", text ~= nil, true)
+    check("  " .. rel .. " has no rail block", text ~= nil and text:find(railPattern) == nil, true)
 end
 local crossbowText = readScript("crossbows/Crossbow_Standard.txt")
 check("  Crossbow_Standard.txt readable", crossbowText ~= nil, true)

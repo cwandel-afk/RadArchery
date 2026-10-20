@@ -1,6 +1,6 @@
 -- The crossbow's held look follows its state on EVERY client. The owner writes the look index to a
--- SYNCED anim variable; each client sets its copy's modelIndex AND puts that index's bolt on the
--- rail, per client and never networked (animation-variable-sync.md, crossbow.md).
+-- SYNCED anim variable; each client sets its copy's model index (cocked or not) AND puts that
+-- look's bolt on the rail, per client, never networked (animation-variable-sync.md, crossbow.md).
 
 require "RadArcheryRegistry"
 require "RadArcheryAnimVars"
@@ -55,11 +55,13 @@ local function applyBolt(player, row)
     return true
 end
 
--- Single-arity setModelIndex(int); the reset queues ModelManager.ResetEquippedNextFrame.
+-- `index` is the LOOK; single-arity setModelIndex(int) gets the MODEL (uncocked or cocked) only.
 local function applyLook(player, item, index)
+    local model = RadArchery.crossbowModelIndex(index)
+    if model == nil then return end
     local changed = false
-    if item:getModelIndex() ~= index then
-        item:setModelIndex(index)
+    if item:getModelIndex() ~= model then
+        item:setModelIndex(model)
         changed = true
     end
     if applyBolt(player, RadArchery.crossbowBoltByLookIndex(index)) then changed = true end
@@ -140,7 +142,7 @@ Events.OnPlayerUpdate.Add(RadArchery._crossbowLookOwnerHook)
 Events.OnEquipPrimary.Add(RadArchery._crossbowLookEquipHook)
 Events.OnTick.Add(RadArchery._crossbowLookTickHook)
 
--- An SP corpse copies the attached list (IsoDeadBody.java:325); OnCharacterDeath fires before that.
+-- An SP corpse copies the attached list (IsoDeadBody.java:326); OnCharacterDeath fires before that.
 local function onCharacterDeath(character)
     if boltItems[character] ~= nil then applyBolt(character, nil) end
 end

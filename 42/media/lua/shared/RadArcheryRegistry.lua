@@ -194,7 +194,7 @@ function RadArchery.crossbowState(cocked, ammoCount)
     return "uncocked"
 end
 
--- PURE. Index into WeaponSpritesByIndex; the order is frozen once saves exist.
+-- PURE. The LOOK index (synced; crossbowModelIndex maps it to a model); frozen once saves exist.
 function RadArchery.crossbowLookIndex(state, boltRow)
     if state == "cocked" then return 1 end
     if state == "loaded" then
@@ -207,6 +207,14 @@ end
 function RadArchery.crossbowBoltByLookIndex(index)
     if type(index) ~= "number" then return nil end
     return RadArchery.BoltByLookIndex[index]
+end
+
+-- PURE. Look -> model index: 0 uncocked, 1 cocked AND every loaded look (rail bolt); else nil.
+function RadArchery.crossbowModelIndex(index)
+    if type(index) ~= "number" then return nil end
+    if index == 0 then return 0 end
+    if index == 1 or RadArchery.BoltByLookIndex[index] ~= nil then return 1 end
+    return nil
 end
 
 -- PURE. What one R tap does in each state.

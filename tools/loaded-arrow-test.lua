@@ -135,6 +135,29 @@ check("  index 3 is the Fletched Bolt", RadArchery.crossbowBoltByLookIndex(3), B
 check("  location constant", RadArchery.CrossbowBoltLocation, "zRadBolt Rail")
 check("  attachment constant", RadArchery.CrossbowBoltAttachment, "Bip01_Prop1")
 
+-- The held model is weaponSpritesByIndex.get(modelIndex), unguarded (HandWeapon.java:2257), so a
+-- look index that reached setModelIndex unmapped would throw at render once the list is 2 long.
+print("crossbowModelIndex (look index -> model index):")
+check("  look 0 (uncocked) -> model 0", RadArchery.crossbowModelIndex(0), 0)
+check("  look 1 (cocked) -> model 1", RadArchery.crossbowModelIndex(1), 1)
+for i = 2, 12 do
+    check("  look " .. i .. " (a loaded look) -> model 1", RadArchery.crossbowModelIndex(i), 1)
+end
+for name, row in pairs(B) do
+    check("  " .. name .. " look -> model 1", RadArchery.crossbowModelIndex(row.lookIndex), 1)
+end
+check("  look 13 -> nil", RadArchery.crossbowModelIndex(13), nil)
+check("  look -1 -> nil", RadArchery.crossbowModelIndex(-1), nil)
+check("  look 2.5 -> nil", RadArchery.crossbowModelIndex(2.5), nil)
+check("  nil -> nil", RadArchery.crossbowModelIndex(nil), nil)
+check("  the string '3' -> nil", RadArchery.crossbowModelIndex("3"), nil)
+for i = 0, 12 do
+    local model = RadArchery.crossbowModelIndex(i)
+    check("  look " .. i .. " has a model", model ~= nil, true)
+    check("  look " .. i .. " is cocked-model exactly when >= 1", model == 1, i >= 1)
+    check("  look " .. i .. " model within the 2-long list", model ~= nil and model <= 1, true)
+end
+
 -- The bolt on the rail is drawn from the bolt's StaticModel through that model's item-side
 -- Bip01_Prop1 block. Both failures are SILENT in game: an attached item with no StaticModel is
 -- invisible (arrow-recovery.md), and a model with no block draws at identity on the bone.
@@ -323,6 +346,39 @@ local crossbowText = readScript("crossbows/Crossbow_Standard.txt")
 check("  Crossbow_Standard.txt readable", crossbowText ~= nil, true)
 check("  Crossbow_Standard.txt names no _Loaded mesh",
       crossbowText ~= nil and crossbowText:find("Crossbow_Standard_Loaded", 1, true) == nil, true)
+
+-- Two model blocks, and the by-index lists exactly that long: getStaticModel's sprite get and
+-- synchWithVisual's icon get are both unguarded (HandWeapon.java:2257, InventoryItem.java:2370).
+local function byIndexList(text, field)
+    local value = text and text:match("\n%s*" .. field .. "%s*=%s*([^,\r\n]*)")
+    local entries = {}
+    if value == nil then return entries end
+    for entry in value:gmatch("[^;]+") do entries[#entries + 1] = entry:match("^%s*(.-)%s*$") end
+    return entries
+end
+local function countModel(text, name)
+    local n = 0
+    if text == nil then return n end
+    for _ in text:gmatch("\n%s*model%s+" .. name .. "%s") do n = n + 1 end
+    return n
+end
+print("Crossbow_Standard.txt carries two model blocks:")
+check("  names no RadCrossbow_Loaded block",
+      crossbowText ~= nil and crossbowText:find("RadCrossbow_Loaded", 1, true) == nil, true)
+check("  model RadCrossbow_Uncocked exactly once", countModel(crossbowText, "RadCrossbow_Uncocked"), 1)
+check("  model RadCrossbow_Cocked exactly once", countModel(crossbowText, "RadCrossbow_Cocked"), 1)
+local sprites = byIndexList(crossbowText, "WeaponSpritesByIndex")
+check("  WeaponSpritesByIndex has 2 entries", #sprites, 2)
+check("  sprite 0 is RadCrossbow_Uncocked", sprites[1], "RadCrossbow_Uncocked")
+check("  sprite 1 is RadCrossbow_Cocked", sprites[2], "RadCrossbow_Cocked")
+check("  WorldStaticModelsByIndex has 2 entries", #byIndexList(crossbowText, "WorldStaticModelsByIndex"), 2)
+check("  IconsForTexture has 2 entries", #byIndexList(crossbowText, "IconsForTexture"), 2)
+local maxModel = -1
+for i = 0, 12 do
+    local model = RadArchery.crossbowModelIndex(i)
+    if model ~= nil and model > maxModel then maxModel = model end
+end
+check("  highest model index fits the sprite list", maxModel <= #sprites - 1, true)
 
 print("")
 if failures > 0 then

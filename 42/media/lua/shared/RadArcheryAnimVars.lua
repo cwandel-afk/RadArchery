@@ -11,7 +11,7 @@ RadArchery.AnimVars = {
     Weapon     = "Weapon",
     -- "true" while OUR display arrow is the off-hand item. Read only by the masking shadow nodes.
     Nocked     = "RadArcheryNocked",
-    -- The crossbow's look index as a string; observers apply it with setModelIndex.
+    -- The crossbow's LOOK index as a string; observers map it to a model index and a rail bolt.
     CrossbowLook = "RadArcheryCrossbowLook",
 }
 

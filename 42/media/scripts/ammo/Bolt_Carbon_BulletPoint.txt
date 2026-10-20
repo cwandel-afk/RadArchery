@@ -1,8 +1,8 @@
 module Base
 {
     /* Bullet Point Carbon Bolt -- the Bullet Point Carbon Arrow's crossbow twin.
-       No radarchery:arrow tag (item-tags.md); no model block of its own.
-       Stats in RadArchery.CrossbowBolts. */
+       No radarchery:arrow tag (item-tags.md); model block RadBulletPointCarbonBolt in
+       RadArcheryBoltModels.txt. Stats in RadArchery.CrossbowBolts. */
 
     item RadBulletPointCarbonBolt
     {
@@ -10,13 +10,13 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Bullet Point Carbon Bolt,
-        /* The Bullet Point Carbon Arrow's icon and model, by decision: no bolt art yet. */
+        /* The Bullet Point Carbon Arrow's icon, by decision: no bolt icon yet. */
         Icon             = Arrow_Carbon_BulletPoint,
         Tooltip          = Tooltip_RadBulletPointCarbonBolt,
         Weight           = 0.05,
         count            = 1,
         MetalValue       = 0.2,
-        StaticModel      = RadBulletPointCarbonArrow,
-        WorldStaticModel = RadBulletPointCarbonArrow,
+        StaticModel      = RadBulletPointCarbonBolt,
+        WorldStaticModel = RadBulletPointCarbonBolt,
     }
 }

@@ -72,10 +72,31 @@ script references each: `model RadFletchedArrow` (`Arrow_Fletched.txt` and its B
 `Arrow_Carbon.png`). Everything else declares its model beside its item. `model RadCarvedArrow` stays in `ammo/Arrow_Carved.txt` even though the nocked arrow
 shares its mesh, because the *block* has one consumer.
 
+**The ten bolt blocks are shared too, in their own file** `scripts/models/RadArcheryBoltModels.txt`
+(2026-10-20). Every one has at least two consumers -- the intact bolt and its Broken twin, and
+`RadFletchedBolt` a third, the Firecracker Bolt -- so by the rule above none belongs beside its
+item. The arrows' layout (block in the intact arrow's file, Broken twin pointing at it) is a
+leftover of the Broken twins arriving later, not the rule. A file of its own, rather than
+appending to `RadArcheryModels.txt`, because the attachment editor strips the whole file it saves
+(below): tuning a bolt can then never eat the arrow blocks' comments. Each bolt block carries the
+arrow twin's `world`, `belt_right`, `belt_left` and `wrench_right` copied as-is, plus the crossbow
+rail `Bip01_Prop1` (`crossbow.md`). **`RadCarvedBolt` wraps the Fletched Bolt's mesh**
+(`Bolt_Fletched`) with `Arrow_Carved.png` -- there is no `Bolt_Carved.fbx` -- the same
+mesh-plus-other-texture trick as `RadCarbonArrowShaft`; observed correct in game.
+
 **Two files must never declare a `model` block of the same name** -- the five carved-line
 arrows are visually identical and all reuse `model RadCarvedArrow`, so `Arrow_Fletched.txt`,
 `Arrow_Carved_Tipped.txt`, `Arrow_Stone.txt` and `Arrow_Bone.txt` deliberately declare no
 model block at all. Adding one "for completeness" collides with the block they already share.
+
+Check by hand after adding a block -- this must print nothing (`muzzle-attachment-audit.py`
+silently keeps the last of two same-named blocks). The `$` anchor keeps a comment line that
+happens to start with the word "model" from matching:
+
+```bash
+grep -rhE '^[[:space:]]*model[[:space:]]+[A-Za-z0-9_]+[[:space:]]*$' 42/media/scripts \
+  | sed -E 's/^[[:space:]]*model[[:space:]]+([A-Za-z0-9_]+).*/\1/' | sort | uniq -d
+```
 
 The three carved bows are the exception: they carry their own meshes (`Bow_Carved_Crude` /
 `Bow_Carved` / `Bow_Carved_Fine`) and, since 2026-08-06, their own icons.
@@ -178,6 +199,13 @@ are still there.
 assume it left the rest of the file alone. Tuning ground placement in the editor is still the
 right method -- `Debug menu -> Dev -> Attachment` -- because no offline audit can judge how a
 prop sits on the floor; the recovery step is what is easy to forget.
+
+**For a value shared by many blocks, tune ONE block and fan out by text edit.** The crossbow
+rail was tuned on 2026-10-20 on `RadFletchedBolt` / `Bip01_Prop1` alone; the save stripped every
+comment in `RadArcheryBoltModels.txt` (expect exactly that file to come back bare), the comments
+were restored from the last commit, and the tuned `offset` / `rotate` were copied into the other
+nine blocks by hand -- never by nine more editor passes. All 11 bolts then sat right on the rail
+with no per-bolt exception.
 
 ## An ATTACHED item renders from `StaticModel`, not `WorldStaticModel`
 

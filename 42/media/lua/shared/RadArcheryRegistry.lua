@@ -60,6 +60,16 @@ for _, entry in pairs(RadArchery.CrossbowBolts) do
     RadArchery.BoltByItemKey[entry.item] = entry
 end
 
+-- The AttachedLocation the loaded bolt is shown at. Applied per client, never sent on the network.
+RadArchery.CrossbowBoltLocation = "zRadBolt Rail"
+-- The character attachment it binds to; every bolt model's item-side block must carry this name.
+RadArchery.CrossbowBoltAttachment = "Bip01_Prop1"
+
+RadArchery.BoltByLookIndex = {}
+for _, entry in pairs(RadArchery.CrossbowBolts) do
+    RadArchery.BoltByLookIndex[entry.lookIndex] = entry
+end
+
 -- Arrows AND bolts, read only by loadedArrow; ArrowByItemKey stays arrows-only for the bow doors.
 RadArchery.AmmoByItemKey = {}
 for itemKey, entry in pairs(RadArchery.ArrowByItemKey) do
@@ -191,6 +201,12 @@ function RadArchery.crossbowLookIndex(state, boltRow)
         return (boltRow and boltRow.lookIndex) or RadArchery.CrossbowBolts.fletched.lookIndex
     end
     return 0
+end
+
+-- PURE. Inverse of crossbowLookIndex: 2-12 -> its bolt row, else nil. Observers hold only an index.
+function RadArchery.crossbowBoltByLookIndex(index)
+    if type(index) ~= "number" then return nil end
+    return RadArchery.BoltByLookIndex[index]
 end
 
 -- PURE. What one R tap does in each state.

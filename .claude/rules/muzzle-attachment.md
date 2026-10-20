@@ -57,7 +57,7 @@ Three consequences that are easy to get wrong:
   axis), so vanilla's trailing `-180` only rolls the muzzle flash.
 - **`offset` is in bone-local metres** and is **not** scaled by the model's `scale = 0.01`. It is
   also independent of `rotate`, so the two can be tuned separately without interacting.
-- Both fields live in the frame of the shared **`Bip01_Prop1`** bone (`ModelManager.java:704`),
+- Both fields live in the frame of the shared **`Bip01_Prop1`** bone (`ModelManager.java:703`),
   **not** in mesh space. So one identical block is correct for every bow even though the five
   bows use five different meshes. **There is nothing to re-tune per mesh** — if you find yourself
   trying to, the axis is wrong, and no offset can fix a wrong direction.

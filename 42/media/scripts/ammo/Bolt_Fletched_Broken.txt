@@ -1,8 +1,8 @@
 module Base
 {
     /* Inert wreckage of a lost recovery roll -- NOT ammo, so no radarchery:arrow tag
-       (item-tags.md) and no model block of its own (models-and-icons.md). Repaired through
-       the Arrow Repair window (arrow-crafting.md). */
+       (item-tags.md). Draws the intact twin's RadFletchedBolt, RadArcheryBoltModels.txt.
+       Repaired through the Arrow Repair window (arrow-crafting.md). */
 
     item RadBrokenFletchedBolt
     {
@@ -10,12 +10,12 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Broken Fletched Bolt,
-        /* The Broken Fletched Arrow's icon and model, by decision: no bolt art yet. */
+        /* The Broken Fletched Arrow's icon, by decision: no bolt icon yet. */
         Icon             = Arrow_Fletched_Broken,
         Tooltip          = Tooltip_RadBrokenBolt,
         Weight           = 0.05,
         count            = 1,
-        StaticModel      = RadFletchedArrow,
-        WorldStaticModel = RadFletchedArrow,
+        StaticModel      = RadFletchedBolt,
+        WorldStaticModel = RadFletchedBolt,
     }
 }

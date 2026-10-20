@@ -1,8 +1,8 @@
 module Base
 {
-    /* Crossbow -- loot-only, rifle-posed, two-step reload (cock, then load). Not a bow: in none
-       of the bow tables. The 13 model blocks are in look-index order, frozen once saves exist.
-       Rules: muzzle-attachment.md, muscle-strain.md, arrow-nocking.md */
+    /* Crossbow: loot-only, rifle-posed, cock then load, in no bow table. 13 blocks in look-index
+       order, frozen once saves exist. Loaded 11 share the Cocked mesh; RadArcheryCrossbowLook.lua
+       draws the bolt. crossbow.md, muzzle-attachment.md, muscle-strain.md, arrow-nocking.md */
     item RadCrossbow
     {
         DisplayCategory  = Weapon,
@@ -170,7 +170,7 @@ module Base
 
     model RadCrossbow_Loaded_Carved
     {
-        mesh    = Crossbow_Standard_Loaded,
+        mesh    = Crossbow_Standard_Cocked,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
@@ -212,7 +212,7 @@ module Base
 
     model RadCrossbow_Loaded_Fletched
     {
-        mesh    = Crossbow_Standard_Loaded,
+        mesh    = Crossbow_Standard_Cocked,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
@@ -254,7 +254,7 @@ module Base
 
     model RadCrossbow_Loaded_Firecracker
     {
-        mesh    = Crossbow_Standard_Loaded,
+        mesh    = Crossbow_Standard_Cocked,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
@@ -296,7 +296,7 @@ module Base
 
     model RadCrossbow_Loaded_StoneTipped
     {
-        mesh    = Crossbow_Standard_Loaded,
+        mesh    = Crossbow_Standard_Cocked,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
@@ -338,7 +338,7 @@ module Base
 
     model RadCrossbow_Loaded_BoneTipped
     {
-        mesh    = Crossbow_Standard_Loaded,
+        mesh    = Crossbow_Standard_Cocked,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
@@ -380,7 +380,7 @@ module Base
 
     model RadCrossbow_Loaded_MetalTipped
     {
-        mesh    = Crossbow_Standard_Loaded,
+        mesh    = Crossbow_Standard_Cocked,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
@@ -422,7 +422,7 @@ module Base
 
     model RadCrossbow_Loaded_PinpointCarbon
     {
-        mesh    = Crossbow_Standard_Loaded,
+        mesh    = Crossbow_Standard_Cocked,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
@@ -464,7 +464,7 @@ module Base
 
     model RadCrossbow_Loaded_Bodkin
     {
-        mesh    = Crossbow_Standard_Loaded,
+        mesh    = Crossbow_Standard_Cocked,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
@@ -506,7 +506,7 @@ module Base
 
     model RadCrossbow_Loaded_Broadhead
     {
-        mesh    = Crossbow_Standard_Loaded,
+        mesh    = Crossbow_Standard_Cocked,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
@@ -548,7 +548,7 @@ module Base
 
     model RadCrossbow_Loaded_BulletPointCarbon
     {
-        mesh    = Crossbow_Standard_Loaded,
+        mesh    = Crossbow_Standard_Cocked,
         texture = Crossbow_Standard,
         scale   = 0.01,
 
@@ -590,7 +590,7 @@ module Base
 
     model RadCrossbow_Loaded_BroadheadCarbon
     {
-        mesh    = Crossbow_Standard_Loaded,
+        mesh    = Crossbow_Standard_Cocked,
         texture = Crossbow_Standard,
         scale   = 0.01,
 

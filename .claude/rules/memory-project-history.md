@@ -52,7 +52,14 @@ Along with `WoodenArrow` -> `CarvedArrow` and the AmmoType rename `radarchery:wo
 Three arrows became six. Twigs were removed as an arrow source in response to near-unanimous v1.0
 feedback — **do not add them back.** See `arrow-crafting.md`.
 
-## The crossbow is fully gone (2026-08-07)
+## The crossbow is fully gone (2026-08-07) -- and rebuilt (2026-10-20)
+
+**Rebuilt 2026-10-20 as a loot-only, rifle-posed weapon with 11 bolts** (`crossbow.md`,
+`2026-10-18-crossbow-plan.md`). That is new code and new art, **not a revert**: nothing from
+4cedeac / 03a6f25 / 04cbb65 / a13b61b was restored except the old script as a stat reference. The
+rebuild reuses the old names `RadArchery.Crossbows`, `radarchery:crossbow_bolt` and
+`Load`/`UnloadCrossbow.xml`, with new contents; the bolts reuse the arrows' art by decision. The
+section below is the record of the deletion.
 
 RadArchery ships no reference to one. The items, `Load`/`UnloadCrossbow.xml`,
 `Bob_Reload_Crossbow.glb`, the three `RadArcheryCrossbow*.lua` handlers, `RadArchery.Crossbows`,

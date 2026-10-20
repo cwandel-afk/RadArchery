@@ -110,7 +110,10 @@ with one of seven arrow-bundle props chosen by the count it holds — 1, 2, 3, 4
   bows are cannibalised: another compound bow of the same tier repairs one best, a bow of the
   other tier less well, at Archery 3 and Maintenance 1. Cordage is priced in *uses*, so a roll
   of twine is not destroyed to spend one. See `.claude/rules/bow-repair.md`.
-- A crossbow may follow as a separate update. It is not part of this release.
+- **A loot-only crossbow** (`Base.RadCrossbow`) fires 11 bolts with 10 Broken twins. R once
+  cocks it (standing still, and it tires the left arm), R again loads a bolt, R on a loaded one
+  takes the bolt back out. It is not a bow: vanilla rifle animations and MSR7T stats, Aiming
+  rather than Archery. See `.claude/rules/crossbow.md`.
 - Item IDs live in `module Base` (e.g. `Base.CarvedArrow`).
 - Bows train **Archery**, a skill this mod adds, rather than Aiming. Archery has ten levels on
   the same XP curve as every other skill and improves bow hit chance, critical chance and

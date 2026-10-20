@@ -51,7 +51,7 @@ folder fact — that `verify-claims.sh` re-proves. **After a game update, run
 grep -rnE '^(function +[A-Za-z_][A-Za-z0-9_]*\s*\(|[A-Za-z_][A-Za-z0-9_]*\s*=[^=])' 42/media/lua   | grep -vE ':(function )?(RadArchery|AcceptItemFunction|keyBinding)[.:]|:RadArchery = '
 ```
 
-Today it prints exactly 15 lines: the names below and `reportHooks` (a local declared earlier).
+Today it prints exactly 20 lines: the names below and `reportHooks` (a local declared earlier).
 Anything else is new and needs a reason.
 Each of these exists because the engine finds it **by name**, and a `local` would be invisible
 to it. That lookup fails silently, so making one of these local is a bug, not a cleanup.
@@ -62,7 +62,8 @@ to it. That lookup fails silently, so making one of these local is a bug, not a 
   the action from the packet's type string: `NetTimedAction.parse` calls `LuaManager.get(type)`
   and `getFunctionObject(type .. ".new")` (**F5**). A local or mismatched name works in SP and
   silently never runs on a server. Existing: `RadArcheryNockAction`, `RadArcheryUnnockAction`,
-  `RadArcheryArrowRepairAction`.
+  `RadArcheryArrowRepairAction`, and the crossbow's `RadArcheryCrossbowCockAction`,
+  `RadArcheryCrossbowLoadAction`, `RadArcheryCrossbowUnloadAction` (2026-10-20).
 - **Callbacks a script names:** `RadArcheryBowyer*Gate` in `RadArcheryRegistry.lua` (recipe
   gates), `RadArcheryTargetBuild.OnCreate` (the entity script's `OnCreate =`). The script parser
   resolves the dotted name in the global table.

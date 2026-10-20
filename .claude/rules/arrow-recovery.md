@@ -356,7 +356,10 @@ The option ids are `RadArchery.<Arrow>ArrowRecovery` — **one per arrow, all ei
 `42/media/sandbox-options.txt` on their own `page = RadArchery` tab; `min`, `max` **and**
 `default` are all mandatory or `CustomIntegerSandboxOption.parse` drops the option with only a
 debug-log warning. `Sandbox.json` needs `Sandbox_RadArchery` for the tab itself plus a label and
-`_tooltip` per option. Adding an arrow means a registry `sandboxKey`, an option block and three
+`_tooltip` per option. **Bolts share their arrow's option** (2026-10-20): each `CrossbowBolts` row carries the arrow's
+`sandboxKey` and `recoverChance`, so there are no bolt sliders and the arrow labels now govern
+bolts too (`crossbow.md`). Bolts recover, break, lodge, land and hit targets through the same
+`RadArchery.loadedArrow` → row path. Adding an arrow means a registry `sandboxKey`, an option block and three
 translation keys — **nothing audits this any more**, so check all three by hand.
 
 **The shipped defaults are 25 / 40 / 50 / 50 / 55 / 90 / 75 / 65** (carved, fine, stone, bone,

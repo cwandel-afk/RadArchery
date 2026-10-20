@@ -14,6 +14,8 @@ eight colours when it spawns, and the Manufactured Recurve (2026-10-07) one of f
 (`bow-color-variants.md`). Until 2026-10-06 each compound colour was its own item, twenty-one bow
 items in all. Plus **eleven arrows** — ten with a **Broken counterpart** of their own since 2026-09-20,
 and the Firecracker Arrow, which shares the Fletched Arrow's — twenty-one arrow items in all.
+**Since 2026-10-20, one crossbow and its 21 bolts** (11 bolts, 10 Broken; the Firecracker Bolt
+shares the Fletched Bolt's twin) -- 22 more items, in their own tables (`crossbow.md`).
 
 **Every `Base.*` id is prefixed `Rad`** — `Base.RadHornBow`, not `Base.HornBow`. Ids still live in
 `module Base`; only the identifier gains the prefix. The reason is that an id collision with
@@ -190,9 +192,11 @@ engine-wide and both are wash-blood context menus (`ISWorldObjectContextMenuLogi
 through the `ItemVisuals` / `ClothingItem` path, where that rule does not apply and `WeaponSprite`
 is meaningless. See `nocked-arrow-display.md` and `models-and-icons.md`.
 
-**There is no crossbow.** It was removed before/around v1, as were the original two quivers — see
-`memory-project-history.md` before assuming either can be restored by reverting a commit. The
-current quiver is a fresh build, not that code revived.
+**The crossbow is a rebuild.** The original was removed before/around v1, as were the original two
+quivers — see `memory-project-history.md` before assuming either can be restored by reverting a
+commit. `Base.RadCrossbow` (2026-10-20) and the current quiver are fresh builds, not that code
+revived. **Bolts are not rows of `BowArrows`**: they live in `RadArchery.CrossbowBolts`, and the
+crossbow is in `RadArchery.Crossbows`, never `Bows` (`crossbow.md`).
 
 ## `RadArchery.BowArrows` — what each field means
 

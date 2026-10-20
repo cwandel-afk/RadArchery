@@ -27,6 +27,12 @@ paths:
 
 # Nocking: the arrow lives in modData, never in the live AmmoType
 
+> **The crossbow** (2026-10-20) rides the same `RadArchery_loadedArrow` key, the durability-trap
+> mirror and the tap-R / rack / reload doors, with its own three actions and a `cocked` modData
+> flag -- see `crossbow.md`. Its actions write `WeaponReloadType` and the step flag **before**
+> `setActionAnim`, because `PlayerActionsState.setParams` captures action variables on entry
+> (`PlayerActionsState.java:92-113`); `RadArcheryNockAction:start` writes `bownock` after it.
+
 > **Retired audits.** `quiver-audit.py` was removed on 2026-09-01 when the audit set was cut to its mod-breaking tools (`CLAUDE.md`, and the vault's `retired-audits.md`). Where this page says an audit "owns", "pins", "fails on" or "enforces" something, read it as **what to verify by hand** — the rule still holds; nothing checks it for you.
 
 **The nocked arrow is chosen by the player and carried in modData — the live AmmoType is

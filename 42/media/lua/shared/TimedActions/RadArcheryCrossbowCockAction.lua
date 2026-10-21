@@ -19,6 +19,8 @@ end
 -- Vanilla's RACKING speed. The step is computed ONCE, here, and never divided again.
 function RadArcheryCrossbowCockAction:initVars()
     ISReloadWeaponAction.setReloadSpeed(self.character, true)
+    -- Here, so the clip, the server timer and the observers' State param all take this one value.
+    RadArchery.applyCrossbowCockMagazine(self.character)
     self.stepMs = RadArchery.crossbowStepMs(RadArchery.CrossbowCockClipMs,
         self.character:getVariableFloat("ReloadSpeed", 1.0))
     self.refused = RadArchery.crossbowItemState(self.gun) ~= "uncocked"

@@ -315,6 +315,16 @@ else
               RadArchery.CrossbowCritChance.RadCrossbow, xb.CriticalChance)
     checkNear("CrossbowHitChance.RadCrossbow = script HitChance",
               RadArchery.CrossbowHitChance.RadCrossbow, xb.HitChance)
+    local xbPerk = RadArchery.CrossbowAimingPerk.RadCrossbow
+    checkNear("CrossbowAimingPerk.RadCrossbow.hitChance = script",
+              xbPerk.hitChance, xb.AimingPerkHitChanceModifier)
+    checkNear("CrossbowAimingPerk.RadCrossbow.crit = script",
+              xbPerk.crit, xb.AimingPerkCritModifier)
+    checkNear("CrossbowAimingPerk.RadCrossbow.range = script",
+              xbPerk.range, xb.AimingPerkRangeModifier)
+    checkNear("CrossbowAimingPerk.RadCrossbow.minAngle = script",
+              xbPerk.minAngle, xb.AimingPerkMinAngleModifier)
+    check("the crossbow has NO range perk, so the mirror writes no MaxRange", xbPerk.range, 0)
 
     check("GripCrossbow = 1.0 (no off-hand display arrow)", RadArchery.GripCrossbow, 1.0)
     check("GripBow = 0.5 (the off-hand display arrow)",     RadArchery.GripBow, 0.5)
@@ -383,6 +393,98 @@ checkNear("broadheadCarbon bolt = 1.5", XB.broadheadCarbon.damageMulti, 1.5)
 check("firecracker bolt = fletched bolt (damageMulti)", XB.firecracker.damageMulti,
       XB.fletched.damageMulti)
 check("firecracker bolt = fletched bolt (critMulti)", XB.firecracker.critMulti, XB.fletched.critMulti)
+
+-- CROSSBOW USES ARCHERY (2026-10-21-crossbow-uses-archery-plan.md). ON mirrors the script's
+-- own Aiming terms onto Archery; OFF writes the script's numbers back whatever the level.
+print("Crossbow Uses Archery -- the mirror, the 95 cap and the revert:")
+if xb == nil then
+    fail("Crossbow Uses Archery", "no crossbow script -- the mirror cannot be checked")
+else
+    for lvl = 0, 10 do
+        local hit, crit, ph, pc, pr, pa = RadArchery.crossbowAimingStats("RadCrossbow", lvl, true)
+        check("N=" .. lvl .. " ON hit = script HitChance + 4N", hit,
+              xb.HitChance + xb.AimingPerkHitChanceModifier * lvl)
+        -- 95 is CombatConfigKey.java:28 MAXIMUM_START_TO_HIT_CHANCE, an engine constant.
+        check("N=" .. lvl .. " ON hit is under the engine's 95 cap (so min() is the identity)",
+              hit <= 95, true)
+        checkNear("N=" .. lvl .. " ON crit = script CriticalChance + 6N", crit,
+                  xb.CriticalChance + xb.AimingPerkCritModifier * lvl)
+        check("N=" .. lvl .. " ON zeroes all four perk fields",
+              ph == 0 and pc == 0 and pr == 0 and pa == 0, true)
+
+        local oh, oc, oph, opc, opr, opa = RadArchery.crossbowAimingStats("RadCrossbow", lvl, false)
+        check("N=" .. lvl .. " OFF hit = script HitChance", oh, xb.HitChance)
+        checkNear("N=" .. lvl .. " OFF crit = script CriticalChance", oc, xb.CriticalChance)
+        checkNear("N=" .. lvl .. " OFF perk hit = script", oph, xb.AimingPerkHitChanceModifier)
+        checkNear("N=" .. lvl .. " OFF perk crit = script", opc, xb.AimingPerkCritModifier)
+        checkNear("N=" .. lvl .. " OFF perk range = script", opr, xb.AimingPerkRangeModifier)
+        checkNear("N=" .. lvl .. " OFF perk minAngle = script", opa,
+                  xb.AimingPerkMinAngleModifier)
+    end
+
+    local h0, c0 = RadArchery.crossbowAimingStats("RadCrossbow", 0, true)
+    local h10, c10 = RadArchery.crossbowAimingStats("RadCrossbow", 10, true)
+    local hLow, cLow = RadArchery.crossbowAimingStats("RadCrossbow", -3, true)
+    local hHigh, cHigh = RadArchery.crossbowAimingStats("RadCrossbow", 99, true)
+    local hStr, cStr = RadArchery.crossbowAimingStats("RadCrossbow", "7", true)
+    check("level -3 = level 0 (hit)", hLow, h0)
+    check("level -3 = level 0 (crit)", cLow, c0)
+    check("level 99 = level 10 (hit)", hHigh, h10)
+    check("level 99 = level 10 (crit)", cHigh, c10)
+    check("a non-number level reads as 0 (hit)", hStr, h0)
+    check("a non-number level reads as 0 (crit)", cStr, c0)
+    check("a bow type has no crossbow fold",
+          RadArchery.crossbowAimingStats("RadCrudeCarvedBow", 5, true), nil)
+    check("a nil type has no crossbow fold", RadArchery.crossbowAimingStats(nil, 5, true), nil)
+end
+
+print("Crossbow Uses Archery -- scope guards:")
+check("the crossbow is not in Bows", RadArchery.Bows.RadCrossbow, nil)
+check("the crossbow has no BowArcheryScaling row", RadArchery.BowArcheryScaling.RadCrossbow, nil)
+
+print("Crossbow Uses Archery -- the predicate truth table:")
+local bowCount = 0
+for bowType in pairs(RadArchery.Bows) do
+    bowCount = bowCount + 1
+    check(bowType .. " OFF -> true", RadArchery.usesArchery(bowType, false), true)
+    check(bowType .. " ON -> true", RadArchery.usesArchery(bowType, true), true)
+end
+check("the truth table saw every bow", bowCount > 0, true)
+check("RadCrossbow OFF -> false", RadArchery.usesArchery("RadCrossbow", false), false)
+check("RadCrossbow ON -> true", RadArchery.usesArchery("RadCrossbow", true), true)
+check("RadCrossbow nil -> false", RadArchery.usesArchery("RadCrossbow", nil), false)
+check("RadCrossbow 1 -> false (== true only)", RadArchery.usesArchery("RadCrossbow", 1), false)
+check("RadCrossbow \"true\" -> false", RadArchery.usesArchery("RadCrossbow", "true"), false)
+check("Pistol OFF -> false", RadArchery.usesArchery("Pistol", false), false)
+check("Pistol ON -> false", RadArchery.usesArchery("Pistol", true), false)
+check("nil type OFF -> false", RadArchery.usesArchery(nil, false), false)
+check("nil type ON -> false", RadArchery.usesArchery(nil, true), false)
+
+print("Crossbow Uses Archery -- the sandbox reader and the weapon wrapper:")
+local savedSandboxVars = SandboxVars
+local function readWith(vars)
+    SandboxVars = vars
+    return RadArchery.getCrossbowUsesArchery()
+end
+check("SandboxVars = nil -> false", readWith(nil), false)
+check("SandboxVars = {} -> false", readWith({}), false)
+check("no CrossbowUsesArchery key -> false", readWith({ RadArchery = {} }), false)
+check("true -> true", readWith({ RadArchery = { CrossbowUsesArchery = true } }), true)
+check("false -> false", readWith({ RadArchery = { CrossbowUsesArchery = false } }), false)
+check("\"true\" -> false", readWith({ RadArchery = { CrossbowUsesArchery = "true" } }), false)
+check("1 -> false", readWith({ RadArchery = { CrossbowUsesArchery = 1 } }), false)
+
+local fakeCrossbow = { getType = function() return "RadCrossbow" end }
+local fakeBow = { getType = function() return "RadCrudeCarvedBow" end }
+SandboxVars = { RadArchery = { CrossbowUsesArchery = false } }
+check("weaponUsesArchery(crossbow) OFF -> false", RadArchery.weaponUsesArchery(fakeCrossbow), false)
+check("weaponUsesArchery(bow) OFF -> true", RadArchery.weaponUsesArchery(fakeBow), true)
+SandboxVars = { RadArchery = { CrossbowUsesArchery = true } }
+check("weaponUsesArchery(crossbow) ON -> true", RadArchery.weaponUsesArchery(fakeCrossbow), true)
+check("weaponUsesArchery(bow) ON -> true", RadArchery.weaponUsesArchery(fakeBow), true)
+check("weaponUsesArchery(nil) -> false", RadArchery.weaponUsesArchery(nil), false)
+check("weaponUsesArchery({}) -> false (no getType)", RadArchery.weaponUsesArchery({}), false)
+SandboxVars = savedSandboxVars
 
 print("")
 if failures > 0 then

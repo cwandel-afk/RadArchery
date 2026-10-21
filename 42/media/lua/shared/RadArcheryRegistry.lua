@@ -226,6 +226,24 @@ function RadArchery.crossbowNextStep(state)
     return nil
 end
 
+-- Options -> Mods id (RadArcheryCrossbowMessages.lua); a ModOptions.ini key, FROZEN once released.
+RadArchery.ModOptionsId = "RadArcheryReforged"
+
+-- The cock-interrupted tick box id; also a ModOptions.ini key, frozen likewise.
+RadArchery.CrossbowMessageOptions = {
+    cockFailed = "crossbowMsgCockFailed",
+}
+
+-- The text raised on the owning client when a cock ends without completing.
+RadArchery.CrossbowCockFailedKey = "IGUI_RadArchery_CrossbowNotCocked"
+
+-- Translation keys for the Mods panel; MainOptions passes each through getText.
+RadArchery.CrossbowMessageOptionText = {
+    title = "IGUI_RadArchery_ModOptionsTitle",
+    cockFailed = "IGUI_RadArchery_OptCrossbowCockFailed",
+    cockFailedTip = "IGUI_RadArchery_OptCrossbowCockFailedTip",
+}
+
 -- Bob_RadNock_Crossbow / Bob_RadReload_Crossbow; reload-timing-audit.py re-derives both.
 RadArchery.CrossbowCockClipMs = 2000
 RadArchery.CrossbowLoadClipMs = 1000

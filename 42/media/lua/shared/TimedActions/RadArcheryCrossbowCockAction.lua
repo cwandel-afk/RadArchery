@@ -79,10 +79,15 @@ function RadArcheryCrossbowCockAction:animEvent(event, parameter)
     end
 end
 
+-- The engine's one "ended without completing" cue: every cancel and the watchdog. Success: perform.
 function RadArcheryCrossbowCockAction:stop()
     self.character:clearVariable("isRacking")
     self.character:clearVariable("WeaponReloadType")
     ISBaseTimedAction.stop(self)
+    -- Last, so a throw can't skip resetQueue. refused: a race guard. A server copy runs serverStop.
+    if not self.refused and not isServer() and RadArchery.onCrossbowCockStopped then
+        RadArchery.onCrossbowCockStopped(self.character, self.gun)
+    end
 end
 
 function RadArcheryCrossbowCockAction:perform()

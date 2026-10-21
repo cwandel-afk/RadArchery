@@ -461,7 +461,7 @@ local function addCrossbow(adder, lists)
     end
 end
 
--- Field guide: half the crossbow's weight, plus two shops; not MAGAZINES, CampingStoreBooks is full.
+-- Field guide: half the crossbow's weight plus two shops. Not MAGAZINES: CampingStoreBooks is full.
 local UFO_SHARE_OF_CROSSBOW = 0.5
 local UFO_SHOP_LISTS = { BookstoreOutdoors = 0.3, MagazineRackMixed = 0.1 }
 

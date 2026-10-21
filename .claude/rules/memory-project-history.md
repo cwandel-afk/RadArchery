@@ -331,6 +331,19 @@ change. A crossbow saved loaded by a pre-collapse test build (model index 2..12)
 accepted because no real saves existed. Verified in SP and on a dedicated server with a watcher:
 the crossbow looks as it did. See `crossbow.md`, `2026-10-20-crossbow-two-model-collapse-plan.md`.
 
+## The crossbow can use Archery, behind a toggle (2026-10-21)
+
+The 2026-10-17 decision that Archery does not apply to the crossbow stays the default, but is now
+optional: the boolean sandbox option `RadArchery.CrossbowUsesArchery`, **default off**, makes the
+crossbow's zombie and Archery Target hits train Archery instead of Aiming, and makes Archery set
+its hit and crit chance at exactly the strength Aiming gives. It is behind a toggle because some
+players count the crossbow as archery kit, while the shipped design treats it as a rifle. The
+crossbow stays out of `Bows`: a third predicate, `RadArchery.weaponUsesArchery`, serves the three
+sites. Reloading, nock speed and strain are untouched, and earned XP is never migrated. Off, the
+fold writes the script's values back, which a save needs because `hitChance` persists. Verified in
+SP and on a dedicated server. See `crossbow.md`, `archery-skill-aiming.md`,
+`2026-10-21-crossbow-uses-archery-plan.md`.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

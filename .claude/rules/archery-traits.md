@@ -79,6 +79,9 @@ map **0/absent → 0.25, 1 → 1.0, 2 → 1.33, 3 → 1.66**.
 - **Archery is gated.** `RadArchery.archeryXpAmount` multiplies by 4 only when
   `getPerkBoost(Perks.Archery) == 0` (`archery-skill-xp.md`), so boost 1 lands the authored value,
   boost 2 lands 1.33x, boost 3 lands 1.66x. Measured: both traits, nock +0.415, hit +1.328.
+- **A crossbow award inherits both boosts** when `CrossbowUsesArchery` is on (`crossbow.md`): the
+  boost is keyed on the perk, not the weapon (`IsoGameCharacter.java:18125`), so no code was
+  needed. Observed 2026-10-21 with Amateur Archer.
 - **Fletching is not gated.** Every Fletching `xpAward` and the Arrow Repair award are authored at
   4x the landed value with no boost check (`arrow-crafting.md`), so a Bowyer lands **4x** an
   unboosted character: Fletch Shaft +15 vs +3.75, Make Fletching +10 vs +2.5, repair +6 vs +1.5.

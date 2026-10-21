@@ -28,8 +28,9 @@ bolt shows on the crossbow's rail to every player.
   reverting a commit; the Leather Quiver is a rebuild, and the crossbow was rebuilt 2026-10 as a
   loot-only rifle-posed weapon (`memory-project-history.md`).
 - **The crossbow is in `Crossbows`, never `Bows`**; a handler serves it only by testing
-  `Launchers`. Its 13 held-look values are frozen once saves exist; they map to 2 model blocks
-  (`crossbow.md`).
+  `Launchers`, and it gets no Archery except behind `CrossbowUsesArchery`, default off
+  (`weaponUsesArchery`). Its 13 held-look values are frozen once saves exist; they map to 2 model
+  blocks (`crossbow.md`).
 - `broadhead` and `pinpointCarbon` tie on damage, and Horn ties the light Compound, on purpose
   (`bow-damage-model.md`).
 - Trait ids must be registered in `registries.lua` or the trait script NPEs at parse
@@ -117,11 +118,11 @@ removed, where each one's knowledge went, and the three checks that are now manu
 | `luajit tools/shot-ammo-sync-test.lua` | replays the two-host packet order behind that bug, with and without the fix |
 | `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` -- the nocked state itself |
 | `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance`, and the missed-arrow break chance, walk and landing step |
-| `luajit tools/arrow-recovery-test.lua` | where the recovered arrow ends up, in all three deployments -- the hit-reaction to body-part mapping and its torso fallback, the 24-anchor registrar (both naming layers, no duplicate adds), the guarded fall-back to the vanilla anchors, the occupied-slot fallback, and the ground drop's `[0,1]` offset and object-not-string overload contract; plus where a missed shot lands (walls, low fences, windows, upper floors), the miss command in all three deployments, and the once-per-shot decide step |
+| `luajit tools/arrow-recovery-test.lua` | where the recovered arrow ends up, in all three deployments -- the hit-reaction to body-part mapping and its torso fallback, the 24-anchor registrar (both naming layers, no duplicate adds), the guarded fall-back to the vanilla anchors, the occupied-slot fallback, and the ground drop's `[0,1]` offset and object-not-string overload contract; plus where a missed shot lands (walls, low fences, windows, upper floors), the miss command in all three deployments, and the once-per-shot decide step; and that a crossbow Archery Target hit awards Archery XP only with `CrossbowUsesArchery` on |
 | `python tools/muzzle-attachment-audit.py` | every bow's (−Z) and crossbow's (+Y) `muzzle` aims down the bore (else hits are culled before damage) -- including every `WeaponSpritesByIndex` model, and that the by-index lists are the same length |
 | `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod, and that a skill book is reachable in every camping/fishing/hunting store and library |
 | `luajit tools/loot-sandbox-scaling-test.lua` | the five sandbox loot percent sliders — the multiplicative math and that every category reaches all four injection roots (container, vehicle, outfit, books) |
-| `luajit tools/bow-balance-test.lua` | `RadArchery.shotsToKill` -- the damage model's shots-to-kill curve, including the x100 script-scale conversion (`bow-damage-model.md`) |
+| `luajit tools/bow-balance-test.lua` | `RadArchery.shotsToKill` -- the damage model's shots-to-kill curve, including the x100 script-scale conversion (`bow-damage-model.md`); plus the crossbow's script duplicates, the `CrossbowUsesArchery` mirror (under the 95 cap, and the revert to script values when off), the `usesArchery` predicate and the option reader (`archery-skill-aiming.md`) |
 | `luajit tools/bowyer-magazine-gate-test.lua` | the magazine recipe-visibility truth table -- which slow/Fast/Shortcut recipe a player is shown, as real booleans (`bowyer-magazines.md`) |
 | `luajit tools/handbook-tier-test.lua` | `RadArchery.tierByMin`/`tierByMax` and every Handbook tier band's boundary values (`archery-handbook.md`) |
 | `luajit tools/mod-compat-hook-test.lua` | `RadArchery.installTableHook` never forms a delegate cycle with another mod's hook, across every known load order |

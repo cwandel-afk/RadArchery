@@ -17,12 +17,16 @@ Aiming and Reloading — `ISCharacterInfo.loadPerk` buckets by `getParent()`. XP
 with no save code (`IsoGameCharacter.java:18316`).
 
 **It fully replaces Aiming for bows**, in two halves. This file is half (1); half (2) is
-`archery-skill-aiming.md`.
+`archery-skill-aiming.md`. **The crossbow joins both halves only behind the boolean sandbox option
+`RadArchery.CrossbowUsesArchery`, default off** (`crossbow.md`): every site below asks
+`RadArchery.weaponUsesArchery(weapon)` -- a bow always, the crossbow only while the option is on --
+never `RadArchery.Bows` directly.
 
 ## (1) Intercepting vanilla's ranged XP
 
 `lua/server/RadArcheryXP.lua` removes vanilla's `xpUpdate.onWeaponHitXp` listener and registers a
-wrapper: bows award Archery, everything else is delegated to the original function untouched.
+wrapper: a weapon that passes `weaponUsesArchery` (file-local `countsAsArchery`) has its Aiming
+award suppressed, everything else is delegated to the original function untouched.
 Vanilla awards ranged XP from **Lua**, not Java — `XP.AddXP(HandWeapon, int)` is `@Deprecated` and
 empty (`IsoGameCharacter.java:18309`) — which is the only reason this is interceptable. The live
 path is `CombatManager.java:1110` firing `OnWeaponHitXp`, listened to by `xpUpdate.onWeaponHitXp`
@@ -43,8 +47,18 @@ is what makes it diagnosable from `console.txt`. There is also a **degraded path
 removed and bows train **both** skills. That case prints its own loud line rather than failing
 quietly.
 
-**The wrapper no longer awards anything** — it only suppresses vanilla's Aiming award for bows and
-keeps the favourite-weapon counter.
+**The wrapper no longer awards anything** — it only suppresses vanilla's Aiming award for bows (and
+the crossbow with the option on) and keeps the favourite-weapon counter.
+
+**With the option on, the crossbow is exactly a bow here.** Its zombie hits award
+`ARCHERY_XP_PER_HIT` through the same `awardArchery`, with every guard unchanged, and its hits on
+**animals and NPCs award neither Aiming nor Archery** -- as for a bow (zombies only, below);
+accepted by the user 2026-10-21. **The Amateur Archer / Bowyer boosts apply with no code**: `AddXP`
+keys the boost on the perk (`IsoGameCharacter.java:18125`), not the weapon, so the
+`getPerkBoost == 0` ×4 gate behaves as for a bow (`archery-traits.md`). Verified 2026-10-21 in SP
+(the Amateur Archer boost included) and on a dedicated server: crossbow hits trained Archery and no
+Aiming, and with the option off they trained Aiming and no Archery. Cock and load keep vanilla
+Reloading XP either way; there is no crossbow nock XP.
 
 ### The favourite-weapon counter is stale-until-relog in MP, and that is vanilla's behaviour
 
@@ -154,8 +168,8 @@ leave both registered and double every gun's Aiming XP. (Reloading it takes
 
 **Argument order.** `OnHitZombie` passes `(zombie, wielder, bodyPart, weapon)` — the **zombie
 first** — not `OnWeaponHitCharacter`'s `(wielder, victim, weapon, damage)`. Transcribing the old
-order onto this event fails **silently**: `isBow(bodyPart)` simply returns false, the award never
-fires, and nothing appears in `console.txt`. Do not "tidy" those parameter names.
+order onto this event fails **silently**: `countsAsArchery(bodyPart)` simply returns false, the
+award never fires, and nothing appears in `console.txt`. Do not "tidy" those parameter names.
 
 **`isDoShove` is the fourth guard and is load-bearing.** Shoving with a bow in hand still routes
 through `Hit()` with the bow as the weapon (`CombatManager.java:1179-1181`), and a shove is not
@@ -223,9 +237,9 @@ phantom level-up banned two sections up.
 ## `sandbox-options.txt` is load-bearing
 
 `AddXP` dereferences `getOptionByName("MultiplierConfig." + perk)` with no null check
-(`IsoGameCharacter.java:18212`), so without a `MultiplierConfig.Archery` option every Archery XP
+(`IsoGameCharacter.java:18185`), so without a `MultiplierConfig.Archery` option every Archery XP
 award NPEs on a game with the global XP multiplier toggle off. That option's **`page = Character`
-is separately load-bearing, for the UI rather than the crash**: `ServerSettingsScreen.lua:5135`
+is separately load-bearing, for the UI rather than the crash**: `ServerSettingsScreen.lua:5136`
 adds a custom option to the settings screen only when `getPageName()` is non-nil, so a page-less
 option registers fine — NPE closed, nothing crashes — while rendering no slider at all.
 `Character` is the vanilla page holding the XP multipliers (`:4966-5036`), and custom options

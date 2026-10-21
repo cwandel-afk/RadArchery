@@ -22,7 +22,7 @@ arrows, with 10 Broken twins (the Firecracker Bolt shares the Fletched Bolt's) -
 watching** (`2026-10-18-crossbow-plan.md`, its `## Verification` section). It is a rebuild, not
 a revert: the 2026-08 crossbow was deleted on purpose (`memory-project-history.md`).
 
-## Two predicates: `Launchers` and `Bows`
+## Three predicates: `Launchers`, `Bows` and `weaponUsesArchery`
 
 The crossbow is in `RadArchery.Crossbows`, **never in `RadArchery.Bows`** or any bow table
 (`BowNockMs`, `BowStrain`, `BowArcheryScaling`, `BowReloadAnim`, `StrainBowFamilyStems`).
@@ -33,11 +33,27 @@ pulled it into ~20 handlers by default, including Archery XP, the bow aim nodes
 
 | Serves the crossbow (`Launchers`) | Does not (`Bows`, and why) |
 |---|---|
-| damage/crit sync (`RadArcheryBow.lua`), client shot-ammo spend, recovery/break/lodge, target and miss (client + server), target highlight, muzzle-flash suppression, rack door (`x`), reload-press swallow, repair modal | bow anim gate (crossbow stays `RangedType = "none"`), anim health check, off-hand nocked display, unequip/un-nock door (a loaded crossbow keeps its bolt), prone, vehicle, strain draw/hold, Archery aiming, Archery XP, nock XP, nock-speed curve, traits, bow fire sound |
+| damage/crit sync (`RadArcheryBow.lua`), client shot-ammo spend, recovery/break/lodge, target and miss (client + server), target highlight, muzzle-flash suppression, rack door (`x`), reload-press swallow, repair modal | bow anim gate (crossbow stays `RangedType = "none"`), anim health check, off-hand nocked display, unequip/un-nock door (a loaded crossbow keeps its bolt), prone, vehicle, strain draw/hold, nock XP, nock-speed curve, bow fire sound |
 
-**No Archery at all.** A crossbow hit on an Archery Target still lodges and credits, but
-`resolveTargetHit` gates the Archery XP on `RadArchery.Bows` (`RadArcheryTarget.lua`). Aiming XP
-and the AimingPerk modifiers are vanilla's.
+**Archery is a third predicate, behind a sandbox toggle.** `RadArchery.weaponUsesArchery(weapon)`
+(`RadArcheryRegistry.lua`) is true for every bow, and for the crossbow only while the boolean
+option `RadArchery.CrossbowUsesArchery` is on -- **default off**, added 2026-10-21
+(`2026-10-21-crossbow-uses-archery-plan.md`). The pure half is `RadArchery.usesArchery(type, on)`;
+`RadArchery.getCrossbowUsesArchery()` is the only place the `SandboxVars` key is spelled, and only
+a literal Lua `true` reads as on. Three sites call it, so they cannot disagree:
+
+| Site | Option off (default) | Option on |
+|---|---|---|
+| `OnWeaponHitXp` wrapper + `OnHitZombie` award (`RadArcheryXP.lua`) | vanilla Aiming XP | Archery XP as a bow hit, Aiming suppressed (`archery-skill-xp.md`) |
+| `resolveTargetHit` (`RadArcheryTarget.lua`) | lodges, no Archery XP | lodges, Archery XP, target cap applies |
+| aiming fold (`RadArcheryAiming.lua`) | script `AimingPerk*` written back | Archery mirrors Aiming (`archery-skill-aiming.md`) |
+
+The fold is not gated by `Bows` at all: it runs on any type with a `BowArcheryScaling` row, and
+the crossbow, which has none, gets its own branch (`scaleCrossbow`). **Never give it a row** -- the
+table feeds bow-only roster checks and `effectiveBowRange`. Nock XP, the nock curve, strain and
+Reloading are untouched either way: cock and load keep vanilla Reloading XP and timing. **Verified
+2026-10-21 in SP and on a dedicated server** (XP paid by the server, the client reading the
+server's option). The option parses at startup only, so flipping it needs a full restart.
 
 **Range goes through `RadArchery.launcherRange`**, never `effectiveBowRange`, which returns nil for
 a type absent from `BowArcheryScaling` -- the target raycast would never hit and a missed bolt

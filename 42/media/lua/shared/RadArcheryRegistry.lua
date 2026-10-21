@@ -5,6 +5,7 @@
 RadArchery = RadArchery or {}
 local type = type
 local mathMin = math.min
+local mathFloor = math.floor
 
 -- Development flag. Ships false. True also runs the loot audit on world init; see loot.md.
 RadArchery.Debug = false
@@ -262,6 +263,11 @@ RadArchery.CrossbowCritChance = {
 }
 RadArchery.CrossbowHitChance = {
     RadCrossbow = 50,
+}
+
+-- DUPLICATE the script's four AimingPerk* values; Item has no getter. Pinned in bow-balance-test.
+RadArchery.CrossbowAimingPerk = {
+    RadCrossbow = { hitChance = 4, crit = 6, range = 0, minAngle = 0.01 },
 }
 
 -- The engine's one-handed halving: bows lose half to the off-hand display arrow, crossbows none.
@@ -676,6 +682,38 @@ function RadArchery.launcherRange(launcherType, archeryLevel, ammoRangeMulti)
     local crossbowRange = launcherType and RadArchery.CrossbowRange[launcherType]
     if type(crossbowRange) ~= "number" then return nil end
     return mathMin(RadArchery.MaxEffectiveRange, crossbowRange)
+end
+
+-- PURE. A bow always; the crossbow only while the option is on. Nothing else ever.
+function RadArchery.usesArchery(weaponType, crossbowOn)
+    if weaponType == nil then return false end
+    if RadArchery.Bows[weaponType] ~= nil then return true end
+    return crossbowOn == true and RadArchery.Crossbows[weaponType] ~= nil
+end
+
+-- The only place the SandboxVars key is spelled. A real boolean; anything else reads as OFF.
+function RadArchery.getCrossbowUsesArchery()
+    local vars = SandboxVars and SandboxVars.RadArchery
+    return vars ~= nil and vars.CrossbowUsesArchery == true
+end
+
+-- The one call the XP hook, the target hook and the aiming fold all make.
+function RadArchery.weaponUsesArchery(weapon)
+    if weapon == nil or weapon.getType == nil then return false end
+    return RadArchery.usesArchery(weapon:getType(), RadArchery.getCrossbowUsesArchery())
+end
+
+-- PURE. hit, crit, then the four AimingPerk* to write. ON mirrors Aiming; OFF is the script's own.
+function RadArchery.crossbowAimingStats(crossbowType, archeryLevel, archeryOn)
+    local hit = crossbowType and RadArchery.CrossbowHitChance[crossbowType]
+    local crit = crossbowType and RadArchery.CrossbowCritChance[crossbowType]
+    local perk = crossbowType and RadArchery.CrossbowAimingPerk[crossbowType]
+    if hit == nil or crit == nil or perk == nil then return nil end
+    if archeryOn then
+        local level = clampPerkLevel(archeryLevel)
+        return mathFloor(hit + perk.hitChance * level), crit + perk.crit * level, 0, 0, 0, 0
+    end
+    return hit, crit, perk.hitChance, perk.crit, perk.range, perk.minAngle
 end
 
 -- SHOTS-TO-KILL: the design sheet's OWN predictive model, never a copy of the damage pipeline.

@@ -42,5 +42,7 @@
     "Sandbox_TargetXpCapLevel": "Plafond d'XP de la cible de tir à l'arc",
     "Sandbox_TargetXpCapLevel_tooltip": "Niveau de Tir à l'arc à partir duquel tirer sur une cible de tir à l'arc ne rapporte plus d'XP de Tir à l'arc. Les coups portés aux zombies ne sont pas concernés. Mettre à 0 pour aucun plafond.",
     "Sandbox_MissedArrowBreakChance": "Chance de casse des flèches manquées",
-    "Sandbox_MissedArrowBreakChance_tooltip": "Pourcentage de chances qu'une flèche qui ne touche aucun zombie tombe au sol cassée plutôt qu'intacte. Identique pour tous les types de flèches. 100 : toutes les flèches manquées se cassent ; 0 : aucune."
+    "Sandbox_MissedArrowBreakChance_tooltip": "Pourcentage de chances qu'une flèche qui ne touche aucun zombie tombe au sol cassée plutôt qu'intacte. Identique pour tous les types de flèches. 100 : toutes les flèches manquées se cassent ; 0 : aucune.",
+    "Sandbox_CrossbowUsesArchery": "L'arbalète utilise le Tir à l'arc",
+    "Sandbox_CrossbowUsesArchery_tooltip": "Si activé, l'arbalète entraîne le Tir à l'arc au lieu de la Visée : les coups sur les zombies et sur les cibles de tir à l'arc donnent de l'XP de Tir à l'arc, et votre niveau de Tir à l'arc (et non de Visée) détermine sa précision et ses chances de critique, avec les mêmes valeurs que la Visée par défaut. Le rechargement entraîne toujours le Rechargement. Désactivé par défaut."
 }

@@ -1,11 +1,12 @@
--- Redirects the XP a bow hit would award to Aiming into Archery instead, by wrapping vanilla's
--- OnWeaponHitXp listener and awarding on OnHitZombie. Interceptable only because vanilla awards
--- ranged XP from Lua rather than Java. Guards, rate and traps: archery-skill-xp.md.
+-- Redirects the Aiming XP of a bow hit (and a crossbow's, while CrossbowUsesArchery is on) into
+-- Archery, by wrapping vanilla's OnWeaponHitXp listener and awarding on OnHitZombie. Vanilla awards
+-- ranged XP from Lua, so it is interceptable at all. Guards, rate and traps: archery-skill-xp.md.
 
 require "RadArcheryRegistry"
 
-local function isBow(weapon)
-    return weapon ~= nil and weapon.getType ~= nil and RadArchery.Bows[weapon:getType()] ~= nil
+-- Looked up at call time, so a /reloadlua of the registry is honoured.
+local function countsAsArchery(weapon)
+    return RadArchery.weaponUsesArchery(weapon)
 end
 
 -- What LANDS per connecting hit below Archery 5, not what is passed to addXp (see the *4).
@@ -61,7 +62,7 @@ local function install()
     if vanilla then
         Events.OnWeaponHitXp.Remove(vanilla)
         RadArchery._xpWrapper = function(owner, weapon, hitObject, damage, hitCount)
-            if not isBow(weapon) then
+            if not countsAsArchery(weapon) then
                 return vanilla(owner, weapon, hitObject, damage, hitCount)
             end
             -- No award here: installHitHook owns it. This only suppresses vanilla's Aiming award.
@@ -70,7 +71,7 @@ local function install()
         print("[RadArchery] XP hook installed: bow hits award Archery, Aiming untouched.")
     else
         RadArchery._xpWrapper = function(owner, weapon, hitObject, damage, hitCount)
-            if isBow(weapon) then
+            if countsAsArchery(weapon) then
                 updateFavouriteWeapon(owner, weapon)
             end
         end
@@ -104,7 +105,7 @@ local function installHitHook()
 
     -- ARGUMENT ORDER: (zombie, wielder, bodyPart, weapon) -- the ZOMBIE FIRST, and silently so.
     RadArchery._xpHitHook = function(zombie, wielder, bodyPart, weapon)
-        if not isBow(weapon) then return end
+        if not countsAsArchery(weapon) then return end
         -- Load-bearing in DIFFERENT deployments -- see each definition above.
         if not awardRunsHere() then return end
         if not awardableWielder(wielder) then return end

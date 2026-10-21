@@ -1586,7 +1586,7 @@ check("no igniter: face+dud", realResolve(fcShooter({ candle }), bow(FC_ARROW), 
 check("... no trap, nothing spent", #fc.newCalls + candle.used, 0)
 
 -- Archery is a BOW skill: a crossbow target hit credits and lodges, and must award none of it.
-print("Crossbow -- an Archery Target hit lodges the bolt and awards NO Archery XP:")
+print("Crossbow -- with the option off, a target hit lodges the bolt and awards NO Archery XP:")
 local xpCalls = {}
 local savedPerks, savedAddXp = Perks, addXp
 Perks = { Archery = "Archery" }
@@ -1611,6 +1611,18 @@ check("regression: a bow target hit still lodges", realResolve(xpShooter(), bow(
     "face")
 check("... and awards Archery XP exactly once",
     #xpCalls == 1 and xpCalls[1].perk, "Archery")
+
+-- CrossbowUsesArchery ON: the same crossbow target hit now trains Archery, exactly once.
+print("Crossbow -- with CrossbowUsesArchery on, a target hit awards Archery XP:")
+SandboxVars = { RadArchery = { CrossbowUsesArchery = true } }
+xpCalls = {}
+tsq = targetSquare()
+check("option ON: a crossbow target hit still lodges", realResolve(xpShooter(), crossbow(BOLT), tsq),
+    "face")
+check("... and now awards Archery XP exactly once",
+    #xpCalls == 1 and xpCalls[1].perk, "Archery")
+SandboxVars = nil
+xpCalls = {}
 
 -- FIRECRACKER BOLT: the arrow's three stop points again, through the crossbow. Its twin is the
 -- SHARED Broken Fletched Bolt, never a Broken Firecracker anything.

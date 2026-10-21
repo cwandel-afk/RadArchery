@@ -42,5 +42,7 @@
     "Sandbox_TargetXpCapLevel": "Archery Target XP Cap",
     "Sandbox_TargetXpCapLevel_tooltip": "Archery level at which shooting an Archery Target stops awarding Archery XP. Zombie hits are unaffected. Set to 0 for no cap.",
     "Sandbox_MissedArrowBreakChance": "Missed Arrow Break Chance",
-    "Sandbox_MissedArrowBreakChance_tooltip": "Percent chance an arrow that hits no zombie lands on the ground as its Broken counterpart instead of whole. The same for every arrow type. 100 means every missed arrow breaks; 0 means none do."
+    "Sandbox_MissedArrowBreakChance_tooltip": "Percent chance an arrow that hits no zombie lands on the ground as its Broken counterpart instead of whole. The same for every arrow type. 100 means every missed arrow breaks; 0 means none do.",
+    "Sandbox_CrossbowUsesArchery": "Crossbow Uses Archery",
+    "Sandbox_CrossbowUsesArchery_tooltip": "When on, the crossbow trains Archery instead of Aiming: zombie hits and Archery Target hits award Archery XP, and your Archery level (not Aiming) sets its accuracy and critical chance, the same amounts Aiming gives by default. Reloading still trains Reloading. Off by default."
 }

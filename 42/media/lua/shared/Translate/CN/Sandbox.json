@@ -42,5 +42,7 @@
     "Sandbox_TargetXpCapLevel": "射箭靶经验上限",
     "Sandbox_TargetXpCapLevel_tooltip": "弓术达到此等级后，射击射箭靶将不再获得弓术经验。命中僵尸不受影响。设为 0 表示不设上限。",
     "Sandbox_MissedArrowBreakChance": "未命中箭矢损坏概率",
-    "Sandbox_MissedArrowBreakChance_tooltip": "未命中任何僵尸的箭矢落地时变为损坏版本（而非完好）的百分比概率。所有箭矢类型相同。100 表示每支未命中的箭矢都会损坏；0 表示都不会损坏。"
+    "Sandbox_MissedArrowBreakChance_tooltip": "未命中任何僵尸的箭矢落地时变为损坏版本（而非完好）的百分比概率。所有箭矢类型相同。100 表示每支未命中的箭矢都会损坏；0 表示都不会损坏。",
+    "Sandbox_CrossbowUsesArchery": "弩使用弓术",
+    "Sandbox_CrossbowUsesArchery_tooltip": "开启后，弩将训练弓术而非瞄准：命中僵尸和射箭靶会获得弓术经验，弩的命中率和暴击率由弓术等级（而非瞄准）决定，数值与瞄准默认提供的相同。装填仍然训练装填技能。默认关闭。"
 }

@@ -42,5 +42,7 @@
     "Sandbox_TargetXpCapLevel": "Limite de XP do Alvo de Arquearia",
     "Sandbox_TargetXpCapLevel_tooltip": "Nível de Arquearia a partir do qual atirar em um Alvo de Arquearia deixa de conceder XP de Arquearia. Acertos em zumbis não são afetados. Defina 0 para não ter limite.",
     "Sandbox_MissedArrowBreakChance": "Chance de Quebra de Flechas Erradas",
-    "Sandbox_MissedArrowBreakChance_tooltip": "Chance percentual de uma flecha que não acerta nenhum zumbi cair no chão quebrada em vez de inteira. A mesma para todos os tipos de flecha. 100 significa que toda flecha errada quebra; 0 significa que nenhuma quebra."
+    "Sandbox_MissedArrowBreakChance_tooltip": "Chance percentual de uma flecha que não acerta nenhum zumbi cair no chão quebrada em vez de inteira. A mesma para todos os tipos de flecha. 100 significa que toda flecha errada quebra; 0 significa que nenhuma quebra.",
+    "Sandbox_CrossbowUsesArchery": "A besta usa Arquearia",
+    "Sandbox_CrossbowUsesArchery_tooltip": "Quando ativado, a besta treina Arquearia em vez de Mira: acertos em zumbis e em alvos de arquearia dão XP de Arquearia, e seu nível de Arquearia (não o de Mira) define a precisão e a chance de crítico, com os mesmos valores que a Mira dá por padrão. Recarregar continua treinando Recarga. Desativado por padrão."
 }

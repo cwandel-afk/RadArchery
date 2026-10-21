@@ -42,5 +42,7 @@
     "Sandbox_TargetXpCapLevel": "Limite XP del Bersaglio da Tiro con l'Arco",
     "Sandbox_TargetXpCapLevel_tooltip": "Livello di Tiro con l'Arco raggiunto il quale tirare a un bersaglio da tiro con l'arco smette di dare XP di Tiro con l'Arco. I colpi agli zombie non sono influenzati. Imposta 0 per nessun limite.",
     "Sandbox_MissedArrowBreakChance": "Probabilità di rottura delle frecce mancate",
-    "Sandbox_MissedArrowBreakChance_tooltip": "Probabilità percentuale che una freccia che non colpisce nessuno zombie cada a terra rotta invece che intera. Uguale per ogni tipo di freccia. 100 significa che ogni freccia mancata si rompe; 0 che nessuna si rompe."
+    "Sandbox_MissedArrowBreakChance_tooltip": "Probabilità percentuale che una freccia che non colpisce nessuno zombie cada a terra rotta invece che intera. Uguale per ogni tipo di freccia. 100 significa che ogni freccia mancata si rompe; 0 che nessuna si rompe.",
+    "Sandbox_CrossbowUsesArchery": "La balestra usa il Tiro con l'Arco",
+    "Sandbox_CrossbowUsesArchery_tooltip": "Se attivo, la balestra allena il Tiro con l'Arco invece della Mira: i colpi a zombi e a bersagli da tiro con l'arco danno XP di Tiro con l'Arco, e il tuo livello di Tiro con l'Arco (non quello di Mira) determina precisione e probabilità di colpo critico, con gli stessi valori che la Mira dà di base. Ricaricare continua ad allenare Ricarica. Disattivato per impostazione predefinita."
 }

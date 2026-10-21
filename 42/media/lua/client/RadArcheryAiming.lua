@@ -1,5 +1,5 @@
--- Archery replaces Aiming as the skill driving bow accuracy: the three per-weapon AimingPerk*
--- fields are zeroed and an Archery-scaled bonus folded into HitChance/CriticalChance/MaxRange.
+-- Archery replaces Aiming for bow accuracy (and the crossbow's, while CrossbowUsesArchery is on):
+-- AimingPerk* zeroed, an Archery bonus folded in; off, the crossbow gets its script values back.
 -- What that leaks, what it cannot reach and why the numbers are duplicated: archery-skill-aiming.md
 
 require "RadArcheryRegistry"
@@ -8,12 +8,34 @@ local mathFloor = math.floor
 -- Debug: set true to log the computed values every tick; false for release.
 local DEBUG = false
 
+-- The crossbow: ON mirrors the script's own Aiming terms onto Archery, OFF writes them back.
+local function scaleCrossbow(weapon, character, weaponType)
+    local on = Perks.Archery ~= nil and RadArchery.getCrossbowUsesArchery()
+    local level = on and character:getPerkLevel(Perks.Archery) or 0
+    local hit, crit, perkHit, perkCrit, perkRange, perkAngle =
+        RadArchery.crossbowAimingStats(weaponType, level, on)
+    if hit == nil then return end
+    weapon:setHitChance(hit)
+    weapon:setCriticalChance(crit)
+    weapon:setAimingPerkHitChanceModifier(perkHit)
+    weapon:setAimingPerkCritModifier(perkCrit)
+    weapon:setAimingPerkRangeModifier(perkRange)
+    weapon:setAimingPerkMinAngleModifier(perkAngle)
+end
+
 -- Reset-then-apply every tick, so de-levelling or unequipping always restores cleanly.
 local function scaleBow(weapon, character)
-    if weapon == nil or weapon.getType == nil or Perks.Archery == nil then return end
-
-    local scaling = RadArchery.BowArcheryScaling[weapon:getType()]
-    if scaling == nil then return end
+    if weapon == nil or weapon.getType == nil then return end
+    local weaponType = weapon:getType()
+    local scaling = RadArchery.BowArcheryScaling[weaponType]
+    if scaling == nil then
+        -- Before the perk guard: a crossbow must be restored even when Archery failed to parse.
+        if RadArchery.Crossbows[weaponType] ~= nil then
+            scaleCrossbow(weapon, character, weaponType)
+        end
+        return
+    end
+    if Perks.Archery == nil then return end
 
     local level = character:getPerkLevel(Perks.Archery)
 

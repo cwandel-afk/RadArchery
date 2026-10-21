@@ -230,8 +230,8 @@ function RadArchery.resolveTargetHit(player, weapon, square)
     local arrow = RadArchery.loadedArrow(weapon)
     if arrow == nil then return nil end
 
-    -- Archery is a BOW skill: a crossbow hit still credits and lodges, but awards none.
-    if RadArchery.Bows[weapon:getType()] ~= nil then
+    -- Archery is a BOW skill; a crossbow earns it only while CrossbowUsesArchery is on.
+    if RadArchery.weaponUsesArchery(weapon) then
         local archery = archeryLevel(player)
         local cap = RadArchery.getTargetXpCapLevel()
         -- Cap 0 means NO CAP. No Perks.Archery means RadArcheryXP.lua already printed why.

@@ -16,7 +16,8 @@ behind a forge-gated Blacksmithing tier), the loot-only Carbon Arrow Shaft and i
 packs, the Leather Quiver, three recipe magazines and two creation traits. One loot-only,
 rifle-posed **crossbow** (`RadCrossbow`, cock then load) firing 11 bolts with 10 Broken twins --
 not a bow, no Archery unless the `CrossbowUsesArchery` option is on (`crossbow.md`). The bolts draw their own meshes everywhere, and the loaded
-bolt shows on the crossbow's rail to every player.
+bolt shows on the crossbow's rail to every player. An interrupted cock shows "Not cocked" over the
+player, behind an Options -> Mods tick box (default on).
 
 **Standing rules from past changes:**
 - **Every `Base.*` id is prefixed `Rad`; recipe names are not** (`mod-inventory.md` — the rename

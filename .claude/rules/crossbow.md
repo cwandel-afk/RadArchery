@@ -272,6 +272,42 @@ per-shot firearm strain would land on top.
 - **Repair:** one self-donor fixing block, `Maintenance = 1`, no Archery gate (`bow-repair.md`).
   Broken bolts repair through the Arrow Repair Modal via `BrokenToAmmo`.
 
+## The cock-interrupted message
+
+A cock that ends without completing shows a red **"Not cocked"** halo over the acting player
+(`IGUI_RadArchery_CrossbowNotCocked`), behind one **Options -> Mods** tick box, default on.
+Verified SP and on a dedicated server with a watcher, 2026-10-21.
+
+- **The cue is the end of `RadArcheryCrossbowCockAction:stop()`.** `stop()` runs for every cancel
+  (walk, aim, manual cancel, queue clear, unequip via `isValid`, the watchdog `forceStop`) and
+  never on success, which goes through `perform` (`IsoGameCharacter.java:9712-9730`,
+  `:6135-6195`). The call sits **after** `ISBaseTimedAction.stop`, so a throw cannot skip
+  `resetQueue()`.
+- **Skipped when `self.refused`**: `start()`'s `forceStop` behind a door refusal (already
+  cocked/loaded, seated) is a race guard, not a cancel, and the crossbow is not uncocked.
+- **Client only.** The server's copy is a `NetTimedAction`, whose `stop()` calls the Lua
+  `serverStop`, not `stop` (`NetTimedAction.java:108-118`). The handler,
+  `RadArchery.onCrossbowCockStopped`, lives in `client/RadArcheryCrossbowMessages.lua`, so the
+  shared action calls it nil-guarded and never `require`s it. That matters:
+  `HaloTextHelper.addBadText` on `GameServer.server` also sends a `HaloText` packet to the player
+  (`HaloTextHelper.java:155-174`), bypassing their own option. Its arity-2 overload is used; no
+  cooldown is needed because `HaloTextHelper` drops a line already on screen or queued.
+- **Stale-copy guard:** the halo is raised only if the crossbow still reads `uncocked`, so an MP
+  cancel landing after the server completed the cock says nothing false.
+- **`PZAPI.ModOptions` -- the mod's first use.** `create` appends to `Data` on **every** call
+  (`ModOptions.lua:247-253`), so registration is guarded by `getOptions(id)` or a `/reloadlua`
+  adds a second panel. Names and tooltips are **translation keys** (`MainOptions.lua:2815-2817`).
+  Register at client file scope: the Mods panel is built once at main-menu time, and
+  `ModOptions:load()` writes the saved ini values onto options already registered. The reader
+  treats an absent option as on. `RadArchery.ModOptionsId = "RadArcheryReforged"` and the
+  tick-box id `crossbowMsgCockFailed` are **`ModOptions.ini` keys -- frozen once released**;
+  renaming one resets every player's choice. The twin uses the same id, harmless since the two
+  are never enabled together.
+- **Cut: a fire-attempt "Needs loading" message.** A second `Hook.Attack` listener beside
+  vanilla's `attackHook` was built and dropped by decision (2026-10-21); in SP it never showed,
+  and that was not diagnosed. A listener's return is ignored (`Event.java:26-66`), so one could
+  never change vanilla's outcome.
+
 ## Not yet observed
 
 The four-mod pass named in the plan (Hot Brass, Gunworks, TacHold, 3D Gun Racks with the crossbow

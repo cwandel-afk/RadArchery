@@ -297,7 +297,7 @@ local function readCrossbowScript()
     return fields
 end
 
-print("Crossbow -- the script copies the MSR7T, and the Fletched Bolt IS an MSR7T shot:")
+print("Crossbow -- the script copies the MSR7T, and m = 1.0 kills exactly as the rifle does:")
 local xb = readCrossbowScript()
 if xb == nil then
     fail("Crossbow_Standard.txt", "not found -- the crossbow block cannot run")
@@ -329,16 +329,21 @@ else
     check("GripCrossbow = 1.0 (no off-hand display arrow)", RadArchery.GripCrossbow, 1.0)
     check("GripBow = 0.5 (the off-hand display arrow)",     RadArchery.GripBow, 0.5)
 
-    local bolt = RadArchery.CrossbowBolts.fletched
-    if bolt == nil or xb.MinDamage == nil then
-        fail("Fletched Bolt vs MSR7T", "missing bolt row or script damage")
+    -- The rifle reference: a multiplier of 1.0 on this script IS an MSR7T shot.
+    if xb.MinDamage == nil or xb.MaxDamage == nil then
+        fail("MSR7T reference", "missing script damage")
     else
-        checkNear("Fletched Bolt shot = MSR7T shot, exactly",
-            RadArchery.expectedDamagePerShot(xb.MinDamage, xb.MaxDamage, xb.CriticalChance, 0,
-                                             bolt.damageMulti, bolt.critMulti)
-                * RadArchery.GripCrossbow,
-            RadArchery.expectedDamagePerShot(MSR7T.MinDamage, MSR7T.MaxDamage,
-                                             MSR7T.CriticalChance, 0, 1.0, 4.0))
+        local function rifle(hitFactor, facing)
+            return (RadArchery.crossbowShotsToKill(xb.MinDamage, xb.MaxDamage, 1.0, hitFactor,
+                                                   facing, RadArchery.GripCrossbow))
+        end
+        check("m = 1.0 facing: 3 body shots (the MSR7T)", rifle(1.0, 1.0), 3)
+        check("m = 1.0 facing: 1 head shot (the MSR7T)", rifle(RadArchery.HeadHitFactor, 1.0), 1)
+        -- The offline proof that the report which started the retune needs no sync bug.
+        check("m = 1.0 from the side = 2 body shots: the observation that started this",
+              rifle(1.0, RadArchery.NotFacingBonus), 2)
+        check("m = 1.0 from the side: 1 head shot",
+              rifle(RadArchery.HeadHitFactor, RadArchery.NotFacingBonus), 1)
     end
 end
 
@@ -349,47 +354,105 @@ for key, entry in pairs(RadArchery.CrossbowBolts) do
           true)
 end
 
--- The data table rounds each bolt multiplier to 4 dp, so the ladder is asserted to that precision.
-local function checkLadder(label, got, want)
-    if type(got) ~= "number" or type(want) ~= "number" or math.abs(got - want) > 5e-5 then
-        print(string.format("  *** %-46s got %s, want %s",
-                            label, tostring(got), tostring(want)))
-        failures = failures + 1
-    else
-        print(string.format("      %-46s %.4f", label, got))
-    end
+-- The design intent: typical non-crit body / head shots on a FACING Normal zombie (crossbow.md).
+-- The multipliers live only in the registry; this table is what they must produce.
+local BOLT_EXPECTED = {
+    fletched = { 5, 2 }, firecracker = { 5, 2 }, metalTipped = { 4, 2 },
+    stoneTipped = { 4, 2 }, boneTipped = { 4, 2 }, bodkin = { 3, 1 }, broadhead = { 3, 1 },
+    pinpointCarbon = { 3, 1 }, bulletPointCarbon = { 2, 1 }, broadheadCarbon = { 2, 1 },
+}
+
+-- User decision 2026-10-21: the carbon top bolts beat the MSR7T on body shots on purpose.
+local CARBON_TOP = { bulletPointCarbon = true, broadheadCarbon = true }
+
+-- The arrows' order; each deliberate tie (stone = bone, broadhead = pinpoint) is one entry.
+local BOLT_ORDER = { "fletched", "metalTipped", "stoneTipped", "bodkin", "broadhead",
+                     "bulletPointCarbon", "broadheadCarbon" }
+
+local function boltShots(m, hitFactor, facing)
+    if xb == nil or xb.MinDamage == nil or xb.MaxDamage == nil then return nil end
+    return RadArchery.crossbowShotsToKill(xb.MinDamage, xb.MaxDamage, m, hitFactor, facing,
+                                          RadArchery.GripCrossbow)
 end
 
-print("The compressed bolt ladder -- 1 + (arrow / fletched arrow - 1) x compression:")
-checkNear("BoltDamageCompression = 1/9", RadArchery.BoltDamageCompression, 1 / 9)
-local fletchedArrow = RadArchery.BowArrows.fletched
+local XB = RadArchery.CrossbowBolts
+local boltKeys = {}
+for key in pairs(XB) do boltKeys[#boltKeys + 1] = key end
+table.sort(boltKeys)
+
+print("Bolt shots to kill -- typical body / head, facing, non-crit, Normal health:")
 local ladderKeys = 0
-for key, bolt in pairs(RadArchery.CrossbowBolts) do
+local topMulti = 0
+for _, key in ipairs(boltKeys) do
     ladderKeys = ladderKeys + 1
-    local arrow = RadArchery.BowArrows[key]
-    if arrow == nil then
-        fail("bolt " .. key, "no BowArrows row with the same key")
+    local bolt = XB[key]
+    local want = BOLT_EXPECTED[key]
+    local m = bolt.damageMulti
+    local body, best, worst = boltShots(m, 1.0, 1.0)
+    local head = (boltShots(m, RadArchery.HeadHitFactor, 1.0))
+    if key == "carved" then
+        -- Out of scope, and may be removed: the Carved Bolt is exempt by name.
+        print("      carved (exempt)                                body " .. tostring(body)
+              .. " / head " .. tostring(head))
+    elseif want == nil then
+        fail("bolt " .. key, "no row in BOLT_EXPECTED -- a new bolt needs a designed count")
+    elseif body == nil or head == nil then
+        fail("bolt " .. key, "no shots-to-kill (missing script damage or a bad damageMulti)")
     else
-        checkLadder(key .. " bolt damageMulti",
-            bolt.damageMulti,
-            1 + (arrow.damageMulti / fletchedArrow.damageMulti - 1)
-                * RadArchery.BoltDamageCompression)
+        if m > topMulti then topMulti = m end
+        check(key .. " typical body shots", body, want[1])
+        check(key .. " typical head shots", head, want[2])
+        -- The floor: nothing kills faster than 2 body / 1 head, nor out-crits the script.
+        check(key .. " floor: body >= 2", body >= 2, true)
+        check(key .. " floor: head >= 1", head >= 1, true)
+        check(key .. " critMulti <= script CritDmgMultiplier",
+              bolt.critMulti <= xb.CritDmgMultiplier, true)
+        check(key .. " best <= typical <= worst", best <= body and body <= worst, true)
+        if CARBON_TOP[key] then
+            check(key .. " carbon top: exactly 2 body", body, 2)
+            check(key .. " carbon top: exactly 1 head", head, 1)
+            -- 1.5 is the old top value: a cap, so a carbon row cannot creep upward unnoticed.
+            check(key .. " carbon top: damageMulti <= 1.5", m <= 1.5, true)
+        else
+            check(key .. " rifle ceiling: body >= 3", body >= 3, true)
+            check(key .. " rifle ceiling: damageMulti <= 1.0", m <= 1.0, true)
+            check(key .. " rifle ceiling: head >= 1", head >= 1, true)
+        end
+        -- Margin: +/-3% must not move a count, so no row sits on a threshold's knife edge.
+        for _, f in ipairs({ 0.97, 1.03 }) do
+            local label = string.format("%s counts hold at m x %.2f", key, f)
+            check(label, (boltShots(m * f, 1.0, 1.0)) == body
+                         and (boltShots(m * f, RadArchery.HeadHitFactor, 1.0)) == head, true)
+        end
     end
 end
 check("the ladder spans eleven bolts", ladderKeys, 11)
+checkNear("highest bolt damageMulti (carved aside) = 1.5", topMulti, 1.5)
 
--- The arrows' two deliberate ties carry over, and the top bolt is exactly 1.5x an MSR7T.
-local XB = RadArchery.CrossbowBolts
-print("Bolt ties and the top of the ladder:")
+print("Bolt ladder in the arrows' order -- multiplier rises, shots never do:")
+for i = 2, #BOLT_ORDER do
+    local lo, hi = XB[BOLT_ORDER[i - 1]], XB[BOLT_ORDER[i]]
+    local pair = BOLT_ORDER[i - 1] .. " < " .. BOLT_ORDER[i]
+    if lo == nil or hi == nil then
+        fail(pair, "missing bolt row")
+    else
+        check(pair .. " (damageMulti)", hi.damageMulti > lo.damageMulti, true)
+        local loBody = boltShots(lo.damageMulti, 1.0, 1.0)
+        local hiBody = boltShots(hi.damageMulti, 1.0, 1.0)
+        local loHead = boltShots(lo.damageMulti, RadArchery.HeadHitFactor, 1.0)
+        local hiHead = boltShots(hi.damageMulti, RadArchery.HeadHitFactor, 1.0)
+        check(pair .. " (body never rises)",
+              loBody ~= nil and hiBody ~= nil and hiBody <= loBody, true)
+        check(pair .. " (head never rises)",
+              loHead ~= nil and hiHead ~= nil and hiHead <= loHead, true)
+    end
+end
+
+-- The arrows' two deliberate ties carry over, and the Firecracker Bolt tracks the Fletched.
+print("Bolt ties:")
 check("stoneTipped bolt = boneTipped bolt", XB.stoneTipped.damageMulti, XB.boneTipped.damageMulti)
 check("broadhead bolt = pinpointCarbon bolt", XB.broadhead.damageMulti,
       XB.pinpointCarbon.damageMulti)
-local topBolt = 0
-for _, bolt in pairs(XB) do
-    if bolt.damageMulti > topBolt then topBolt = bolt.damageMulti end
-end
-checkNear("top bolt damageMulti = 1.5", topBolt, 1.5)
-checkNear("broadheadCarbon bolt = 1.5", XB.broadheadCarbon.damageMulti, 1.5)
 check("firecracker bolt = fletched bolt (damageMulti)", XB.firecracker.damageMulti,
       XB.fletched.damageMulti)
 check("firecracker bolt = fletched bolt (critMulti)", XB.firecracker.critMulti, XB.fletched.critMulti)

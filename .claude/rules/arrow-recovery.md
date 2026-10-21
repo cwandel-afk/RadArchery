@@ -345,14 +345,14 @@ slot a won one would.
 
 ## The chance is player-configurable
 
-**The sliders now set WHOLE-versus-BROKEN, not returned-versus-lost, and their text does not say
-so.** Since the break branch shipped, 0% means "always comes back broken", not "always lost", and
-100% means "never breaks". **The 8 labels and 8 `_tooltip`s across six `Translate/*/Sandbox.json`
-still describe the old behaviour and are wrong as shipped** — a known debt, not a discovery. The
-option **ids** were deliberately left alone so existing saves keep their values, and the defaults
-below were calibrated back when a lost roll destroyed the arrow, so they are lenient for what they
-now mean. Fix the strings before retuning the numbers, or the retune will be judged against text
-that describes a different mechanic.
+**The sliders set WHOLE-versus-BROKEN, not returned-versus-lost.** Since the break branch
+shipped, 0% means "always comes back broken", not "always lost", and 100% means "never breaks".
+The labels say "Survival" (or the language's "intact" word) and the tooltips say whole-or-broken
+and that the matching bolt shares the setting — rewritten 2026-10-21 in all six
+`Translate/*/Sandbox.json` and checked on the sandbox page after a restart. The option **ids**
+still say `Recovery` on purpose: renaming one would drop every saved value. The defaults below
+were calibrated when a lost roll destroyed the arrow and were **kept as-is by decision**
+(2026-10-21) for the new meaning; do not re-propose a retune.
 
 **The registry value is the FALLBACK, not the live value.** `RadArchery.getRecoverChance(entry)`
 in `RadArcheryRegistry.lua` reads `SandboxVars.RadArchery[entry.sandboxKey]` and falls back to
@@ -360,7 +360,7 @@ in `RadArcheryRegistry.lua` reads `SandboxVars.RadArchery[entry.sandboxKey]` and
 degrade to 0% recovery is indistinguishable from a lodging bug and unobservable by playing at a
 carved arrow's 25%.
 
-The option ids are `RadArchery.<Arrow>ArrowRecovery` — **one per arrow, all eight** — in
+The option ids are `RadArchery.<Arrow>ArrowRecovery` — **one per arrow, all ten** — in
 `42/media/sandbox-options.txt` on their own `page = RadArchery` tab; `min`, `max` **and**
 `default` are all mandatory or `CustomIntegerSandboxOption.parse` drops the option with only a
 debug-log warning. `Sandbox.json` needs `Sandbox_RadArchery` for the tab itself plus a label and

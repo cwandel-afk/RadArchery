@@ -5,7 +5,7 @@ VERSION = 1,
    IsoGameCharacter.XP.AddXP does this on every XP award, with no null check:
 
        SandboxOptions.instance.getOptionByName("MultiplierConfig." + perk.getType())
-                              .asConfigOption().getValueAsString()      // :18212
+                              .asConfigOption().getValueAsString()      // :18185
 
    Perk.toString() returns the perk id (PerkFactory.java:322-325), so for our skill
    the lookup key is "MultiplierConfig.Archery" -- which is absent from the hard-coded
@@ -17,7 +17,7 @@ VERSION = 1,
    name, so declaring it here closes the hole -- and gives players the same per-skill XP
    slider every vanilla skill has. Shape copied from MultiplierConfig.Fitness (:1787).
 
-   'page' IS LOAD-BEARING for the UI and must not be dropped. ServerSettingsScreen.lua:5135
+   'page' IS LOAD-BEARING for the UI and must not be dropped. ServerSettingsScreen.lua:5136
    adds a custom option to the settings screen only when
    `option:isCustom() and option:getPageName() ~= nil` -- with no page the option still
    registers (so the NPE above stays closed) but renders nowhere, which is exactly what
@@ -316,5 +316,18 @@ option RadArchery.MissedArrowBreakChance
     min     = 0,
     max     = 100,
     default = 90,
+    page    = RadArchery,
+}
+
+/* Crossbow Uses Archery. When true, Base.RadCrossbow hits train Archery instead of Aiming, and
+   Archery sets its accuracy and critical chance the way Aiming does by default. Read by
+   RadArchery.getCrossbowUsesArchery on the server (XP) and on the client (the aiming fold).
+   'default' is mandatory for a boolean (CustomBooleanSandboxOption.parse); 'page' is mandatory
+   for the settings UI (ServerSettingsScreen.lua:5136). See crossbow.md. */
+
+option RadArchery.CrossbowUsesArchery
+{
+    type    = boolean,
+    default = false,
     page    = RadArchery,
 }

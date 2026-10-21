@@ -15,7 +15,7 @@ repaired through the right-click Arrow Repair Modal. Seven arrowhead materials (
 behind a forge-gated Blacksmithing tier), the loot-only Carbon Arrow Shaft and its five sealed
 packs, the Leather Quiver, three recipe magazines and two creation traits. One loot-only,
 rifle-posed **crossbow** (`RadCrossbow`, cock then load) firing 11 bolts with 10 Broken twins --
-not a bow, no Archery (`crossbow.md`). The bolts draw their own meshes everywhere, and the loaded
+not a bow, no Archery unless the `CrossbowUsesArchery` option is on (`crossbow.md`). The bolts draw their own meshes everywhere, and the loaded
 bolt shows on the crossbow's rail to every player.
 
 **Standing rules from past changes:**

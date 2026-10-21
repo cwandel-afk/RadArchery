@@ -52,6 +52,7 @@ The loader is `Translator.tryFillMapFromFile`, verified against the shipped jar
 - **Character-trait labels are `IGUI_RadArchery_Trait*` in `IG_UI.json`, not `UI_`.**
   `Translator` sends `UI_` keys to a `UI.json` this mod does not ship; they resolve once at
   script parse, so a language switch needs a restart (`archery-traits.md`).
+- **The Options -> Mods panel text is `IGUI_RadArchery_ModOptionsTitle` and `IGUI_RadArchery_OptCrossbowCockFailed[Tip]`**, plus `IGUI_RadArchery_CrossbowNotCocked`, in `IG_UI.json` in all six languages (`crossbow.md`).
 - **Every item a player can see needs an `ItemName` key**, or it renders its English
   `DisplayName` in all four languages — the same silence, arrived at by omission. The audit
   fails on a missing one; genuinely invisible items (the off-hand display props, the tracer

@@ -1,0 +1,109 @@
+module Base
+{
+    /* Slingshot -- loot-only, no recipe. Plays as a bow, loads marbles. slingshot.md
+       Rules: muzzle-attachment.md, muscle-strain.md */
+	item RadSlingshot
+    {
+        DisplayCategory  = Weapon,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Slingshot,
+        Icon             = Bow_Carved_Crude,
+        WeaponSprite     = RadSlingshot,
+        StaticModel      = RadSlingshot,
+        WorldStaticModel = RadSlingshot,
+        Tooltip          = Tooltip_RadSlingshot,
+        Weight           = 0.4,
+
+        AmmoType         = radarchery:marble,
+        MaxAmmo          = 1,
+        ClipSize         = 1,
+        HaveChamber      = FALSE,
+        ManuallyRemoveSpentRounds = FALSE,
+        InsertAllBulletsReload = FALSE,
+
+        MinDamage        = 0.36,
+        MaxDamage        = 0.44,
+        MinRange         = 0.61,
+        MaxRange         = 12.0,
+
+        /* Overridden per shot by the arrow's crit multiplier -- bow-damage-model.md. */
+        CritDmgMultiplier = 2.0,
+
+        SoundRadius      = 4,
+        SoundVolume      = 3,
+        SoundGain        = 0.6,
+        NPCSoundBoost    = 1.0,
+
+        FireMode              = Single,
+        FireModePossibilities = Single,
+
+        ReloadTime       = 32,
+        AimingTime       = 42,
+        RecoilDelay      = 25,
+
+        /* 0 disables the engine's Aiming-scaled strain; Lua replaces it. muscle-strain.md */
+        StrainModifier   = 0,
+
+        HitChance        = 28,
+        CriticalChance   = 4,
+        MinAngle         = 0.90,
+        KnockdownMod     = 2,
+        AimingPerkCritModifier = 6,
+        AimingPerkHitChanceModifier = 4,
+        AimingPerkMinAngleModifier = 0.05,
+        AimingPerkRangeModifier = 1,
+
+
+        JamGunChance     = 0,
+        ConditionLowerChanceOneIn = 20,
+        ConditionMax     = 4,
+
+        Tags             = Firearm,
+        IsAimedFirearm   = TRUE,
+        ProjectileCount  = 1,
+
+        /* One zombie per arrow -- the engine default is 1000. mod-inventory.md */
+        MaxHitCount      = 1,
+        MultipleHitConditionAffected = FALSE,
+        Ranged           = TRUE,
+        SubCategory      = Firearm,
+        SwingAnim        = Rifle,
+        AttachmentType   = HolsterSmall,
+        WeaponReloadType = handgun,
+        RequiresEquippedBothHands = TRUE,
+        TwoHandWeapon    = TRUE,
+
+        /* Dry fire; replaces the engine default pistol click. Sound: radarchery_sounds.txt */
+        ClickSound       = BowDryFire,
+        SwingSound       = null,
+        HitSound         = BulletImpact,
+        ImpactSound      = null,
+    }
+	model RadSlingshot
+    {
+        /* PLACEHOLDER: the crude bow's mesh and texture until the slingshot art ships. */
+        mesh    = Bow_Carved_Crude,
+        texture = Bow_Carved_Crude,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0219 -0.0190 0.0000,
+            rotate = 0.0000 -0.0000 90.0000,
+        }
+
+        /* Aims the ballistics ray; wrong and hits are culled. muzzle-attachment.md */
+        attachment muzzle
+        {
+            offset = 0.0005 -0.0000 -0.0008,
+            rotate = 180.0000 0.0000 0.0000,
+        }
+
+        attachment Bip01_Prop1
+        {
+            offset = 0.0003 0.0103 0.0069,
+            rotate = -88.4256 -0.0586 1.1631,
+        }
+    }
+}

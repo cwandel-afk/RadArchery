@@ -1,0 +1,32 @@
+module Base
+{
+    /* Marble -- loot-only slingshot ammo, no recipe. No Tags line on purpose: the quiver
+       admits radarchery:arrow only, and no recipe can match an untagged item. slingshot.md */
+	item RadMarble
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Marble,
+        /* PLACEHOLDER: the vanilla golf ball icon until the marble icon ships. */
+        Icon             = GolfBall,
+        Tooltip          = Tooltip_RadMarble,
+        Weight           = 0.01,
+        count            = 1,
+        StaticModel      = RadMarble,
+        WorldStaticModel = RadMarble,
+    }
+	model RadMarble
+    {
+        /* The vanilla golf ball mesh; vanilla's block is scale 0.6, a marble ~0.37 of it. */
+        mesh    = WorldItems/GolfBall,
+        texture = WorldItems/Golfball,
+        scale   = 0.22,
+
+        attachment world
+        {
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+}

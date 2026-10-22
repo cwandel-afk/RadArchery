@@ -380,6 +380,76 @@ for i = 0, 12 do
 end
 check("  highest model index fits the sprite list", maxModel <= #sprites - 1, true)
 
+-- The SLINGSHOT (2026-10-22-slingshot-plan.md). Its marbles are a third PARALLEL table, so the
+-- fallback must be launcher-aware like the crossbow's, and the nock lookup must be exclusive.
+local M = RadArchery.SlingshotAmmo
+print("Slingshot -- loadedArrow:")
+check("the marble is in AmmoByItemKey", RadArchery.AmmoByItemKey["Base.RadMarble"], M.marble)
+check("modData names the marble",
+      RadArchery.loadedArrow(typedWeapon("RadSlingshot", "Base.RadMarble", nil)), M.marble)
+check("no modData falls back to the marble AmmoType",
+      RadArchery.loadedArrow(typedWeapon("RadSlingshot", nil, "Base.RadMarble")), M.marble)
+check("no modData, no AmmoType falls back to a MARBLE",
+      RadArchery.loadedArrow(typedWeapon("RadSlingshot", nil, nil)), M.marble)
+check("both unknown on a slingshot falls back to a MARBLE",
+      RadArchery.loadedArrow(typedWeapon("RadSlingshot", "Base.Nope", "Base.AlsoNope")), M.marble)
+check("a bow with no key still falls back to fletched",
+      RadArchery.loadedArrow(typedWeapon("RadCrudeCarvedBow", nil, nil)), A.fletched)
+
+print("Slingshot -- ammoRowFor, the exclusive nock lookup:")
+local BOW, SLING, XBOW = "RadCrudeCarvedBow", "RadSlingshot", "RadCrossbow"
+check("bow + arrow -> the arrow row", RadArchery.ammoRowFor(BOW, "Base.RadFletchedArrow"), A.fletched)
+check("bow + marble -> nil", RadArchery.ammoRowFor(BOW, "Base.RadMarble"), nil)
+check("bow + bolt -> nil", RadArchery.ammoRowFor(BOW, "Base.RadFletchedBolt"), nil)
+check("slingshot + marble -> the marble row", RadArchery.ammoRowFor(SLING, "Base.RadMarble"), M.marble)
+check("slingshot + arrow -> nil", RadArchery.ammoRowFor(SLING, "Base.RadFletchedArrow"), nil)
+check("slingshot + bolt -> nil", RadArchery.ammoRowFor(SLING, "Base.RadFletchedBolt"), nil)
+check("crossbow + bolt -> nil", RadArchery.ammoRowFor(XBOW, "Base.RadFletchedBolt"), nil)
+check("crossbow + arrow -> nil", RadArchery.ammoRowFor(XBOW, "Base.RadFletchedArrow"), nil)
+check("crossbow + marble -> nil", RadArchery.ammoRowFor(XBOW, "Base.RadMarble"), nil)
+check("nil launcher -> nil", RadArchery.ammoRowFor(nil, "Base.RadMarble"), nil)
+check("nil item key -> nil", RadArchery.ammoRowFor(SLING, nil), nil)
+check("non-string launcher -> nil", RadArchery.ammoRowFor(42, "Base.RadMarble"), nil)
+check("non-string item key -> nil", RadArchery.ammoRowFor(BOW, {}), nil)
+for name, entry in pairs(A) do
+    check("  every bow takes " .. name, RadArchery.ammoRowFor(BOW, entry.item), entry)
+    check("  the slingshot refuses " .. name, RadArchery.ammoRowFor(SLING, entry.item), nil)
+end
+
+-- The Load / Unload wording: one helper, the keys spelled once in the registry.
+print("Slingshot -- verbKey:")
+check("bow nock", RadArchery.verbKey(BOW, "nock"), "IGUI_RadArchery_Nock")
+check("bow unnock", RadArchery.verbKey(BOW, "unnock"), "IGUI_RadArchery_Unnock")
+check("bow nockIn", RadArchery.verbKey(BOW, "nockIn"), "IGUI_RadArchery_NockInBow")
+check("slingshot nock", RadArchery.verbKey(SLING, "nock"), "IGUI_RadArchery_Load")
+check("slingshot unnock", RadArchery.verbKey(SLING, "unnock"), "IGUI_RadArchery_Unload")
+check("slingshot nockIn", RadArchery.verbKey(SLING, "nockIn"), "IGUI_RadArchery_LoadInSlingshot")
+for bowType in pairs(RadArchery.Bows) do
+    check("  " .. bowType .. " reads the bow row",
+          RadArchery.verbKey(bowType, "nock"), RadArchery.LauncherVerbKeys.bow.nock)
+end
+check("crossbow -> nil", RadArchery.verbKey(XBOW, "nock"), nil)
+check("nil launcher -> nil", RadArchery.verbKey(nil, "nock"), nil)
+check("unknown verb -> nil", RadArchery.verbKey(SLING, "fire"), nil)
+check("nil verb -> nil", RadArchery.verbKey(BOW, nil), nil)
+
+-- A key typo would ship as the raw key on screen; read EN's IG_UI.json and match each one.
+local function readFile(rel)
+    local f = io.open(here .. "/../42/media/" .. rel, "r")
+    if f == nil then return nil end
+    local text = f:read("*a")
+    f:close()
+    return text
+end
+local enUi = readFile("lua/shared/Translate/EN/IG_UI.json")
+check("EN IG_UI.json readable", enUi ~= nil, true)
+for family, row in pairs(RadArchery.LauncherVerbKeys) do
+    for verb, key in pairs(row) do
+        check("  " .. family .. "." .. verb .. " key in EN IG_UI.json",
+              enUi ~= nil and enUi:find('"' .. key .. '"', 1, true) ~= nil, true)
+    end
+end
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

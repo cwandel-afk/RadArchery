@@ -5,7 +5,7 @@
 require "RadArcheryRegistry"
 
 RadArchery.AnimVars = {
-    -- "bow" while one of RadArchery.Bows is in the primary hand, else "none".
+    -- "bow" while a bow-like item (RadArchery.BowLike) is in the primary hand, else "none".
     RangedType = "RadArcheryRangedType",
     -- Vanilla's weapon-class key: "firearm" for the grip, ProneWeaponValue while prone.
     Weapon     = "Weapon",

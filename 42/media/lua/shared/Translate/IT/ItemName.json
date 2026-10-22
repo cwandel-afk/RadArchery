@@ -55,6 +55,8 @@
     "Base.RadBrokenCarvedArrow": "Freccia intagliata rotta",
     "Base.RadBrokenFletchedArrow": "Freccia impennata rotta",
     "Base.RadCrossbow": "Balestra",
+    "Base.RadSlingshot": "Fionda",
+    "Base.RadMarble": "Biglia",
     "Base.RadFletchedBolt": "Quadrello impennato",
     "Base.RadBrokenFletchedBolt": "Quadrello impennato rotto",
     "Base.RadCarvedBolt": "Quadrello intagliato",

@@ -55,6 +55,8 @@
     "Base.RadBrokenCarvedArrow": "Flecha tallada rota",
     "Base.RadBrokenFletchedArrow": "Flecha reforzada rota",
     "Base.RadCrossbow": "Ballesta",
+    "Base.RadSlingshot": "Tirachinas",
+    "Base.RadMarble": "Canica",
     "Base.RadFletchedBolt": "Virote reforzado",
     "Base.RadBrokenFletchedBolt": "Virote reforzado roto",
     "Base.RadCarvedBolt": "Virote tallado",

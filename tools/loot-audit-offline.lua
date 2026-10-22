@@ -567,6 +567,67 @@ local fieldGuideOk = checkFieldGuide()
 print("  " .. (fieldGuideOk and "PASS" or "FAIL"))
 
 -- ---------------------------------------------------------------------------
+-- THE SLINGSHOT and its marbles (2026-10-22-slingshot-plan.md): loot-only, toy and sport
+-- containers, the marble wherever the slingshot is, never in the bag-and-case rack.
+-- ---------------------------------------------------------------------------
+print("")
+print("Slingshot placement:")
+local SLINGSHOT, MARBLE = "Base.RadSlingshot", "Base.RadMarble"
+local SLINGSHOT_NEVER = { "GunStoreCases" }
+
+local function checkSlingshot()
+    local ok = true
+    local function bad(msg) print("  *** " .. msg); ok = false end
+
+    for _, listName in ipairs(SLINGSHOT_NEVER) do
+        for _, fullType in ipairs({ SLINGSHOT, MARBLE }) do
+            if weightIn(ProceduralDistributions.list[listName], fullType) > 0 then
+                bad(fullType .. " is injected into " .. listName)
+            end
+        end
+    end
+
+    local slingLists, marbleLists = {}, {}
+    for _, root in ipairs(lootRoots()) do
+        for listName, list in pairs(root.lists) do
+            local s, m = weightIn(list, SLINGSHOT), weightIn(list, MARBLE)
+            if s > 0 then
+                slingLists[#slingLists + 1] = string.format("%s:%s=%.2f", root.label,
+                    tostring(listName), s)
+                if m == 0 then
+                    bad(SLINGSHOT .. " is in " .. root.label .. ":" .. tostring(listName)
+                        .. " but no marbles are")
+                end
+            end
+            if m > 0 then
+                marbleLists[#marbleLists + 1] = string.format("%s:%s=%.2f", root.label,
+                    tostring(listName), m)
+            end
+        end
+    end
+    table.sort(slingLists)
+    table.sort(marbleLists)
+    if #slingLists == 0 then bad(SLINGSHOT .. " appears in no list at all") end
+    if #marbleLists == 0 then bad(MARBLE .. " appears in no list at all") end
+    print(string.format("  %s: %d lists -- %s", SLINGSHOT, #slingLists,
+        table.concat(slingLists, ", ")))
+    print(string.format("  %s: %d lists -- %s", MARBLE, #marbleLists,
+        table.concat(marbleLists, ", ")))
+
+    local sling = weightEverywhere(SLINGSHOT)
+    local heavy = weightEverywhere("Base.RadHeavyCompoundBow")
+    if not (sling < heavy) then
+        bad(string.format("the slingshot (%.3f) is not rarer than the Heavy Compound (%.3f)",
+            sling, heavy))
+    end
+    print(string.format("  total weight: slingshot %.3f < heavy compound %.3f", sling, heavy))
+    return ok
+end
+
+local slingshotOk = checkSlingshot()
+print("  " .. (slingshotOk and "PASS" or "FAIL"))
+
+-- ---------------------------------------------------------------------------
 -- Negative tests: an audit that can only ever pass proves nothing. Break the tables on
 -- purpose and confirm each defect class is reported.
 -- ---------------------------------------------------------------------------
@@ -851,8 +912,51 @@ allOk = fieldGuideCheck("field guide put on household shelving",
 allOk = fieldGuideCheck("field guide lost from a crossbow list",
     removeThenRestore(pdl.Hunter.items, FIELD_GUIDE)) and allOk
 
+-- Strips the slingshot out of EVERY list in every root, and puts each entry back after.
+local function removeEverywhere(fullType)
+    return function()
+        local undo = {}
+        for _, root in ipairs(lootRoots()) do
+            for _, list in pairs(root.lists) do
+                local items = type(list) == "table" and list.items
+                if type(items) == "table" then
+                    for i = #items - 1, 1, -2 do
+                        if items[i] == fullType then
+                            local weight = items[i + 1]
+                            table.remove(items, i)
+                            table.remove(items, i)
+                            undo[#undo + 1] = function()
+                                table.insert(items, i, weight)
+                                table.insert(items, i, fullType)
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        if #undo == 0 then error("negative test anchor not found: " .. fullType) end
+        return function() for j = #undo, 1, -1 do undo[j]() end end
+    end
+end
+
+local function slingshotCheck(label, mutate)
+    quiet()
+    local undo = mutate()
+    local ok = checkSlingshot()
+    if undo then undo() end
+    loud()
+    print(string.format("  %-48s %s", label, (not ok) and "detected" or "*** MISSED ***"))
+    return not ok
+end
+
 print("")
-allOk = allOk and bookOk and crossbowOk and fieldGuideOk
+print("Negative tests, slingshot (each must be detected):")
+allOk = slingshotCheck("slingshot lost from every list", removeEverywhere(SLINGSHOT)) and allOk
+allOk = slingshotCheck("slingshot put in the bag-and-case rack",
+    appendThenRemove(pdl.GunStoreCases.items, SLINGSHOT, 1)) and allOk
+
+print("")
+allOk = allOk and bookOk and crossbowOk and fieldGuideOk and slingshotOk
 
 if allOk then
     print("RESULT: PASS")

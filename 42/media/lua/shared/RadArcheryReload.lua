@@ -8,7 +8,7 @@ require "RadArcheryHookGuard"
 require "RadArcheryCrossbow"
 
 local function isBow(item)
-    return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
+    return RadArchery.isBowLike(item)
 end
 
 -- Puts back what checkReloading just stomped (IsoPlayer.java:3531), for the bow's own clip.

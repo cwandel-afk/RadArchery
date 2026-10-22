@@ -486,6 +486,131 @@ check("weaponUsesArchery(nil) -> false", RadArchery.weaponUsesArchery(nil), fals
 check("weaponUsesArchery({}) -> false (no getType)", RadArchery.weaponUsesArchery({}), false)
 SandboxVars = savedSandboxVars
 
+-- SLINGSHOT (2026-10-22-slingshot-plan.md). NOT in BOW_FILE: the family is separate, and its
+-- script lives in scripts/slingshots/, which the bow-only checks above never read.
+local function readScript(relPath, names)
+    local f = io.open(here .. "/../42/media/scripts/" .. relPath, "r")
+    if f == nil then return nil end
+    local text = f:read("*a")
+    f:close()
+    local fields = {}
+    for _, name in ipairs(names) do
+        fields[name] = tonumber(text:match("\n%s*" .. name .. "%s*=%s*([%-%d%.]+)"))
+    end
+    return fields
+end
+
+print("Slingshot -- the registry duplicates of the script:")
+local sl = readScript("slingshots/Slingshot_Standard.txt",
+                      { "MinDamage", "MaxDamage", "MaxRange", "HitChance", "CriticalChance" })
+local slScaling = RadArchery.BowArcheryScaling.RadSlingshot
+local marble = RadArchery.SlingshotAmmo and RadArchery.SlingshotAmmo.marble
+if sl == nil or sl.MinDamage == nil or sl.MaxDamage == nil then
+    fail("Slingshot_Standard.txt Min/MaxDamage", "not found -- the slingshot block cannot run")
+elseif slScaling == nil or marble == nil then
+    fail("RadSlingshot scaling / marble row", "missing from the registry")
+else
+    checkNear("BowArcheryScaling.RadSlingshot.maxRange = script MaxRange",
+              slScaling.maxRange, sl.MaxRange)
+    checkNear("BowArcheryScaling.RadSlingshot.hitChance = script HitChance",
+              slScaling.hitChance, sl.HitChance)
+    checkNear("BowArcheryScaling.RadSlingshot.crit = script CriticalChance",
+              slScaling.crit, sl.CriticalChance)
+
+    -- THE TARGET: 3-4 head shots at every Archery level, real Normal-toughness health, grip 0.5.
+    print("Slingshot -- head shots to kill a Normal zombie, Archery 0..10 (no crits counted):")
+    local hpN = RadArchery.ZombieHealthNormal
+    local function inBand(v) return v == 3 or v == 4 end
+    for lvl = 0, 10 do
+        local typical = RadArchery.headShotsToKill(sl.MinDamage, sl.MaxDamage, slScaling.crit, lvl,
+                                                   marble.damageMulti, marble.critMulti, hpN.mean)
+        local best = RadArchery.headShotsToKill(sl.MaxDamage, sl.MaxDamage, slScaling.crit, lvl,
+                                                marble.damageMulti, marble.critMulti, hpN.min)
+        local worst = RadArchery.headShotsToKill(sl.MinDamage, sl.MinDamage, slScaling.crit, lvl,
+                                                 marble.damageMulti, marble.critMulti, hpN.max)
+        if type(typical) ~= "number" or type(best) ~= "number" or type(worst) ~= "number" then
+            fail("A" .. lvl .. " head shots", "headShotsToKill returned a non-number")
+        elseif inBand(math.ceil(typical)) and inBand(math.ceil(best)) and inBand(math.ceil(worst)) then
+            print(string.format("      %-46s %.2f (best %.2f, worst %.2f)",
+                                "A" .. lvl .. " head shots, hp 195", typical, best, worst))
+        else
+            fail("A" .. lvl .. " head shots in [3,4]",
+                 string.format("typical %.2f, best %.2f, worst %.2f", typical, best, worst))
+        end
+    end
+    check("ZombieHealthNormal = 180 / 210 / 195", hpN.min == 180 and hpN.max == 210
+          and hpN.mean == 195, true)
+    check("HeadHitMultiplier = 3.0 (CombatConfigKey.java:12)", RadArchery.HeadHitMultiplier, 3.0)
+    checkNear("headShotsToKill defaults grip to GripBow",
+              RadArchery.headShotsToKill(sl.MinDamage, sl.MaxDamage, slScaling.crit, 0,
+                                         marble.damageMulti, marble.critMulti, 195),
+              RadArchery.headShotsToKill(sl.MinDamage, sl.MaxDamage, slScaling.crit, 0,
+                                         marble.damageMulti, marble.critMulti, 195,
+                                         RadArchery.GripBow))
+    check("headShotsToKill of a zero roll -> nil",
+          RadArchery.headShotsToKill(0, 0, 0, 0, 1.0, 2.0, 195), nil)
+end
+
+print("Slingshot -- lighter than the crude bow on the nock and the strain:")
+local crudeMs, slMs = RadArchery.BowNockMs.RadCrudeCarvedBow, RadArchery.BowNockMs.RadSlingshot
+local crudeStrain, slStrain = RadArchery.BowStrain.RadCrudeCarvedBow, RadArchery.BowStrain.RadSlingshot
+check("BowNockMs.RadSlingshot <= the crude bow's", type(slMs) == "number" and slMs <= crudeMs, true)
+check("BowStrain.RadSlingshot <= the crude bow's",
+      type(slStrain) == "number" and slStrain <= crudeStrain, true)
+check("BowReloadAnim.RadSlingshot = bownock", RadArchery.BowReloadAnim.RadSlingshot,
+      RadArchery.BowReloadAnim.RadCrudeCarvedBow)
+
+print("Slingshot -- scope guards (a separate family, the bow PATH):")
+local slCount = 0
+for t in pairs(RadArchery.Slingshots) do
+    slCount = slCount + 1
+    check(t .. " is not in Bows", RadArchery.Bows[t], nil)
+    check(t .. " is not in Crossbows", RadArchery.Crossbows[t], nil)
+end
+check("Slingshots has 1 entry", slCount, 1)
+check("Launchers.RadSlingshot", RadArchery.Launchers.RadSlingshot, true)
+check("BowLike.RadSlingshot", RadArchery.BowLike.RadSlingshot, true)
+check("BowLike has no crossbow", RadArchery.BowLike.RadCrossbow, nil)
+local fakeSling = { getType = function() return "RadSlingshot" end }
+check("isBowLike(bow) -> true", RadArchery.isBowLike(fakeBow), true)
+check("isBowLike(slingshot) -> true", RadArchery.isBowLike(fakeSling), true)
+check("isBowLike(crossbow) -> false", RadArchery.isBowLike(fakeCrossbow), false)
+check("isBowLike(nil) -> false", RadArchery.isBowLike(nil), false)
+check("isBowLike({}) -> false (no getType)", RadArchery.isBowLike({}), false)
+check("isBowLikeType(\"RadSlingshot\") -> true", RadArchery.isBowLikeType("RadSlingshot"), true)
+check("isBowLikeType(\"RadCrossbow\") -> false", RadArchery.isBowLikeType("RadCrossbow"), false)
+check("isBowLikeType(nil) -> false", RadArchery.isBowLikeType(nil), false)
+check("isSlingshot(slingshot) -> true", RadArchery.isSlingshot(fakeSling), true)
+check("isSlingshot(bow) -> false", RadArchery.isSlingshot(fakeBow), false)
+check("usesArchery(\"RadSlingshot\", false) -> true", RadArchery.usesArchery("RadSlingshot", false), true)
+SandboxVars = { RadArchery = { CrossbowUsesArchery = false } }
+check("weaponUsesArchery(slingshot) OFF -> true", RadArchery.weaponUsesArchery(fakeSling), true)
+SandboxVars = savedSandboxVars
+
+print("Slingshot -- the marble row:")
+if marble == nil then
+    fail("SlingshotAmmo.marble", "missing")
+else
+    check("marble groundOnly", marble.groundOnly, true)
+    check("marble has no broken twin", marble.broken, nil)
+    check("marble has no sandboxKey", marble.sandboxKey, nil)
+    check("marble is not in ArrowByItemKey", RadArchery.ArrowByItemKey[marble.item], nil)
+    check("marble is not in BoltByItemKey", RadArchery.BoltByItemKey[marble.item], nil)
+    local inBowArrows = false
+    for _, entry in pairs(RadArchery.BowArrows) do
+        if entry.item == marble.item then inBowArrows = true end
+    end
+    check("marble is not a BowArrows row", inBowArrows, false)
+    check("marble critMulti >= 2.0", type(marble.critMulti) == "number" and marble.critMulti >= 2.0,
+          true)
+    local rf = io.open(here .. "/../42/media/registries.lua", "r")
+    local rtext = rf and rf:read("*a") or ""
+    if rf then rf:close() end
+    local needle = 'AmmoType.register("' .. marble.ammoType .. '", "' .. marble.item .. '")'
+    check("marble ammoType registered in registries.lua",
+          rtext:find(needle, 1, true) ~= nil, true)
+end
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

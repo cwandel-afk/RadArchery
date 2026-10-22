@@ -474,12 +474,23 @@ local function injectCrossbowMagazine()
     end
 end
 
+-- The slingshot: toy and sport containers; loot-only; rarer than its ammo.
+local SLINGSHOT_LISTS = { CrateToys = 1.2, GiftStoreToys = 1.0, GigamartToys = 1.0,
+    BedroomSidetableChild = 0.6, ClosetSportsEquipment = 0.8, CrateSports = 0.6,
+    SportStoreAccessories = 0.6 }
+-- Marbles: toy and sport containers; loot-only; commoner than the slingshot that fires them.
+local MARBLE_LISTS = { CrateToys = 6, GiftStoreToys = 5, GigamartToys = 5,
+    BedroomSidetableChild = 4, ClosetSportsEquipment = 1.5, CrateSports = 1.0,
+    SportStoreAccessories = 1.0 }
+
 -- ---------------------------------------------------------------------------
 
 local function injectLoot()
     addBows(BOW_LISTS)
     addManufactured(addItem, BOW_LISTS, MANUFACTURED_CAPS)
     addCrossbow(addItem, CROSSBOW_LISTS)
+    addFlat("RadSlingshot", SLINGSHOT_LISTS, "bows")
+    addFlat("RadMarble", MARBLE_LISTS, "arrows")
     addFlat("RadPinpointCarbonArrow", ARROW_LISTS, "arrows")
     addFlat("RadPinpointCarbonArrowPack", PACK_LISTS, "arrows")
     addFlat("RadPinpointCarbonArrowCrate", CRATE_LISTS, "arrows")

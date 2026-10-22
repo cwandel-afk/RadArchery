@@ -154,6 +154,9 @@ function RadArchery.landMissedArrow(player, weapon)
     local toLand, outcome = arrow, "landed:whole"
     if detonates then
         toLand, outcome = { item = arrow.broken }, "landed:broken"
+    elseif RadArchery.ammoGroundOnly(arrow) then
+        -- The marble's own fixed chance: it never reads MissedArrowBreakChance (slingshot.md).
+        if not RadArchery.groundOnlyKept(arrow, ZombRand(100)) then return "lost" end
     elseif RadArchery.rollMissBroken(RadArchery.getMissBreakChance(), ZombRand(100)) then
         if arrow.broken == nil then return "lost" end
         toLand, outcome = { item = arrow.broken }, "landed:broken"

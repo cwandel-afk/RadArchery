@@ -71,7 +71,15 @@ for _, entry in pairs(RadArchery.CrossbowBolts) do
     RadArchery.BoltByLookIndex[entry.lookIndex] = entry
 end
 
--- Arrows AND bolts, read only by loadedArrow; ArrowByItemKey stays arrows-only for the bow doors.
+-- PARALLEL to BowArrows/CrossbowBolts; groundOnly: never lodged, no broken twin, no sandboxKey.
+RadArchery.SlingshotAmmo = {
+    marble = { ammoType = "radarchery:marble", item = "Base.RadMarble", recoverChance = 80, damageMulti = 2.1, critMulti = 2.0, rangeMulti = 1.0, hitBonus = 2, nockedDisplay = "Base.RadNockedMarble", launcher = "slingshot", groundOnly = true },
+}
+RadArchery.SlingshotAmmoPreference = { "marble" }
+RadArchery.MarbleByItemKey = {}
+for _, entry in pairs(RadArchery.SlingshotAmmo) do RadArchery.MarbleByItemKey[entry.item] = entry end
+
+-- Arrows, bolts AND marbles, read only by loadedArrow; ArrowByItemKey stays arrows-only.
 RadArchery.AmmoByItemKey = {}
 for itemKey, entry in pairs(RadArchery.ArrowByItemKey) do
     RadArchery.AmmoByItemKey[itemKey] = entry
@@ -79,6 +87,7 @@ end
 for itemKey, entry in pairs(RadArchery.BoltByItemKey) do
     RadArchery.AmmoByItemKey[itemKey] = entry
 end
+for itemKey, entry in pairs(RadArchery.MarbleByItemKey) do RadArchery.AmmoByItemKey[itemKey] = entry end
 
 -- What is nocked, or the sticky choice while empty. ONE key, NEVER cleared (arrow-nocking.md).
 function RadArchery.loadedArrow(weapon)
@@ -101,6 +110,11 @@ function RadArchery.loadedArrow(weapon)
     -- An unresolved crossbow must lodge a BOLT; a stub with no getType is still a bow.
     if weapon.getType ~= nil and RadArchery.Crossbows[weapon:getType()] then
         return RadArchery.CrossbowBolts.fletched
+    end
+
+    -- An unresolved slingshot must drop a MARBLE, never an arrow.
+    if weapon.getType ~= nil and RadArchery.Slingshots[weapon:getType()] then
+        return RadArchery.SlingshotAmmo.marble
     end
 
     -- Fletched, not legacy carved: 0.0 was inert, a 0.4x multiplier is not (bow-damage-model.md).
@@ -154,7 +168,12 @@ RadArchery.Crossbows = {
     RadCrossbow = true,
 }
 
--- Bows and crossbows: the shot, recovery, target and miss handlers serve both.
+-- NOT bows either: a slingshot takes the bow PATH through BowLike, never the Bows roster.
+RadArchery.Slingshots = {
+    RadSlingshot = true,
+}
+
+-- Bows, crossbows and slingshots: the shot, recovery, target and miss handlers serve all three.
 RadArchery.Launchers = {}
 for bowType in pairs(RadArchery.Bows) do
     RadArchery.Launchers[bowType] = true
@@ -162,6 +181,17 @@ end
 for crossbowType in pairs(RadArchery.Crossbows) do
     RadArchery.Launchers[crossbowType] = true
 end
+for slingType in pairs(RadArchery.Slingshots) do
+    RadArchery.Launchers[slingType] = true
+end
+
+-- Bow-like = the bow PATH; Bows stays the bow ROSTER (handbook, balance, strain). slingshot.md
+RadArchery.BowLike = {}
+for t in pairs(RadArchery.Bows) do RadArchery.BowLike[t] = true end
+for t in pairs(RadArchery.Slingshots) do RadArchery.BowLike[t] = true end
+function RadArchery.isBowLikeType(typeName) return type(typeName) == "string" and RadArchery.BowLike[typeName] == true end
+function RadArchery.isBowLike(item) return item ~= nil and item.getType ~= nil and RadArchery.BowLike[item:getType()] ~= nil end
+function RadArchery.isSlingshot(item) return item ~= nil and item.getType ~= nil and RadArchery.Slingshots[item:getType()] ~= nil end
 
 function RadArchery.isLauncher(item)
     return item ~= nil and item.getType ~= nil and RadArchery.Launchers[item:getType()] ~= nil
@@ -298,6 +328,27 @@ RadArchery.CrossbowLookPollTicks = 5
 -- PLACEHOLDER until the crossbow's own sound ships.
 RadArchery.CrossbowFireSound = "BowRelease"
 
+-- PLACEHOLDER until the slingshot's own sound (SlingshotRelease) ships.
+RadArchery.SlingshotFireSound = "BowRelease"
+
+-- Translation keys per launcher family; the three ArrowSelect call sites read them via verbKey.
+RadArchery.LauncherVerbKeys = {
+    bow = { nock = "IGUI_RadArchery_Nock", unnock = "IGUI_RadArchery_Unnock", nockIn = "IGUI_RadArchery_NockInBow" },
+    slingshot = { nock = "IGUI_RadArchery_Load", unnock = "IGUI_RadArchery_Unload", nockIn = "IGUI_RadArchery_LoadInSlingshot" },
+}
+
+-- PURE. A slingshot reads Load/Unload, a bow Nock; anything else or an unknown verb is nil.
+function RadArchery.verbKey(launcherType, verb)
+    if type(launcherType) ~= "string" or type(verb) ~= "string" then return nil end
+    local row
+    if RadArchery.Slingshots[launcherType] then
+        row = RadArchery.LauncherVerbKeys.slingshot
+    elseif RadArchery.Bows[launcherType] then
+        row = RadArchery.LauncherVerbKeys.bow
+    end
+    return row and row[verb]
+end
+
 -- Synthetic knowledge markers -- never a real craftRecipe name. bowyer-magazines.md.
 RadArchery.BowyerMag1Marker = "RadArcheryBowyerMag1Learned"
 RadArchery.BowyerMag2Marker = "RadArcheryBowyerMag2Learned"
@@ -421,6 +472,7 @@ end
 
 -- Bow type -> the WeaponReloadType value the nock action forces, which selects LoadBow.xml.
 RadArchery.BowReloadAnim = {
+    RadSlingshot              = "bownock",
     RadCrudeCarvedBow         = "bownock",
     RadCarvedBow              = "bownock",
     RadFineCarvedBow          = "bownock",
@@ -433,6 +485,8 @@ RadArchery.BowReloadAnim = {
 
 -- BOW NOCK SPEED: target durations in MILLISECONDS, speed derived from them (reload-speed.md).
 RadArchery.BowNockMs = {
+    RadSlingshot              = 1340,
+
     RadCrudeCarvedBow         = 1368,
     RadCarvedBow              = 1420,
     RadFineCarvedBow          = 1438,
@@ -571,6 +625,8 @@ end
 
 -- DUPLICATED from each bow script -- those Item fields have no getters. Drift is silent.
 RadArchery.BowArcheryScaling = {
+    RadSlingshot              = { hitChance = 28, hitChancePerLevel = 4, crit = 4,  maxRange = 12.0 },
+
     RadCrudeCarvedBow         = { hitChance = 26, hitChancePerLevel = 4, crit = 4,  maxRange = 15.0 },
     RadCarvedBow              = { hitChance = 34, hitChancePerLevel = 4, crit = 8,  maxRange = 18.0 },
     RadFineCarvedBow          = { hitChance = 40, hitChancePerLevel = 5, crit = 12, maxRange = 19.0 },
@@ -685,6 +741,24 @@ function RadArchery.arrowDetonates(entry)
     return entry ~= nil and entry.detonates == true
 end
 
+-- PURE. The ONE exclusive lookup: a slingshot only marbles, a bow only arrows, anything else nil.
+function RadArchery.ammoRowFor(launcherType, itemKey)
+    if type(launcherType) ~= "string" or type(itemKey) ~= "string" then return nil end
+    if RadArchery.Slingshots[launcherType] then return RadArchery.MarbleByItemKey[itemKey] end
+    if RadArchery.Bows[launcherType] then return RadArchery.ArrowByItemKey[itemKey] end
+    return nil
+end
+
+-- PURE. A ground-only round is never lodged in a zombie or a target face.
+function RadArchery.ammoGroundOnly(entry)
+    return entry ~= nil and entry.groundOnly == true
+end
+
+-- PURE. roll is ZombRand(100), 0..99: chance 0 never keeps, 100 always does, as recovery does.
+function RadArchery.groundOnlyKept(entry, roll)
+    return type(roll) == "number" and roll < RadArchery.getRecoverChance(entry)
+end
+
 -- PURE. Always a real boolean: a lighter-tagged or listed item with a use left to spend.
 function RadArchery.isIgniter(fullType, hasLighterTag, uses)
     return type(uses) == "number" and uses >= RadArchery.IgnitionUses
@@ -733,10 +807,11 @@ function RadArchery.launcherRange(launcherType, archeryLevel, ammoRangeMulti)
     return mathMin(RadArchery.MaxEffectiveRange, crossbowRange)
 end
 
--- PURE. A bow always; the crossbow only while the option is on. Nothing else ever.
+-- PURE. A bow or slingshot always; the crossbow only while the option is on. Nothing else ever.
 function RadArchery.usesArchery(weaponType, crossbowOn)
     if weaponType == nil then return false end
     if RadArchery.Bows[weaponType] ~= nil then return true end
+    if RadArchery.Slingshots[weaponType] ~= nil then return true end
     return crossbowOn == true and RadArchery.Crossbows[weaponType] ~= nil
 end
 
@@ -793,6 +868,20 @@ function RadArchery.shotsToKill(bowMinScript, bowMaxScript, bowCritChance, arche
                                                  archeryLevel, arrowDamageMulti, arrowCritMulti)
     if type(dmg) ~= "number" or dmg <= 0 then return nil end
     return hp / dmg
+end
+
+-- HEAD_HIT_DAMAGE_SPLIT_MODIFIER, 3.0F (CombatConfigKey.java:12).
+RadArchery.HeadHitMultiplier = 3.0
+
+-- Normal toughness, x100 sheet scale: 1.8-2.1 engine units (IsoZombie.java:4506, :553).
+RadArchery.ZombieHealthNormal = { min = 180, max = 210, mean = 195 }
+
+-- PURE. Shots to kill with a HEAD hit, grip included. hp is a parameter: never the stale 150.
+function RadArchery.headShotsToKill(minS, maxS, crit, archeryLevel, dmgMulti, critMulti, hp, grip)
+    local dmg = RadArchery.expectedDamagePerShot(minS, maxS, crit, archeryLevel, dmgMulti, critMulti)
+    if type(dmg) ~= "number" or dmg <= 0 then return nil end
+    local g = type(grip) == "number" and grip or RadArchery.GripBow
+    return hp / (dmg * g * RadArchery.HeadHitMultiplier)
 end
 
 -- ARCHERY TARGET: its XP rate, cap and recovery chance (2026-09-14-archery-target-plan.md).
@@ -981,6 +1070,8 @@ end
 
 -- Base per PRIMARY arm part, keyed to DRAW WEIGHT and calibrated in shots-to-Pain-moodle.
 RadArchery.BowStrain = {
+    RadSlingshot              = 1.00,
+
     RadCrudeCarvedBow         = 1.15,
     RadCarvedBow              = 1.30,
     RadFineCarvedBow          = 1.35,

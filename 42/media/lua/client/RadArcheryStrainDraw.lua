@@ -18,7 +18,7 @@ local probeStartedAt = {}
 local probedAt = {}
 
 local function isBow(item)
-    return item and item.getType and RadArchery.Bows[item:getType()] ~= nil
+    return RadArchery.isBowLike(item)
 end
 
 -- Both hosts applying is not double-counting: separate BodyDamage objects, replaced not merged.

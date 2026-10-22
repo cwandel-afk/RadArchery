@@ -220,6 +220,8 @@ function RadArchery.handbookPageForItem(fullType)
     if RadArchery.ArrowByItemKey[fullType] then return "arrows" end
     if bareType and RadArchery.Crossbows[bareType] then return "crossbow" end
     if RadArchery.BoltByItemKey[fullType] then return "crossbow" end
+    if bareType and RadArchery.Slingshots[bareType] then return "slingshot" end
+    if RadArchery.MarbleByItemKey[fullType] then return "slingshot" end
     if bareType and RadArchery.Quivers[bareType] then return "quiver" end
 
     for _, row in ipairs(RadArchery.HandbookArrowheads) do

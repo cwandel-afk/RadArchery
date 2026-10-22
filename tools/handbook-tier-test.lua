@@ -83,6 +83,10 @@ for _ in pairs(RadArchery.Crossbows) do crossbowCount = crossbowCount + 1 end
 for _ in pairs(RadArchery.CrossbowBolts) do boltCount = boltCount + 1 end
 check("RadArchery.Crossbows has 1 entry", crossbowCount, 1)
 check("RadArchery.CrossbowBolts has 11 entries", boltCount, 11)
+-- The slingshot is a separate family: it must never inflate the Bows count above.
+local slingshotCount = 0
+for _ in pairs(RadArchery.Slingshots) do slingshotCount = slingshotCount + 1 end
+check("RadArchery.Slingshots has 1 entry", slingshotCount, 1)
 
 print("handbookPageForItem:")
 check("a bow", RadArchery.handbookPageForItem("Base.RadCrudeCarvedBow"), "bows")
@@ -105,6 +109,14 @@ check("a Broken bolt resolves as a Broken arrow does",
       RadArchery.handbookPageForItem("Base.RadBrokenFletchedArrow"))
 check("an arrow still opens the Arrows page",
       RadArchery.handbookPageForItem("Base.RadFletchedArrow"), "arrows")
+check("the slingshot", RadArchery.handbookPageForItem("Base.RadSlingshot"), "slingshot")
+check("the marble", RadArchery.handbookPageForItem("Base.RadMarble"), "slingshot")
+check("the display marble opens nothing", RadArchery.handbookPageForItem("Base.RadNockedMarble"), nil)
+check("the marble registrar opens nothing", RadArchery.handbookPageForItem("Base.RadTracerMarble"),
+    nil)
+check("a bow still opens the Bows page", RadArchery.handbookPageForItem("Base.RadHornBow"), "bows")
+check("the crossbow still opens its page", RadArchery.handbookPageForItem("Base.RadCrossbow"),
+    "crossbow")
 check("not ours", RadArchery.handbookPageForItem("Base.Axe"), nil)
 check("non-string", RadArchery.handbookPageForItem(nil), nil)
 

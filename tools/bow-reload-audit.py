@@ -25,6 +25,8 @@ ROOT = Path(__file__).resolve().parent.parent
 MEDIA = ROOT / "42" / "media"
 
 BOWS_DIR = MEDIA / "scripts" / "bows"
+# The slingshot nocks on the bow path, so it must be on the same nock table (slingshot.md).
+SLINGSHOTS_DIR = MEDIA / "scripts" / "slingshots"
 REGISTRY_FILE = MEDIA / "lua" / "shared" / "RadArcheryRegistry.lua"
 
 # Constants that must exist and be positive numbers. Value ranges are asserted by
@@ -75,10 +77,10 @@ def read(path, defects):
     return path.read_text(encoding="utf-8")
 
 
-def script_bows(bows_dir):
-    """Every item name declared by a bow script."""
+def script_bows(script_dirs):
+    """Every item name declared by a bow (or bow-like) script, across the given directories."""
     names = set()
-    scripts = sorted(bows_dir.glob("*.txt"))
+    scripts = sorted(p for d in script_dirs for p in d.glob("*.txt"))
     for path in scripts:
         text = strip_comments(path.read_text(encoding="utf-8"))
         names.update(re.findall(r"^\s*item\s+(\w+)", text, flags=re.M))
@@ -99,7 +101,7 @@ def lua_number(text, name):
     return float(match.group(1)) if match else None
 
 
-def audit(registry_path, bows_dir):
+def audit(registry_path, script_dirs):
     defects = []
 
     text = read(registry_path, defects)
@@ -118,7 +120,7 @@ def audit(registry_path, bows_dir):
                        "the nock ladder cannot be checked against it.")
 
     # ---- A. ROSTER -------------------------------------------------------
-    names = script_bows(bows_dir)
+    names = script_bows(script_dirs)
 
     for bow in sorted(names - set(nock)):
         defects.append(
@@ -214,6 +216,8 @@ CASES = [
      lambda p: _sub(p, "RadArchery.NockClipMs = 1133", "RadArchery.NockClipMs = 0")),
     ("the floor clamp removed from bowNockMs",
      lambda p: _sub(p, "if factor < RadArchery.NockFactorFloor then", "if false then")),
+    ("a slingshot dropped from BowNockMs",
+     lambda p: _sub(p, "    RadSlingshot              = 1340,\n", "")),
 ]
 
 
@@ -238,9 +242,10 @@ def _sub(path, old, new):
 def _fixture():
     root = Path(tempfile.mkdtemp(prefix="radarchery-nock-"))
     shutil.copy(REGISTRY_FILE, root / "registry.lua")
-    (root / "bows").mkdir()
-    for path in sorted(BOWS_DIR.glob("*.txt")):
-        shutil.copy(path, root / "bows" / path.name)
+    for src, name in ((BOWS_DIR, "bows"), (SLINGSHOTS_DIR, "slingshots")):
+        (root / name).mkdir()
+        for path in sorted(src.glob("*.txt")):
+            shutil.copy(path, root / name / path.name)
     return root
 
 
@@ -251,12 +256,13 @@ def negative_tests():
     for label, break_it in CASES:
         root = _fixture()
         try:
-            if audit(root / "registry.lua", root / "bows"):
+            dirs = [root / "bows", root / "slingshots"]
+            if audit(root / "registry.lua", dirs):
                 print("  {:<48} *** fixture already dirty ***".format(label))
                 all_ok = False
                 continue
             break_it(root / "registry.lua")
-            detected = bool(audit(root / "registry.lua", root / "bows"))
+            detected = bool(audit(root / "registry.lua", dirs))
             print("  {:<48} {}".format(label, "detected" if detected else "*** MISSED ***"))
             all_ok = all_ok and detected
         finally:
@@ -265,7 +271,7 @@ def negative_tests():
 
 
 def main():
-    defects = audit(REGISTRY_FILE, BOWS_DIR)
+    defects = audit(REGISTRY_FILE, [BOWS_DIR, SLINGSHOTS_DIR])
     for defect in defects:
         print(defect)
 

@@ -55,6 +55,29 @@ module Base
         ConditionModifier = 1.0,
     }
 
+    /* SLINGSHOT -- itself 50%, rubber bands 35%, duct tape 20%. bow-repair.md */
+
+    fixing RadArcheryRepairSlingshot
+    {
+        Require = Base.RadSlingshot,
+        Fixer = Base.RadSlingshot; Archery=2; Maintenance=1,
+        ConditionModifier = 1.0,
+    }
+
+    fixing RadArcheryRepairSlingshotRubberBand
+    {
+        Require = Base.RadSlingshot,
+        Fixer = Base.RubberBand=2; Maintenance=1,
+        ConditionModifier = 0.7,
+    }
+
+    fixing RadArcheryRepairSlingshotDuctTape
+    {
+        Require = Base.RadSlingshot,
+        Fixer = Base.DuctTape=2; Maintenance=1,
+        ConditionModifier = 0.4,
+    }
+
     /* CARVED -- wood + cordage 50%, wood glue 35%, duct tape 20%. bow-repair.md */
 
 

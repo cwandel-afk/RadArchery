@@ -46,6 +46,14 @@ local function attachFirstFree(zombie, item, locations)
     return nil
 end
 
+-- INSTANCE + fractional offsets, matching OnBreak.lua's own drop call (arrow-recovery.md).
+local function dropAtFeet(zombie, item)
+    local square = zombie:getSquare()
+    if not square then return nil end
+    square:AddWorldInventoryItem(item, ZombRand(100) / 100, ZombRand(100) / 100, 0.0)
+    return "dropped on the ground"
+end
+
 -- Lodges the arrow where the hit reaction says (2026-10-07-arrow-lodging-by-body-part-plan.md).
 local function lodgeArrow(zombie, arrow, bodyPart)
     if not (zombie and zombie.setAttachedItem and zombie.getAttachedItem) then return nil end
@@ -96,11 +104,7 @@ local function lodgeArrow(zombie, arrow, bodyPart)
     end
 
     -- All candidates occupied -- drop rather than clobber, as OnBreak.lua does in this spot.
-    local square = zombie:getSquare()
-    if not square then return nil end
-    -- INSTANCE + fractional offsets, matching OnBreak.lua's own drop call (arrow-recovery.md).
-    square:AddWorldInventoryItem(item, ZombRand(100) / 100, ZombRand(100) / 100, 0.0)
-    return "dropped on the ground"
+    return dropAtFeet(zombie, item)
 end
 
 -- ARGUMENT ORDER: (zombie, wielder, bodyPart, weapon) -- the ZOMBIE FIRST, and silently so.
@@ -127,6 +131,21 @@ local function onHitZombie(zombie, wielder, bodyPart, weapon)
         if DEBUG then
             print(("[RadArchery] bow hit: %s lodged %s %s, firecracker %s"):format(arrow.item,
                 tostring(arrow.broken), where or "nowhere", bang))
+        end
+        return
+    end
+
+    -- A ground-only round (the marble) is never lodged: kept or lost, then dropped at the feet.
+    if RadArchery.ammoGroundOnly(arrow) then
+        if RadArchery.groundOnlyKept(arrow, ZombRand(100)) then
+            local item = instanceItem(arrow.item)
+            local where = item and dropAtFeet(zombie, item)
+            if DEBUG then
+                print("[RadArchery] bow hit: " .. arrow.item .. " kept, "
+                    .. (where or "lost -- no instance or no square"))
+            end
+        elseif DEBUG then
+            print("[RadArchery] bow hit: " .. arrow.item .. " lost (ground-only, no twin)")
         end
         return
     end

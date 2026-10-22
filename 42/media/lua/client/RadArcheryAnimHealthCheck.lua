@@ -17,7 +17,7 @@ local lastSampleAtMs = {}
 local consecutiveFailures = {}
 
 local function isBow(item)
-    return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
+    return RadArchery.isBowLike(item)
 end
 
 -- States where a non-Bob_Rad root node is legitimate. NOT exhaustive (bow-anim-health-check.md).

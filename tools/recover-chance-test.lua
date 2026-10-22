@@ -502,6 +502,52 @@ check("Fletched Bolt twin -> the PLAIN fletched bolt",
       RadArchery.BrokenToAmmo[RadArchery.CrossbowBolts.fletched.broken],
       RadArchery.CrossbowBolts.fletched)
 
+-- The MARBLE (2026-10-22-slingshot-plan.md): ONE fixed chance for a hit and a miss, no sandbox
+-- option -- so no arrow slider may ever reach it, and the 0..99 roll boundary sits at 80.
+print("Marble -- a fixed chance, no sandbox option, and the groundOnlyKept boundary:")
+local marble = RadArchery.SlingshotAmmo.marble
+local savedSandbox = SandboxVars
+SandboxVars = nil
+check("marble chance, SandboxVars absent", RadArchery.getRecoverChance(marble), 80)
+SandboxVars = { RadArchery = {} }
+check("marble chance, empty RadArchery vars", RadArchery.getRecoverChance(marble), 80)
+SandboxVars = { RadArchery = { CarvedArrowRecovery = 3, FletchedArrowRecovery = 100,
+                               BodkinArrowRecovery = 0 } }
+check("marble ignores every arrow slider", RadArchery.getRecoverChance(marble), 80)
+SandboxVars = savedSandbox
+check("marble has no sandboxKey", marble.sandboxKey, nil)
+check("marble has no broken twin", marble.broken, nil)
+
+check("roll 0 at 80 -> kept", RadArchery.groundOnlyKept(marble, 0), true)
+check("roll 79 at 80 -> kept", RadArchery.groundOnlyKept(marble, 79), true)
+check("roll 80 at 80 -> lost", RadArchery.groundOnlyKept(marble, 80), false)
+check("roll 99 at 80 -> lost", RadArchery.groundOnlyKept(marble, 99), false)
+check("non-number roll -> lost", RadArchery.groundOnlyKept(marble, nil), false)
+local never = { recoverChance = 0, groundOnly = true }
+local always = { recoverChance = 100, groundOnly = true }
+check("chance 0, roll 0 -> lost (never)", RadArchery.groundOnlyKept(never, 0), false)
+check("chance 0, roll 99 -> lost (never)", RadArchery.groundOnlyKept(never, 99), false)
+check("chance 100, roll 0 -> kept (always)", RadArchery.groundOnlyKept(always, 0), true)
+check("chance 100, roll 99 -> kept (always)", RadArchery.groundOnlyKept(always, 99), true)
+
+check("ammoGroundOnly(nil) -> false", RadArchery.ammoGroundOnly(nil), false)
+check("ammoGroundOnly(fletched arrow) -> false",
+      RadArchery.ammoGroundOnly(RadArchery.BowArrows.fletched), false)
+check("ammoGroundOnly(marble) -> true", RadArchery.ammoGroundOnly(marble), true)
+
+-- A ground-only row is never lodged, so a broken twin or a slider on one would be dead data.
+local groundRows = 0
+for _, tbl in ipairs({ RadArchery.BowArrows, RadArchery.CrossbowBolts, RadArchery.SlingshotAmmo }) do
+    for key, entry in pairs(tbl) do
+        if RadArchery.ammoGroundOnly(entry) then
+            groundRows = groundRows + 1
+            check(key .. " (ground-only) carries no sandboxKey", entry.sandboxKey, nil)
+            check(key .. " (ground-only) carries no broken", entry.broken, nil)
+        end
+    end
+end
+check("exactly one ground-only row", groundRows, 1)
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

@@ -21,6 +21,8 @@
     "Tooltip_RadPinpointCarbonArrow": "Une flèche en carbone d'usine, avec une pointe de chasse usinée. Redoutable et assez solide pour être tirée encore et encore, mais elle ne se fabrique pas : elle se trouve. Se tire avec n'importe quel arc.",
     "Tooltip_RadBrokenArrow": "Une flèche brisée, la tige fendue et le plumage arraché. Inutilisable comme munition. Peut être réempennée pour redevenir une flèche utilisable.",
     "Tooltip_RadCrossbow": "Une arbalète fabriquée en usine, à trouver plutôt qu'à construire. Il faut d'abord l'armer (immobile, et cela fatigue les bras), puis charger un carreau. Tire des carreaux, pas des flèches, et la compétence Tir à l'arc ne s'y applique pas.",
+    "Tooltip_RadSlingshot": "Une branche fourchue et un bout de caoutchouc. Léger, silencieux et faible, et il s'use. Se tend et tire en silence. Ne se charge qu'avec des billes.",
+    "Tooltip_RadMarble": "Une petite bille de verre. Ne se tire qu'avec un lance-pierre ; on peut la ramasser là où elle tombe.",
     "Tooltip_RadFletchedBolt": "Une courte tige de bois munie de trois plumes, faite pour l'arbalète. Frappe exactement aussi fort que l'arbalète elle-même. Se tire uniquement à l'arbalète.",
     "Tooltip_RadCarvedBolt": "Un carreau de bois sans plumage, à la pointe durcie au feu. Il ne coûte rien, mais reste faible, imprécis et rarement digne d'être récupéré. Se tire uniquement à l'arbalète.",
     "Tooltip_RadStoneTippedBolt": "Un carreau empenné avec une pointe en silex taillée et ligaturée au bout. Il pénètre bien, mais la pierre est fragile et s'ébrèche souvent à l'impact. Se tire uniquement à l'arbalète.",

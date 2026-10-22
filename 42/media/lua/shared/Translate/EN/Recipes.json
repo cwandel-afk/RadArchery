@@ -98,5 +98,8 @@
     "TipBoltBulletPointCarbonFast": "Fit Bullet Point Arrowhead to a Bolt (Practiced)",
     "TipBoltBroadheadCarbon": "Fit Broadhead Carbon Arrowhead to a Bolt",
     "TipBoltBroadheadCarbonFast": "Fit Broadhead Carbon Arrowhead to a Bolt (Practiced)",
-    "RadArcheryUnidentifiedFlyingBoltsLearned": "Cocking the crossbow takes much less time"
+    "RadArcheryUnidentifiedFlyingBoltsLearned": "Cocking the crossbow takes much less time",
+    "RadArcheryBowyerMag1Learned": "Practiced versions of every bow, arrow and bolt recipe",
+    "RadArcheryBowyerMag2Learned": "Shaping and fletching shafts in one step",
+    "RadArcheryBowyerMag3Learned": "Rigging firecracker arrows and bolts"
 }

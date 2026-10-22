@@ -98,5 +98,8 @@
     "TipBoltBulletPointCarbonFast": "为弩箭安装量产锥形箭鏃（熟练）",
     "TipBoltBroadheadCarbon": "为弩箭安装量产宽刃箭鏃",
     "TipBoltBroadheadCarbonFast": "为弩箭安装量产宽刃箭鏃（熟练）",
-    "RadArcheryUnidentifiedFlyingBoltsLearned": "给弩上弦所需的时间大幅缩短"
+    "RadArcheryUnidentifiedFlyingBoltsLearned": "给弩上弦所需的时间大幅缩短",
+    "RadArcheryBowyerMag1Learned": "所有弓、箭与弩箭配方的熟练版本",
+    "RadArcheryBowyerMag2Learned": "一步完成箭杆的削制与装羽",
+    "RadArcheryBowyerMag3Learned": "制作爆竹箭矢与弩箭"
 }

@@ -115,12 +115,12 @@ neither" for the first four columns, and a reader of all three as "read both".
   own "this may be a false positive" line. It only logs
   (`ScriptManager.java:982`, from `VerifyAllCraftRecipesAreLearnable`, `IsoWorld.java:2425`). **Do not "fix" it by
   turning a marker into a real recipe.**
-- **The markers show raw in the tooltip** (found 2026-10-21, not fixed). `Literature.DoTooltip`
+- **Every marker needs a `Recipes.json` key, or it shows raw in the tooltip.** `Literature.DoTooltip`
   prints "Teaches: %1" for every `LearnedRecipes` entry through `Translator.getRecipeName`, which
-  falls back to the raw name (`Literature.java:155-160`, `Translator.java:678-689`). No
-  `RadArcheryBowyerMag{1,2,3}Learned` key exists in any `Recipes.json`, so those three lines read
-  as the raw marker ids. **The fix is a `Recipes.json` key per marker**, as the crossbow field
-  guide's marker has (`crossbow.md`, `translations.md`).
+  falls back to the raw name (`Literature.java:155-160`, `Translator.java:678-689`). Until
+  2026-10-21 the three Bowyer lines read as the raw `RadArcheryBowyerMag{1,2,3}Learned` ids; each
+  now has a summary key in all six languages, like the crossbow field guide's marker (`crossbow.md`,
+  `translations.md`). The Bowyer keys are not yet seen in game. A new marker gets its key too.
 - **A read is permanent and syncs to other players with no code of ours.** `ISReadABook`
   calls `ReadLiterature` (`ISReadABook.lua:344`) and syncs the recipe field
   (`sendSyncPlayerFields(..., 0x00000007)`, `:374`). In MP, player A's menu updated live, and an

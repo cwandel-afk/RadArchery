@@ -57,8 +57,8 @@ The loader is `Translator.tryFillMapFromFile`, verified against the shipped jar
   A literature item's tooltip prints "Teaches: %1" per entry through `Translator.getRecipeName`,
   which falls back to the raw name (`Literature.java:155-160`, `Translator.java:678-689`). The
   crossbow field guide's `RadArcheryUnidentifiedFlyingBoltsLearned` has one in all six languages
-  (verified in game, 2026-10-21); the three Bowyer markers have none and still show raw
-  (`bowyer-magazines.md`). The item's own text goes in `Tooltip.json` through a `Tooltip =` field,
+  (verified in game, 2026-10-21); the three Bowyer markers got theirs the same day, not yet seen
+  in game (`bowyer-magazines.md`). The item's own text goes in `Tooltip.json` through a `Tooltip =` field,
   which renders on literature too (`crossbow.md`).
 - **The Handbook block exists in CN, EN, ES and FR only.** IT and PTBR's `IG_UI.json` carry just
   five Handbook keys (the detonate/ignition fields and the Crossbow page), so the rest, the field

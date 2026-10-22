@@ -370,7 +370,7 @@ duplication is the point; do not "DRY" it.
 
 `luajit tools/loot-audit-offline.lua` replays the loot injection against the real vanilla
 `ProceduralDistributions`, `Distributions` and `VehicleDistributions` tables without launching the
-game, then breaks those tables **fifteen** ways for the gear, **nine** more for the books and
+game, then breaks those tables **sixteen** ways for the gear, **nine** more for the books and
 **two** for the crossbow field guide, to confirm each defect class is still detected. Three of the gear cases are the reachability net: an
 injection into a real, correctly named list that no room draws from; a served room type left
 unreachable; and a vehicle part flooded with packaged arrows. Every earlier check passes on all

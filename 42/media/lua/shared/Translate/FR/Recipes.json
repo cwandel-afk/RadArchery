@@ -98,5 +98,8 @@
     "TipBoltBulletPointCarbonFast": "Fixer une pointe perce-armure industrielle sur un carreau (expérimenté)",
     "TipBoltBroadheadCarbon": "Fixer une pointe à lame large industrielle sur un carreau",
     "TipBoltBroadheadCarbonFast": "Fixer une pointe à lame large industrielle sur un carreau (expérimenté)",
-    "RadArcheryUnidentifiedFlyingBoltsLearned": "Armer l'arbalète prend beaucoup moins de temps"
+    "RadArcheryUnidentifiedFlyingBoltsLearned": "Armer l'arbalète prend beaucoup moins de temps",
+    "RadArcheryBowyerMag1Learned": "Versions expérimentées de toutes les recettes d'arcs, de flèches et de carreaux",
+    "RadArcheryBowyerMag2Learned": "Façonner et empenner les tiges en une seule étape",
+    "RadArcheryBowyerMag3Learned": "Monter des flèches et des carreaux à pétard"
 }

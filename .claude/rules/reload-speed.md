@@ -24,7 +24,9 @@ float if the string parses as one, and otherwise reads it as the name of an **an
 
 This is not a mod invention. Every vanilla firearm reload node does the same — `LoadHandgun.xml`,
 `LoadRifle.xml`, `LoadShotgun.xml`, `InsertBullets.xml` and the rest all name `ReloadSpeed` — and
-`ISReloadWeaponAction.setReloadSpeed` writes it from `0.8 + Perks.Reloading * 0.10` (`:75-114`).
+`ISReloadWeaponAction.setReloadSpeed` writes it from `0.8 + Perks.Reloading * 0.10` when loading
+(minus 0.05 per Panic level) and `0.8 + Perks.Reloading * 0.04` when racking -- the crossbow cock
+racks (`:75-114`).
 **This mod takes the variable over rather than adding a mechanism**, which is why the whole
 feature is one `setVariable` call.
 

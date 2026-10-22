@@ -163,6 +163,14 @@ three synthetic markers the registry's ten `RadArcheryBowyer*Gate` globals read,
 decide which of the 50 slow/Fast/Shortcut Fletching recipes, and the special-arrow recipe, a player
 sees. See `bowyer-magazines.md` before touching either the magazines or the gates.
 
+**One standalone field guide** beside them, `Base.RadMagazineUnidentifiedFlyingBolts`
+("Unidentified Flying Bolts", 2026-10-21), in
+`42/media/scripts/literature/RadArcheryUnidentifiedFlyingBolts.txt`. It teaches no recipe, only
+the marker `RadArcheryUnidentifiedFlyingBoltsLearned`, and a reader cocks the crossbow in 0.65x the
+time. Vanilla Strange History art by name (`Icon = Magazine_StrangeHistory`, `WorldStaticModel =
+ArmorMag6`); the id and the marker are frozen once saves exist. Lootable, never in
+`NEVER_LOOTABLE`. See `crossbow.md`.
+
 **One quiver**, the Leather Quiver -- an arrows-only container worn on `base:satchel`, crafted at
 Tailoring 2 and lootable. It ships with **seven display-only arrow-bundle props** (`RadQuiverArrows01`, `_02`,
 `_03`, `_04`, `_05`, `_07`, `_10`) that are not real items: they never enter an inventory, never

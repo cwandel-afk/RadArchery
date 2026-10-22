@@ -226,6 +226,38 @@ subject of "The five sandbox loot sliders" below.)
 
 Related: [[skill-books]].
 
+## The crossbow field guide rides the crossbow, not the books
+
+`Base.RadMagazineUnidentifiedFlyingBolts` (2026-10-21, `crossbow.md`) is injected by its own
+`injectCrossbowMagazine()`, **not** through `MAGAZINES` / `BOOK_LISTS`: `CampingStoreBooks` is at
+exactly 25.0%, and a fourth magazine there breaks the cap (`bowyer-magazines.md`). Container scope
+only, category `"books"`, so `LootBooks` and `LootGeneral` scale it.
+
+| Where | Weight | Per container (audit) |
+|---|---|---|
+| the 22 `CROSSBOW_LISTS` | crossbow weight × `UFO_SHARE_OF_CROSSBOW` (0.5) | best 3.55% (`Hunter`, `HuntingLockers`, weight 1.5) |
+| `BookstoreOutdoors` | 0.3 | 0.72% |
+| `MagazineRackMixed` | 0.1 | 0.24% |
+
+- **Half the crossbow's own weight**, so the magazine never out-drops the thing it improves, and
+  it inherits the crossbow's exclusions (never shelving, garages, `PawnShopGuns` or
+  `GunStoreRifles`).
+- **The two shop lists are vanilla's**, disjoint from `CROSSBOW_LISTS`, so there is no double
+  injection. `BookstoreOutdoors` is the `bookstore` room's outdoors shelf (vanilla's own comment
+  calls it the hunting-focus magazine shelf); `MagazineRackMixed` is the magazine rack in
+  convenience, corner, gas and general stores.
+- **Shares after it, from `loot-audit-offline.lua`:** `Hunter` 21.3%, `CampingStoreCases` 22.8%;
+  combined with RadGunMod `RangerLockers` 22.2% and `GunStoreGuns` 24.4%. The worst combined share
+  is still `PawnShopGuns` at 24.8%, which the field guide does not enter. Average over its 24 lists
+  1.24% per container.
+- **If a list ever goes over 25%, lower `UFO_SHARE_OF_CROSSBOW` uniformly** -- never special-case
+  one list.
+- `checkFieldGuide()` in `tools/loot-audit-offline.lua` asserts, with lists written out: absent from
+  every crossbow-never list, present in every list holding the crossbow, present in both shop
+  lists, at most once per list. Two negative cases (put on household shelving, lost from a crossbow
+  list). `loot-sandbox-scaling-test.lua`'s `books` pattern is a list of two (the Archery books and
+  the field guide); the three Bowyer magazines are still not in it.
+
 ## The five sandbox loot sliders
 
 `sandbox-options.txt` ships five integer options on the `RadArchery` page — `LootGeneral`,
@@ -338,8 +370,8 @@ duplication is the point; do not "DRY" it.
 
 `luajit tools/loot-audit-offline.lua` replays the loot injection against the real vanilla
 `ProceduralDistributions`, `Distributions` and `VehicleDistributions` tables without launching the
-game, then breaks those tables **fifteen** ways for the gear and **nine** more for the books, to
-confirm each defect class is still detected. Three of the gear cases are the reachability net: an
+game, then breaks those tables **fifteen** ways for the gear, **nine** more for the books and
+**two** for the crossbow field guide, to confirm each defect class is still detected. Three of the gear cases are the reachability net: an
 injection into a real, correctly named list that no room draws from; a served room type left
 unreachable; and a vehicle part flooded with packaged arrows. Every earlier check passes on all
 three.

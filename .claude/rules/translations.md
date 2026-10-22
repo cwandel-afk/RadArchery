@@ -53,6 +53,17 @@ The loader is `Translator.tryFillMapFromFile`, verified against the shipped jar
   `Translator` sends `UI_` keys to a `UI.json` this mod does not ship; they resolve once at
   script parse, so a language switch needs a restart (`archery-traits.md`).
 - **The Options -> Mods panel text is `IGUI_RadArchery_ModOptionsTitle` and `IGUI_RadArchery_OptCrossbowCockFailed[Tip]`**, plus `IGUI_RadArchery_CrossbowNotCocked`, in `IG_UI.json` in all six languages (`crossbow.md`).
+- **A `LearnedRecipes` marker needs a `Recipes.json` key, or its tooltip line shows the raw id.**
+  A literature item's tooltip prints "Teaches: %1" per entry through `Translator.getRecipeName`,
+  which falls back to the raw name (`Literature.java:155-160`, `Translator.java:678-689`). The
+  crossbow field guide's `RadArcheryUnidentifiedFlyingBoltsLearned` has one in all six languages
+  (verified in game, 2026-10-21); the three Bowyer markers have none and still show raw
+  (`bowyer-magazines.md`). The item's own text goes in `Tooltip.json` through a `Tooltip =` field,
+  which renders on literature too (`crossbow.md`).
+- **The Handbook block exists in CN, EN, ES and FR only.** IT and PTBR's `IG_UI.json` carry just
+  five Handbook keys (the detonate/ignition fields and the Crossbow page), so the rest, the field
+  guide's two keys and its Skill books paragraph included, fall back to English there by design
+  (`archery-handbook.md`).
 - **Every item a player can see needs an `ItemName` key**, or it renders its English
   `DisplayName` in all four languages — the same silence, arrived at by omission. The audit
   fails on a missing one; genuinely invisible items (the off-hand display props, the tracer

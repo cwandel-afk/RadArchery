@@ -344,6 +344,21 @@ fold writes the script's values back, which a save needs because `hitChance` per
 SP and on a dedicated server. See `crossbow.md`, `archery-skill-aiming.md`,
 `2026-10-21-crossbow-uses-archery-plan.md`.
 
+## The crossbow field guide (2026-10-21)
+
+`Base.RadMagazineUnidentifiedFlyingBolts`, "Unidentified Flying Bolts", an Unknown Lifeform
+field guide, added as a standalone lootable magazine: read once, the crossbow's cock clip plays in
+0.65x the time for good. It is not a recipe magazine and has no gate. The lever is one multiply of
+vanilla's racking `ReloadSpeed`, between `setReloadSpeed` and the step read in the cock action's
+`initVars`; observers get the faster clip through the engine's own State param, with no sync code.
+Fixed factor, no sandbox option, strain per cock unchanged, load and unload untouched. It loots at
+half the crossbow's weight in its lists plus two vanilla shop lists, outside `BOOK_LISTS` because
+`CampingStoreBooks` is at the cap. Vanilla Strange History art, no asset shipped. The marker and
+the id are frozen once saves exist. Verified in SP and on a dedicated server with a second player
+watching; the server's debug line showed its own known list holding the marker. Credited to
+Unknown Lifeform in `workshop.txt` CREDITS and owed a 2.0 release-notes line, never in code. See `crossbow.md`,
+`2026-10-21-unidentified-flying-bolts-plan.md`.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

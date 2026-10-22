@@ -53,6 +53,17 @@ Three supporting rules that follow from it:
   rolls. Both keys are in all six `IG_UI.json`. `ARROW_ORDER` pins `firecracker` right after
   `fletched`, and `RadArchery.HandbookMagazines` carries the third magazine
   (`firecracker-arrow.md`).
+- **The crossbow field guide** (2026-10-21, verified SP and on a dedicated server;
+  `crossbow.md`). `RadArchery.HandbookMagazines` has a fourth row,
+  `Base.RadMagazineUnidentifiedFlyingBolts`, with an English-literal note like its siblings, so
+  `handbookPageForItem` opens Skill books & Magazines on its right-click and the page lists it.
+  `crossbowRows` adds one line after Muscle strain, `IGUI_RadArcheryHandbook_Field_CockTime` +
+  `IGUI_RadArcheryHandbook_CockTimeValue` ("x%1 once %2 has been read"), built from
+  `RadArchery.CrossbowCockMagTimeFactor` and the magazine's display name, so a retune cannot leave
+  it stale. **It reads no player state**: the Handbook has no player dependency, and the
+  magazine's own tooltip says "Already read". The two keys and the `Body_SkillBooksMagazines`
+  paragraph are in CN, EN, ES and FR only; IT and PTBR carry no full Handbook block and fall back
+  to English (`translations.md`).
 
 ## `require` has NO cache, so `registerPage` must be idempotent
 
@@ -99,4 +110,5 @@ Item icons on a page are passed to `<IMAGE:>` as **bare names**, never construct
 the only form that reaches the eight vanilla atlas icons this mod borrows, which have no file under
 our own `textures/`. The mechanism is in `models-and-icons.md`.
 
-Related: [[models-and-icons]], [[mod-inventory]], [[archery-skill-xp]], [[muscle-strain]].
+Related: [[models-and-icons]], [[mod-inventory]], [[archery-skill-xp]], [[muscle-strain]],
+[[crossbow]].

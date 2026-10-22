@@ -5,6 +5,7 @@ paths:
   - "42/media/scripts/models/RadArcheryBoltModels.txt"
   - "42/media/scripts/crafting/RadArcheryBoltRecipes.txt"
   - "42/media/scripts/crafting/RadArcheryFastBoltRecipes.txt"
+  - "42/media/scripts/literature/RadArcheryUnidentifiedFlyingBolts.txt"
   - "42/media/lua/shared/RadArcheryCrossbow.lua"
   - "42/media/lua/shared/TimedActions/RadArcheryCrossbow*.lua"
   - "42/media/lua/client/RadArcheryCrossbow*.lua"
@@ -225,6 +226,8 @@ reached (`arrow-nocking.md`); `isValid` and `getDuration` are inherited.
   emulated on the server with `emulateAnimEventOnce`. Never `getReloadTime`, which divides by speed
   itself (`reload-speed.md`). `reload-timing-audit.py` re-derives both clip lengths from the `.glb`.
 - **Speeds** are vanilla's `setReloadSpeed`: cock the racking branch, load the loading branch.
+  **One exception:** a reader of the field guide cocks at that speed divided by
+  `CrossbowCockMagTimeFactor` (below). Load and unload are never touched.
   **Reloading XP** on load only, the vanilla block under `not isClient()`.
 - **Cock is stand-still and whole-body:** `CockCrossbow.xml` binds `Bip01`; an action node with no
   `m_SubStateBoneWeights` plays only on head, neck and arms (`AnimNode.java:167-173`). The load
@@ -238,6 +241,69 @@ reached (`arrow-nocking.md`); `isValid` and `getDuration` are inherited.
 0.1 off-hand share on the right. About **10 cocks to the Pain moodle** at Strength 5. Applied
 inside the action on both copies -- no client command. Script `StrainModifier = 0`, or vanilla's
 per-shot firearm strain would land on top.
+
+## The field guide: a faster cock
+
+`Base.RadMagazineUnidentifiedFlyingBolts` ("Unidentified Flying Bolts", an Unknown Lifeform field
+guide) is read once and makes the cock clip play in **0.65x the time, for good**. **Shipped
+2026-10-21, verified in SP and on a dedicated server with a second player watching**
+(`2026-10-21-unidentified-flying-bolts-plan.md`, its `## Verification` section). It is not a
+recipe magazine and has no gate (`bowyer-magazines.md`).
+
+- **The lever is one write, between `setReloadSpeed` and the step read.**
+  `RadArcheryCrossbowCockAction:initVars` calls `ISReloadWeaponAction.setReloadSpeed(char, true)`,
+  then `RadArchery.applyCrossbowCockMagazine(char)`, then computes `stepMs` from the variable.
+  The glue divides `ReloadSpeed` by `RadArchery.CrossbowCockMagTimeFactor` (0.65) for a reader.
+  `start()` runs `initVars` before `setActionAnim` and `serverStart()` runs it too, so the clip
+  (`CockCrossbow.xml`'s `m_SpeedScale` is `ReloadSpeed`), the server's emulated step and the
+  observers all take that one value. Moved before `setReloadSpeed` it is overwritten; moved after
+  the step read the server's `cockFinished` and the clip disagree. `reload-timing-audit.py` pins
+  the order.
+- **It cannot compound.** `setReloadSpeed` ends with an absolute `setVariable("ReloadSpeed", ...)`
+  (`ISReloadWeaponAction.lua:113`), so every `initVars` starts from a fresh base.
+- **Observers needed no sync code.** `PlayerActionsState.setParams` captures `ReloadSpeed` for the
+  local owner and re-applies it on the remote side when `PerformingAction == "Reload"`
+  (`PlayerActionsState.java:120`, `:143-145`; jar-confirmed). The cock already uses
+  `CharacterActionAnims.Reload`. Never `addVariableToSyncList` it: that adds a second writer.
+  **Observed:** the watcher saw the shorter clip.
+- **The step falls a little more than 35%** (38-41%), because the 200 ms blend-out is real time,
+  not scaled (`reload-speed.md`). The factor sits in the SPEED argument of `crossbowStepMs`, so
+  nothing divides twice and `CrossbowCockClipMs` stays its first argument. Computed from the
+  constants and pinned by `bow-reload-test.lua`; the in-game pass confirmed it by eye, with no
+  stopwatch figures recorded:
+
+  | Reloading | rack speed | clip play, unread -> read | step (cocked), unread -> read | clip speed read |
+  |---|---|---|---|---|
+  | 0 | 0.80 | 2500 -> 1625 ms | 2300 -> 1425 ms | x1.231 |
+  | 5 | 1.00 | 2000 -> 1300 ms | 1800 -> 1100 ms | x1.538 |
+  | 10 | 1.20 | 1666.7 -> 1083.3 ms | 1466.7 -> 883.3 ms | x1.846 |
+  | 10 + ammo strap | 1.38 | 1449.3 -> 942.0 ms | 1249.3 -> 742.0 ms | x2.123 |
+
+  The 100 ms step floor never engages. The arms finish the motion; nothing is cut off.
+- **Read state is a synthetic marker**, `RadArchery.CrossbowCockMagMarker =
+  "RadArcheryUnidentifiedFlyingBoltsLearned"`, the magazine's only `LearnedRecipes` entry, read
+  with `getKnownRecipes():contains` (`RadArchery.isCrossbowCockMagKnown`), never `isRecipeKnown`.
+  **The marker and the item id are frozen once saves exist**: a rename resets every reader.
+- **The server's own known list holds the marker after a read.** With `RadArchery.Debug` on, the
+  dedicated server printed `crossbow cock: field guide read=false ... 0.800 -> 0.800
+  (server=true)` before the read and `read=true ReloadSpeed 0.800 -> 1.231 (server=true)` after
+  (`ISReadABook:complete` runs `ReadLiterature` on the server too). Relog and a server restart
+  keep it. If a server ever prints `read=false` after a read, the tell without logs is the cock
+  animation ending about 0.9 s before the crossbow reads cocked.
+- **The tooltip is vanilla's.** `Literature.DoTooltip` prints "Teaches: %1" per `LearnedRecipes`
+  entry through `Translator.getRecipeName`, which falls back to the raw name, so the marker has a
+  `Recipes.json` key in all six languages ("Cocking the crossbow takes much less time"), and
+  "Already read." / "Not been read" come free. The credit to Unknown Lifeform is the item's own
+  `Tooltip = Tooltip_RadMagazineUnidentifiedFlyingBolts` (`translations.md`), never a comment.
+- **Stacking:** multiplicative on top of whatever `setReloadSpeed` produced (Reloading, ammo
+  strap). `CrossbowUsesArchery` and the traits do not touch it. **Strain per cock is unchanged**
+  (`applyCockStrain` reads `CrossbowCockStrain`, not the step): the magazine buys time, not
+  stamina. The watchdog and the "Not cocked" message need nothing; the watchdog reads the
+  shortened `self.stepMs`. Fixed, no sandbox option.
+- **Art is vanilla's, by name:** `Icon = Magazine_StrangeHistory`, `StaticModel = Magazine`,
+  `WorldStaticModel = ArmorMag6`. No asset is shipped. Loot: `loot.md`; Handbook:
+  `archery-handbook.md`.
+- **Testing needs a fresh character with Know All Recipes OFF**, as for the Bowyer magazines.
 
 ## The doors
 
@@ -314,3 +380,5 @@ The four-mod pass named in the plan (Hot Brass, Gunworks, TacHold, 3D Gun Racks 
 reloading on exactly two presses) is designed for, not recorded as observed. If a reload with one
 of those mods misbehaves, start from the door table above: every crossbow door is ours and never
 calls through.
+
+Related: [[reload-speed]], [[bowyer-magazines]], [[loot]], [[archery-handbook]].

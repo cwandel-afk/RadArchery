@@ -261,13 +261,34 @@ bug with the same upstream cause, and it is now handled and verified — see
 back to vanilla rifle animations. **The watchdog cannot reach that case**: a locomotion clip never
 plays inside any action, so there is no timed action to time-bound. Both ship.
 
+## The crossbow cock: the second takeover, by multiplying vanilla's value
+
+The crossbow's cock is the second place this mod takes `ReloadSpeed` over, and it does it the
+other way round from the nock. The nock **derives** the speed from its own millisecond table; the
+cock keeps vanilla's racking speed from `setReloadSpeed` and, for a reader of the field guide,
+**multiplies** it: `RadArchery.applyCrossbowCockMagazine` divides the variable by
+`CrossbowCockMagTimeFactor` (0.65) straight after `setReloadSpeed` and before `initVars` reads it
+for `crossbowStepMs` (`crossbow.md`, *The field guide*). Verified in SP and on a dedicated server
+with a watcher, 2026-10-21.
+
+- The same two rules hold as for the nock: written in `initVars`, before `setActionAnim`, so the
+  track samples it; and the factor goes into the **speed**, upstream of the one division in
+  `crossbowStepMs`, never into a second division of the step.
+- The clip's play time is exactly 0.65x; the step falls 38-41%, because the blend-out is real
+  time (`AnimationTrack.java:425-431`, above).
+- `setReloadSpeed`'s absolute write is what makes it safe to re-enter: the multiplier always lands
+  on a fresh base.
+- **The `RadArchery.Debug` line in the glue is the MP diagnostic.** It prints `read=` and the
+  speed before and after, with `server=`. On a dedicated server it is the only way to see whether
+  the server's known list holds the marker. Keep it.
+
 ## Audits
 
 | Audit | Owns |
 |---|---|
 | `python tools/bow-reload-audit.py` | the table — roster, agreement with the `BowStrain` ladder, constants, and that the derived speed stays inside `SPEED_BAND` |
-| `luajit tools/bow-reload-test.lua` | the curve's arithmetic, the two corners, and **the round trip** — that `clipMs/speed - blendMs` returns the target it started from |
-| `python tools/reload-timing-audit.py` | the wiring — the `getReloadTime` ban, an `initVars` on both classes, `serverStart` reading `self.nockMs`, `NockClipMs` / `NockBlendOutMs` re-derived from the `.glb` and the node files, and that `BowActionEndMs` has not been resurrected |
+| `luajit tools/bow-reload-test.lua` | the curve's arithmetic, the two corners, and **the round trip** — that `clipMs/speed - blendMs` returns the target it started from; plus the crossbow field guide block: the 0.65 pin, `crossbowCockSpeed`'s pass-throughs, the clip at exactly 0.65x, the step corners (2300 -> 1425, 1800 -> 1100, 1466.67 -> 883.33 ms) and the glue against a stub character, including that re-entry cannot compound |
+| `python tools/reload-timing-audit.py` | the wiring — the `getReloadTime` ban, an `initVars` on both classes, `serverStart` reading `self.nockMs`, `NockClipMs` / `NockBlendOutMs` re-derived from the `.glb` and the node files, and that `BowActionEndMs` has not been resurrected; for the crossbow, that the cock's `initVars` calls `applyCrossbowCockMagazine(` exactly once, between `setReloadSpeed(` and `crossbowStepMs(`, and that load and unload never call it (three negative cases) |
 
 **A negative test anchored on a balance number breaks silently when that number changes.** Both
 audits' fixture helpers (`_sub`, `_set_lua`) therefore raise on an anchor they cannot find, rather
@@ -279,4 +300,4 @@ from the same inputs; they cannot prove the packet arrives. Verify on a real ser
 `RadArcheryMPTest`, with a second player watching.
 
 Related: [[arrow-nocking]], [[animation-clips]], [[animation-variable-sync]], [[muscle-strain]],
-[[archery-skill-aiming]].
+[[archery-skill-aiming]], [[crossbow]].

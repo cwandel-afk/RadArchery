@@ -22,8 +22,8 @@ module Base
         ManuallyRemoveSpentRounds = FALSE,
         InsertAllBulletsReload = FALSE,
 
-        MinDamage        = 0.36,
-        MaxDamage        = 0.44,
+        MinDamage        = 0.22,
+        MaxDamage        = 0.27,
         MinRange         = 0.61,
         MaxRange         = 12.0,
 

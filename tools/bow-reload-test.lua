@@ -72,6 +72,9 @@ checkNear("crude carved, Archery 10, calm, no quiver",
 print("\nmodifiers")
 checkNear("crude carved, Archery 10, with quiver",
           RadArchery.bowNockMs(FAST, 10, 0, true), 540.71, 1)
+checkNear("slingshot, Archery 10, a worn quiver gives no bonus",
+          RadArchery.bowNockMs("RadSlingshot", 10, 0, true),
+          RadArchery.bowNockMs("RadSlingshot", 10, 0, false), 0.01)
 checkNear("heavy compound, Archery 0, panic 4",
           RadArchery.bowNockMs(SLOW, 0, 4, false), 1937.5, 1)
 

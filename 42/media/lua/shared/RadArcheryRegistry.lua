@@ -485,7 +485,7 @@ RadArchery.BowReloadAnim = {
 
 -- BOW NOCK SPEED: target durations in MILLISECONDS, speed derived from them (reload-speed.md).
 RadArchery.BowNockMs = {
-    RadSlingshot              = 1340,
+    RadSlingshot              = 1118,
 
     RadCrudeCarvedBow         = 1368,
     RadCarvedBow              = 1420,
@@ -533,7 +533,8 @@ function RadArchery.bowNockMs(bowType, archeryLevel, panicLevel, hasQuiver)
 
     local factor = (1 + clamp(archeryLevel, 0, 10) * RadArchery.NockArcheryPerLevel)
                  * (1 - clamp(panicLevel, 0, 4) * RadArchery.NockPanicPerLevel)
-    if hasQuiver then
+    -- Marbles never go in a quiver, so a worn one never speeds a slingshot.
+    if hasQuiver and not RadArchery.Slingshots[bowType] then
         factor = factor * RadArchery.NockQuiverBonus
     end
     if factor < RadArchery.NockFactorFloor then
@@ -1070,7 +1071,7 @@ end
 
 -- Base per PRIMARY arm part, keyed to DRAW WEIGHT and calibrated in shots-to-Pain-moodle.
 RadArchery.BowStrain = {
-    RadSlingshot              = 1.00,
+    RadSlingshot              = 0.58,
 
     RadCrudeCarvedBow         = 1.15,
     RadCarvedBow              = 1.30,

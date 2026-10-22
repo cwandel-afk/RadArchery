@@ -517,24 +517,29 @@ else
     checkNear("BowArcheryScaling.RadSlingshot.crit = script CriticalChance",
               slScaling.crit, sl.CriticalChance)
 
-    -- THE TARGET: 3-4 head shots at every Archery level, real Normal-toughness health, grip 0.5.
-    print("Slingshot -- head shots to kill a Normal zombie, Archery 0..10 (no crits counted):")
+    -- PINNED TO THE MODEL, not to play. 2026-10-22 in game, 150 HP zombies, the old 0.36/0.44
+    -- killed in ~2 head shots where this model said 2.55: play runs ~1.28x stronger, cause not
+    -- yet found. So a modelled 4-5 (typical) is the felt 3-4; this catches drift, not the feel.
+    local HP_MEASURED = 150
+    print("Slingshot -- head shots to kill, hp 150 as measured in game, Archery 0..10:")
     local hpN = RadArchery.ZombieHealthNormal
-    local function inBand(v) return v == 3 or v == 4 end
+    local function inTypical(v) return v == 4 or v == 5 end
+    local function inSpread(v) return v >= 3 and v <= 5 end
     for lvl = 0, 10 do
         local typical = RadArchery.headShotsToKill(sl.MinDamage, sl.MaxDamage, slScaling.crit, lvl,
-                                                   marble.damageMulti, marble.critMulti, hpN.mean)
+                                                   marble.damageMulti, marble.critMulti, HP_MEASURED)
         local best = RadArchery.headShotsToKill(sl.MaxDamage, sl.MaxDamage, slScaling.crit, lvl,
-                                                marble.damageMulti, marble.critMulti, hpN.min)
+                                                marble.damageMulti, marble.critMulti, HP_MEASURED)
         local worst = RadArchery.headShotsToKill(sl.MinDamage, sl.MinDamage, slScaling.crit, lvl,
-                                                 marble.damageMulti, marble.critMulti, hpN.max)
+                                                 marble.damageMulti, marble.critMulti, HP_MEASURED)
         if type(typical) ~= "number" or type(best) ~= "number" or type(worst) ~= "number" then
             fail("A" .. lvl .. " head shots", "headShotsToKill returned a non-number")
-        elseif inBand(math.ceil(typical)) and inBand(math.ceil(best)) and inBand(math.ceil(worst)) then
+        elseif inTypical(math.ceil(typical)) and inSpread(math.ceil(best))
+               and inSpread(math.ceil(worst)) then
             print(string.format("      %-46s %.2f (best %.2f, worst %.2f)",
-                                "A" .. lvl .. " head shots, hp 195", typical, best, worst))
+                                "A" .. lvl .. " head shots, hp 150", typical, best, worst))
         else
-            fail("A" .. lvl .. " head shots in [3,4]",
+            fail("A" .. lvl .. " head shots: typical in [4,5], best/worst in [3,5]",
                  string.format("typical %.2f, best %.2f, worst %.2f", typical, best, worst))
         end
     end

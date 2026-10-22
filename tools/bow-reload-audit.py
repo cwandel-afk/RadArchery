@@ -182,8 +182,15 @@ def audit(registry_path, script_dirs):
     floor_ = lua_number(code, "NockFactorFloor")
     if None not in (clip, blend, per, panic_per, quiver, floor_) and nock:
         lo, hi = SPEED_BAND
+        # A slingshot skips the quiver corner only while bowNockMs really exempts it.
+        slings = re.search(r"RadArchery\.Slingshots\s*=\s*\{(.*?)\}", code, flags=re.S)
+        slings = set(re.findall(r"(\w+)\s*=\s*true", slings.group(1))) if slings else set()
+        guarded = body is not None and "not RadArchery.Slingshots[bowType]" in body.group(0)
+        exempt = slings if guarded else set()
         for bow, base in sorted(nock.items()):
             for archery, panic, has_quiver in CURVE_CORNERS:
+                if has_quiver and bow in exempt:
+                    continue
                 factor = (1 + archery * per) * (1 - panic * panic_per)
                 if has_quiver:
                     factor *= quiver
@@ -217,7 +224,10 @@ CASES = [
     ("the floor clamp removed from bowNockMs",
      lambda p: _sub(p, "if factor < RadArchery.NockFactorFloor then", "if false then")),
     ("a slingshot dropped from BowNockMs",
-     lambda p: _sub(p, "    RadSlingshot              = 1340,\n", "")),
+     lambda p: _sub(p, "    RadSlingshot              = 1118,\n", "")),
+    ("the quiver bonus applied to a slingshot",
+     lambda p: _sub(p, "if hasQuiver and not RadArchery.Slingshots[bowType] then",
+                    "if hasQuiver then")),
 ]
 
 

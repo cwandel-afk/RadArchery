@@ -450,6 +450,53 @@ for family, row in pairs(RadArchery.LauncherVerbKeys) do
     end
 end
 
+-- The two-mesh slingshot (2026-10-22-two-mesh-slingshot-plan.md): CORE only. Every shot is fired
+-- through the Drawn mesh, so its muzzle decides hit registration; the by-index gets are unguarded.
+local slingText = readScript("slingshots/Slingshot_Standard.txt")
+print("Slingshot_Standard.txt carries the Rest and Drawn blocks:")
+check("  Slingshot_Standard.txt readable", slingText ~= nil, true)
+check("  model RadSlingshot_Rest exactly once", countModel(slingText, "RadSlingshot_Rest"), 1)
+check("  model RadSlingshot_Drawn exactly once", countModel(slingText, "RadSlingshot_Drawn"), 1)
+check("  no leftover bare model RadSlingshot", countModel(slingText, "RadSlingshot"), 0)
+check("  WeaponSpritesByIndex has 2 entries", #byIndexList(slingText, "WeaponSpritesByIndex"), 2)
+check("  WorldStaticModelsByIndex has 2 entries", #byIndexList(slingText, "WorldStaticModelsByIndex"), 2)
+check("  IconsForTexture has 2 entries", #byIndexList(slingText, "IconsForTexture"), 2)
+
+-- The body of `model <name> { ... }` in the slingshot script, braces counted; nil when absent.
+local function slingBlock(name)
+    if slingText == nil then return nil end
+    local s, e = slingText:find(modelPattern(name))
+    if s == nil then return nil end
+    local open = slingText:find("{", e, true)
+    local depth, i = 0, open
+    while i ~= nil and i <= #slingText do
+        local c = slingText:sub(i, i)
+        if c == "{" then depth = depth + 1 elseif c == "}" then depth = depth - 1 end
+        if depth == 0 then return slingText:sub(open, i) end
+        i = i + 1
+    end
+    return nil
+end
+local SLING_MUZZLE = "offset = 0.0005 -0.0000 -0.0008, rotate = 180.0000 0.0000 0.0000,"
+print("Both slingshot blocks aim the ballistics ray down the bore:")
+for _, name in ipairs({ "RadSlingshot_Rest", "RadSlingshot_Drawn" }) do
+    local block = slingBlock(name)
+    check("  model " .. name .. " found", block ~= nil, true)
+    local muzzle = block and block:match("attachment%s+muzzle%s*{(.-)}")
+    check("  " .. name .. " has a muzzle", muzzle ~= nil, true)
+    check("  " .. name .. " muzzle is the bows'",
+          muzzle and (muzzle:gsub("%s+", " "):match("^%s*(.-)%s*$")), SLING_MUZZLE)
+end
+
+-- A missing mesh logs `Model not found` and draws nothing (ModelManager.java:1195-1205).
+print("Slingshot assets exist:")
+for _, rel in ipairs({ "models_x/Slingshot_Standard_Rest.fbx", "models_x/Slingshot_Standard_Drawn.fbx",
+                       "textures/Slingshot_Standard.png", "textures/Item_Slingshot_Standard.png" }) do
+    local f = io.open(here .. "/../42/media/" .. rel, "rb")
+    check("  " .. rel, f ~= nil, true)
+    if f then f:close() end
+end
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

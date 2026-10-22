@@ -13,6 +13,8 @@ RadArchery.AnimVars = {
     Nocked     = "RadArcheryNocked",
     -- The crossbow's LOOK index as a string; observers map it to a model index and a rail bolt.
     CrossbowLook = "RadArcheryCrossbowLook",
+    -- The slingshot's held look as "0" (Rest) or "1" (Drawn); "" with no slingshot in hand.
+    SlingshotLook = "RadArcherySlingshotLook",
 }
 
 -- Registered in a fixed order so the audit can assert the list rather than a set.
@@ -21,6 +23,7 @@ RadArchery.SyncedAnimVars = {
     RadArchery.AnimVars.Weapon,
     RadArchery.AnimVars.Nocked,
     RadArchery.AnimVars.CrossbowLook,
+    RadArchery.AnimVars.SlingshotLook,
 }
 
 -- Unguarded and at load, both deliberately (animation-variable-sync.md).

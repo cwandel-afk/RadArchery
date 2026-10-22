@@ -331,6 +331,24 @@ RadArchery.CrossbowFireSound = "BowRelease"
 -- PLACEHOLDER until the slingshot's own sound (SlingshotRelease) ships.
 RadArchery.SlingshotFireSound = "BowRelease"
 
+-- The slingshot's held looks: the WeaponSpritesByIndex index AND the synced value. Frozen.
+RadArchery.SlingshotLooks = { rest = 0, drawn = 1 }
+
+-- Observers poll remote players this often (OnTick); the equip event covers a swap between polls.
+RadArchery.SlingshotLookPollTicks = 5
+
+-- PURE. Only a literal true is Drawn, so nil, false and a stray number are all Rest.
+function RadArchery.slingshotLookIndex(aiming)
+    if aiming == true then return RadArchery.SlingshotLooks.drawn end
+    return RadArchery.SlingshotLooks.rest
+end
+
+-- PURE. The synced string back to a look; nil, "" and anything unknown are Rest, never an error.
+function RadArchery.slingshotLookFromVar(value)
+    if value == tostring(RadArchery.SlingshotLooks.drawn) then return RadArchery.SlingshotLooks.drawn end
+    return RadArchery.SlingshotLooks.rest
+end
+
 -- Translation keys per launcher family; the three ArrowSelect call sites read them via verbKey.
 RadArchery.LauncherVerbKeys = {
     bow = { nock = "IGUI_RadArchery_Nock", unnock = "IGUI_RadArchery_Unnock", nockIn = "IGUI_RadArchery_NockInBow" },

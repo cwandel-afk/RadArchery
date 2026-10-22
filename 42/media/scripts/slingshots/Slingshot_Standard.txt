@@ -8,10 +8,14 @@ module Base
         Type             = Weapon,
         ItemType         = base:weapon,
         DisplayName      = Slingshot,
-        Icon             = Bow_Carved_Crude,
-        WeaponSprite     = RadSlingshot,
-        StaticModel      = RadSlingshot,
-        WorldStaticModel = RadSlingshot,
+        Icon             = Slingshot_Standard,
+        WeaponSprite     = RadSlingshot_Rest,
+        StaticModel      = RadSlingshot_Rest,
+        WorldStaticModel = RadSlingshot_Rest,
+        /* Index 0 Rest, 1 Drawn while aiming; belt and ground are Rest. slingshot-drawn-look.md */
+        WeaponSpritesByIndex     = RadSlingshot_Rest;RadSlingshot_Drawn,
+        WorldStaticModelsByIndex = RadSlingshot_Rest;RadSlingshot_Rest,
+        IconsForTexture          = Slingshot_Standard;Slingshot_Standard,
         Tooltip          = Tooltip_RadSlingshot,
         Weight           = 0.4,
 
@@ -59,7 +63,8 @@ module Base
         ConditionLowerChanceOneIn = 20,
         ConditionMax     = 4,
 
-        Tags             = Firearm,
+        /* UseWorldStaticModel: a belt-hung slingshot draws its ground model, never Drawn. */
+        Tags             = Firearm;UseWorldStaticModel,
         IsAimedFirearm   = TRUE,
         ProjectileCount  = 1,
 
@@ -80,13 +85,13 @@ module Base
         HitSound         = BulletImpact,
         ImpactSound      = null,
     }
-	model RadSlingshot
+	model RadSlingshot_Rest
     {
-        /* PLACEHOLDER: the crude bow's mesh and texture until the slingshot art ships. */
-        mesh    = Bow_Carved_Crude,
-        texture = Bow_Carved_Crude,
+        mesh    = Slingshot_Standard_Rest,
+        texture = Slingshot_Standard,
         scale   = 0.01,
 
+        /* STARTING VALUES -- the crude bow's; re-tune in game. bow-back-attachment.md */
         attachment world
         {
             offset = 0.0219 -0.0190 0.0000,
@@ -100,6 +105,34 @@ module Base
             rotate = 180.0000 0.0000 0.0000,
         }
 
+        /* STARTING VALUES -- the crude bow's; re-tune in game. */
+        attachment Bip01_Prop1
+        {
+            offset = 0.0003 0.0103 0.0069,
+            rotate = -88.4256 -0.0586 1.1631,
+        }
+    }
+	model RadSlingshot_Drawn
+    {
+        mesh    = Slingshot_Standard_Drawn,
+        texture = Slingshot_Standard,
+        scale   = 0.01,
+
+        /* STARTING VALUES -- the crude bow's; re-tune in game. bow-back-attachment.md */
+        attachment world
+        {
+            offset = 0.0219 -0.0190 0.0000,
+            rotate = 0.0000 -0.0000 90.0000,
+        }
+
+        /* Aims the ballistics ray; wrong and hits are culled. muzzle-attachment.md */
+        attachment muzzle
+        {
+            offset = 0.0005 -0.0000 -0.0008,
+            rotate = 180.0000 0.0000 0.0000,
+        }
+
+        /* STARTING VALUES -- the crude bow's; re-tune in game. */
         attachment Bip01_Prop1
         {
             offset = 0.0003 0.0103 0.0069,

@@ -321,6 +321,31 @@ def audit_crossbow(xnode_paths, anims_dir, registry_text, xaction_paths):
                     "RadArchery.{} -- an already-divided or wrong clip shifts the server's end"
                     .format(filename, call.group(1).strip(), clip_const))
 
+        # The field guide multiplies the RACKING speed only, and only between the reset and the
+        # step read: before setReloadSpeed it is overwritten, after crossbowStepMs the server's
+        # timer and the clip disagree. Load and unload must never carry it.
+        boost = "RadArchery.applyCrossbowCockMagazine("
+        if cls == "RadArcheryCrossbowCockAction":
+            if init is not None:
+                init_body = init.group(0)
+                boost_at = init_body.find(boost)
+                speed_at = init_body.find("setReloadSpeed(")
+                step_at = init_body.find("RadArchery.crossbowStepMs(")
+                if init_body.count(boost) != 1:
+                    defects.append(
+                        "{}: initVars calls {}) {} time(s), not exactly once -- the field guide "
+                        "no longer shortens the cock, or applies twice".format(
+                            filename, boost, init_body.count(boost)))
+                elif not (0 <= speed_at < boost_at < step_at):
+                    defects.append(
+                        "{}: {}) is not between setReloadSpeed( and RadArchery.crossbowStepMs( "
+                        "in initVars -- the boost is reset, or the step ignores it".format(
+                            filename, boost))
+        elif "applyCrossbowCockMagazine" in code:
+            defects.append(
+                "{}: calls applyCrossbowCockMagazine -- the field guide is a COCK-only speed-up"
+                .format(filename))
+
         start = re.search(r"function %s:serverStart\s*\((.*?)^end" % cls, code, re.S | re.M)
 
         if start is None:
@@ -660,6 +685,24 @@ CASES = [
     ("crossbow unload emulates unloadFinished at a hardcoded figure",
      lambda root: _set_lua(root, "self.stepMs, \"unloadFinished\"", "2300, \"unloadFinished\"",
                            action="RadArcheryCrossbowUnloadAction.lua")),
+    ("cock initVars loses the field-guide call",
+     lambda root: _set_lua(root, "RadArchery.applyCrossbowCockMagazine(self.character)",
+                           "local _ = self.character",
+                           action="RadArcheryCrossbowCockAction.lua")),
+    ("field-guide call moved after the step is computed",
+     lambda root: _set_lua(root,
+                           "    RadArchery.applyCrossbowCockMagazine(self.character)\n"
+                           "    self.stepMs = RadArchery.crossbowStepMs(RadArchery.CrossbowCockClipMs,\n"
+                           "        self.character:getVariableFloat(\"ReloadSpeed\", 1.0))\n",
+                           "    self.stepMs = RadArchery.crossbowStepMs(RadArchery.CrossbowCockClipMs,\n"
+                           "        self.character:getVariableFloat(\"ReloadSpeed\", 1.0))\n"
+                           "    RadArchery.applyCrossbowCockMagazine(self.character)\n",
+                           action="RadArcheryCrossbowCockAction.lua")),
+    ("field-guide call added to the load action",
+     lambda root: _set_lua(root, "setReloadSpeed(self.character, false)",
+                           "setReloadSpeed(self.character, false)\n"
+                           "    RadArchery.applyCrossbowCockMagazine(self.character)",
+                           action="RadArcheryCrossbowLoadAction.lua")),
 ]
 
 

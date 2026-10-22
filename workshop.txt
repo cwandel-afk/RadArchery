@@ -36,6 +36,7 @@ description=If you like the mod and want to support it: https://ko-fi.com/wandll
 description=
 description=CREDITS
 description=- kERHUS - the body-part arrow lodging: the arrow anchors and their placement on the zombie body
+description=- Unknown Lifeform - the Unidentified Flying Bolts field guide, a magazine that makes cocking the crossbow faster
 description=
 description=USING RADARCHERY REFORGED IN YOUR OWN MOD
 description=If you take anything from this mod for another mod - code, animations, models, textures, sounds or recipes - please credit RadArchery Reforged in your mod's description and link back to this page.

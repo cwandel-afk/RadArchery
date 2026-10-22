@@ -1,0 +1,22 @@
+module Base
+{
+    /* The crossbow field guide. Vanilla Strange History art, no asset of ours. It teaches only a
+       synthetic marker, which the cock action reads: crossbow.md */
+
+    item RadMagazineUnidentifiedFlyingBolts
+    {
+        DisplayCategory = RecipeResource,
+        ItemType = base:literature,
+        DisplayName = Unidentified Flying Bolts,
+        Weight = 0.5,
+        Icon = Magazine_StrangeHistory,
+        BoredomChange = -20,
+        StressChange = -15,
+        LearnedRecipes = RadArcheryUnidentifiedFlyingBoltsLearned,
+        StaticModel = Magazine,
+        WorldStaticModel = ArmorMag6,
+        Tooltip = Tooltip_RadMagazineUnidentifiedFlyingBolts,
+        Tags = base:magazine,
+        OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,
+    }
+}

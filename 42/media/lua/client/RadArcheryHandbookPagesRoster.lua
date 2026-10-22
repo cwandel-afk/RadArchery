@@ -207,6 +207,9 @@ local function crossbowRows(crossbowType)
         string.format("%.0f tiles", scriptItem:getMaxRange())) .. "\n"
     out = out .. statLine("MuscleStrain", nil,
         string.format("%.2f", RadArchery.CrossbowCockStrain[crossbowType] or 0)) .. "\n"
+    out = out .. fieldText("CockTime") .. " " .. getText("IGUI_RadArcheryHandbook_CockTimeValue",
+        string.format("%.2f", RadArchery.CrossbowCockMagTimeFactor),
+        displayName(RadArchery.CrossbowCockMagItem)) .. "\n"
     out = out .. statLine("Condition", nil,
         string.format("%d", scriptItem:getConditionMax())) .. "\n"
     return out .. fieldText("Weight") .. " "

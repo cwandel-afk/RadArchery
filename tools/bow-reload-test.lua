@@ -265,6 +265,90 @@ end
 check("an absurd speed never goes below the floor",
       RadArchery.crossbowStepMs(RadArchery.CrossbowLoadClipMs, 1000), FLOOR)
 
+print("\ncrossbow field guide -- cock clip plays in 0.65x the time once read")
+-- The magazine divides the cock's ReloadSpeed by the factor, upstream of the one division in
+-- crossbowStepMs, so the clip's play time is exactly 0.65x and the step falls a little more
+-- (the 200 ms blend is real time, not scaled). The three literal corners are the design.
+local MARKER = RadArchery.CrossbowCockMagMarker
+local FACTOR = RadArchery.CrossbowCockMagTimeFactor
+local COCK = RadArchery.CrossbowCockClipMs
+local function knownList(names)
+    local set = {}
+    for _, n in ipairs(names) do set[n] = true end
+    return { contains = function(_, name) return set[name] == true end }
+end
+local READ = knownList({ MARKER })
+local UNREAD = knownList({})
+
+check("isCrossbowCockMagKnown(nil) is false", RadArchery.isCrossbowCockMagKnown(nil), false)
+check("a list holding the marker reads as read", RadArchery.isCrossbowCockMagKnown(READ), true)
+check("a list holding only Bowyer 1 does not",
+      RadArchery.isCrossbowCockMagKnown(knownList({ RadArchery.BowyerMag1Marker })), false)
+
+check("0 < factor <= 1", FACTOR > 0 and FACTOR <= 1, true)
+check("factor is the design literal 0.65", FACTOR, 0.65)
+
+check("unread speed passes through", RadArchery.crossbowCockSpeed(0.8, UNREAD), 0.8)
+checkNear("read speed is speed / factor", RadArchery.crossbowCockSpeed(0.8, READ), 0.8 / 0.65, 1e-9)
+check("nil speed returned unchanged", RadArchery.crossbowCockSpeed(nil, READ), nil)
+check("string speed returned unchanged", RadArchery.crossbowCockSpeed("x", READ), "x")
+local nanOut = RadArchery.crossbowCockSpeed(0 / 0, READ)
+check("NaN speed returned unchanged", nanOut ~= nanOut, true)
+check("nil list reads as unread", RadArchery.crossbowCockSpeed(0.8, nil), 0.8)
+
+local SPEEDS = { 0.8, 0.92, 1.0, 1.2, 1.38 }
+for _, s in ipairs(SPEEDS) do
+    checkNear(string.format("clip play at speed %.2f is 0.65x", s),
+              COCK / RadArchery.crossbowCockSpeed(s, READ), 0.65 * COCK / s, 1e-6)
+    local step = RadArchery.crossbowStepMs(COCK, RadArchery.crossbowCockSpeed(s, READ))
+    checkNear(string.format("read step at speed %.2f round-trips", s),
+              step, 0.65 * COCK / s - BLEND, 1e-6)
+    check(string.format("read step at speed %.2f stays above the floor", s), step > FLOOR, true)
+end
+
+checkNear("corner Reloading 0: unread step 2300", RadArchery.crossbowStepMs(COCK, 0.8), 2300, 1e-6)
+checkNear("corner Reloading 0: read step 1425",
+          RadArchery.crossbowStepMs(COCK, RadArchery.crossbowCockSpeed(0.8, READ)), 1425, 1e-6)
+checkNear("corner Reloading 5: unread step 1800", RadArchery.crossbowStepMs(COCK, 1.0), 1800, 1e-6)
+checkNear("corner Reloading 5: read step 1100",
+          RadArchery.crossbowStepMs(COCK, RadArchery.crossbowCockSpeed(1.0, READ)), 1100, 1e-6)
+checkNear("corner Reloading 10: unread step 1466.67",
+          RadArchery.crossbowStepMs(COCK, 1.2), 1466.6666667, 1e-6)
+checkNear("corner Reloading 10: read step 883.33",
+          RadArchery.crossbowStepMs(COCK, RadArchery.crossbowCockSpeed(1.2, READ)), 883.3333333, 1e-6)
+
+print("\napplyCrossbowCockMagazine -- the glue, against a stubbed character")
+local function makeCocker(list, base)
+    local c = { vars = { ReloadSpeed = base }, sets = 0 }
+    function c:getVariableFloat(name, default)
+        local v = self.vars[name]
+        if v == nil then return default end
+        return v
+    end
+    function c:setVariable(name, value)
+        self.sets = self.sets + 1
+        self.vars[name] = value
+    end
+    function c:getKnownRecipes() return list end
+    return c
+end
+local unreadChar = makeCocker(UNREAD, 0.8)
+RadArchery.applyCrossbowCockMagazine(unreadChar)
+check("unread: setVariable is not called", unreadChar.sets, 0)
+check("unread: ReloadSpeed unchanged", unreadChar.vars.ReloadSpeed, 0.8)
+local readChar = makeCocker(READ, 0.8)
+RadArchery.applyCrossbowCockMagazine(readChar)
+checkNear("read: ReloadSpeed is base / 0.65", readChar.vars.ReloadSpeed, 0.8 / 0.65, 1e-9)
+check("nil character is inert", RadArchery.applyCrossbowCockMagazine(nil), nil)
+-- initVars re-entry: setReloadSpeed writes the fresh base, then the glue. Twice must equal once.
+local reentry = makeCocker(READ, 0.8)
+for _ = 1, 2 do
+    reentry:setVariable("ReloadSpeed", 0.8)
+    RadArchery.applyCrossbowCockMagazine(reentry)
+end
+checkNear("re-entry after setReloadSpeed cannot compound",
+          reentry.vars.ReloadSpeed, readChar.vars.ReloadSpeed, 1e-12)
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d check(s)", failures))

@@ -316,6 +316,23 @@ function RadArchery.isBowyerMag3Known(knownList)
     return knownList ~= nil and knownList:contains(RadArchery.BowyerMag3Marker)
 end
 
+-- The crossbow field guide: cock time x0.65 once read. The marker is frozen once saves exist.
+RadArchery.CrossbowCockMagTimeFactor = 0.65
+RadArchery.CrossbowCockMagMarker = "RadArcheryUnidentifiedFlyingBoltsLearned"
+RadArchery.CrossbowCockMagItem = "Base.RadMagazineUnidentifiedFlyingBolts"
+
+-- nil knownList reads as "has not read it" -- always a boolean, like the Bowyer helpers.
+function RadArchery.isCrossbowCockMagKnown(knownList)
+    return knownList ~= nil and knownList:contains(RadArchery.CrossbowCockMagMarker)
+end
+
+-- PURE. The cock's ReloadSpeed once the magazine is read. A non-number passes through unchanged.
+function RadArchery.crossbowCockSpeed(speed, knownList)
+    if type(speed) ~= "number" or speed ~= speed then return speed end
+    if not RadArchery.isCrossbowCockMagKnown(knownList) then return speed end
+    return speed / RadArchery.CrossbowCockMagTimeFactor
+end
+
 -- Visible until magazine 1 known. nil -> not known -> true (pre-magazine default).
 function RadArchery.bowyerSlowSingleVisible(knownList)
     return not RadArchery.isBowyerMag1Known(knownList)
@@ -344,6 +361,20 @@ end
 -- Engine-object glue, not unit tested -- only a nil character yields nil; a missing method errors.
 local function radArcheryKnownListOf(character)
     return character and character:getKnownRecipes() or nil
+end
+
+-- Call ONLY between setReloadSpeed (its reset stops compounding) and the step read / setActionAnim.
+function RadArchery.applyCrossbowCockMagazine(character)
+    if character == nil then return end
+    local known = radArcheryKnownListOf(character)
+    local base = character:getVariableFloat("ReloadSpeed", 1.0)
+    local boosted = RadArchery.crossbowCockSpeed(base, known)
+    if RadArchery.Debug then
+        print(string.format(
+            "[RadArchery] crossbow cock: field guide read=%s ReloadSpeed %.3f -> %.3f (server=%s)",
+            tostring(RadArchery.isCrossbowCockMagKnown(known)), base, boosted, tostring(isServer())))
+    end
+    if boosted ~= base then character:setVariable("ReloadSpeed", boosted) end
 end
 
 -- OnAddToMenu: ONE table argument (LuaManager.java callLuaBool). bowyer-magazines.md.

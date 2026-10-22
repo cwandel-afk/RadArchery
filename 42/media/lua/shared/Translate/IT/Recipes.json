@@ -97,5 +97,9 @@
     "TipBoltBulletPointCarbon": "Monta una punta bodkin industriale su un quadrello",
     "TipBoltBulletPointCarbonFast": "Monta una punta bodkin industriale su un quadrello (esperto)",
     "TipBoltBroadheadCarbon": "Monta una punta a lama larga industriale su un quadrello",
-    "TipBoltBroadheadCarbonFast": "Monta una punta a lama larga industriale su un quadrello (esperto)"
+    "TipBoltBroadheadCarbonFast": "Monta una punta a lama larga industriale su un quadrello (esperto)",
+    "RadArcheryUnidentifiedFlyingBoltsLearned": "Armare la balestra richiede molto meno tempo",
+    "RadArcheryBowyerMag1Learned": "Versioni esperte di tutte le ricette di archi, frecce e quadrelli",
+    "RadArcheryBowyerMag2Learned": "Sagomare e impennare le aste in un solo passaggio",
+    "RadArcheryBowyerMag3Learned": "Preparare frecce e quadrelli petardo"
 }

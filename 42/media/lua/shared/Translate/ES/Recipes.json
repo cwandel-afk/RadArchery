@@ -97,5 +97,9 @@
     "TipBoltBulletPointCarbon": "Hacer un virote con punta perforante industrial",
     "TipBoltBulletPointCarbonFast": "Hacer un virote con punta perforante industrial (experto)",
     "TipBoltBroadheadCarbon": "Hacer un virote con punta de hoja ancha industrial",
-    "TipBoltBroadheadCarbonFast": "Hacer un virote con punta de hoja ancha industrial (experto)"
+    "TipBoltBroadheadCarbonFast": "Hacer un virote con punta de hoja ancha industrial (experto)",
+    "RadArcheryUnidentifiedFlyingBoltsLearned": "Armar la ballesta lleva mucho menos tiempo",
+    "RadArcheryBowyerMag1Learned": "Versiones de experto de todas las recetas de arcos, flechas y virotes",
+    "RadArcheryBowyerMag2Learned": "Tallar y emplumar astiles en un solo paso",
+    "RadArcheryBowyerMag3Learned": "Montar flechas y virotes petardo"
 }

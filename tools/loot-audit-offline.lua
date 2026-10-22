@@ -508,6 +508,65 @@ local crossbowOk = checkCrossbow()
 print("  " .. (crossbowOk and "PASS" or "FAIL"))
 
 -- ---------------------------------------------------------------------------
+-- THE FIELD GUIDE (Unidentified Flying Bolts): wherever the crossbow drops, plus the outdoors
+-- shelf of a bookstore and the mixed magazine rack, never where the crossbow never goes, and
+-- once per list. Written out here, never read from the loot module.
+-- ---------------------------------------------------------------------------
+print("")
+print("Field guide placement:")
+local FIELD_GUIDE = "Base.RadMagazineUnidentifiedFlyingBolts"
+local FIELD_GUIDE_SHOPS = { "BookstoreOutdoors", "MagazineRackMixed" }
+
+local function entriesIn(list, fullType)
+    local n = 0
+    if type(list) == "table" and type(list.items) == "table" then
+        for i = 1, #list.items - 1, 2 do
+            if list.items[i] == fullType then n = n + 1 end
+        end
+    end
+    return n
+end
+
+local function checkFieldGuide()
+    local ok = true
+    local function bad(msg) print("  *** " .. msg); ok = false end
+
+    for _, listName in ipairs(CROSSBOW_NEVER) do
+        if weightIn(ProceduralDistributions.list[listName], FIELD_GUIDE) > 0 then
+            bad(FIELD_GUIDE .. " is injected into " .. listName)
+        end
+    end
+
+    local withCrossbow, missing = 0, 0
+    for listName, list in pairs(ProceduralDistributions.list) do
+        if weightIn(list, "Base.RadCrossbow") > 0 then
+            withCrossbow = withCrossbow + 1
+            if weightIn(list, FIELD_GUIDE) <= 0 then
+                bad(listName .. " holds the crossbow but not " .. FIELD_GUIDE)
+                missing = missing + 1
+            end
+        end
+        if entriesIn(list, FIELD_GUIDE) > 1 then
+            bad(FIELD_GUIDE .. " is injected " .. entriesIn(list, FIELD_GUIDE) .. " times into "
+                .. listName)
+        end
+    end
+    if withCrossbow == 0 then bad("no container list holds Base.RadCrossbow") end
+    print(string.format("  crossbow lists also holding the field guide: %d/%d",
+        withCrossbow - missing, withCrossbow))
+
+    for _, listName in ipairs(FIELD_GUIDE_SHOPS) do
+        if weightIn(ProceduralDistributions.list[listName], FIELD_GUIDE) <= 0 then
+            bad(FIELD_GUIDE .. " is missing from " .. listName)
+        end
+    end
+    return ok
+end
+
+local fieldGuideOk = checkFieldGuide()
+print("  " .. (fieldGuideOk and "PASS" or "FAIL"))
+
+-- ---------------------------------------------------------------------------
 -- Negative tests: an audit that can only ever pass proves nothing. Break the tables on
 -- purpose and confirm each defect class is reported.
 -- ---------------------------------------------------------------------------
@@ -758,8 +817,42 @@ allOk = bookCheck("the room map coming back empty", function()
     return function() for k, v in pairs(saved) do roomsByList[k] = v end end
 end) and allOk
 
+local function fieldGuideCheck(label, mutate)
+    quiet()
+    local undo = mutate()
+    local ok = checkFieldGuide()
+    if undo then undo() end
+    loud()
+    print(string.format("  %-48s %s", label, (not ok) and "detected" or "*** MISSED ***"))
+    return not ok
+end
+
+local function removeThenRestore(items, item)
+    return function()
+        for i = 1, #items - 1, 2 do
+            if items[i] == item then
+                local weight = items[i + 1]
+                table.remove(items, i)
+                table.remove(items, i)
+                return function()
+                    table.insert(items, i, weight)
+                    table.insert(items, i, item)
+                end
+            end
+        end
+        error("negative test anchor not found: " .. item)
+    end
+end
+
 print("")
-allOk = allOk and bookOk and crossbowOk
+print("Negative tests, field guide (each must be detected):")
+allOk = fieldGuideCheck("field guide put on household shelving",
+    appendThenRemove(pdl.ShelfGeneric.items, FIELD_GUIDE, 1)) and allOk
+allOk = fieldGuideCheck("field guide lost from a crossbow list",
+    removeThenRestore(pdl.Hunter.items, FIELD_GUIDE)) and allOk
+
+print("")
+allOk = allOk and bookOk and crossbowOk and fieldGuideOk
 
 if allOk then
     print("RESULT: PASS")

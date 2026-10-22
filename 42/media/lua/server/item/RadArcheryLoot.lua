@@ -461,6 +461,19 @@ local function addCrossbow(adder, lists)
     end
 end
 
+-- Field guide: half the crossbow's weight plus two shops. Not MAGAZINES: CampingStoreBooks is full.
+local UFO_SHARE_OF_CROSSBOW = 0.5
+local UFO_SHOP_LISTS = { BookstoreOutdoors = 0.3, MagazineRackMixed = 0.1 }
+
+local function injectCrossbowMagazine()
+    for listName, weight in pairs(CROSSBOW_LISTS) do
+        addItem(listName, RadArchery.CrossbowCockMagItem, weight * UFO_SHARE_OF_CROSSBOW, "books")
+    end
+    for listName, weight in pairs(UFO_SHOP_LISTS) do
+        addItem(listName, RadArchery.CrossbowCockMagItem, weight, "books")
+    end
+end
+
 -- ---------------------------------------------------------------------------
 
 local function injectLoot()
@@ -491,6 +504,7 @@ local function injectLoot()
 
     injectBooks()
     injectMagazines()
+    injectCrossbowMagazine()
 end
 
 Events.OnInitWorld.Add(injectLoot)

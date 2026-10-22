@@ -54,5 +54,6 @@
     "Tooltip_RadFletchedArrowShaft": "用三片箭羽与一段细绳绑扎好的箭杆，尚未装上箭镞。把尖端削尖，或装上一枚箭镞，即可完成箭矢。",
     "Tooltip_RadLeatherQuiver": "一只缝制的皮革箭袋，挂在腰间。只能装箭，让箭矢随手可取，不必占用背包。",
     "Tooltip_craft_RadArcheryTargetDesc": "一个在木架上塞满稻草的练习靶。射击它来练习弓术，之后再把箭拔回来。",
-    "Tooltip_RadCarbonArrowShaftPack": "一包未开封的市售碳素箭杆。打开它即可取出箭杆。"
+    "Tooltip_RadCarbonArrowShaftPack": "一包未开封的市售碳素箭杆。打开它即可取出箭杆。",
+    "Tooltip_RadMagazineUnidentifiedFlyingBolts": "一本 Unknown Lifeform 野外指南。目击记录、各种传闻，还有一章非常实用的弩弦操作讲解。"
 }

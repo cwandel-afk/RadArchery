@@ -482,6 +482,14 @@ local SLINGSHOT_LISTS = { CrateToys = 1.2, GiftStoreToys = 1.0, GigamartToys = 1
 local MARBLE_LISTS = { CrateToys = 6, GiftStoreToys = 5, GigamartToys = 5,
     BedroomSidetableChild = 4, ClosetSportsEquipment = 1.5, CrateSports = 1.0,
     SportStoreAccessories = 1.0 }
+-- A pouch holds 20, so a tenth of a list's loose weight doubles that list's marble payload.
+local MARBLE_POUCH_SHARE = 0.1
+
+local function addMarblePouches()
+    for listName, weight in pairs(MARBLE_LISTS) do
+        addItem(listName, "Base.RadMarblePouch", weight * MARBLE_POUCH_SHARE, "arrows")
+    end
+end
 
 -- ---------------------------------------------------------------------------
 
@@ -491,6 +499,7 @@ local function injectLoot()
     addCrossbow(addItem, CROSSBOW_LISTS)
     addFlat("RadSlingshot", SLINGSHOT_LISTS, "bows")
     addFlat("RadMarble", MARBLE_LISTS, "arrows")
+    addMarblePouches()
     addFlat("RadPinpointCarbonArrow", ARROW_LISTS, "arrows")
     addFlat("RadPinpointCarbonArrowPack", PACK_LISTS, "arrows")
     addFlat("RadPinpointCarbonArrowCrate", CRATE_LISTS, "arrows")

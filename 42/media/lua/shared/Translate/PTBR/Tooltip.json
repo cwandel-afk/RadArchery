@@ -23,6 +23,7 @@
     "Tooltip_RadCrossbow": "Uma besta feita em fábrica, para ser encontrada e não construída. Primeiro é preciso armá-la (parado, e isso cansa os braços), depois carregar um virote. Dispara virotes, não flechas, e a habilidade Arquearia não se aplica a ela.",
     "Tooltip_RadSlingshot": "Um galho em forquilha e um pedaço de borracha. Leve, silencioso e fraco, e se desgasta. Puxa e dispara em silêncio. Só aceita bolinhas de gude.",
     "Tooltip_RadMarble": "Uma pequena bolinha de gude de vidro. Só é disparada por um estilingue; pode ser recolhida de novo onde cair.",
+    "Tooltip_RadMarblePouch": "Um saquinho com cordão com vinte bolinhas de gude de vidro. Abra-o para tirar as bolinhas.",
     "Tooltip_RadFletchedBolt": "Uma haste curta de madeira com três penas, feita para besta. Bate exatamente tão forte quanto a própria besta. Só pode ser disparado por uma besta.",
     "Tooltip_RadCarvedBolt": "Um virote de madeira sem penas, com a ponta endurecida no fogo. Não custa nada, mas é fraco, impreciso e raramente vale a pena recuperar. Só pode ser disparado por uma besta.",
     "Tooltip_RadStoneTippedBolt": "Um virote empenado com uma ponta de sílex lascada e amarrada na extremidade. Penetra bem, mas a pedra é frágil e costuma lascar no impacto. Só pode ser disparado por uma besta.",

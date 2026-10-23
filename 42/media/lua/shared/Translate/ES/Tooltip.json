@@ -23,6 +23,7 @@
     "Tooltip_RadCrossbow": "Una ballesta fabricada en serie, que se encuentra en lugar de construirse. Primero se arma (sin moverse, y cansa los brazos) y luego se carga un virote. Dispara virotes, no flechas, y la habilidad de Arquería no se le aplica.",
     "Tooltip_RadSlingshot": "Una rama en horquilla y un trozo de goma. Ligero, silencioso y débil, y se desgasta. Se tensa y dispara en silencio. Solo admite canicas.",
     "Tooltip_RadMarble": "Una pequeña canica de cristal. Solo se dispara con un tirachinas; se puede recoger de nuevo donde cae.",
+    "Tooltip_RadMarblePouch": "Una bolsa con cordón con veinte canicas de cristal. Ábrela para sacar las canicas.",
     "Tooltip_RadFletchedBolt": "Un astil corto de madera con tres plumas, hecho para ballesta. Golpea exactamente tan fuerte como la propia ballesta. Solo se dispara con una ballesta.",
     "Tooltip_RadCarvedBolt": "Un virote de madera sin emplumar, con la punta endurecida al fuego. Sale barato, pero es débil, impreciso y rara vez merece la pena recuperarlo. Solo se dispara con una ballesta.",
     "Tooltip_RadStoneTippedBolt": "Un virote emplumado con una punta de pedernal tallada y atada al extremo. Penetra bien, pero la piedra es frágil y suele astillarse con el impacto. Solo se dispara con una ballesta.",

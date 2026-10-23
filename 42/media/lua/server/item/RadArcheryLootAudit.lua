@@ -46,8 +46,8 @@ local NEVER_LOOTABLE = {
 local CROSSBOW_LOOTABLE = { "RadCrossbow", "RadFletchedBolt", "RadMetalTippedBolt",
                             "RadPinpointCarbonBolt" }
 
--- Loot-only: the slingshot and its marbles must each be findable somewhere.
-local SLINGSHOT_LOOTABLE = { "RadSlingshot", "RadMarble" }
+-- Loot-only: the slingshot, its marbles and their pouch must each be findable somewhere.
+local SLINGSHOT_LOOTABLE = { "RadSlingshot", "RadMarble", "RadMarblePouch" }
 
 local BOW_TIERS = { normal = "RadCompoundBow", heavy = "RadHeavyCompoundBow",
                     manufactured = "RadManufacturedRecurveBow" }

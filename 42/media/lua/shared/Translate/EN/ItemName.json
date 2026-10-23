@@ -57,6 +57,7 @@
     "Base.RadCrossbow": "Crossbow",
     "Base.RadSlingshot": "Slingshot",
     "Base.RadMarble": "Marble",
+    "Base.RadMarblePouch": "Pouch of Marbles",
     "Base.RadFletchedBolt": "Fletched Bolt",
     "Base.RadBrokenFletchedBolt": "Broken Fletched Bolt",
     "Base.RadCarvedBolt": "Carved Bolt",

@@ -23,6 +23,7 @@
     "Tooltip_RadCrossbow": "A factory-made crossbow, found rather than built. Cock it first (standing still, and it tires the arms), then load a bolt. Fires bolts, not arrows, and the Archery skill does not apply to it.",
     "Tooltip_RadSlingshot": "A forked branch and a length of rubber. Light, quiet and weak, and it wears out. Draws and fires silently. Loaded with marbles only.",
     "Tooltip_RadMarble": "A small glass marble. Fired only from a slingshot; it can be picked up again when it lands.",
+    "Tooltip_RadMarblePouch": "A drawstring pouch of twenty glass marbles. Open it to get the marbles out.",
     "Tooltip_RadFletchedBolt": "A short wooden shaft fletched with three vanes, made for a crossbow. Hits exactly as hard as the crossbow itself. Fired only from a crossbow.",
     "Tooltip_RadCarvedBolt": "A plain wooden bolt with a fire-hardened point and no fletching. Cheap to make, but weak, wayward and rarely worth recovering. Fired only from a crossbow.",
     "Tooltip_RadStoneTippedBolt": "A fletched bolt with a knapped flint point lashed to the end. Cuts deep, but stone is brittle and often chips on impact. Fired only from a crossbow.",

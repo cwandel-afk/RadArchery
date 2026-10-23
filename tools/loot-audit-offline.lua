@@ -572,7 +572,7 @@ print("  " .. (fieldGuideOk and "PASS" or "FAIL"))
 -- ---------------------------------------------------------------------------
 print("")
 print("Slingshot placement:")
-local SLINGSHOT, MARBLE = "Base.RadSlingshot", "Base.RadMarble"
+local SLINGSHOT, MARBLE, POUCH = "Base.RadSlingshot", "Base.RadMarble", "Base.RadMarblePouch"
 local SLINGSHOT_NEVER = { "GunStoreCases" }
 
 local function checkSlingshot()
@@ -580,7 +580,7 @@ local function checkSlingshot()
     local function bad(msg) print("  *** " .. msg); ok = false end
 
     for _, listName in ipairs(SLINGSHOT_NEVER) do
-        for _, fullType in ipairs({ SLINGSHOT, MARBLE }) do
+        for _, fullType in ipairs({ SLINGSHOT, MARBLE, POUCH }) do
             if weightIn(ProceduralDistributions.list[listName], fullType) > 0 then
                 bad(fullType .. " is injected into " .. listName)
             end
@@ -598,6 +598,14 @@ local function checkSlingshot()
                     bad(SLINGSHOT .. " is in " .. root.label .. ":" .. tostring(listName)
                         .. " but no marbles are")
                 end
+            end
+            if weightIn(list, POUCH) > 0 and m == 0 then
+                bad(POUCH .. " is in " .. root.label .. ":" .. tostring(listName)
+                    .. " but no loose marbles are")
+            end
+            if m > 0 and weightIn(list, POUCH) == 0 then
+                bad(MARBLE .. " is in " .. root.label .. ":" .. tostring(listName)
+                    .. " but no marble pouch is")
             end
             if m > 0 then
                 marbleLists[#marbleLists + 1] = string.format("%s:%s=%.2f", root.label,

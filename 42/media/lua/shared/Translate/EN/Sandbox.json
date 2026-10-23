@@ -44,5 +44,7 @@
     "Sandbox_MissedArrowBreakChance": "Missed Arrow Break Chance",
     "Sandbox_MissedArrowBreakChance_tooltip": "Percent chance an arrow that hits no zombie lands on the ground as its Broken counterpart instead of whole. The same for every arrow type. 100 means every missed arrow breaks; 0 means none do.",
     "Sandbox_CrossbowUsesArchery": "Crossbow Uses Archery",
-    "Sandbox_CrossbowUsesArchery_tooltip": "When on, the crossbow trains Archery instead of Aiming: zombie hits and Archery Target hits award Archery XP, and your Archery level (not Aiming) sets its accuracy and critical chance, the same amounts Aiming gives by default. Reloading still trains Reloading. Off by default."
+    "Sandbox_CrossbowUsesArchery_tooltip": "When on, the crossbow trains Archery instead of Aiming: zombie hits and Archery Target hits award Archery XP, and your Archery level (not Aiming) sets its accuracy and critical chance, the same amounts Aiming gives by default. Reloading still trains Reloading. Off by default.",
+    "Sandbox_SlingshotUsesAiming": "Slingshot Uses Aiming",
+    "Sandbox_SlingshotUsesAiming_tooltip": "When on, the slingshot trains Aiming instead of Archery: zombie hits award half the Aiming XP a firearm hit would, loading a marble awards no XP, and Archery Target hits award the same reduced Aiming XP, stopping at the Archery Target XP Cap level counted on Aiming. Your Aiming level (not Archery) sets its accuracy and critical chance, as for a firearm. Nock speed and arm strain still follow Archery. Off by default."
 }

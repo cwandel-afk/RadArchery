@@ -502,7 +502,9 @@ end
 
 print("Slingshot -- the registry duplicates of the script:")
 local sl = readScript("slingshots/Slingshot_Standard.txt",
-                      { "MinDamage", "MaxDamage", "MaxRange", "HitChance", "CriticalChance" })
+                      { "MinDamage", "MaxDamage", "MaxRange", "HitChance", "CriticalChance",
+                        "AimingPerkHitChanceModifier", "AimingPerkCritModifier",
+                        "AimingPerkRangeModifier", "AimingPerkMinAngleModifier" })
 local slScaling = RadArchery.BowArcheryScaling.RadSlingshot
 local marble = RadArchery.SlingshotAmmo and RadArchery.SlingshotAmmo.marble
 if sl == nil or sl.MinDamage == nil or sl.MaxDamage == nil then
@@ -516,6 +518,14 @@ else
               slScaling.hitChance, sl.HitChance)
     checkNear("BowArcheryScaling.RadSlingshot.crit = script CriticalChance",
               slScaling.crit, sl.CriticalChance)
+    local slPerk = RadArchery.SlingshotAimingPerk.RadSlingshot
+    checkNear("SlingshotAimingPerk.RadSlingshot.hitChance = script",
+              slPerk.hitChance, sl.AimingPerkHitChanceModifier)
+    checkNear("SlingshotAimingPerk.RadSlingshot.crit = script", slPerk.crit, sl.AimingPerkCritModifier)
+    checkNear("SlingshotAimingPerk.RadSlingshot.range = script",
+              slPerk.range, sl.AimingPerkRangeModifier)
+    checkNear("SlingshotAimingPerk.RadSlingshot.minAngle = script",
+              slPerk.minAngle, sl.AimingPerkMinAngleModifier)
 
     -- PINNED TO THE MODEL, not to play. 2026-10-22 in game, 150 HP zombies, the old 0.36/0.44
     -- killed in ~2 head shots where this model said 2.55: play runs ~1.28x stronger, cause not
@@ -591,6 +601,167 @@ check("usesArchery(\"RadSlingshot\", false) -> true", RadArchery.usesArchery("Ra
 SandboxVars = { RadArchery = { CrossbowUsesArchery = false } }
 check("weaponUsesArchery(slingshot) OFF -> true", RadArchery.weaponUsesArchery(fakeSling), true)
 SandboxVars = savedSandboxVars
+
+-- SLINGSHOT USES AIMING (2026-10-23-slingshot-uses-aiming-plan.md).
+print("Slingshot Uses Aiming -- the predicate's third flag:")
+local ua = RadArchery.usesArchery
+check("RadSlingshot (false, true) -> false", ua("RadSlingshot", false, true), false)
+check("RadSlingshot (nil, true) -> false", ua("RadSlingshot", nil, true), false)
+check("RadSlingshot (false, false) -> true", ua("RadSlingshot", false, false), true)
+check("RadSlingshot (false, nil) -> true", ua("RadSlingshot", false, nil), true)
+check("RadSlingshot (false, 1) -> true (== true only)", ua("RadSlingshot", false, 1), true)
+check("RadSlingshot (false, \"true\") -> true", ua("RadSlingshot", false, "true"), true)
+check("RadCrudeCarvedBow (false, true) -> true", ua("RadCrudeCarvedBow", false, true), true)
+check("RadCrossbow (true, true) -> true", ua("RadCrossbow", true, true), true)
+check("RadCrossbow (false, true) -> false", ua("RadCrossbow", false, true), false)
+check("2-arg RadSlingshot false -> true (today)", ua("RadSlingshot", false), true)
+check("2-arg RadSlingshot true -> true (today)", ua("RadSlingshot", true), true)
+check("2-arg RadCrossbow true -> true (today)", ua("RadCrossbow", true), true)
+check("2-arg RadCrossbow false -> false (today)", ua("RadCrossbow", false), false)
+check("2-arg RadCrudeCarvedBow false -> true (today)", ua("RadCrudeCarvedBow", false), true)
+
+print("Slingshot Uses Aiming -- Archery and the Aiming scale are exclusive:")
+local FLAG_CELLS = { false, true, "nil" }
+local function cell(v) if v == "nil" then return nil end return v end
+local exclusiveFails, launcherCount = 0, 0
+for t in pairs(RadArchery.Launchers) do
+    launcherCount = launcherCount + 1
+    for ci = 1, #FLAG_CELLS do
+        for si = 1, #FLAG_CELLS do
+            local c, s = cell(FLAG_CELLS[ci]), cell(FLAG_CELLS[si])
+            local archery = RadArchery.usesArchery(t, c, s)
+            local aiming = RadArchery.aimingXpScale(t, s) ~= nil
+            if archery and aiming then
+                exclusiveFails = exclusiveFails + 1
+                fail(t .. " c=" .. tostring(c) .. " s=" .. tostring(s), "Archery AND Aiming scale")
+            end
+            if t == "RadSlingshot" and archery == aiming then
+                exclusiveFails = exclusiveFails + 1
+                fail(t .. " c=" .. tostring(c) .. " s=" .. tostring(s), "not exactly one skill")
+            end
+            if t ~= "RadSlingshot" and aiming then
+                exclusiveFails = exclusiveFails + 1
+                fail(t .. " s=" .. tostring(s), "a non-slingshot got an Aiming scale")
+            end
+        end
+    end
+end
+check("every Launcher x 9 flag cells exclusive", exclusiveFails, 0)
+check("the exclusivity sweep saw the launchers", launcherCount > 2, true)
+
+print("Slingshot Uses Aiming -- the sandbox reader and the weapon wrappers:")
+local function readSling(vars)
+    SandboxVars = vars
+    return RadArchery.getSlingshotUsesAiming()
+end
+check("SandboxVars = nil -> false", readSling(nil), false)
+check("SandboxVars = {} -> false", readSling({}), false)
+check("no SlingshotUsesAiming key -> false", readSling({ RadArchery = {} }), false)
+check("true -> true", readSling({ RadArchery = { SlingshotUsesAiming = true } }), true)
+check("false -> false", readSling({ RadArchery = { SlingshotUsesAiming = false } }), false)
+check("\"true\" -> false", readSling({ RadArchery = { SlingshotUsesAiming = "true" } }), false)
+check("1 -> false", readSling({ RadArchery = { SlingshotUsesAiming = 1 } }), false)
+check("CrossbowUsesArchery alone leaves it false",
+      readSling({ RadArchery = { CrossbowUsesArchery = true } }), false)
+SandboxVars = { RadArchery = { SlingshotUsesAiming = true } }
+check("SlingshotUsesAiming alone leaves the crossbow false",
+      RadArchery.getCrossbowUsesArchery(), false)
+SandboxVars = nil
+check("weaponUsesArchery(slingshot) no option -> true", RadArchery.weaponUsesArchery(fakeSling), true)
+check("weaponAimingXpScale(slingshot) no option -> nil",
+      RadArchery.weaponAimingXpScale(fakeSling), nil)
+SandboxVars = { RadArchery = { SlingshotUsesAiming = true } }
+check("weaponUsesArchery(slingshot) ON -> false", RadArchery.weaponUsesArchery(fakeSling), false)
+check("weaponUsesArchery(bow) slingshot ON -> true", RadArchery.weaponUsesArchery(fakeBow), true)
+check("weaponUsesArchery(crossbow) slingshot ON -> false",
+      RadArchery.weaponUsesArchery(fakeCrossbow), false)
+check("weaponAimingXpScale(slingshot) ON -> scale", RadArchery.weaponAimingXpScale(fakeSling),
+      RadArchery.SlingshotAimingXpScale)
+check("weaponAimingXpScale(bow) slingshot ON -> nil", RadArchery.weaponAimingXpScale(fakeBow), nil)
+check("weaponAimingXpScale(crossbow) slingshot ON -> nil",
+      RadArchery.weaponAimingXpScale(fakeCrossbow), nil)
+check("weaponAimingXpScale(nil) -> nil", RadArchery.weaponAimingXpScale(nil), nil)
+check("weaponAimingXpScale({}) -> nil", RadArchery.weaponAimingXpScale({}), nil)
+SandboxVars = { RadArchery = { SlingshotUsesAiming = false } }
+check("weaponUsesArchery(slingshot) OFF -> true", RadArchery.weaponUsesArchery(fakeSling), true)
+check("weaponAimingXpScale(slingshot) OFF -> nil", RadArchery.weaponAimingXpScale(fakeSling), nil)
+SandboxVars = { RadArchery = { CrossbowUsesArchery = true, SlingshotUsesAiming = true } }
+check("weaponUsesArchery(crossbow) both ON -> true", RadArchery.weaponUsesArchery(fakeCrossbow), true)
+check("weaponUsesArchery(slingshot) both ON -> false", RadArchery.weaponUsesArchery(fakeSling), false)
+SandboxVars = savedSandboxVars
+
+print("Slingshot Uses Aiming -- the XP scale and amount mirror vanilla:")
+check("SlingshotAimingXpScale = 0.5 (user, 2026-10-23)", RadArchery.SlingshotAimingXpScale, 0.5)
+local scale = RadArchery.SlingshotAimingXpScale
+-- Vanilla restated independently: XpUpdate.lua:80-85, the ranged branch of onWeaponHitXp.
+local function vanillaAiming(level, hitCount)
+    local xp = hitCount
+    if level < 5 then xp = xp * 2.7 end
+    return xp
+end
+for lvl = 0, 10 do
+    checkNear("aimingXpAmount(" .. lvl .. ") = vanilla fed hitCount*scale",
+              RadArchery.aimingXpAmount(lvl, 1, scale), vanillaAiming(lvl, 1 * scale))
+    checkNear("aimingXpAmount(" .. lvl .. ") = half of vanilla's own",
+              RadArchery.aimingXpAmount(lvl, 1, scale), vanillaAiming(lvl, 1) * scale)
+end
+checkNear("aimingXpAmount(Aiming 4) = 1.35", RadArchery.aimingXpAmount(4, 1, scale), 1.35)
+checkNear("aimingXpAmount(Aiming 5) = 0.5", RadArchery.aimingXpAmount(5, 1, scale), 0.5)
+checkNear("aimingXpAmount(-3) clamps to 0", RadArchery.aimingXpAmount(-3, 1, scale),
+          vanillaAiming(0, scale))
+checkNear("aimingXpAmount(99) clamps to 10", RadArchery.aimingXpAmount(99, 1, scale),
+          vanillaAiming(10, scale))
+checkNear("aimingXpAmount(nil) reads as 0", RadArchery.aimingXpAmount(nil, 1, scale),
+          vanillaAiming(0, scale))
+
+print("Slingshot Uses Aiming -- the pure fold (script values back):")
+if sl == nil or sl.HitChance == nil or marble == nil or sl.AimingPerkHitChanceModifier == nil then
+    fail("slingshotAimingStats", "script or marble row missing -- the fold block cannot run")
+else
+    local hit, crit, range, ph, pc, pr, pa =
+        RadArchery.slingshotAimingStats("RadSlingshot", marble.hitBonus, marble.rangeMulti)
+    check("ON hit = script HitChance + marble hitBonus", hit, sl.HitChance + marble.hitBonus)
+    check("ON crit = script CriticalChance", crit, sl.CriticalChance)
+    checkNear("ON range = script MaxRange x marble rangeMulti", range,
+              sl.MaxRange * marble.rangeMulti)
+    checkNear("ON AimingPerkHitChanceModifier = script", ph, sl.AimingPerkHitChanceModifier)
+    checkNear("ON AimingPerkCritModifier = script", pc, sl.AimingPerkCritModifier)
+    checkNear("ON AimingPerkRangeModifier = script", pr, sl.AimingPerkRangeModifier)
+    checkNear("ON AimingPerkMinAngleModifier = script", pa, sl.AimingPerkMinAngleModifier)
+    -- 95 is the engine's hit-chance cap (CombatConfigKey.java:28); above it min() would bite.
+    check("hit + 10 x AimingPerkHitChanceModifier <= 95 (CombatConfigKey.java:28), so min() is the identity",
+          type(hit) == "number" and hit + 10 * ph <= 95, true)
+    local bh, bc, br = RadArchery.slingshotAimingStats("RadSlingshot", 0, 1.0)
+    check("bare hit = script HitChance", bh, sl.HitChance)
+    check("bare crit = script CriticalChance", bc, sl.CriticalChance)
+    checkNear("bare range = script MaxRange", br, sl.MaxRange)
+    check("unknown type -> nil", RadArchery.slingshotAimingStats("RadCrudeCarvedBow", 0, 1.0), nil)
+    check("nil type -> nil", RadArchery.slingshotAimingStats(nil, 0, 1.0), nil)
+    checkNear("ON range = today's Archery-0 range", range,
+              RadArchery.effectiveBowRange("RadSlingshot", 0, marble.rangeMulti))
+
+    print("Slingshot Uses Aiming -- head shots to kill under either skill:")
+    local HP = 150
+    local function onAt(lvl)
+        return RadArchery.slingshotHeadShotsToKill("RadSlingshot", sl.MinDamage, sl.MaxDamage, lvl,
+            true, marble.damageMulti, marble.critMulti, HP)
+    end
+    local function offAt(lvl)
+        return RadArchery.slingshotHeadShotsToKill("RadSlingshot", sl.MinDamage, sl.MaxDamage, lvl,
+            false, marble.damageMulti, marble.critMulti, HP)
+    end
+    for lvl = 0, 10 do
+        checkNear("OFF head shots A" .. lvl .. " = headShotsToKill", offAt(lvl),
+                  RadArchery.headShotsToKill(sl.MinDamage, sl.MaxDamage, slScaling.crit, lvl,
+                      marble.damageMulti, marble.critMulti, HP))
+    end
+    checkNear("ON at level 0 = OFF at level 0", onAt(0), offAt(0))
+    check("ON at level 10 <= OFF at level 10 (crit 64 vs 34)",
+          type(onAt(10)) == "number" and onAt(10) <= offAt(10), true)
+    check("slingshotHeadShotsToKill unknown type -> nil",
+          RadArchery.slingshotHeadShotsToKill("RadCrudeCarvedBow", sl.MinDamage, sl.MaxDamage, 0,
+              true, marble.damageMulti, marble.critMulti, HP), nil)
+end
 
 print("Slingshot -- the marble row:")
 if marble == nil then

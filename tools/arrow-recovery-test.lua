@@ -1731,7 +1731,7 @@ SandboxVars = nil
 xpCalls = {}
 
 -- A marble on the Archery Target drops FLAT on its square: no face slot, no lodged flag.
-print("Slingshot -- a target hit drops the marble flat and awards Archery XP like a bow:")
+print("Slingshot -- a target hit drops the marble flat and awards Archery (option off) like a bow:")
 local function marbleTargetSquare()
     local sq = targetSquare()
     sq.calls = {}
@@ -1783,6 +1783,93 @@ tsq = targetSquare()
 check("regression: a crossbow (option off) still earns no XP",
     realResolve(xpShooter(), crossbow(BOLT), tsq), "face")
 check("... addXp never called", #xpCalls, 0)
+
+-- SLINGSHOT USES AIMING (2026-10-23-slingshot-uses-aiming-plan.md): the same target hit trains
+-- Aiming at the reduced scale, under the cap counted on AIMING, and never Archery.
+print("Slingshot Uses Aiming -- a target hit awards reduced Aiming XP, no Archery:")
+local perksBeforeAiming = Perks
+Perks = { Archery = "Archery", Aiming = "Aiming" }
+local function aimShooter(aimingLevel, archeryLevel)
+    local s = xpShooter()
+    s.getPerkLevel = function(_, perk)
+        if perk == "Aiming" then return aimingLevel end
+        return archeryLevel
+    end
+    return s
+end
+local function perkCount(perk)
+    local n = 0
+    for _, c in ipairs(xpCalls) do if c.perk == perk then n = n + 1 end end
+    return n
+end
+local AIM_SCALE = RadArchery.SlingshotAimingXpScale
+local function near(got, want)
+    return type(got) == "number" and type(want) == "number" and math.abs(got - want) < 1e-9
+end
+SandboxVars = { RadArchery = { SlingshotUsesAiming = true } }
+xpCalls = {}
+breakRoll = 0
+tsq = marbleTargetSquare()
+check("ON, Aiming 0 / Archery 7: the kept marble still returns ground",
+    realResolve(aimShooter(0, 7), slingshot(MARBLE), tsq), "ground")
+check("... exactly one addXp", #xpCalls, 1)
+check("... and it is Aiming", xpCalls[1] and xpCalls[1].perk, "Aiming")
+check("... at aimingXpAmount(0, 1, scale) = 1.35", near(xpCalls[1] and xpCalls[1].amount, RadArchery.aimingXpAmount(0, 1, AIM_SCALE)), true)
+check("... which is 1.35", near(xpCalls[1] and xpCalls[1].amount, 1.35), true)
+check("... and NO Archery call, though Archery is 7", perkCount("Archery"), 0)
+xpCalls = {}
+tsq = marbleTargetSquare()
+realResolve(aimShooter(4, 0), slingshot(MARBLE), tsq)
+check("ON, Aiming 4: one Aiming award", #xpCalls == 1 and xpCalls[1].perk, "Aiming")
+check("... of 1.35", near(xpCalls[1] and xpCalls[1].amount, 1.35), true)
+xpCalls = {}
+tsq = marbleTargetSquare()
+realResolve(aimShooter(5, 0), slingshot(MARBLE), tsq)
+check("ON, Aiming 5 at the default cap 5: capped, no XP", #xpCalls, 0)
+SandboxVars = { RadArchery = { SlingshotUsesAiming = true, TargetXpCapLevel = 0 } }
+xpCalls = {}
+tsq = marbleTargetSquare()
+realResolve(aimShooter(5, 0), slingshot(MARBLE), tsq)
+check("ON, Aiming 5, cap 0 (no cap): one Aiming award", #xpCalls == 1 and xpCalls[1].perk, "Aiming")
+check("... of 0.5", near(xpCalls[1] and xpCalls[1].amount, 0.5), true)
+SandboxVars = { RadArchery = { SlingshotUsesAiming = true, TargetXpCapLevel = 8 } }
+xpCalls = {}
+tsq = marbleTargetSquare()
+realResolve(aimShooter(5, 0), slingshot(MARBLE), tsq)
+check("ON, Aiming 5, cap 8: one Aiming award", #xpCalls == 1 and xpCalls[1].perk, "Aiming")
+check("... of 0.5", near(xpCalls[1] and xpCalls[1].amount, 0.5), true)
+SandboxVars = { RadArchery = { SlingshotUsesAiming = true } }
+xpCalls = {}
+tsq = marbleTargetSquare()
+realResolve(aimShooter(0, 10), slingshot(MARBLE), tsq)
+check("ON, Archery 10 / Aiming 0: still pays (the cap reads Aiming)",
+    #xpCalls == 1 and xpCalls[1].perk, "Aiming")
+xpCalls = {}
+breakRoll = 99
+tsq = marbleTargetSquare()
+check("ON, a lost target roll places nothing",
+    realResolve(aimShooter(0, 0), slingshot(MARBLE), tsq), "not recovered")
+check("... but the Aiming XP is still awarded", #xpCalls == 1 and xpCalls[1].perk, "Aiming")
+breakRoll = 0
+xpCalls = {}
+tsq = targetSquare()
+check("regression ON: a bow target hit still lodges",
+    realResolve(aimShooter(0, 0), bow(HUNTING), tsq), "face")
+check("... and awards Archery once", #xpCalls == 1 and xpCalls[1].perk, "Archery")
+check("... and no Aiming", perkCount("Aiming"), 0)
+xpCalls = {}
+tsq = targetSquare()
+check("regression ON: a crossbow (its own option off) still lodges",
+    realResolve(aimShooter(0, 0), crossbow(BOLT), tsq), "face")
+check("... and awards nothing", #xpCalls, 0)
+SandboxVars = { RadArchery = { SlingshotUsesAiming = "true" } }
+xpCalls = {}
+tsq = marbleTargetSquare()
+realResolve(aimShooter(0, 0), slingshot(MARBLE), tsq)
+check("the string \"true\" reads OFF: Archery once", #xpCalls == 1 and xpCalls[1].perk, "Archery")
+SandboxVars = nil
+xpCalls = {}
+Perks = perksBeforeAiming
 instanceItem = instanceBeforeMarble
 breakRoll = 99
 xpCalls = {}

@@ -251,6 +251,16 @@ function RadArchery.resolveTargetHit(player, weapon, square)
             print(("[RadArchery] target XP: none -- Archery %d is at or over the cap %d")
                 :format(archery, cap))
         end
+    else
+        -- Slingshot on Aiming: vanilla's rule at the reduced scale, capped on the Aiming level.
+        local scale = RadArchery.weaponAimingXpScale(weapon)
+        if scale ~= nil and Perks and Perks.Aiming then
+            local aiming = player:getPerkLevel(Perks.Aiming)
+            local cap = RadArchery.getTargetXpCapLevel()
+            if not (cap ~= 0 and aiming >= cap) then
+                addXp(player, Perks.Aiming, RadArchery.aimingXpAmount(aiming, 1, scale))
+            end
+        end
     end
 
 

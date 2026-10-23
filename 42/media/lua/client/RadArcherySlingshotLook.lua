@@ -1,4 +1,4 @@
--- The slingshot's held mesh follows its owner's AIM, Rest through a release, on every client.
+-- The slingshot's held mesh follows its owner's AIM, Rest through a release or reload, everywhere.
 -- The owner writes 0 (Rest) or 1 (Drawn) to a SYNCED anim variable and each client sets its copy's
 -- model index. Observers apply on the equip event and poll: OnPlayerUpdate skips remote players.
 
@@ -11,6 +11,8 @@ local LOOK = RadArchery.AnimVars.SlingshotLook
 local REST = RadArchery.SlingshotLooks.rest
 -- "true" for the length of a release clip; written by the FirearmSingle_*.xml nodes.
 local FIRING_VAR = "RadArcheryFiring"
+-- "Reload" while a nock or un-nock runs; BaseAction.setActionAnim writes it, stop clears it.
+local ACTION_VAR = "PerformingAction"
 
 -- Debug: set true to trace look changes in console.txt; false for release.
 local DEBUG = false
@@ -55,8 +57,9 @@ local function ownerUpdate(player)
     end
     if shown[player] ~= nil and shown[player] ~= primary then release(player) end
 
-    local firing = player:getVariableString(FIRING_VAR) == "true"
-    local index = RadArchery.slingshotLookIndex(player:isAiming(), firing)
+    local busy = player:getVariableString(FIRING_VAR) == "true"
+        or player:getVariableString(ACTION_VAR) == "Reload"
+    local index = RadArchery.slingshotLookIndex(player:isAiming(), busy)
     local value = LOOK_STRING[index]
     if written[player] ~= value then
         player:setVariable(LOOK, value)

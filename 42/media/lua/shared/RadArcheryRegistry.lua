@@ -337,9 +337,9 @@ RadArchery.SlingshotLooks = { rest = 0, drawn = 1 }
 -- Observers poll remote players this often (OnTick); the equip event covers a swap between polls.
 RadArchery.SlingshotLookPollTicks = 5
 
--- PURE. Drawn only for a literal true aim outside a release; any other aim value is Rest.
-function RadArchery.slingshotLookIndex(aiming, firing)
-    if aiming == true and firing ~= true then return RadArchery.SlingshotLooks.drawn end
+-- PURE. Drawn only for a literal true aim while not busy (a release or a reload); else Rest.
+function RadArchery.slingshotLookIndex(aiming, busy)
+    if aiming == true and busy ~= true then return RadArchery.SlingshotLooks.drawn end
     return RadArchery.SlingshotLooks.rest
 end
 

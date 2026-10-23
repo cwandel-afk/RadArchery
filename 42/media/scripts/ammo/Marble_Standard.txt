@@ -8,8 +8,7 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Marble,
-        /* PLACEHOLDER: the vanilla golf ball icon until the marble icon ships. */
-        Icon             = GolfBall,
+        Icon             = Marble_Standard,
         Tooltip          = Tooltip_RadMarble,
         Weight           = 0.01,
         count            = 1,
@@ -18,10 +17,10 @@ module Base
     }
 	model RadMarble
     {
-        /* The vanilla golf ball mesh; vanilla's block is scale 0.6, a marble ~0.37 of it. */
-        mesh    = WorldItems/GolfBall,
-        texture = WorldItems/Golfball,
-        scale   = 0.22,
+        /* Our own mesh at the slingshot's unit scale; tune size here, never by re-export. */
+        mesh    = Marble_Standard,
+        texture = Marble_Standard,
+        scale   = 0.01,
 
         attachment world
         {

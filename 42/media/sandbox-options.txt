@@ -331,3 +331,17 @@ option RadArchery.CrossbowUsesArchery
     default = false,
     page    = RadArchery,
 }
+
+/* Slingshot Uses Aiming. When true, Base.RadSlingshot hits train Aiming (half a firearm's
+   award) instead of Archery, a marble load awards nothing, and Aiming sets its accuracy and
+   critical chance. Read by RadArchery.getSlingshotUsesAiming on the server (XP) and on the
+   client (the aiming fold). 'default' is mandatory for a boolean (CustomBooleanSandboxOption
+   .parse); 'page' is mandatory for the settings UI (ServerSettingsScreen.lua:5136).
+   See slingshot.md. */
+
+option RadArchery.SlingshotUsesAiming
+{
+    type    = boolean,
+    default = false,
+    page    = RadArchery,
+}

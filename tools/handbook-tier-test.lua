@@ -111,6 +111,7 @@ check("an arrow still opens the Arrows page",
       RadArchery.handbookPageForItem("Base.RadFletchedArrow"), "arrows")
 check("the slingshot", RadArchery.handbookPageForItem("Base.RadSlingshot"), "slingshot")
 check("the marble", RadArchery.handbookPageForItem("Base.RadMarble"), "slingshot")
+check("the marble pouch", RadArchery.handbookPageForItem("Base.RadMarblePouch"), "slingshot")
 check("the display marble opens nothing", RadArchery.handbookPageForItem("Base.RadNockedMarble"), nil)
 check("the marble registrar opens nothing", RadArchery.handbookPageForItem("Base.RadTracerMarble"),
     nil)

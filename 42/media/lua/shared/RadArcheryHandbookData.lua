@@ -181,6 +181,11 @@ RadArchery.HandbookPacks = {
       note = "10 manufactured Broadhead (MFD) heads." },
 }
 
+-- Slingshot packaging; listed and opened on the Slingshot page, not the arrow Packs list.
+RadArchery.HandbookSlingshotPacks = {
+    { item = "Base.RadMarblePouch", note = "20 marbles in a drawstring pouch." },
+}
+
 -- TEN books, not five: RadBookArchery1-5 AND RadBookFletching1-5 both ship.
 
 -- Fletching needs no custom-perk join, which is why skill-books.md covers only the Archery half.
@@ -222,6 +227,9 @@ function RadArchery.handbookPageForItem(fullType)
     if RadArchery.BoltByItemKey[fullType] then return "crossbow" end
     if bareType and RadArchery.Slingshots[bareType] then return "slingshot" end
     if RadArchery.MarbleByItemKey[fullType] then return "slingshot" end
+    for _, row in ipairs(RadArchery.HandbookSlingshotPacks) do
+        if row.item == fullType then return "slingshot" end
+    end
     if bareType and RadArchery.Quivers[bareType] then return "quiver" end
 
     for _, row in ipairs(RadArchery.HandbookArrowheads) do

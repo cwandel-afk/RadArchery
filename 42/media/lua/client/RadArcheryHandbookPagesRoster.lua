@@ -314,6 +314,14 @@ local function buildSlingshot()
     for _, ammoKey in ipairs(RadArchery.SlingshotAmmoPreference) do
         out = out .. marbleRows(ammoKey) .. "\n"
     end
+    out = out .. " <BR> " .. fieldText("Packs") .. "\n\n"
+    for _, row in ipairs(RadArchery.HandbookSlingshotPacks) do
+        if getScriptManager():getItem(row.item) == nil then
+            out = out .. notInstalled(row.item) .. "\n"
+        else
+            out = out .. iconTag(row.item) .. displayName(row.item) .. "\n" .. row.note .. "\n\n"
+        end
+    end
     return out
 end
 

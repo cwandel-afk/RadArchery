@@ -74,7 +74,7 @@ module Base
         Ranged           = TRUE,
         SubCategory      = Firearm,
         SwingAnim        = Rifle,
-        AttachmentType   = HolsterSmall,
+        AttachmentType   = RadSlingshot,
         WeaponReloadType = handgun,
         RequiresEquippedBothHands = TRUE,
         TwoHandWeapon    = TRUE,
@@ -110,6 +110,19 @@ module Base
         {
             offset = -0.0035 -0.0132 0.0067,
             rotate = 99.1927 2.4216 175.8375,
+        }
+
+        /* Hip holsters only (RadArcherySlingshotHolster.lua); Rest, as the tag draws it hung. */
+        attachment holster_right
+        {
+            offset = -0.0024 0.0347 0.0012,
+            rotate = 163.7057 -3.1238 -8.9607,
+        }
+
+        attachment holster_left
+        {
+            offset = 0.0025 0.0365 0.0013,
+            rotate = 171.1098 1.3676 8.1763,
         }
     }
 	model RadSlingshot_Drawn

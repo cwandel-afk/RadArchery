@@ -132,11 +132,11 @@ module Base
             rotate = 180.0000 0.0000 0.0000,
         }
 
-        /* Tuned in game 2026-10-23 on the Rest mesh. bow-back-attachment.md */
+        /* Tuned in game 2026-10-23 on the Drawn mesh. bow-back-attachment.md */
         attachment Bip01_Prop1
         {
-            offset = 0.0125 -0.0344 0.0238,
-            rotate = 91.3443 2.6459 -176.4482,
+            offset = -0.0035 -0.0132 0.0067,
+            rotate = 99.1927 2.4216 175.8375,
         }
     }
 }

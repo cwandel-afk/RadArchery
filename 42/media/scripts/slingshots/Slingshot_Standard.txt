@@ -94,8 +94,8 @@ module Base
         /* Tuned in game 2026-10-23 on the Rest mesh. bow-back-attachment.md */
         attachment world
         {
-            offset = 0.0219 -0.0190 0.0000,
-            rotate = 0.0000 -0.0000 90.0000,
+            offset = 0.0279 -0.0190 0.0061,
+            rotate = 0.0000 -12.2546 90.0000,
         }
 
         /* Aims the ballistics ray; wrong and hits are culled. muzzle-attachment.md */

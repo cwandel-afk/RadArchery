@@ -91,7 +91,7 @@ module Base
         texture = Slingshot_Standard,
         scale   = 0.01,
 
-        /* STARTING VALUES -- the crude bow's; re-tune in game. bow-back-attachment.md */
+        /* Tuned in game 2026-10-23 on the Rest mesh. bow-back-attachment.md */
         attachment world
         {
             offset = 0.0219 -0.0190 0.0000,
@@ -105,11 +105,11 @@ module Base
             rotate = 180.0000 0.0000 0.0000,
         }
 
-        /* STARTING VALUES -- the crude bow's; re-tune in game. */
+        /* Tuned in game 2026-10-23 on the Rest mesh. bow-back-attachment.md */
         attachment Bip01_Prop1
         {
-            offset = 0.0003 0.0103 0.0069,
-            rotate = -88.4256 -0.0586 1.1631,
+            offset = 0.0125 -0.0344 0.0238,
+            rotate = 91.3443 2.6459 -176.4482,
         }
     }
 	model RadSlingshot_Drawn
@@ -118,7 +118,7 @@ module Base
         texture = Slingshot_Standard,
         scale   = 0.01,
 
-        /* STARTING VALUES -- the crude bow's; re-tune in game. bow-back-attachment.md */
+        /* Tuned in game 2026-10-23 on the Rest mesh. bow-back-attachment.md */
         attachment world
         {
             offset = 0.0219 -0.0190 0.0000,
@@ -132,11 +132,11 @@ module Base
             rotate = 180.0000 0.0000 0.0000,
         }
 
-        /* STARTING VALUES -- the crude bow's; re-tune in game. */
+        /* Tuned in game 2026-10-23 on the Rest mesh. bow-back-attachment.md */
         attachment Bip01_Prop1
         {
-            offset = 0.0003 0.0103 0.0069,
-            rotate = -88.4256 -0.0586 1.1631,
+            offset = 0.0125 -0.0344 0.0238,
+            rotate = 91.3443 2.6459 -176.4482,
         }
     }
 }

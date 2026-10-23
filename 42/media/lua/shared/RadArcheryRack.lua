@@ -15,7 +15,7 @@ require "RadArcheryVehicle"
 require "TimedActions/RadArcheryCrossbowUnloadAction"
 
 local function isBow(item)
-    return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
+    return RadArchery.isBowLike(item)
 end
 
 -- Puts back what checkReloading just stomped (IsoPlayer.java:3534) -- twin of Reload's helper.

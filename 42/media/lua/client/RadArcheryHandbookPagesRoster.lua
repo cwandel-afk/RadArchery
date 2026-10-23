@@ -249,6 +249,85 @@ end
 RadArchery.HandbookPanel.registerPage("crossbow", "IGUI_RadArcheryHandbook_Page_Crossbow",
     buildCrossbow, banner("Crossbow"))
 
+-- The slingshot sits on the BOW ladder (Archery, nock, strain), so its rows use the bow bands.
+local function slingshotRows(slingType)
+    local itemKey = "Base." .. slingType
+    local scriptItem = getScriptManager():getItem(itemKey)
+    if scriptItem == nil then return notInstalled(itemKey) end
+
+    local scaling = RadArchery.BowArcheryScaling[slingType] or {}
+    local nockMs = RadArchery.BowNockMs[slingType]
+    local minS, maxS = scriptItem:getMinDamage(), scriptItem:getMaxDamage()
+
+    local out = iconTag(itemKey) .. displayName(itemKey) .. "\n"
+    out = out .. fieldText("Source") .. " Loot only\n"
+    out = out .. statLine("Damage", nil, string.format("%.2f-%.2f", minS, maxS)) .. "\n"
+    out = out .. statLine("HitChance",
+        RadArchery.tierByMin(scaling.hitChance, RadArchery.HandbookBowHitChanceTiers),
+        string.format("%d%%", scaling.hitChance or 0)) .. "\n"
+    out = out .. statLine("CritChance",
+        RadArchery.tierByMin(scaling.crit, RadArchery.HandbookBowCritTiers),
+        string.format("%d%%", scaling.crit or 0)) .. "\n"
+    out = out .. statLine("Range",
+        RadArchery.tierByMin(scaling.maxRange, RadArchery.HandbookBowRangeTiers),
+        string.format("%.0f tiles", scaling.maxRange or 0)) .. "\n"
+    out = out .. statLine("NockSpeed",
+        RadArchery.tierByMax(nockMs, RadArchery.HandbookBowNockSpeedTiers),
+        string.format("%.2fs", (nockMs or 0) / 1000)) .. "\n"
+    out = out .. strainRows(slingType)
+    out = out .. statLine("Condition",
+        RadArchery.tierByMin(scriptItem:getConditionMax(), RadArchery.HandbookBowConditionTiers),
+        string.format("%d", scriptItem:getConditionMax())) .. "\n"
+    out = out .. fieldText("Weight") .. " "
+        .. string.format("%.1f", scriptItem:getActualWeight()) .. "\n"
+
+    -- Normal-toughness health and the marble row, grip included (bow-damage-model.md).
+    local marble = RadArchery.SlingshotAmmo.marble
+    local hp = RadArchery.ZombieHealthNormal.mean
+    local function shots(level)
+        local n = RadArchery.headShotsToKill(minS, maxS, scaling.crit or 0, level,
+            marble.damageMulti, marble.critMulti, hp)
+        return n and tostring(math.ceil(n)) or "?"
+    end
+    return out .. fieldText("HeadShots") .. " "
+        .. getText("IGUI_RadArcheryHandbook_HeadShotsValue", shots(0), shots(10)) .. "\n"
+end
+
+-- No tier: the marble's multiplier is not on the arrow scale and would read as top tier.
+local function marbleRows(ammoKey)
+    local entry = RadArchery.SlingshotAmmo[ammoKey]
+    if entry == nil then return "" end
+    if getScriptManager():getItem(entry.item) == nil then return notInstalled(entry.item) end
+
+    local out = iconTag(entry.item) .. displayName(entry.item) .. "\n"
+    out = out .. statLine("Damage", nil, string.format("x%.2f", entry.damageMulti)) .. "\n"
+    out = out .. statLine("Recovery", nil,
+        string.format("%d%%", RadArchery.getRecoverChance(entry))) .. "\n"
+    return out .. fieldText("LandsOnGround") .. " " .. tierText("Yes") .. "\n"
+end
+
+local function buildSlingshot()
+    local out = getText("IGUI_RadArcheryHandbook_Body_Slingshot") .. " <BR> "
+    for slingType in pairs(RadArchery.Slingshots) do
+        out = out .. slingshotRows(slingType) .. "\n"
+    end
+    for _, ammoKey in ipairs(RadArchery.SlingshotAmmoPreference) do
+        out = out .. marbleRows(ammoKey) .. "\n"
+    end
+    out = out .. " <BR> " .. fieldText("Packs") .. "\n\n"
+    for _, row in ipairs(RadArchery.HandbookSlingshotPacks) do
+        if getScriptManager():getItem(row.item) == nil then
+            out = out .. notInstalled(row.item) .. "\n"
+        else
+            out = out .. iconTag(row.item) .. displayName(row.item) .. "\n" .. row.note .. "\n\n"
+        end
+    end
+    return out
+end
+
+RadArchery.HandbookPanel.registerPage("slingshot", "IGUI_RadArcheryHandbook_Page_Slingshot",
+    buildSlingshot, banner("Bows"))
+
 local function buildArrowheadsShafts()
     local out = fieldText("Arrowheads") .. "\n\n"
     for _, row in ipairs(RadArchery.HandbookArrowheads) do

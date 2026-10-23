@@ -1,0 +1,31 @@
+module Base
+{
+    /* Marble -- loot-only slingshot ammo; packs 20 to a RadMarblePouch. No Tags line: the quiver
+       admits radarchery:arrow only, and no recipe can match an untagged item. slingshot.md */
+	item RadMarble
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Marble,
+        Icon             = Marble_Standard,
+        Tooltip          = Tooltip_RadMarble,
+        Weight           = 0.01,
+        count            = 1,
+        StaticModel      = RadMarble,
+        WorldStaticModel = RadMarble,
+    }
+	model RadMarble
+    {
+        /* Our own mesh at the slingshot's unit scale; tune size here, never by re-export. */
+        mesh    = Marble_Standard,
+        texture = Marble_Standard,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = -0.0000 -0.0230 -0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+}

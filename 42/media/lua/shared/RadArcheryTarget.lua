@@ -277,6 +277,12 @@ function RadArchery.resolveTargetHit(player, weapon, square)
         end
         return nil
     end
+    -- A ground-only round drops flat on the square: no face slot, no lodged flag (slingshot.md).
+    if RadArchery.ammoGroundOnly(arrow) then
+        square:AddWorldInventoryItem(item, subTile(ZombRand(100) / 100),
+            subTile(ZombRand(100) / 100), 0.0)
+        return "ground"
+    end
     item:getModData()[RadArchery.TargetLodgedModDataKey] = true
 
     local target = RadArchery.findTargetOnSquare(square)

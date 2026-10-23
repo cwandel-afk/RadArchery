@@ -1,5 +1,5 @@
 -- Sets RadArcheryRangedType to "bow" while a bow is in the primary hand, which is what every bow
--- node in media/AnimSets/player/ is gated on. Data-driven by RadArchery.Bows.
+-- node in media/AnimSets/player/ is gated on. Data-driven by RadArchery.BowLike (slingshot too).
 -- See animation-nodes.md; the network registration is in animation-variable-sync.md.
 
 require "RadArcheryRegistry"
@@ -15,10 +15,10 @@ local RANGED_VAR = RadArchery.AnimVars.RangedType
 -- Per-player cache of the last value written; OnPlayerUpdate runs every tick.
 local lastSet = {}
 
--- "bow" when the player's primary-hand item is one of the mod's bows, else "none".
+-- "bow" when the player's primary-hand item is bow-like (a bow or the slingshot), else "none".
 local function wantedValue(player)
     local item = player and player:getPrimaryHandItem()
-    if item and item.getType and RadArchery.Bows[item:getType()]
+    if RadArchery.isBowLike(item)
             and not RadArchery.animClipsUnavailable then
         return "bow"
     end

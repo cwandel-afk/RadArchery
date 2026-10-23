@@ -301,5 +301,9 @@ harness caught them only because it checks that every case provokes a defect.
 from the same inputs; they cannot prove the packet arrives. Verify on a real server via
 `RadArcheryMPTest`, with a second player watching.
 
+**`RadSlingshot` nocks in 1118 ms** (2026-10-22), the fastest the `SPEED_BAND` allows, and
+`bowNockMs` gives it **no quiver bonus**, since marbles never go in a quiver; `bow-reload-audit.py`
+skips the quiver corner for it only while that guard exists, and `bow-reload-test.lua` pins it.
+
 Related: [[arrow-nocking]], [[animation-clips]], [[animation-variable-sync]], [[muscle-strain]],
 [[archery-skill-aiming]], [[crossbow]].

@@ -16,6 +16,12 @@ items in all. Plus **eleven arrows** — ten with a **Broken counterpart** of th
 and the Firecracker Arrow, which shares the Fletched Arrow's — twenty-one arrow items in all.
 **Since 2026-10-20, one crossbow and its 21 bolts** (11 bolts, 10 Broken; the Firecracker Bolt
 shares the Fletched Bolt's twin) -- 22 more items, in their own tables (`crossbow.md`).
+**Since 2026-10-23, one slingshot and its marbles**: `Base.RadSlingshot` (loot-only, two meshes),
+`Base.RadMarble`, the 20-marble `Base.RadMarblePouch`, the render-only `Base.RadNockedMarble` and
+the registrar `Base.RadTracerMarble`. They live in `RadArchery.Slingshots` and
+`RadArchery.SlingshotAmmo` / `MarbleByItemKey`, **never `Bows` or `BowArrows`**; the slingshot
+shares the bow path through `RadArchery.BowLike` (`slingshot.md`). No Broken marble, no recipe
+beyond packing.
 
 **Every `Base.*` id is prefixed `Rad`** — `Base.RadHornBow`, not `Base.HornBow`. Ids still live in
 `module Base`; only the identifier gains the prefix. The reason is that an id collision with

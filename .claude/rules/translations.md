@@ -95,6 +95,13 @@ The loader is `Translator.tryFillMapFromFile`, verified against the shipped jar
 
 Translation files load at **startup only** — `/reloadlua` does not re-read them.
 
+## Family wording: one helper
+
+The slingshot says "Load / Unload / Load in %1" where a bow says "Nock": three keys
+(`IGUI_RadArchery_Load`, `_Unload`, `_LoadInSlingshot`) in all six `IG_UI.json`, picked by
+`RadArchery.verbKey(launcherType, verb)` over `RadArchery.LauncherVerbKeys` at the three call sites
+in `RadArcheryArrowSelect.lua`. No handler spells a wording key (`slingshot.md`).
+
 ## Audit
 
 `python tools/translation-audit.py` checks every non-EN language folder against EN: folder name

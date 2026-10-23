@@ -229,11 +229,15 @@ def audit(mod):
     # The broken counterpart is what a LOST recovery roll lodges, so a missing item script does
     # not crash -- instanceItem() returns nil and the arrow silently vanishes, which is exactly
     # the pre-2026-09-19 behaviour this feature replaced. Nothing in game would say so.
+    # A groundOnly row (the slingshot's marble) is never lodged and has no twin BY DESIGN, so it
+    # is left out of the pairing -- but only while its own line still says so (slingshot.md).
     broken = re.findall(r'\bbroken\s*=\s*"Base\.(\w+)"', registry)
-    if len(broken) != len(arrows):
+    paired = [m for line in registry.splitlines() if "groundOnly = true" not in line
+              for m in re.findall(r'\bitem\s*=\s*"Base\.(\w+)"', line)]
+    if len(broken) != len(paired):
         problems.append(
             "RadArchery.BowArrows has %d arrows but %d broken counterparts -- every arrow needs "
-            "a broken = \"Base.Broken...\" field" % (len(arrows), len(broken)))
+            "a broken = \"Base.Broken...\" field" % (len(paired), len(broken)))
     for item in broken:
         if item not in declared:
             problems.append(
@@ -1031,6 +1035,15 @@ def _fixture():
     return root
 
 
+def _drop_ground_only_flag(root):
+    """A marble row with no broken twin whose groundOnly flag was lost: it must pair again."""
+    _write(root, "42/media/lua/shared/RadArcheryRegistry.lua",
+           'RadArchery.BowArrows = { carved = { item = "Base.CarvedArrow",\n'
+           '    broken = "Base.BrokenCarvedArrow" } }\n'
+           'RadArchery.SlingshotAmmo = { marble = { item = "Base.Marble", launcher = "slingshot" } }\n')
+    _write(root, "42/media/scripts/ammo/Marble.txt", "module Base { item Marble { } }\n")
+
+
 # Each case takes a fresh fixture root and breaks exactly one thing in it. Every case gets its
 # own tree, built and torn down inside the loop, so one case can never leave the next one dirty.
 def _move_action_to_client(root):
@@ -1418,6 +1431,9 @@ CASES = [
      lambda root: _patch_reload(
          root, "    ISReloadWeaponAction.disableReloading = RadArchery._reloadTailPrev\n", ""),
      "sets ISReloadWeaponAction.disableReloading but never restores it"),
+    ("a ground-only row losing its flag while still having no broken twin",
+     _drop_ground_only_flag,
+     "broken counterparts"),
     ("beginAutomaticReloadBow drops its queue gate against gamepad RB spam",
      lambda root: _patch_select(
          root,

@@ -534,3 +534,10 @@ the tier ladder rising with draw weight, and the shots-to-moodle figure at the c
 
 **Neither could see multiplayer.** The client→server command path is new plumbing this mod had none
 of before, and it must be exercised on a real server via `RadArcheryMPTest` before release.
+
+## The slingshot
+
+`BowStrain.RadSlingshot = 0.58`, half the crude bow's 1.15 (2026-10-22), on the same draw/hold
+formulas. It is absent from `StrainBowFamilyStems` and `StrainLetOffFamilies` on purpose:
+`strainBowFamily` returns nil, so no let-off. The strain command validates it with
+`isBowLikeType` (`slingshot.md`).

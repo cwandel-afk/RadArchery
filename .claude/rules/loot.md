@@ -366,6 +366,16 @@ duplication is the point; do not "DRY" it.
   (`...Loot.lua` before `...LootAudit.lua`) and handlers fire in registration order. If that ever
   changes, the manual console call still works.
 
+## The slingshot, marbles and the marble pouch
+
+Toy and sport containers only, never `GunStoreCases` (`slingshot.md`). The slingshot rides
+category `bows`, the marble and the pouch `arrows`. **The pouch is priced by payload, like the
+arrow packs:** every marble list also rolls `Base.RadMarblePouch` at `MARBLE_POUCH_SHARE = 0.1` of
+its loose-marble weight; 20 to a pouch, that roughly doubles the list's marble supply. They are not
+in `ARROW_PAYLOAD` (marbles are not arrows). `loot-audit-offline.lua` fails a slingshot list with no
+marbles, a marble list with no pouch, and a pouch list with no loose marbles; the in-game audit's
+`SLINGSHOT_LOOTABLE` requires all three findable.
+
 ## Audit
 
 `luajit tools/loot-audit-offline.lua` replays the loot injection against the real vanilla

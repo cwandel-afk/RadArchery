@@ -131,6 +131,12 @@ tape holds 4 uses and is charged 2, so a roll is two bodges.
 how the carved bows' two-ingredient repair is expressed — the `fixing` grammar has no
 multi-item input row the way a `craftRecipe` does.
 
+## The slingshot
+
+Three single-fixer blocks, same rule (`slingshot.md`): the self-donor (`ConditionModifier 1.0`,
+50%), `Base.RubberBand=2` (0.7, 35%) and `Base.DuctTape=2` (0.4, 20%, the carved bows' tape rung).
+**No `base:repairwithtape` tag** on the slingshot.
+
 ## Traps
 
 - **A merged block is the one edit that must never happen.** See above; it is silent, it looks

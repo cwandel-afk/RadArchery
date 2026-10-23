@@ -5,7 +5,7 @@
 require "RadArcheryRegistry"
 
 RadArchery.AnimVars = {
-    -- "bow" while one of RadArchery.Bows is in the primary hand, else "none".
+    -- "bow" while a bow-like item (RadArchery.BowLike) is in the primary hand, else "none".
     RangedType = "RadArcheryRangedType",
     -- Vanilla's weapon-class key: "firearm" for the grip, ProneWeaponValue while prone.
     Weapon     = "Weapon",
@@ -13,6 +13,8 @@ RadArchery.AnimVars = {
     Nocked     = "RadArcheryNocked",
     -- The crossbow's LOOK index as a string; observers map it to a model index and a rail bolt.
     CrossbowLook = "RadArcheryCrossbowLook",
+    -- "0" Rest / "1" Drawn while a slingshot is held, else ""; *_Slingshot.xml nodes gate on it.
+    SlingshotLook = "RadArcherySlingshotLook",
 }
 
 -- Registered in a fixed order so the audit can assert the list rather than a set.
@@ -21,6 +23,7 @@ RadArchery.SyncedAnimVars = {
     RadArchery.AnimVars.Weapon,
     RadArchery.AnimVars.Nocked,
     RadArchery.AnimVars.CrossbowLook,
+    RadArchery.AnimVars.SlingshotLook,
 }
 
 -- Unguarded and at load, both deliberately (animation-variable-sync.md).

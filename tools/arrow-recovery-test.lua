@@ -709,6 +709,70 @@ check("MP client: and broadcasts nothing", #sentAttach, 0)
 asSinglePlayer()
 
 -- ---------------------------------------------------------------------------------------
+-- THE SLINGSHOT (2026-10-22-slingshot-plan.md). It joins recovery through Launchers, and its
+-- marble is groundOnly: kept or lost on ONE roll, then dropped at the feet -- never attached.
+-- ---------------------------------------------------------------------------------------
+local SLING_TYPE = next(RadArchery.Slingshots)
+local MARBLE = RadArchery.SlingshotAmmo.marble.item
+local function slingshot(ammoItem)
+    return {
+        getType    = function() return SLING_TYPE end,
+        getModData = function() return { RadArchery_loadedArrow = ammoItem } end,
+    }
+end
+local slingZr = 0
+local zombRandBeforeSling = ZombRand
+function ZombRand(n)
+    slingZr = slingZr + 1
+    return zombRandBeforeSling(n)
+end
+local function slingFire(wielder, weapon, roll)
+    slingZr = 0
+    return fire(wielder, weapon, roll)
+end
+local function groundContract(label)
+    local g = lastGround
+    check(label .. ": the drop passes the INSTANCE (a table), never a string",
+        g ~= nil and type(g.item) == "table" and g.item.itemKey, MARBLE)
+    check(label .. ": x offset in [0, 1]", g ~= nil and g.x >= 0.0 and g.x <= 1.0, true)
+    check(label .. ": y offset in [0, 1]", g ~= nil and g.y >= 0.0 and g.y <= 1.0, true)
+    check(label .. ": z is 0.0", g ~= nil and g.z, 0.0)
+end
+
+print("Slingshot -- a zombie hit drops the marble on the ground, in all three deployments:")
+for _, dep in ipairs({ { "SP", asSinglePlayer, true }, { "MP server", asMpServer, false } }) do
+    local name, set, localFlag = dep[1], dep[2], dep[3]
+    set()
+    check(name .. ": a kept roll drops the marble, attaches nothing",
+        slingFire(player{ localPlayer = localFlag }, slingshot(MARBLE), 0), "ground:" .. MARBLE)
+    groundContract(name)
+    check(name .. ": ... and broadcasts no attach", #sentAttach, 0)
+    check(name .. ": a kept hit is ONE roll plus the two offsets", slingZr, 3)
+    check(name .. ": roll 79 still keeps it",
+        slingFire(player{ localPlayer = localFlag }, slingshot(MARBLE), 79), "ground:" .. MARBLE)
+    check(name .. ": roll 80 loses it -- nothing attached, nothing dropped",
+        slingFire(player{ localPlayer = localFlag }, slingshot(MARBLE), 80), "none")
+    check(name .. ": ... and nothing reached the ground call", lastGround, nil)
+    check(name .. ": a lost hit consumes exactly one ZombRand", slingZr, 1)
+    check(name .. ": roll 99 loses it",
+        slingFire(player{ localPlayer = localFlag }, slingshot(MARBLE), 99), "none")
+    check(name .. ": an unresolved slingshot still drops a MARBLE",
+        slingFire(player{ localPlayer = localFlag }, slingshot(nil), 0), "ground:" .. MARBLE)
+    check(name .. ": a shove with a slingshot recovers nothing",
+        slingFire(player{ localPlayer = localFlag, shove = true }, slingshot(MARBLE), 0), "none")
+    check(name .. ": regression -- a bow's fletched arrow still lodges",
+        slingFire(player{ localPlayer = localFlag }, bow(RadArchery.BowArrows.fletched.item), 0),
+        FIRST .. RadArchery.BowArrows.fletched.item)
+end
+asMpClient()
+check("MP client: a slingshot hit defers to the server",
+    slingFire(player{ localPlayer = true }, slingshot(MARBLE), 0), "none")
+check("MP client: ... nothing dropped", lastGround, nil)
+check("MP client: ... and no roll consumed", slingZr, 0)
+asSinglePlayer()
+ZombRand = zombRandBeforeSling
+
+-- ---------------------------------------------------------------------------------------
 -- The chance actually used is the sandbox option when there is one, and the registry default
 -- otherwise. Checked here rather than in recover-chance-test.lua because what matters is that
 -- the LISTENER reads it, on the server, where SandboxVars is the server's own copy.
@@ -1173,6 +1237,48 @@ check("... and placed nothing", #world.placed, 0)
 asSinglePlayer()
 breakRoll = 99
 
+-- The marble's miss: its OWN fixed chance on ZombRand(100), never MissedArrowBreakChance.
+print("Slingshot -- a missed marble lands by its own 80%, whatever the arrow break slider:")
+for _, sliderValue in ipairs({ 0, 100 }) do
+    SandboxVars = { RadArchery = { MissedArrowBreakChance = sliderValue } }
+    local tag = "slider " .. sliderValue
+    resetWorld()
+    bandRoll, breakRoll = 1000, 0
+    result, drop, count = land(archer(), slingshot(MARBLE))
+    check(tag .. ": roll 0 lands the WHOLE marble", result .. ":" .. count, "landed:whole:1")
+    check(tag .. ": ... the INSTANCE, never a string",
+        drop and type(drop.item) == "table" and drop.item.itemKey, MARBLE)
+    check(tag .. ": ... x sub-tile [0.01, 0.99]", drop and drop.x >= 0.01 and drop.x <= 0.99, true)
+    check(tag .. ": ... y sub-tile [0.01, 0.99]", drop and drop.y >= 0.01 and drop.y <= 0.99, true)
+    check(tag .. ": ... z is 0.0", drop and drop.z, 0.0)
+    resetWorld()
+    breakRoll = 79
+    result, _, count = land(archer(), slingshot(MARBLE))
+    check(tag .. ": roll 79 still lands it", result .. ":" .. count, "landed:whole:1")
+    resetWorld()
+    breakRoll = 80
+    result, _, count = land(archer(), slingshot(MARBLE))
+    check(tag .. ": roll 80 loses it, nothing placed", result .. ":" .. count, "lost:0")
+end
+-- Control: the SAME two slider values DO move an arrow, so the marble's stillness is real.
+SandboxVars = { RadArchery = { MissedArrowBreakChance = 0 } }
+resetWorld()
+breakRoll = 0
+result = land(archer())
+check("control: slider 0, roll 0 -> the arrow lands whole", result, "landed:whole")
+SandboxVars = { RadArchery = { MissedArrowBreakChance = 100 } }
+resetWorld()
+result = land(archer())
+check("control: slider 100, roll 0 -> the arrow lands broken", result, "landed:broken")
+SandboxVars = nil
+resetWorld()
+asMpClient()
+ok = pcall(RadArchery.landMissedArrow, archer(), slingshot(MARBLE))
+check("MP client: the mutator refuses for a slingshot", ok, false)
+check("... and placed nothing", #world.placed, 0)
+asSinglePlayer()
+breakRoll = 99
+
 -- ---------------------------------------------------------------------------------------
 -- The server command. lua/server runs in all three deployments, so the handler must be inert
 -- everywhere but a real server, and on the server it re-derives everything the wire omits.
@@ -1622,6 +1728,63 @@ check("option ON: a crossbow target hit still lodges", realResolve(xpShooter(), 
 check("... and now awards Archery XP exactly once",
     #xpCalls == 1 and xpCalls[1].perk, "Archery")
 SandboxVars = nil
+xpCalls = {}
+
+-- A marble on the Archery Target drops FLAT on its square: no face slot, no lodged flag.
+print("Slingshot -- a target hit drops the marble flat and awards Archery XP like a bow:")
+local function marbleTargetSquare()
+    local sq = targetSquare()
+    sq.calls = {}
+    sq.AddWorldInventoryItem = function(_, item, x, y, z)
+        table.insert(sq.placed, item)
+        table.insert(sq.calls, { item = item, x = x, y = y, z = z })
+    end
+    return sq
+end
+local extendedCalls = 0
+local instanceBeforeMarble = instanceItem
+function instanceItem(key)
+    local base = instanceBeforeMarble(key)
+    if base == nil then return nil end
+    base.getWorldItem = function()
+        return { setExtendedPlacement = function() extendedCalls = extendedCalls + 1 end,
+                 syncExtendedPlacement = function() end }
+    end
+    return base
+end
+fcReset()
+breakRoll = 0
+extendedCalls = 0
+tsq = marbleTargetSquare()
+check("a kept marble on the target returns ground",
+    realResolve(xpShooter(), slingshot(MARBLE), tsq), "ground")
+local tcall = tsq.calls[1]
+check("... AddWorldInventoryItem called once", #tsq.calls, 1)
+check("... with the INSTANCE, never a string",
+    tcall and type(tcall.item) == "table" and tcall.item.itemKey, MARBLE)
+check("... x in [0, 1]", tcall ~= nil and tcall.x >= 0.0 and tcall.x <= 1.0, true)
+check("... y in [0, 1]", tcall ~= nil and tcall.y >= 0.0 and tcall.y <= 1.0, true)
+check("... z is 0.0 (flat at the base)", tcall and tcall.z, 0.0)
+check("... setExtendedPlacement never called", extendedCalls, 0)
+check("... NO TargetLodged flag, so it takes no face capacity",
+    tcall and tcall.item:getModData()[RadArchery.TargetLodgedModDataKey], nil)
+check("... and awards Archery XP exactly once (option off)",
+    #xpCalls == 1 and xpCalls[1].perk, "Archery")
+xpCalls = {}
+breakRoll = 99
+tsq = marbleTargetSquare()
+check("a lost target roll places nothing", realResolve(xpShooter(), slingshot(MARBLE), tsq),
+    "not recovered")
+check("... nothing placed", #tsq.calls, 0)
+check("... XP is still awarded for the hit", #xpCalls, 1)
+xpCalls = {}
+breakRoll = 0
+tsq = targetSquare()
+check("regression: a crossbow (option off) still earns no XP",
+    realResolve(xpShooter(), crossbow(BOLT), tsq), "face")
+check("... addXp never called", #xpCalls, 0)
+instanceItem = instanceBeforeMarble
+breakRoll = 99
 xpCalls = {}
 
 -- FIRECRACKER BOLT: the arrow's three stop points again, through the crossbow. Its twin is the

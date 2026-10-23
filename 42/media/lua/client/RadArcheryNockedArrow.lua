@@ -57,8 +57,15 @@ for _, e in pairs(RadArchery.BowArrows) do
     end
 end
 
+-- The slingshot's marble display too, so the leak guards see it as ours (slingshot.md).
+for _, e in pairs(RadArchery.SlingshotAmmo) do
+    if e.nockedDisplay then
+        isDisplayType[e.nockedDisplay] = true
+    end
+end
+
 local function isBow(item)
-    return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
+    return RadArchery.isBowLike(item)
 end
 
 local function isDisplayItem(item)

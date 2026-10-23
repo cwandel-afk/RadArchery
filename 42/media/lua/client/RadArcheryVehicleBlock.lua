@@ -11,7 +11,7 @@ local DEBUG = false
 local wasInVehicle = {}
 
 local function isBow(item)
-    return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
+    return RadArchery.isBowLike(item)
 end
 
 local function onPlayerUpdate(player)

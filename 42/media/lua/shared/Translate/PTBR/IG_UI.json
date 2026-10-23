@@ -12,6 +12,9 @@
     "IGUI_RadArchery_Nock": "Encaixar %1",
     "IGUI_RadArchery_Unnock": "Remover %1",
     "IGUI_RadArchery_NockInBow": "Encaixar em %1",
+    "IGUI_RadArchery_Load": "Carregar %1",
+    "IGUI_RadArchery_Unload": "Descarregar %1",
+    "IGUI_RadArchery_LoadInSlingshot": "Carregar em %1",
     "IGUI_RadArchery_NoNockInVehicle": "Não é possível encaixar uma flecha dentro de um veículo.",
     "IGUI_RadArchery_NoIgniter": "É preciso um isqueiro ou fósforos para disparar uma Flecha de Bombinha.",
     "IGUI_RadArchery_CrossbowCock": "Armar besta",
@@ -39,5 +42,10 @@
     "IGUI_RadArcheryHandbook_Field_Ignition": "É preciso um isqueiro ou fósforos no inventário para encaixá-la. Se você não tiver mais nenhum quando ela parar, ela falha: nada estoura, e a flecha quebra mesmo assim.",
     "IGUI_RadArcheryHandbook_Field_IgnitionBolt": "É preciso um isqueiro ou fósforos no inventário para carregá-lo. Se você não tiver mais nenhum quando ele parar, ele falha: nada estoura, e o virote quebra mesmo assim.",
     "IGUI_RadArcheryHandbook_Page_Crossbow": "Besta",
+    "IGUI_RadArcheryHandbook_Page_Slingshot": "Estilingue",
+    "IGUI_RadArcheryHandbook_Body_Slingshot": "O estilingue é encontrado, nunca fabricado. Ele carrega e dispara como um arco, com as próprias animações do arco, e treina Arquearia. Só aceita bolinhas de gude, e a bolinha segurada na mão secundária reduz o dano pela metade, exatamente como uma flecha encaixada em um arco.\n\nUma bolinha disparada nunca fica presa em um zumbi: ela cai no chão onde aterrissa e pode ser recolhida de novo.",
+    "IGUI_RadArcheryHandbook_Field_HeadShots": "Tiros na cabeça para matar:",
+    "IGUI_RadArcheryHandbook_Field_LandsOnGround": "Cai no chão:",
+    "IGUI_RadArcheryHandbook_HeadShotsValue": "%1 (%2 com Arquearia 10)",
     "IGUI_RadArcheryHandbook_Body_Crossbow": "A besta é encontrada, nunca fabricada. É um rifle com recarga em duas etapas: o primeiro toque em recarregar a engatilha, o que exige ficar parado e cansa os braços, e o segundo carrega um virote, o que pode ser feito em movimento. Recarregar uma besta carregada retira o virote e a deixa engatilhada.\n\nVirotes são fabricados com os mesmos materiais das flechas, e se cravam, quebram e são reparados da mesma forma. A habilidade Arquearia não se aplica à besta: ela mira, causa críticos e treina como uma arma de fogo."
 }

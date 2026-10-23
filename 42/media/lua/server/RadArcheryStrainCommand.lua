@@ -11,7 +11,7 @@ local DEBUG = false
 local function validatedBow(player, args)
 -- Returns the bow `args` names if the wire can be believed, else nil. BOTH branches use it.
     local bowType = args and args.bow
-    if type(bowType) ~= "string" or RadArchery.Bows[bowType] == nil then
+    if type(bowType) ~= "string" or not RadArchery.isBowLikeType(bowType) then
         if DEBUG then
             print("[RadArchery] bow strain command REJECTED: " .. tostring(bowType)
                 .. " is not a known bow.")

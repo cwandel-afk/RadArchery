@@ -973,3 +973,12 @@ nock, or if anything calls `getReloadTime` again — see [[reload-speed]].
 `luajit tools/loaded-arrow-test.lua` unit tests `RadArchery.loadedArrow` against the real
 registry: modData outranking the live AmmoType, both fallbacks, unknown and non-string keys, and
 a weapon missing either accessor.
+
+## The slingshot shares the nock path, with exclusive ammo
+
+`RadArchery.isBowLike` (`Bows` + `Slingshots`) is the predicate for the whole nock path; the
+slingshot nocks a marble with the bow's action and `LoadBow.xml` clip (`slingshot.md`). **Which
+item a launcher may nock is `RadArchery.ammoRowFor(launcherType, itemKey)`**, called in
+`RadArcheryNockAction:initVars` before `self.bullets` is set, on every host: a slingshot resolves
+only `MarbleByItemKey`, a bow only `ArrowByItemKey`. The radial and context menu read the same
+family and word their slices through `RadArchery.verbKey` ("Load" for a slingshot).

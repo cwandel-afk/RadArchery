@@ -22,6 +22,9 @@ with no save code (`IsoGameCharacter.java:18316`).
 `RadArchery.weaponUsesArchery(weapon)` -- a bow always, the crossbow only while the option is on --
 never `RadArchery.Bows` directly.
 
+**The slingshot always counts** (`slingshot.md`): `usesArchery` returns true for `Slingshots`, so
+its zombie hits, nocks and target hits train Archery at the bows' rates, with no option.
+
 ## (1) Intercepting vanilla's ranged XP
 
 `lua/server/RadArcheryXP.lua` removes vanilla's `xpUpdate.onWeaponHitXp` listener and registers a

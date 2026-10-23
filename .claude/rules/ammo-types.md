@@ -11,7 +11,8 @@ paths:
 Each ranged shot runs `CombatManager.fireWeapon` → `addTracerEffect` →
 `IsoBulletTracerEffects.createEffect`, which looks the weapon's AmmoType up in
 `isoBulletTracerEffectsConfigOptionsHashMap` and **dereferences the result with no null check**
-(`IsoBulletTracerEffects.java:204`). A missing entry is an NPE raised on the
+(`IsoBulletTracerEffects.java:101-102` for the `.get`, `:106` for the unchecked
+`projectileRed.getValue()`). A missing entry is an NPE raised on the
 `AttackCollisionCheck` anim event, thrown out through `IsoWorld.updateWorld` — the frame dies and
 the game goes down.
 
@@ -30,7 +31,8 @@ and `CarbonHuntingArrow`/`TippedCarvedArrow` crashed on the first shot while car
 
 ## The fix
 
-`scripts/ammo/RadArcheryTracerRegistrars.txt` declares all three types on parser-only
+`scripts/ammo/RadArcheryTracerRegistrars.txt` declares every type -- 13 registrars today, the bolts' and the slingshot's
+`RadTracerMarble` (`radarchery:marble`) included -- on parser-only
 `Type = Normal` items:
 
 - **`Normal`, not `Weapon`** — a weapon with no `WeaponSprite` NPEs in `ModelManager` if it is

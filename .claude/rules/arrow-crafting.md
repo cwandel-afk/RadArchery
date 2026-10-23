@@ -347,6 +347,10 @@ is modelled on vanilla's `OpenBoxOfBullets50` (`recipes_ammunition.txt:20`) and 
 counted items and the drainable trap above does not apply. **No `itemMapper`**: vanilla needs one
 because a single recipe serves eleven calibres, and each of these has exactly one input type.
 
+**The marble pouch pair copies them** (`slingshot.md`): `RadArcheryOpenMarblePouch` (1 pouch ->
+20 `Base.RadMarble`) and `RadArcheryPackMarbles` (20 -> 1, `mode:destroy` on a `base:normal`
+input), ungated, so the double-click works.
+
 ## The Fletching tab
 
 **The arrow chain is one crafting tab.** All 27 singles read `category = Fletching` -- the six

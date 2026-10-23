@@ -40,6 +40,13 @@ same pair `RadArcheryBowFireSound.lua` keys on: the fire node sets `RadArcheryBo
 `TimePc 0.15`, the same frame as its `AttackCollisionCheck`. **Retuning the shot frame moves the
 arrow and the thwip together**, because it is one node.
 
+## The loaded marble is the same display, drawn at nothing
+
+A nocked marble takes the off hand as `Base.RadNockedMarble`, for the same grip reason. It must
+still be a `Type = Weapon` item with a real model, so it reuses vanilla `WorldItems/GolfBall` at
+`scale = 0.0001`, which drew nothing in SP and to a watcher (`slingshot.md`). The display-type set
+reads `SlingshotAmmo` beside `BowArrows`.
+
 ## The order inside `sync()` is load-bearing
 
 1. Resolve the off-hand to one of four kinds and ask `RadArchery.offHandPlan`

@@ -251,6 +251,15 @@ direction-based roll. `IsoZombie.Hit` separately rolls its **own** random part
 damage**. A hit-location debugger built on `OnHitZombie` reports the wrong part. Use the debug
 hitbox overlay instead.
 
+## The slingshot's head-shot model, and the HP discrepancy
+
+`RadArchery.headShotsToKill` is the slingshot's predictive model: this chain with the x3.0 head
+multiplier and `GripBow` (`slingshot.md`). It reads **~1.28x weaker than play**, cause not found,
+so the test pins it at hp 150 where it matches the felt 3-4 head shots. **Separate open item, not
+fixed:** this page's `HP = 150` (`bow-balance-test.lua`) disagrees with the engine's
+Normal-toughness 180-210 (`IsoZombie.java:4506`, `RadArchery.ZombieHealthNormal`). Change neither
+without re-deriving every pinned corner.
+
 ## Testing
 
 `luajit tools/bow-balance-test.lua` — pins two hardcoded corners, the rising-tier/falling-shots

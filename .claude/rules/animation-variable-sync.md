@@ -22,11 +22,11 @@ in it. So a node condition is only as good as the variable's presence *on the ma
 drawing* — and **no anim variable is implicitly networked**.
 
 `IsoGameCharacter.setVariable(String,String)` sends a `VariableSync` packet **only** when the key
-is already in `VariableSyncPacket.syncedVariables` (`IsoGameCharacter.java:13070-13072` — verified
+is already in `VariableSyncPacket.syncedVariables` (`IsoGameCharacter.java:13067/13080/13093` — verified
 against the shipped jar, not just the decompile; the branch is
 `GameClient.client && this instanceof IsoPlayer && isLocalPlayer() && syncedVariables.contains(key)`).
 That set is populated from exactly two places: the Lua global `addVariableToSyncList`
-(`LuaManager.java:7673-7676`) and the server adding a key the first time it receives one
+(`LuaManager.java:7647-7650`) and the server adding a key the first time it receives one
 (`VariableSyncPacket.java:93-95`).
 
 Without the registration, `setVariable` is a **purely local write**. It returns normally.
@@ -77,7 +77,7 @@ question of copying it will come up again; the answer is no, for three reasons:
   `isPronePosition`. Both are workarounds for the free rebroadcast above, not improvements on it.
 - **Deregistering `Weapon` would regress the grip fix**, which depends on the engine's own
   `setVariable` at `:4155` carrying the corrected value with no traffic of ours — see
-  *The three variables, and why `Weapon` is one of them* below.
+  *The five variables, and why `Weapon` is one of them* below.
 
 ## What that looked like
 
@@ -90,7 +90,7 @@ The failure is invisible from every angle a developer normally looks: it cannot 
 player, it cannot happen to the person testing it, there is no console line, and the character
 still animates — as the vanilla weapon whose node name the mod is shadowing.
 
-## The three variables, and why `Weapon` is one of them
+## The five variables, and why `Weapon` is one of them
 
 `lua/shared/RadArcheryAnimVars.lua` owns the names and the registration:
 
@@ -99,6 +99,10 @@ still animates — as the vanilla weapon whose node name the mod is shadowing.
 | `RadArcheryRangedType` | 42 -- every node except the two `actions/` reload nodes | `RadArcheryBowAnim.lua` |
 | `Weapon` | 42 -- the same set | `RadArcheryNockedArrow.lua`, for TWO reasons — the grip, and the prone sentinel |
 | `RadArcheryNocked` | 2 (masking shadow nodes) | `RadArcheryNockedArrow.lua` |
+| `RadArcheryCrossbowLook` | none | `RadArcheryCrossbowLook.lua` |
+| `RadArcherySlingshotLook` | 6 (the slingshot copies, `STRNEQ ""`) | `RadArcherySlingshotLook.lua` |
+
+Registered in that fixed order, `SlingshotLook` last; `RadArchery.SyncedAnimVars` is the list.
 
 `Weapon` is a **vanilla** key and is here deliberately. `WeaponType.getWeaponType` returns `FIREARM`
 only when `inv1 == inv2 && inv1.isTwoHandWeapon()` (`WeaponType.java:105-109`) — an **identity**
@@ -133,6 +137,14 @@ crossbow's held-look index from the owner to every observer, who map it to a mod
 apply it with `setModelIndex` + `resetEquippedHandsModels`, and put its bolt on the rail, from an
 `OnTick` poll, since `OnPlayerUpdate` never fires for a remote
 player. Verified on a watcher on a dedicated server (`crossbow.md`).
+
+**The fifth, `RadArcherySlingshotLook`** (2026-10-22), does the same job for the slingshot's
+Rest/Drawn mesh (`slingshot-drawn-look.md`) **and is also a node gate**: the six slingshot nodes
+pass on `STRNEQ ""`, an identity test (`animation-nodes.md`, *Slingshot nodes*). Both values `"0"`
+and `"1"` pass, so the gate holds across the aim edge; **the owner must keep it non-empty for as
+long as a slingshot is held**, or every slingshot node falls back to its bow original. Rename it in
+`RadArcheryAnimVars.lua` and the six XML files together. Verified with a watcher on a dedicated
+server, 2026-10-23; a late joiner was on the checklist but not reported separately.
 
 ## The state-folder nodes' variables (2026-10-14)
 

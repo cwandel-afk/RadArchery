@@ -359,6 +359,31 @@ watching; the server's debug line showed its own known list holding the marker. 
 Unknown Lifeform in `workshop.txt` CREDITS and owed a 2.0 release-notes line, never in code. See `crossbow.md`,
 `2026-10-21-unidentified-flying-bolts-plan.md`.
 
+## The slingshot (2026-10-22 .. 2026-10-23)
+
+`Base.RadSlingshot` and `Base.RadMarble`, a loot-only family on the bow path (`slingshot.md`):
+`Slingshots` beside `Bows`, joined through `RadArchery.BowLike`, with its own `SlingshotAmmo`
+table and `ammoRowFor` making ammo exclusive on the host. Marbles land on the ground only, at a
+fixed 80%, and the loaded marble is an invisible off-hand display. Damage was nerfed after the
+first SP pass (0.36/0.44 -> 0.22/0.27), the nock sped up (1340 -> 1118 ms, no quiver bonus) and
+strain halved (1.00 -> 0.58). Then, the same week:
+
+- **Two meshes** (2026-10-22): Rest and Drawn by model index, synced through a fifth anim variable,
+  `RadArcherySlingshotLook`; belt and ground are Rest by the `UseWorldStaticModel` tag
+  (`slingshot-drawn-look.md`). Rest also through a release and a reload (2026-10-23).
+- **Own poses** (2026-10-23): six slingshot-only AnimSet nodes, each a bow node plus
+  `RadArcherySlingshotLook STRNEQ ""`, on three new clips; every bow unchanged
+  (`animation-nodes.md`).
+- **Own sound, holster and art**: `SlingshotRelease`; an `AttachmentType` of its own so only the
+  hip holsters take it; the marble's own mesh and icon; the Pouch of Marbles (20, vanilla DiceBag
+  art, in loot beside loose marbles); a Handbook page.
+
+Verified in SP and on a dedicated server with a second player watching. Out of scope and recorded:
+`bow-balance-test.lua`'s `HP = 150` disagrees with the engine's 180-210 Normal-toughness health
+(`bow-damage-model.md`), and the head-shot model reads ~1.28x weaker than play. Plans:
+`2026-10-22-slingshot-plan.md`, `2026-10-22-two-mesh-slingshot-plan.md`,
+`2026-10-23-slingshot-aim-pose-plan.md`.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

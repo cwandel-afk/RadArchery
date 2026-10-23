@@ -7,7 +7,7 @@ paths:
 
 # The Archery Handbook
 
-A 12-page in-game reference panel, shipped 2026-09-24 and verified in game. An
+A 14-page in-game reference panel (12 at launch 2026-09-24; Crossbow and Slingshot since). An
 `ISCollapsableWindow` with an `ISScrollingListBox` of pages on the left and one `ISRichTextPanel`
 body on the right, modelled on vanilla's `SurvivalGuide.lua` minus the video panel and the joypad
 machinery. Six files:
@@ -17,7 +17,7 @@ machinery. Six files:
 | `shared/RadArcheryHandbookData.lua` | pure data and pure functions — tier bands, the keybind's two string values |
 | `shared/RadArcheryHandbookKeybind.lua` | the one keybind's `keyBinding` rows |
 | `client/RadArcheryHandbookPanel.lua` | the window, `registerPage`, banner sizing |
-| `client/RadArcheryHandbookPagesRoster.lua` | the five "what exists" pages |
+| `client/RadArcheryHandbookPagesRoster.lua` | the seven "what exists" pages |
 | `client/RadArcheryHandbookPagesSystems.lua` | the seven "how it works" pages |
 | `client/RadArcheryHandbookAccess.lua` | the two entry points — keybind and context menu |
 
@@ -110,5 +110,15 @@ Item icons on a page are passed to `<IMAGE:>` as **bare names**, never construct
 the only form that reaches the eight vanilla atlas icons this mod borrows, which have no file under
 our own `textures/`. The mechanism is in `models-and-icons.md`.
 
-Related: [[models-and-icons]], [[mod-inventory]], [[archery-skill-xp]], [[muscle-strain]],
+## The Slingshot page
+
+The 14th page, and the second outside the bow roster after the crossbow's (`slingshot.md`). The
+slingshot's rows use the **bow** tier bands (it is on the bow ladder) plus a "Head shots to kill"
+line from `headShotsToKill`; the marble shows damage and recovery with **no tier**, since its x2.1
+is not on the arrow scale; the pouch is listed under Packs from
+`RadArchery.HandbookSlingshotPacks`. `handbookPageForItem` routes `Slingshots`,
+`MarbleByItemKey` and `HandbookSlingshotPacks` to `"slingshot"`; the banner is the Bows one.
+`handbook-tier-test.lua` keeps `Bows == 8` and asserts those routes.
+
+Related: [[slingshot]], [[models-and-icons]], [[mod-inventory]], [[archery-skill-xp]], [[muscle-strain]],
 [[crossbow]].

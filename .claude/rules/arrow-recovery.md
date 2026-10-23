@@ -458,3 +458,13 @@ has `recoverChance = 0` and no `sandboxKey`, and `recover-chance-test.lua` asser
 row can never carry one. Its twin is the shared `Base.RadBrokenFletchedArrow`, which is why
 `BrokenToArrowKey` skips detonating rows. The lever, the per-deployment trap and the spend are in
 `firecracker-arrow.md`.
+
+## A marble lands on the ground and never lodges
+
+**The slingshot's marble row is `groundOnly`** (`slingshot.md`), a sibling of the `detonates`
+branch: on a hit `onHitZombie` rolls `RadArchery.groundOnlyKept` once against a fixed 80 and on a
+win drops the marble at the zombie's feet through the same object-not-string `AddWorldInventoryItem`
+call as the ground-drop fallback; a lost roll places nothing (no Broken marble exists). A miss uses
+the same 80, **not** `MissedArrowBreakChance`, and a target hit drops it flat on the target's
+square without lodging or using capacity. `arrow-recovery-test.lua` covers all three in every
+deployment; `recover-chance-test.lua` pins the 79/80 boundary.

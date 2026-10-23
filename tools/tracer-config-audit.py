@@ -6,7 +6,7 @@ The failure this catches is a HARD CRASH, and nothing warns you about it beforeh
 Every ranged shot runs CombatManager.fireWeapon -> addTracerEffect ->
 IsoBulletTracerEffects.createEffect, which looks the firing weapon's AmmoType up in
 isoBulletTracerEffectsConfigOptionsHashMap and dereferences the result with no null
-check (IsoBulletTracerEffects.java:204). A missing entry is a NullPointerException on
+check (IsoBulletTracerEffects.java:101-102, :106). A missing entry is a NullPointerException on
 the AttackCollisionCheck anim event, thrown out through IsoWorld.updateWorld.
 
 That map has exactly one populator in the engine: Item.resolveItemTypes()

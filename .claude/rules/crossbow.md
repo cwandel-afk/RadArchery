@@ -381,4 +381,5 @@ reloading on exactly two presses) is designed for, not recorded as observed. If 
 of those mods misbehaves, start from the door table above: every crossbow door is ours and never
 calls through.
 
-Related: [[reload-speed]], [[bowyer-magazines]], [[loot]], [[archery-handbook]].
+Related: [[reload-speed]], [[bowyer-magazines]], [[loot]], [[archery-handbook]],
+[[slingshot-drawn-look]], [[slingshot]].

@@ -328,8 +328,8 @@ RadArchery.CrossbowLookPollTicks = 5
 -- PLACEHOLDER until the crossbow's own sound ships.
 RadArchery.CrossbowFireSound = "BowRelease"
 
--- PLACEHOLDER until the slingshot's own sound (SlingshotRelease) ships.
-RadArchery.SlingshotFireSound = "BowRelease"
+-- The slingshot's release; a script sound in radarchery_sounds.txt.
+RadArchery.SlingshotFireSound = "SlingshotRelease"
 
 -- The slingshot's held looks: the WeaponSpritesByIndex index AND the synced value. Frozen.
 RadArchery.SlingshotLooks = { rest = 0, drawn = 1 }

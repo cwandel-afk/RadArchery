@@ -14,6 +14,19 @@ module Base
         }
     }
 
+    /* The slingshot's release, played through RadArchery.SlingshotFireSound. */
+    sound SlingshotRelease
+    {
+        category = Item,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/SlingshotRelease.ogg,
+            volume = 0.5,
+            distanceMax = 25,
+        }
+    }
+
     /* Dry fire, reached from the bows' ClickSound field rather than from Lua. */
     sound BowDryFire
     {

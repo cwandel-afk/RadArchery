@@ -103,5 +103,7 @@
     "IGUI_RadArcheryHandbook_Body_Slingshot": "El tirachinas se encuentra, nunca se fabrica. Se carga y dispara como un arco, con las animaciones del propio arco, y entrena Arquería. Solo admite canicas, y la canica que se sostiene en la mano secundaria reduce su daño a la mitad, igual que una flecha tensada en un arco.\n\nUna canica disparada nunca se queda clavada en un zombi: cae al suelo donde aterriza y se puede volver a recoger.",
     "IGUI_RadArcheryHandbook_Field_HeadShots": "Tiros a la cabeza para matar:",
     "IGUI_RadArcheryHandbook_Field_LandsOnGround": "Cae al suelo:",
-    "IGUI_RadArcheryHandbook_HeadShotsValue": "%1 (%2 con Arquería 10)"
+    "IGUI_RadArcheryHandbook_HeadShotsValue": "%1 (%2 con Arquería 10)",
+    "IGUI_RadArcheryHandbook_HeadShotsValueAiming": "%1 (%2 con Puntería 10)",
+    "IGUI_RadArcheryHandbook_Body_SlingshotAiming": "El tirachinas se encuentra, nunca se fabrica. Se carga y dispara como un arco, con las animaciones del propio arco. Con la opción «El tirachinas usa Puntería» activada, entrena Puntería en lugar de Arquería, a la mitad del ritmo de un arma de fuego, y tu nivel de Puntería determina su precisión y probabilidad de crítico. Solo admite canicas, y la canica que se sostiene en la mano secundaria reduce su daño a la mitad, igual que una flecha tensada en un arco.\n\nUna canica disparada nunca se queda clavada en un zombi: cae al suelo donde aterriza y se puede recoger de nuevo."
 }

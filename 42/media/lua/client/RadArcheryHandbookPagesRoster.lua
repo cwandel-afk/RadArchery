@@ -284,13 +284,15 @@ local function slingshotRows(slingType)
     -- Normal-toughness health and the marble row, grip included (bow-damage-model.md).
     local marble = RadArchery.SlingshotAmmo.marble
     local hp = RadArchery.ZombieHealthNormal.mean
+    local aimingOn = RadArchery.getSlingshotUsesAiming()
     local function shots(level)
-        local n = RadArchery.headShotsToKill(minS, maxS, scaling.crit or 0, level,
+        local n = RadArchery.slingshotHeadShotsToKill(slingType, minS, maxS, level, aimingOn,
             marble.damageMulti, marble.critMulti, hp)
         return n and tostring(math.ceil(n)) or "?"
     end
-    return out .. fieldText("HeadShots") .. " "
-        .. getText("IGUI_RadArcheryHandbook_HeadShotsValue", shots(0), shots(10)) .. "\n"
+    local key = aimingOn and "IGUI_RadArcheryHandbook_HeadShotsValueAiming"
+        or "IGUI_RadArcheryHandbook_HeadShotsValue"
+    return out .. fieldText("HeadShots") .. " " .. getText(key, shots(0), shots(10)) .. "\n"
 end
 
 -- No tier: the marble's multiplier is not on the arrow scale and would read as top tier.
@@ -307,7 +309,10 @@ local function marbleRows(ammoKey)
 end
 
 local function buildSlingshot()
-    local out = getText("IGUI_RadArcheryHandbook_Body_Slingshot") .. " <BR> "
+    local body = RadArchery.getSlingshotUsesAiming()
+        and "IGUI_RadArcheryHandbook_Body_SlingshotAiming"
+        or "IGUI_RadArcheryHandbook_Body_Slingshot"
+    local out = getText(body) .. " <BR> "
     for slingType in pairs(RadArchery.Slingshots) do
         out = out .. slingshotRows(slingType) .. "\n"
     end

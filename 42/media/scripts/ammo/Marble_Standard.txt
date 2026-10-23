@@ -1,6 +1,6 @@
 module Base
 {
-    /* Marble -- loot-only slingshot ammo, no recipe. No Tags line on purpose: the quiver
+    /* Marble -- loot-only slingshot ammo; packs 20 to a RadMarblePouch. No Tags line: the quiver
        admits radarchery:arrow only, and no recipe can match an untagged item. slingshot.md */
 	item RadMarble
     {
@@ -24,7 +24,7 @@ module Base
 
         attachment world
         {
-            offset = 0.0000 0.0000 0.0000,
+            offset = -0.0000 -0.0230 -0.0000,
             rotate = 0.0000 0.0000 0.0000,
         }
     }

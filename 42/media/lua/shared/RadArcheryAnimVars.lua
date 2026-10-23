@@ -14,6 +14,8 @@ RadArchery.AnimVars = {
     -- The crossbow's LOOK index as a string; observers map it to a model index and a rail bolt.
     CrossbowLook = "RadArcheryCrossbowLook",
     -- The slingshot's held look as "0" (Rest) or "1" (Drawn); "" with no slingshot in hand.
+    -- Nodes aim_/sneakAim_/strafeRifle_slingshot.xml, FirearmEmptySingle_Slingshot.xml gate on it
+    -- STRNEQ "" (slingshot in hand): keep it non-empty while one is held; rename in those XML too.
     SlingshotLook = "RadArcherySlingshotLook",
 }
 

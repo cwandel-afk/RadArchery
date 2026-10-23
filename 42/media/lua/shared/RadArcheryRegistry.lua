@@ -664,6 +664,11 @@ RadArchery.BowArcheryScaling = {
     RadHeavyCompoundBow       = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
 }
 
+-- DUPLICATES the slingshot script's AimingPerk* values; Item has no getter. Pinned by test.
+RadArchery.SlingshotAimingPerk = {
+    RadSlingshot = { hitChance = 4, crit = 6, range = 1, minAngle = 0.05 },
+}
+
 -- 0..10 for a perk level; a non-number reads as 0, the same shape as bowNockMs's own clamp.
 local function clampPerkLevel(value)
     if type(value) ~= "number" then return 0 end
@@ -830,11 +835,14 @@ function RadArchery.launcherRange(launcherType, archeryLevel, ammoRangeMulti)
     return mathMin(RadArchery.MaxEffectiveRange, crossbowRange)
 end
 
--- PURE. A bow or slingshot always; the crossbow only while the option is on. Nothing else ever.
-function RadArchery.usesArchery(weaponType, crossbowOn)
+-- Fraction of vanilla's ranged Aiming award a slingshot hit earns on Aiming (XpUpdate.lua:80).
+RadArchery.SlingshotAimingXpScale = 0.5
+
+-- PURE. A bow always; the slingshot unless on Aiming; the crossbow only while on Archery.
+function RadArchery.usesArchery(weaponType, crossbowOn, slingshotAimingOn)
     if weaponType == nil then return false end
     if RadArchery.Bows[weaponType] ~= nil then return true end
-    if RadArchery.Slingshots[weaponType] ~= nil then return true end
+    if RadArchery.Slingshots[weaponType] ~= nil then return slingshotAimingOn ~= true end
     return crossbowOn == true and RadArchery.Crossbows[weaponType] ~= nil
 end
 
@@ -844,10 +852,49 @@ function RadArchery.getCrossbowUsesArchery()
     return vars ~= nil and vars.CrossbowUsesArchery == true
 end
 
--- The one call the XP hook, the target hook and the aiming fold all make.
+-- The only place this SandboxVars key is spelled. A real boolean; anything else reads as OFF.
+function RadArchery.getSlingshotUsesAiming()
+    local vars = SandboxVars and SandboxVars.RadArchery
+    return vars ~= nil and vars.SlingshotUsesAiming == true
+end
+
+-- The one call the XP hook, the target hook, the nock gate and the slingshot fold all make.
 function RadArchery.weaponUsesArchery(weapon)
     if weapon == nil or weapon.getType == nil then return false end
-    return RadArchery.usesArchery(weapon:getType(), RadArchery.getCrossbowUsesArchery())
+    return RadArchery.usesArchery(weapon:getType(), RadArchery.getCrossbowUsesArchery(),
+        RadArchery.getSlingshotUsesAiming())
+end
+
+-- PURE. The fraction of vanilla's Aiming award a hit earns, or nil when vanilla pays in full.
+function RadArchery.aimingXpScale(weaponType, slingshotAimingOn)
+    if slingshotAimingOn ~= true or weaponType == nil then return nil end
+    if RadArchery.Slingshots[weaponType] == nil then return nil end
+    return RadArchery.SlingshotAimingXpScale
+end
+
+-- The wrapper's call: the type test first, so any other weapon never reads SandboxVars.
+function RadArchery.weaponAimingXpScale(weapon)
+    if weapon == nil or weapon.getType == nil then return nil end
+    local weaponType = weapon:getType()
+    if RadArchery.Slingshots[weaponType] == nil then return nil end
+    return RadArchery.aimingXpScale(weaponType, RadArchery.getSlingshotUsesAiming())
+end
+
+-- PURE. XpUpdate.lua:80-85 with hitCount * scale: x2.7 below Aiming 5. The target path's award.
+function RadArchery.aimingXpAmount(aimingLevel, hitCount, scale)
+    local xp = hitCount * scale
+    if clampPerkLevel(aimingLevel) < 5 then xp = xp * 2.7 end
+    return xp
+end
+
+-- PURE. hit, crit, maxRange, then the four AimingPerk* to write while the slingshot uses Aiming.
+function RadArchery.slingshotAimingStats(slingType, arrowHit, arrowRangeMulti)
+    local scaling = slingType and RadArchery.BowArcheryScaling[slingType]
+    local perk = slingType and RadArchery.SlingshotAimingPerk[slingType]
+    if scaling == nil or perk == nil then return nil end
+    return mathFloor(scaling.hitChance + arrowHit), scaling.crit,
+        RadArchery.effectiveBowRange(slingType, 0, arrowRangeMulti),
+        perk.hitChance, perk.crit, perk.range, perk.minAngle
 end
 
 -- PURE. hit, crit, then the four AimingPerk* to write. ON mirrors Aiming; OFF is the script's own.
@@ -905,6 +952,19 @@ function RadArchery.headShotsToKill(minS, maxS, crit, archeryLevel, dmgMulti, cr
     if type(dmg) ~= "number" or dmg <= 0 then return nil end
     local g = type(grip) == "number" and grip or RadArchery.GripBow
     return hp / (dmg * g * RadArchery.HeadHitMultiplier)
+end
+
+-- PURE. headShotsToKill under either skill; Aiming adds its own 6 per level, not the ladder.
+function RadArchery.slingshotHeadShotsToKill(slingType, minS, maxS, level, aimingOn,
+                                             dmgMulti, critMulti, hp)
+    local scaling = slingType and RadArchery.BowArcheryScaling[slingType]
+    local perk = slingType and RadArchery.SlingshotAimingPerk[slingType]
+    if scaling == nil or perk == nil then return nil end
+    if aimingOn == true then
+        return RadArchery.headShotsToKill(minS, maxS,
+            scaling.crit + perk.crit * clampPerkLevel(level), 0, dmgMulti, critMulti, hp)
+    end
+    return RadArchery.headShotsToKill(minS, maxS, scaling.crit, level, dmgMulti, critMulti, hp)
 end
 
 -- ARCHERY TARGET: its XP rate, cap and recovery chance (2026-09-14-archery-target-plan.md).

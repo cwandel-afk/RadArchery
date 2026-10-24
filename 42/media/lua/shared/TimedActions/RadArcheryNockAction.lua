@@ -112,8 +112,8 @@ function RadArcheryNockAction:animEvent(event, parameter)
 
     -- Vanilla's own guard: single-player and the server load the ammo, an MP client never does.
     self:loadAmmo()
-    -- Slingshot on Aiming: no XP for the load; a bow or an Archery slingshot pays the token.
-    if RadArchery.weaponUsesArchery(self.gun) then awardNockXp(self.character) end
+    -- A marble load pays nothing in either mode (user, 2026-10-23); only a bow pays the token.
+    if RadArchery.Slingshots[self.gun:getType()] == nil then awardNockXp(self.character) end
 end
 
 -- Completes on the CLIP, and NOT through getReloadTime, which would divide a real duration.

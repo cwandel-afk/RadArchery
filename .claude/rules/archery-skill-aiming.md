@@ -2,6 +2,7 @@
 paths:
   - "42/media/lua/client/RadArcheryAiming.lua"
   - "42/media/scripts/bows/**/*.txt"
+  - "42/media/scripts/slingshots/**/*.txt"
 ---
 
 # Archery skill — half (2), the per-weapon Aiming replacement

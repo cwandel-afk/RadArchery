@@ -33,7 +33,7 @@ local function awardArchery(owner, hitCount)
     addXp(owner, Perks.Archery, xp)
 end
 
--- Mirrors XpUpdate.lua:60-68 exactly, key included, so a bow shares the guns' Fav: counter.
+-- Mirrors XpUpdate.lua:63-70 exactly, key included, so a bow shares the guns' Fav: counter.
 local function updateFavouriteWeapon(owner, weapon)
     local modData = owner:getModData()
     local key = "Fav:" .. weapon:getScriptItem():getDisplayName()

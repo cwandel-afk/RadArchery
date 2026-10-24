@@ -858,7 +858,7 @@ function RadArchery.getSlingshotUsesAiming()
     return vars ~= nil and vars.SlingshotUsesAiming == true
 end
 
--- The one call the XP hook, the target hook, the nock gate and the slingshot fold all make.
+-- The one call the XP hook, the target hook and the slingshot fold all make.
 function RadArchery.weaponUsesArchery(weapon)
     if weapon == nil or weapon.getType == nil then return false end
     return RadArchery.usesArchery(weapon:getType(), RadArchery.getCrossbowUsesArchery(),

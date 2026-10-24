@@ -120,5 +120,14 @@ is not on the arrow scale; the pouch is listed under Packs from
 `MarbleByItemKey` and `HandbookSlingshotPacks` to `"slingshot"`; the banner is the Bows one.
 `handbook-tier-test.lua` keeps `Bows == 8` and asserts those routes.
 
+**The page follows `SlingshotUsesAiming`** (2026-10-23, observed in SP: it reads exactly as before
+while the option is off). While it is on, `buildSlingshot` uses
+`IGUI_RadArcheryHandbook_Body_SlingshotAiming` (names Aiming, half a firearm's rate) and the head
+shots line uses `IGUI_RadArcheryHandbook_HeadShotsValueAiming` ("at Aiming 10"), its numbers from
+`RadArchery.slingshotHeadShotsToKill(..., aimingOn, ...)`, which adds Aiming's 6 crit per level
+instead of the Archery ladder. Off, that function equals `headShotsToKill` level for level
+(`bow-balance-test.lua` pins it). The hit / crit / range rows show the level-0 base, the same in
+both modes, so they never switch. `buildSlingshot` reads the option itself when it runs.
+
 Related: [[slingshot]], [[models-and-icons]], [[mod-inventory]], [[archery-skill-xp]], [[muscle-strain]],
 [[crossbow]].

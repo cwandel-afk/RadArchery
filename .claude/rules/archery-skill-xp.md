@@ -22,8 +22,13 @@ with no save code (`IsoGameCharacter.java:18316`).
 `RadArchery.weaponUsesArchery(weapon)` -- a bow always, the crossbow only while the option is on --
 never `RadArchery.Bows` directly.
 
-**The slingshot always counts** (`slingshot.md`): `usesArchery` returns true for `Slingshots`, so
-its zombie hits, nocks and target hits train Archery at the bows' rates, with no option.
+**The slingshot counts unless `RadArchery.SlingshotUsesAiming` is on** (boolean, default off,
+`slingshot.md`): `usesArchery` returns true for a `Slingshots` type unless its third flag is a
+literal `true`. **Off**, its zombie hits and Archery Target hits train Archery at the bows' rates.
+**On**, it trains Aiming at half vanilla's firearm rate and no Archery -- *A slingshot on Aiming*
+below. **A marble load pays nothing in either mode** (*Nocking an arrow*, below). The callers of
+`weaponUsesArchery` are this file's wrapper and award, the Archery Target and the slingshot's
+branch of the aiming fold; the nock and the crossbow's fold do not call it (`crossbow.md`).
 
 ## (1) Intercepting vanilla's ranged XP
 
@@ -33,7 +38,7 @@ award suppressed, everything else is delegated to the original function untouche
 Vanilla awards ranged XP from **Lua**, not Java — `XP.AddXP(HandWeapon, int)` is `@Deprecated` and
 empty (`IsoGameCharacter.java:18309`) — which is the only reason this is interceptable. The live
 path is `CombatManager.java:1110` firing `OnWeaponHitXp`, listened to by `xpUpdate.onWeaponHitXp`
-(vanilla `media/lua/server/XpSystem/XpUpdate.lua:48`), whose ranged branch (`:78-84`) keys off
+(vanilla `media/lua/server/XpSystem/XpUpdate.lua:50`), whose ranged branch (`:80-85`) keys off
 `weapon:isRanged()` — true for every bow.
 
 Do not "simplify" this to subtracting the Aiming XP back: vanilla's award can cross a level
@@ -50,8 +55,9 @@ is what makes it diagnosable from `console.txt`. There is also a **degraded path
 removed and bows train **both** skills. That case prints its own loud line rather than failing
 quietly.
 
-**The wrapper no longer awards anything** — it only suppresses vanilla's Aiming award for bows (and
-the crossbow with the option on) and keeps the favourite-weapon counter.
+**The wrapper no longer awards anything** — it only suppresses vanilla's Aiming award for bows (the
+slingshot with its option off, the crossbow with its option on) and keeps the favourite-weapon
+counter.
 
 **With the option on, the crossbow is exactly a bow here.** Its zombie hits award
 `ARCHERY_XP_PER_HIT` through the same `awardArchery`, with every guard unchanged, and its hits on
@@ -63,14 +69,48 @@ keys the boost on the perk (`IsoGameCharacter.java:18125`), not the weapon, so t
 Aiming, and with the option off they trained Aiming and no Archery. Cock and load keep vanilla
 Reloading XP either way; there is no crossbow nock XP.
 
+### A slingshot on Aiming: vanilla's own award, at a fraction of `hitCount`
+
+Added 2026-10-23 behind `RadArchery.SlingshotUsesAiming` (default off), **verified in SP and on a
+dedicated server** (`2026-10-23-slingshot-uses-aiming-plan.md`, its `## Verification` section).
+A slingshot with the option on fails `countsAsArchery`, so the wrapper delegates it to vanilla --
+but with `hitCount × RadArchery.weaponAimingXpScale(weapon)` (`SlingshotAimingXpScale = 0.5`, a
+registry constant, not a slider) instead of `hitCount`. Every other non-Archery weapon gets
+`weaponAimingXpScale == nil` and the untouched `hitCount`. **It takes over vanilla's mechanism
+rather than adding a parallel one.**
+
+- **Why it lands exactly half.** `hitCount` is read in two places only: the ranged branch
+  (`XpUpdate.lua:80-85`, `xp = hitCount`, ×2.7 below Aiming 5, `addXp(owner, Perks.Aiming, xp)`)
+  and the melee test at `:88` (`hitCount > 0 and not weapon:isRanged()`). `damage` feeds only the
+  melee `exp`. And `AddXP` is linear in its amount -- boost `mod`, perk and sandbox multipliers,
+  then the `maxXP` clamp (`IsoGameCharacter.java:18175-18196`) -- so half in is half landed, with
+  vanilla's 2.7 rule, the favourite counter and every engine multiplier kept and none restated.
+  Pre-engine amounts: 1.35 below Aiming 5, 0.5 from 5 (a firearm: 2.7 / 1).
+- **The ×0.25 is NOT cancelled**, unlike the Archery awards' ×4: "half of vanilla" means half of
+  what a firearm hit lands, and vanilla does not cancel it for Aiming either.
+- **The favourite-weapon counter is not touched on this branch.** Vanilla's delegated call updates
+  it (`XpUpdate.lua:63-70`); calling `updateFavouriteWeapon` as well would count the hit twice.
+- **No Archery award.** `installHitHook` tests the same `countsAsArchery`, so `OnHitZombie` pays
+  nothing for a slingshot on Aiming.
+- **It rides vanilla's event, with vanilla's semantics** (user-accepted, 2026-10-23). In SP the
+  trigger is gated on `!ignoreHitCountDamage` (`CombatManager.java:1133-1134`), so only **rolled**
+  hits pay -- the reason the Archery award moved to `OnHitZombie`. On a server it fires from
+  `WeaponHit.process` with no roll gate (`WeaponHit.java:99-101`). It also pays for **animals and
+  NPCs**, where the Archery award is zombie-only. The SP-vs-server felt rate was not measured.
+- **Degraded path:** with `xpUpdate.onWeaponHitXp` missing, vanilla's own surviving listener pays
+  a slingshot on Aiming its **full** Aiming XP; the `DEGRADED` print says so.
+- **Unconfirmed:** whether vanilla pays Aiming for a ranged-weapon shove while the slingshot is on
+  Aiming (the wrapper hands vanilla 0.5 there like any non-Archery weapon) -- not traced, nothing
+  seen in play.
+
 ### The favourite-weapon counter is stale-until-relog in MP, and that is vanilla's behaviour
 
 Traced 2026-08-17. **Do not "fix" this and do not call `transmitModData()` from the XP path.**
-`updateFavouriteWeapon` is byte-for-byte faithful to `XpUpdate.lua:60-68` — same key
+`updateFavouriteWeapon` is byte-for-byte faithful to `XpUpdate.lua:63-70` — same key
 (`"Fav:" .. displayName`), same table, same host — so a bow is exactly as able to become the
 favourite weapon as a shotgun is, and no less. It is mirrored explicitly because the bow branch
 returns before ever reaching vanilla's delegated call. Vanilla's `isShove` gate
-(`XpUpdate.lua:52-55`, true only when a BareHands hit connects with something off the floor) is
+(`XpUpdate.lua:54-57`, true only when a BareHands hit connects with something off the floor) is
 **intentionally not reproduced rather than silently dropped** — a bow's `getType()` is never
 `"BareHands"`, so that branch is structurally unreachable here. Note the counter rides the
 `OnWeaponHitXp` wrapper — rolled hits only, vanilla's own basis — which is a *different* set of
@@ -204,7 +244,7 @@ for an unboosted character, and hands `addXp` 3.2 to land 0.8. The ×4 is gated 
 `getPerkBoost(...) == 0` so it never stacks on a real boost: boost 1 lands 0.8, boost 2 lands
 1.33x, boost 3 (both traits) 1.66x — verified in game. **Fletching deliberately has no such gate**:
 its awards are authored at 4x with no boost check, so a Bowyer lands 4x (`arrow-crafting.md`). Above Archery 5 the award is **divided** by 2.7, mirroring
-vanilla's ranged shape where that bonus applies only below level 5 (`XpUpdate.lua:79-83`) —
+vanilla's ranged shape where that bonus applies only below level 5 (`XpUpdate.lua:82-83`) —
 written as a division so the constant stays the literal landed value at the levels players
 actually occupy.
 
@@ -236,6 +276,12 @@ phantom level-up banned two sections up.
   vanilla's own `if not isClient()`, which is that function's condition exactly. In MP it is the
   server's copy of the action, replayed through `NetTimedAction`, that pays.
 - **Un-nocking awards nothing**, as vanilla's `ISUnloadBulletsFromFirearm` awards nothing.
+- **A marble load awards nothing, in either mode** (user, 2026-10-23, verified in SP and on a
+  dedicated server): `animEvent` pays the token only when
+  `RadArchery.Slingshots[self.gun:getType()] == nil`, so the slingshot earns XP from hits alone.
+  **This is a table-key test, not `weaponUsesArchery`** -- the nock is not a caller of the
+  predicate, and `SlingshotUsesAiming` does not change it. Vanilla's Reloading award is displaced
+  by the copied branch for the slingshot too, so its load pays nothing at all. Bows keep the 0.25.
 
 ## `sandbox-options.txt` is load-bearing
 

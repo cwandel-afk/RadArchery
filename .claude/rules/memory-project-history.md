@@ -384,6 +384,21 @@ Verified in SP and on a dedicated server with a second player watching. Out of s
 `2026-10-22-slingshot-plan.md`, `2026-10-22-two-mesh-slingshot-plan.md`,
 `2026-10-23-slingshot-aim-pose-plan.md`.
 
+## The slingshot can use Aiming, behind a toggle (2026-10-23)
+
+The slingshot's "Archery, always" stays the default, but is now optional: the boolean sandbox
+option `RadArchery.SlingshotUsesAiming`, **default off**, makes its zombie and Archery Target hits
+train Aiming at half a firearm hit's rate instead of Archery, and makes Aiming, not Archery, set
+its accuracy and critical chance as for a firearm. It is behind a toggle because some players see
+the slingshot as a toy, not archery kit. The mirror image of `CrossbowUsesArchery`: the slingshot
+stays in `Slingshots` and on the bow path, and the existing predicate gained a third flag. The
+zombie award hands vanilla's own Aiming listener half the `hitCount`; the target counts its cap on
+Aiming. Nock speed and strain stay on Archery, and earned XP is never migrated. **Mid-run, the
+user also dropped the marble-load XP in both modes** (it had paid 0.25 Archery); bows keep it, so
+the slingshot now trains from hits only. Verified in SP and on a dedicated server. See
+`slingshot.md`, `archery-skill-xp.md`, `archery-skill-aiming.md`,
+`2026-10-23-slingshot-uses-aiming-plan.md`.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

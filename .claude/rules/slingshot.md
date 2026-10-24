@@ -10,7 +10,7 @@ paths:
 
 `Base.RadSlingshot` (loot-only) fires `Base.RadMarble` (loot-only, packed 20 to a
 `Base.RadMarblePouch`). **It is a parallel family on the bow path, not a bow**: it reuses the bow's
-nock action, animations, strain, Archery scaling and XP by table key, and never enters
+nock action, animations, strain, Archery scaling and hit XP by table key, and never enters
 `RadArchery.Bows`. Verified in SP and on a dedicated server with a second player watching,
 2026-10-23. Plans: `2026-10-22-slingshot-plan.md`, `2026-10-22-two-mesh-slingshot-plan.md`,
 `2026-10-23-slingshot-aim-pose-plan.md`. The held mesh's Rest/Drawn swap is
@@ -36,9 +36,22 @@ server command handlers (`Prone`, `Strain`, `Vehicle`) validate the wire's type 
 - **Every bow table it needs is one row**: `BowReloadAnim` (`"bownock"`), `BowNockMs` (1118 ms),
   `BowStrain` (0.58, half the crude bow), `BowArcheryScaling` (hit 28 + 4/level, crit 4, range 12).
   `BowArcheryScaling` duplicates the script and `bow-balance-test.lua` pins the drift.
-- **Archery, always.** `RadArchery.usesArchery` counts `Slingshots` unconditionally, which routes
-  the XP hit hook, the target hook and the aiming fold (`archery-skill-xp.md`). The rate is the
-  bows' flat per-hit / per-nock award. An Archery-or-Aiming option is a separate, later feature.
+- **Archery by default, Aiming behind `RadArchery.SlingshotUsesAiming`** (boolean, default off,
+  added 2026-10-23, `2026-10-23-slingshot-uses-aiming-plan.md`). `RadArchery.usesArchery(type,
+  crossbowOn, slingshotAimingOn)` counts a `Slingshots` key unless the third flag is a literal
+  `true`; `getSlingshotUsesAiming()` is the only place the `SandboxVars` key is spelled.
+  `weaponUsesArchery` is called by the XP hit hook, the target hook and the slingshot's branch of
+  the aiming fold -- **not** by the nock, and not by the crossbow's fold, which reads
+  `getCrossbowUsesArchery()` directly. **Off:** Archery from zombie hits (0.8 landed below
+  Archery 5, the bows' rate) and Archery Target hits only. **On:** the XP wrapper hands vanilla's
+  own Aiming award `hitCount × SlingshotAimingXpScale` (0.5) and no Archery is paid
+  (`archery-skill-xp.md`); the target pays `aimingXpAmount` under the cap counted on **Aiming**
+  (`archery-target.md`); the fold writes the script's Aiming terms back -- HitChance 30 (28 plus
+  the marble's 2), CriticalChance 4, MaxRange 12.0, `AimingPerk*` 4 / 6 / 1 / 0.05 -- so the
+  engine applies Aiming (`archery-skill-aiming.md`). **A marble load never pays XP, in either
+  mode** (user, 2026-10-23): the nock skips its 0.25 token for any `Slingshots` type by table key,
+  bows keep it. Nock speed and strain follow Archery in both modes. Verified in SP and on a
+  dedicated server, 2026-10-23.
 
 ## The ammo: a parallel `SlingshotAmmo` table, and exclusivity on the host
 

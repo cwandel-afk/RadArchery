@@ -103,5 +103,7 @@
     "IGUI_RadArcheryHandbook_Body_Slingshot": "The slingshot is found, never made. It loads and fires like a bow, on the bow's own animations, and trains Archery. It takes marbles only, and the marble held in the off hand halves its damage exactly as a nocked arrow does for a bow.\n\nA fired marble is never stuck in a zombie: it drops to the ground where it lands, and can be picked up again.",
     "IGUI_RadArcheryHandbook_Field_HeadShots": "Head shots to kill:",
     "IGUI_RadArcheryHandbook_Field_LandsOnGround": "Lands on the ground:",
-    "IGUI_RadArcheryHandbook_HeadShotsValue": "%1 (%2 at Archery 10)"
+    "IGUI_RadArcheryHandbook_HeadShotsValue": "%1 (%2 at Archery 10)",
+    "IGUI_RadArcheryHandbook_HeadShotsValueAiming": "%1 (%2 at Aiming 10)",
+    "IGUI_RadArcheryHandbook_Body_SlingshotAiming": "The slingshot is found, never made. It loads and fires like a bow, on the bow's own animations. With the Slingshot Uses Aiming option on, it trains Aiming instead of Archery, at half a firearm's rate, and your Aiming level sets its accuracy and critical chance. It takes marbles only, and the marble held in the off hand halves its damage exactly as a nocked arrow does for a bow.\n\nA fired marble is never stuck in a zombie: it drops to the ground where it lands, and can be picked up again."
 }

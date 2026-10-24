@@ -1,6 +1,6 @@
--- Archery replaces Aiming for bow accuracy (and the crossbow's, while CrossbowUsesArchery is on):
--- AimingPerk* zeroed, an Archery bonus folded in; off, the crossbow gets its script values back.
--- What that leaks, what it cannot reach and why the numbers are duplicated: archery-skill-aiming.md
+-- Archery replaces Aiming for bow and slingshot accuracy (and the crossbow's, while that option is
+-- on): AimingPerk* zeroed, an Archery bonus folded in; the crossbow off, or the slingshot while
+-- SlingshotUsesAiming is on, gets its script's Aiming terms back. See archery-skill-aiming.md.
 
 require "RadArcheryRegistry"
 local mathFloor = math.floor
@@ -23,6 +23,22 @@ local function scaleCrossbow(weapon, character, weaponType)
     weapon:setAimingPerkMinAngleModifier(perkAngle)
 end
 
+-- The slingshot on Aiming: the script's own terms back, so the engine adds Aiming's. No level here.
+local function scaleSlingshotAiming(weapon, weaponType)
+    local arrow = RadArchery.loadedArrow(weapon)
+    local hit, crit, range, perkHit, perkCrit, perkRange, perkAngle =
+        RadArchery.slingshotAimingStats(weaponType, arrow and arrow.hitBonus or 0,
+            arrow and arrow.rangeMulti or 1.0)
+    if hit == nil then return end
+    weapon:setHitChance(hit)
+    weapon:setCriticalChance(crit)
+    weapon:setMaxRange(range)
+    weapon:setAimingPerkHitChanceModifier(perkHit)
+    weapon:setAimingPerkCritModifier(perkCrit)
+    weapon:setAimingPerkRangeModifier(perkRange)
+    weapon:setAimingPerkMinAngleModifier(perkAngle)
+end
+
 -- Reset-then-apply every tick, so de-levelling or unequipping always restores cleanly.
 local function scaleBow(weapon, character)
     if weapon == nil or weapon.getType == nil then return end
@@ -33,6 +49,11 @@ local function scaleBow(weapon, character)
         if RadArchery.Crossbows[weaponType] ~= nil then
             scaleCrossbow(weapon, character, weaponType)
         end
+        return
+    end
+    -- Before the perk guard: this branch does not depend on Archery existing at all.
+    if RadArchery.Slingshots[weaponType] ~= nil and not RadArchery.weaponUsesArchery(weapon) then
+        scaleSlingshotAiming(weapon, weaponType)
         return
     end
     if Perks.Archery == nil then return end

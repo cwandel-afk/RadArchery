@@ -11,7 +11,8 @@ paths:
 `lua/client/RadArcheryAiming.lua` zeroes the bow's four `AimingPerk*` fields and folds an
 Archery-scaled bonus into `HitChance` / `CriticalChance` / `MaxRange` instead. Half (1) is
 `archery-skill-xp.md`. The crossbow has its own branch, live only behind the sandbox option
-`RadArchery.CrossbowUsesArchery` (default off) -- see *The crossbow* below.
+`RadArchery.CrossbowUsesArchery` (default off) -- see *The crossbow* below. The slingshot is folded
+as a bow unless `RadArchery.SlingshotUsesAiming` (default off) is on -- see *The slingshot* below.
 
 Only those three Aiming effects route through per-weapon fields (`CombatManager.java:2652`,
 `IsoPlayer.java:3854`, `HandWeapon.java:966`); recoil, sway, sight range and the wind penalty read
@@ -159,6 +160,51 @@ parse. The numbers come from the pure `RadArchery.crossbowAimingStats(type, leve
 **Reading the numbers in game:** `print` from the debug Lua console showed nothing on 2026-10-21;
 an on-screen `getPlayer():Say(...)` of e.g. `getPrimaryHandItem():getHitChance()` is what worked.
 
+## The slingshot: its script's Aiming terms back, behind `SlingshotUsesAiming`
+
+Added 2026-10-23, **verified in SP and on a dedicated server**
+(`2026-10-23-slingshot-uses-aiming-plan.md`, its `## Verification` section). The slingshot has a
+`BowArcheryScaling` row, so with the option **off** it takes the bow body above: perks zeroed,
+Archery folded into the base. With it **on**, `scaleBow` sends it to `scaleSlingshotAiming` right
+after the row lookup and **before** the `Perks.Archery == nil` guard (the branch needs no Archery
+at all). The test is `Slingshots[type]` first, then `not RadArchery.weaponUsesArchery(weapon)`, so
+the option is read only for a slingshot and the fold cannot disagree with the XP hook. The numbers
+come from the pure `RadArchery.slingshotAimingStats(type, hitBonus, rangeMulti)`.
+
+- **On writes no level-dependent term**: HitChance 30 (`BowArcheryScaling` 28 plus the loaded
+  marble's `hitBonus` 2; 28 with nothing loaded), CriticalChance 4, MaxRange 12.0 (through
+  `effectiveBowRange(type, 0, rangeMulti)`), and `AimingPerk*` hit / crit / range / min-angle
+  4 / 6 / 1 / 0.05 from `RadArchery.SlingshotAimingPerk`. The engine then adds Aiming as for a
+  firearm (`CombatManager.java:2682-2683`, `IsoPlayer.java:3906-3907`, `HandWeapon.java:965-967`).
+  Observed: those seven values at Aiming 0 / 5 / 10, unmoved by raising Archery; and in MP the
+  client wrote them from the **server's** option.
+- **`MaxRange` IS written here, unlike the crossbow's branch.** The bow body writes `maxRange`
+  every tick and it persists across save/load, so a slingshot flipped OFF -> ON would otherwise
+  keep its Archery-ladder range.
+- **Both flip directions are covered by writing every field under both branches** (reset-then-
+  apply). `hitChance` and `maxRange` persist, `criticalChance` and `aimingPerk*` do not (the
+  crossbow section above), so a stashed slingshot shows the last mode's numbers until it is
+  equipped. Observed: flipping the option on a save swapped the numbers on equip, in both
+  directions.
+- **The 95 cap does not bite.** 30 + 10 × 4 = 70 < 95, so `min(HitChance, 95)` is the identity;
+  `bow-balance-test.lua` fails if a retune pushes `HitChance + 10 × AimingPerkHitChanceModifier`
+  past 95.
+- **What the player gets, by level N** (engine arithmetic on the written fields; the Archery column
+  is the option off at Archery N):
+
+| N | On: hit | On: crit (clamped 10..90) | On: range | Off: hit | Off: crit | Off: range |
+|---|---|---|---|---|---|---|
+| 0 | 30 | 4 -> 10 | 12.0 | 30 | 4 -> 10 | 12.0 |
+| 5 | 50 | 34 | 14.5 | 50 | 16 | 17.0 |
+| 10 | 70 | 64 | 17.0 | 70 | 34 | 27.0 |
+
+  Hit chance matches level for level; crit is higher and range lower at the top -- the
+  consequence of "like a vanilla firearm", accepted, not tuned.
+- **What the fold cannot reach** is the bows' character-side list (above); on Aiming those terms
+  are simply the skill the slingshot now uses. The Archery Target raycast and a missed marble's
+  landing still size the shot with **Archery** (`launcherRange`), a known gap left to a follow-on
+  plan (`archery-target.md`).
+
 ## Writing the three fields
 
 **Reset-then-apply every tick.** `scaleBow` recomputes from the registry base rather than
@@ -201,7 +247,10 @@ which is exactly why it is written down.
 Drift between `RadArchery.BowArcheryScaling` and the bow scripts' `HitChance` / `CriticalChance` /
 `MaxRange` / `AimingPerk*` fields. The crossbow's three duplicates (`CrossbowHitChance`,
 `CrossbowCritChance`, `CrossbowAimingPerk`) against `Crossbow_Standard.txt` are **not** manual:
-`bow-balance-test.lua` pins all of them, and fails on a crossbow `BowArcheryScaling` row. Then check `perks.txt` parses with all ten XP levels and `parent = Firearm`, `sandbox-options.txt`
+`bow-balance-test.lua` pins all of them, and fails on a crossbow `BowArcheryScaling` row. Nor is
+`RadArchery.SlingshotAimingPerk` (the slingshot's four `AimingPerk*` values, written while
+`SlingshotUsesAiming` is on) against `Slingshot_Standard.txt`: `bow-balance-test.lua` pins it.
+Then check `perks.txt` parses with all ten XP levels and `parent = Firearm`, `sandbox-options.txt`
 declares `MultiplierConfig.Archery` with `page = Character`, `IG_UI.json` has both
 `IGUI_perks_Archery` (the skill's name in the panel) and `IGUI_perks_Archery_Description` (its
 hover tooltip — `ISSkillProgressBar.lua:78` appends it with `getText`, so a missing key prints the

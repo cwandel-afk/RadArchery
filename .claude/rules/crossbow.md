@@ -39,15 +39,21 @@ pulled it into ~20 handlers by default, including Archery XP, the bow aim nodes
 **Archery is a third predicate, behind a sandbox toggle.** `RadArchery.weaponUsesArchery(weapon)`
 (`RadArcheryRegistry.lua`) is true for every bow, and for the crossbow only while the boolean
 option `RadArchery.CrossbowUsesArchery` is on -- **default off**, added 2026-10-21
-(`2026-10-21-crossbow-uses-archery-plan.md`). The pure half is `RadArchery.usesArchery(type, on)`;
+(`2026-10-21-crossbow-uses-archery-plan.md`). The pure half is
+`RadArchery.usesArchery(type, crossbowOn, slingshotAimingOn)` (the third flag is the slingshot's
+own option, `slingshot.md`; it never changes the crossbow's answer);
 `RadArchery.getCrossbowUsesArchery()` is the only place the `SandboxVars` key is spelled, and only
-a literal Lua `true` reads as on. Three sites call it, so they cannot disagree:
+a literal Lua `true` reads as on. **`weaponUsesArchery` has three callers**: the XP hook and the
+Archery Target below, and the slingshot's branch of the aiming fold. **The crossbow's own fold is
+not one of them** -- `scaleCrossbow` tests its type and reads `getCrossbowUsesArchery()` directly
+(`RadArcheryAiming.lua`), which is equivalent for a crossbow. The nock calls neither: there is no
+crossbow nock XP. The three crossbow sites:
 
 | Site | Option off (default) | Option on |
 |---|---|---|
-| `OnWeaponHitXp` wrapper + `OnHitZombie` award (`RadArcheryXP.lua`) | vanilla Aiming XP | Archery XP as a bow hit, Aiming suppressed (`archery-skill-xp.md`) |
-| `resolveTargetHit` (`RadArcheryTarget.lua`) | lodges, no Archery XP | lodges, Archery XP, target cap applies |
-| aiming fold (`RadArcheryAiming.lua`) | script `AimingPerk*` written back | Archery mirrors Aiming (`archery-skill-aiming.md`) |
+| `OnWeaponHitXp` wrapper + `OnHitZombie` award (`RadArcheryXP.lua`, via `weaponUsesArchery`) | vanilla Aiming XP | Archery XP as a bow hit, Aiming suppressed (`archery-skill-xp.md`) |
+| `resolveTargetHit` (`RadArcheryTarget.lua`, via `weaponUsesArchery`) | lodges, no Archery XP | lodges, Archery XP, target cap applies |
+| aiming fold (`RadArcheryAiming.lua` `scaleCrossbow`, via `getCrossbowUsesArchery()` directly) | script `AimingPerk*` written back | Archery mirrors Aiming (`archery-skill-aiming.md`) |
 
 The fold is not gated by `Bows` at all: it runs on any type with a `BowArcheryScaling` row, and
 the crossbow, which has none, gets its own branch (`scaleCrossbow`). **Never give it a row** -- the

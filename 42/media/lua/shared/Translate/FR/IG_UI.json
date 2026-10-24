@@ -103,5 +103,7 @@
     "IGUI_RadArcheryHandbook_Body_Slingshot": "Le lance-pierre se trouve, il ne se fabrique jamais. Il se charge et tire comme un arc, avec les animations de l'arc, et entraîne le Tir à l'arc. Il n'accepte que des billes, et la bille tenue dans la main secondaire divise ses dégâts par deux, exactement comme une flèche encochée sur un arc.\n\nUne bille tirée ne reste jamais plantée dans un zombie : elle tombe au sol là où elle atterrit et peut être ramassée.",
     "IGUI_RadArcheryHandbook_Field_HeadShots": "Tirs à la tête pour tuer :",
     "IGUI_RadArcheryHandbook_Field_LandsOnGround": "Tombe au sol :",
-    "IGUI_RadArcheryHandbook_HeadShotsValue": "%1 (%2 avec Tir à l'arc 10)"
+    "IGUI_RadArcheryHandbook_HeadShotsValue": "%1 (%2 avec Tir à l'arc 10)",
+    "IGUI_RadArcheryHandbook_HeadShotsValueAiming": "%1 (%2 avec Visée 10)",
+    "IGUI_RadArcheryHandbook_Body_SlingshotAiming": "Le lance-pierre se trouve, il ne se fabrique jamais. Il se charge et tire comme un arc, avec les animations de l'arc. Avec l'option « Le lance-pierre utilise la Visée » activée, il entraîne la Visée au lieu du Tir à l'arc, à la moitié du rythme d'une arme à feu, et votre niveau de Visée détermine sa précision et ses chances de critique. Il n'accepte que des billes, et la bille tenue dans la main secondaire divise ses dégâts par deux, exactement comme une flèche encochée sur un arc.\n\nUne bille tirée ne reste jamais plantée dans un zombie : elle tombe au sol là où elle atterrit et peut être ramassée."
 }

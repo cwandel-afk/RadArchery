@@ -44,5 +44,7 @@
     "Sandbox_MissedArrowBreakChance": "Chance de Quebra de Flechas Erradas",
     "Sandbox_MissedArrowBreakChance_tooltip": "Chance percentual de uma flecha que não acerta nenhum zumbi cair no chão quebrada em vez de inteira. A mesma para todos os tipos de flecha. 100 significa que toda flecha errada quebra; 0 significa que nenhuma quebra.",
     "Sandbox_CrossbowUsesArchery": "A besta usa Arquearia",
-    "Sandbox_CrossbowUsesArchery_tooltip": "Quando ativado, a besta treina Arquearia em vez de Mira: acertos em zumbis e em alvos de arquearia dão XP de Arquearia, e seu nível de Arquearia (não o de Mira) define a precisão e a chance de crítico, com os mesmos valores que a Mira dá por padrão. Recarregar continua treinando Recarga. Desativado por padrão."
+    "Sandbox_CrossbowUsesArchery_tooltip": "Quando ativado, a besta treina Arquearia em vez de Mira: acertos em zumbis e em alvos de arquearia dão XP de Arquearia, e seu nível de Arquearia (não o de Mira) define a precisão e a chance de crítico, com os mesmos valores que a Mira dá por padrão. Recarregar continua treinando Recarga. Desativado por padrão.",
+    "Sandbox_SlingshotUsesAiming": "O estilingue usa Mira",
+    "Sandbox_SlingshotUsesAiming_tooltip": "Quando ativado, o estilingue treina Mira em vez de Arquearia: acertos em zumbis dão metade do XP de Mira de um tiro de arma de fogo, carregar uma bolinha de gude não dá XP, e acertos em alvos de arquearia dão o mesmo XP de Mira reduzido, até o nível do limite de XP dos alvos contado na Mira. Seu nível de Mira (não o de Arquearia) define a precisão e a chance de crítico, como em uma arma de fogo. A velocidade de carregamento e o cansaço dos braços continuam seguindo a Arquearia. Desativado por padrão."
 }

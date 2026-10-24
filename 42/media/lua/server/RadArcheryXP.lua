@@ -1,6 +1,6 @@
--- Redirects the Aiming XP of a bow hit (and a crossbow's, while CrossbowUsesArchery is on) into
--- Archery, by wrapping vanilla's OnWeaponHitXp listener and awarding on OnHitZombie. Vanilla awards
--- ranged XP from Lua, so it is interceptable at all. Guards, rate and traps: archery-skill-xp.md.
+-- Redirects a bow's Aiming XP (a slingshot's unless on Aiming, a crossbow's while that option is
+-- on) into Archery: wraps vanilla's OnWeaponHitXp, awards on OnHitZombie. A slingshot on Aiming
+-- gets vanilla's own Aiming award at a fraction instead. Guards, rate, traps: archery-skill-xp.md.
 
 require "RadArcheryRegistry"
 
@@ -33,7 +33,7 @@ local function awardArchery(owner, hitCount)
     addXp(owner, Perks.Archery, xp)
 end
 
--- Mirrors XpUpdate.lua:60-68 exactly, key included, so a bow shares the guns' Fav: counter.
+-- Mirrors XpUpdate.lua:63-70 exactly, key included, so a bow shares the guns' Fav: counter.
 local function updateFavouriteWeapon(owner, weapon)
     local modData = owner:getModData()
     local key = "Fav:" .. weapon:getScriptItem():getDisplayName()
@@ -63,7 +63,10 @@ local function install()
         Events.OnWeaponHitXp.Remove(vanilla)
         RadArchery._xpWrapper = function(owner, weapon, hitObject, damage, hitCount)
             if not countsAsArchery(weapon) then
-                return vanilla(owner, weapon, hitObject, damage, hitCount)
+                -- Slingshot on Aiming: vanilla's award at a fraction; nothing else reads hitCount.
+                local scale = RadArchery.weaponAimingXpScale(weapon)
+                local count = scale and hitCount * scale or hitCount
+                return vanilla(owner, weapon, hitObject, damage, count)
             end
             -- No award here: installHitHook owns it. This only suppresses vanilla's Aiming award.
             updateFavouriteWeapon(owner, weapon)
@@ -77,7 +80,8 @@ local function install()
         end
         print("[RadArchery] XP hook DEGRADED: xpUpdate.onWeaponHitXp was not found, so "
             .. "vanilla's Aiming award could not be removed. Bows now train BOTH Archery "
-            .. "and Aiming. A game patch probably renamed that function.")
+            .. "and Aiming, and a slingshot on Aiming earns full Aiming XP. A game patch "
+            .. "probably renamed that function.")
     end
 
     Events.OnWeaponHitXp.Add(RadArchery._xpWrapper)

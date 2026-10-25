@@ -2029,6 +2029,166 @@ check("no igniter: face+dud", realResolve(fcShooter({ candle }), crossbow(FC_BOL
     "face+dud")
 check("... the shared twin still lodged", tsq.placed[1] and tsq.placed[1].itemKey, BOLT_BROKEN)
 check("... no trap, nothing spent", #fc.newCalls + candle.used, 0)
+-- ---------------------------------------------------------------------------------------
+-- SHOTGUN PRIMER at the three stop points (2026-10-25-shotgun-primers-plan.md). Each bangs
+-- exactly once and leaves nothing: no lodge, no drop, no recovery or break roll. Every primer
+-- shooter's getInventory errors -- the bang must never look for an igniter.
+-- ---------------------------------------------------------------------------------------
+-- In a do block: the main chunk is at Lua 5.1's 200-local limit.
+do
+    local PRIMER = RadArchery.SlingshotAmmo.primer.item
+    local function noInventory(s)
+        s.getInventory = function() error("bangPrimer must never look in the inventory") end
+        return s
+    end
+
+    print("Primer: a zombie hit bangs once and leaves nothing, no roll whatever the roll:")
+    for _, dep in ipairs({ { "SP", asSinglePlayer, true }, { "MP server", asMpServer, false } }) do
+        local name, set, localFlag = dep[1], dep[2], dep[3]
+        set()
+        for _, roll in ipairs({ 0, 79, 80, 99 }) do
+            fcReset(); zrReset()
+            sentAttach, lastGround, breakRoll = {}, nil, roll
+            fz = fcZombie()
+            hook(fz, noInventory(fcShooter({}, { localPlayer = localFlag })), TORSO_UPPER,
+                slingshot(PRIMER))
+            local label = name .. ", roll " .. roll .. ": "
+            check(label .. "exactly one trap, at the zombie's square",
+                #fc.traps == 1 and fc.newCalls[1].args[4], fz.sq)
+            if localFlag then
+                check(label .. "triggered once, never placed",
+                    fc.traps[1] and (fc.traps[1].triggered .. ":" .. fc.traps[1].placed), "1:0")
+            else
+                check(label .. "place() once, never triggered by us",
+                    fc.traps[1] and (fc.traps[1].placed .. ":" .. fc.traps[1].triggered), "1:0")
+            end
+            check(label .. "nothing lodged", lodgedKeys(fz), "")
+            check(label .. "no attach broadcast", #sentAttach, 0)
+            check(label .. "nothing dropped", lastGround, nil)
+            check(label .. "no ZombRand", zr.total, 0)
+        end
+        fcReset()
+        fz = fcZombie()
+        hook(fz, noInventory(fcShooter({}, { localPlayer = localFlag, shove = true })), TORSO_UPPER,
+            slingshot(PRIMER))
+        check(name .. ": a shove builds no trap", #fc.newCalls, 0)
+        fcReset()
+        breakRoll = 0
+        check(name .. ": an unresolved slingshot still drops a MARBLE",
+            fire(player{ localPlayer = localFlag }, slingshot(nil), 0), "ground:" .. MARBLE)
+        check(name .. ": ... and builds no trap", #fc.newCalls, 0)
+    end
+    asMpClient()
+    fcReset(); zrReset()
+    sentAttach, lastGround = {}, nil
+    fz = fcZombie()
+    hook(fz, noInventory(fcShooter({})), TORSO_UPPER, slingshot(PRIMER))
+    check("MP client: a primer hit defers -- no trap", #fc.newCalls, 0)
+    check("MP client: ... nothing lodged or dropped", lodgedKeys(fz) .. tostring(lastGround), "nil")
+    check("MP client: ... no roll", zr.total, 0)
+    asSinglePlayer()
+
+    print("Primer: a miss bangs once on the landing square and places nothing:")
+    CELL.getGridSquare = function(self, x, y, z)
+        local sq = baseGetGridSquare(self, x, y, z)
+        if sq and not sq.getCell then sq.getCell = function() return CELL end end
+        return sq
+    end
+    local primerRolls = {}
+    local zombRandBeforePrimer = ZombRand
+    function ZombRand(n)
+        table.insert(primerRolls, n)
+        return zombRandBeforePrimer(n)
+    end
+    local landedOn
+    for _, dep in ipairs({ { "SP", asSinglePlayer }, { "MP server", asMpServer } }) do
+        local name, set = dep[1], dep[2]
+        set()
+        for _, chance in ipairs({ 0, 100 }) do
+            resetWorld()
+            fcReset()
+            primerRolls = {}
+            bandRoll = 1000
+            SandboxVars = { RadArchery = { MissedArrowBreakChance = chance } }
+            local label = name .. ", break chance " .. chance .. ": "
+            result, drop, count = land(noInventory(archer()), slingshot(PRIMER))
+            check(label .. "outcome banged", result, "banged")
+            check(label .. "nothing placed", count, 0)
+            check(label .. "exactly one trap", #fc.traps, 1)
+            landedOn = fc.newCalls[1] and fc.newCalls[1].args[4]
+            check(label .. "... on a real landing square", landedOn ~= nil and landedOn.getX ~= nil, true)
+            if name == "SP" then
+                check(label .. "triggered once, never placed",
+                    fc.traps[1] and (fc.traps[1].triggered .. ":" .. fc.traps[1].placed), "1:0")
+            else
+                check(label .. "place() once", fc.traps[1] and fc.traps[1].placed, 1)
+            end
+            check(label .. "the only ZombRand is the landing roll (1001)",
+                table.concat(primerRolls, ","), "1001")
+        end
+        -- The same roll lands on the same square; take its floor away.
+        resetWorld()
+        fcReset()
+        world.noFloor[landedOn:getX() .. "," .. landedOn:getY() .. "," .. landedOn:getZ()] = true
+        result, drop, count = land(noInventory(archer()), slingshot(PRIMER))
+        check(name .. ": no floor -> no floor, nothing placed, no trap",
+            tostring(result) .. ":" .. count .. ":" .. #fc.newCalls, "no floor:0:0")
+    end
+    resetWorld()
+    fcReset()
+    asMpClient()
+    ok = pcall(RadArchery.landMissedArrow, noInventory(archer()), slingshot(PRIMER))
+    check("MP client: the miss mutator refuses a primer", ok, false)
+    check("MP client: ... nothing built", #fc.newCalls, 0)
+    asSinglePlayer()
+    ZombRand = zombRandBeforePrimer
+    SandboxVars = nil
+    CELL.getGridSquare = baseGetGridSquare
+
+    print("Primer: an Archery Target hit bangs once, leaves nothing, and pays the marble's XP:")
+    for _, dep in ipairs({ { "SP", asSinglePlayer }, { "MP server", asMpServer } }) do
+        local name, set = dep[1], dep[2]
+        set()
+        for _, roll in ipairs({ 0, 99 }) do
+            fcReset(); zrReset()
+            xpCalls, lastGround, breakRoll = {}, nil, roll
+            tsq = marbleTargetSquare()
+            local label = name .. ", roll " .. roll .. ": "
+            check(label .. "returns banged",
+                realResolve(noInventory(xpShooter()), slingshot(PRIMER), tsq), "banged")
+            check(label .. "nothing dropped or lodged", #tsq.calls + #tsq.placed, 0)
+            check(label .. "exactly one trap, on the target's square",
+                #fc.traps == 1 and fc.newCalls[1].args[4], tsq)
+            check(label .. "no ZombRand", zr.total, 0)
+            check(label .. "Archery XP exactly once (option off)",
+                #xpCalls == 1 and xpCalls[1].perk, "Archery")
+        end
+    end
+    asSinglePlayer()
+    local perksBeforePrimer = Perks
+    Perks = { Archery = "Archery", Aiming = "Aiming" }
+    SandboxVars = { RadArchery = { SlingshotUsesAiming = true } }
+    fcReset()
+    xpCalls, breakRoll = {}, 0
+    tsq = marbleTargetSquare()
+    check("ON, Aiming 0 / Archery 7: a primer target hit returns banged",
+        realResolve(noInventory(aimShooter(0, 7)), slingshot(PRIMER), tsq), "banged")
+    check("... exactly one addXp, and it is Aiming", #xpCalls == 1 and xpCalls[1].perk, "Aiming")
+    check("... at aimingXpAmount(0, 1, scale), as the marble",
+        near(xpCalls[1] and xpCalls[1].amount, RadArchery.aimingXpAmount(0, 1, AIM_SCALE)), true)
+    check("... and one trap", #fc.traps, 1)
+    SandboxVars = nil
+    Perks = perksBeforePrimer
+    asMpClient()
+    fcReset()
+    ok = pcall(realResolve, noInventory(xpShooter()), slingshot(PRIMER), marbleTargetSquare())
+    check("MP client: the target mutator refuses a primer", ok, false)
+    check("MP client: ... nothing built", #fc.newCalls, 0)
+    asSinglePlayer()
+    fcReset()
+    xpCalls = {}
+end
+
 Perks, addXp = savedPerks, savedAddXp
 breakRoll = 99
 instanceItem = instanceBeforeTarget

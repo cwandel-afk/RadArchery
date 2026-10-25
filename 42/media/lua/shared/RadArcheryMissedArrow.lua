@@ -149,6 +149,11 @@ function RadArchery.landMissedArrow(player, weapon)
         end
     end
 
+    -- A bang round needs the landing square to know where the noise goes, then leaves nothing.
+    if RadArchery.ammoBangs(arrow) then
+        return RadArchery.bangPrimer(player, square)
+    end
+
     -- ZombRand(100) is 0..99: 0 never breaks, 100 always does. A detonating arrow never rolls.
     local detonates = RadArchery.arrowDetonates(arrow)
     local toLand, outcome = arrow, "landed:whole"

@@ -135,6 +135,15 @@ local function onHitZombie(zombie, wielder, bodyPart, weapon)
         return
     end
 
+    -- A bang round (the primer) leaves nothing: no lodge, no roll, no drop -- only the noise.
+    if RadArchery.ammoBangs(arrow) then
+        local bang = RadArchery.bangPrimer(wielder, zombie:getSquare())
+        if DEBUG then
+            print(("[RadArchery] bow hit: %s banged, %s"):format(arrow.item, bang))
+        end
+        return
+    end
+
     -- A ground-only round (the marble) is never lodged: kept or lost, then dropped at the feet.
     if RadArchery.ammoGroundOnly(arrow) then
         if RadArchery.groundOnlyKept(arrow, ZombRand(100)) then

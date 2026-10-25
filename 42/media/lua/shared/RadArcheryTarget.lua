@@ -264,6 +264,11 @@ function RadArchery.resolveTargetHit(player, weapon, square)
     end
 
 
+    -- A bang round skips the recovery roll and the drop: the noise is the whole outcome.
+    if RadArchery.ammoBangs(arrow) then
+        return RadArchery.bangPrimer(player, square)
+    end
+
     -- A detonating arrow skips the roll and ALWAYS lodges its Broken twin, then goes off.
     local detonates = RadArchery.arrowDetonates(arrow)
     if not detonates then

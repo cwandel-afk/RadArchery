@@ -1503,6 +1503,68 @@ check("... and built no trap", #fc.newCalls, 0)
 fcReset()
 
 -- ---------------------------------------------------------------------------------------
+-- SHOTGUN PRIMER glue (2026-10-25-shotgun-primers-plan.md). The same trap shape per deployment
+-- as the firecracker (placeAndTrigger is shared), but no igniter and nothing spent: the primer
+-- player's getInventory errors, so a single look in the inventory fails the test.
+-- ---------------------------------------------------------------------------------------
+local instanceBeforePrimer = instanceItem
+function instanceItem(key)
+    if key == RadArchery.PrimerBangItem then
+        table.insert(fc.order, "instance")
+        if fc.nilInstance then return nil end
+    end
+    return instanceBeforePrimer(key)
+end
+local function primerPlayer()
+    return { getInventory = function() error("bangPrimer must never look in the inventory") end }
+end
+
+print("Primer: single player builds IsoMolotovCocktail.Explode's shape:")
+asSinglePlayer()
+fcReset()
+local pPlayer, pSq = primerPlayer(), fcSquare()
+check("returns banged", RadArchery.bangPrimer(pPlayer, pSq), "banged")
+nc = fc.newCalls[1]
+check("IsoTrap.new called exactly once", #fc.newCalls, 1)
+check("... with FOUR arguments", nc and nc.n, 4)
+check("... the player first", nc and nc.args[1], pPlayer)
+check("... then the bang profile", nc and nc.args[2] and nc.args[2].itemKey, RadArchery.PrimerBangItem)
+check("... then the square's cell", nc and nc.args[3], FC_CELL)
+check("... then the square", nc and nc.args[4], pSq)
+check("place() is NOT called in SP", fc.traps[1] and fc.traps[1].placed, 0)
+check("the bang is never AddTileObject'd in SP", pSq.added, 0)
+check("triggerExplosion() called once", fc.traps[1] and fc.traps[1].triggered, 1)
+check("order is instance, new -- no igniter, no use", table.concat(fc.order, ","), "instance,new")
+
+print("Primer: the MP server builds ISPlaceTrap's shape (place()):")
+asMpServer()
+fcReset()
+pSq = fcSquare()
+check("returns banged", RadArchery.bangPrimer(primerPlayer(), pSq), "banged")
+check("IsoTrap.new called exactly once", #fc.newCalls, 1)
+check("place() called exactly once", fc.traps[1] and fc.traps[1].placed, 1)
+check("triggerExplosion is left to the engine's place()", fc.traps[1] and fc.traps[1].triggered, 0)
+check("we never AddTileObject on the server ourselves", pSq.added, 0)
+
+print("Primer: an MP client refuses:")
+asMpClient()
+fcReset()
+check("isClient() true raises", pcall(RadArchery.bangPrimer, primerPlayer(), fcSquare()), false)
+check("... and builds nothing", #fc.newCalls, 0)
+
+print("Primer: no target and no item build nothing:")
+asSinglePlayer()
+fcReset()
+check("nil player -> no target", RadArchery.bangPrimer(nil, fcSquare()), "no target")
+check("nil square -> no target", RadArchery.bangPrimer(primerPlayer(), nil), "no target")
+check("... and built no trap", #fc.newCalls, 0)
+fcReset()
+fc.nilInstance = true
+check("a nil instance -> no item", RadArchery.bangPrimer(primerPlayer(), fcSquare()), "no item")
+check("... and built no trap", #fc.newCalls, 0)
+fcReset()
+
+-- ---------------------------------------------------------------------------------------
 -- FIRECRACKER ARROW at the three stop points. A shot reaches exactly one of them, once (the
 -- decide step below), so each must lodge the Broken twin with NO roll and detonate exactly once
 -- -- and a plain arrow through the same harness must build no trap at all.

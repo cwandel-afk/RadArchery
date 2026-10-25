@@ -787,6 +787,104 @@ else
           rtext:find(needle, 1, true) ~= nil, true)
 end
 
+-- The PRIMER (2026-10-25-shotgun-primers-plan.md): "never kills in practice", pinned to the
+-- model with the real head-shot curve -- 80+ mean head shots at every Archery level.
+local function readText(relPath)
+    local f = io.open(here .. "/../42/media/scripts/" .. relPath, "r")
+    if f == nil then return nil end
+    local text = f:read("*a")
+    f:close()
+    return text
+end
+
+print("Slingshot -- the primer row:")
+local primer = RadArchery.SlingshotAmmo and RadArchery.SlingshotAmmo.primer
+if primer == nil or marble == nil or sl == nil or sl.MinDamage == nil or slScaling == nil then
+    fail("SlingshotAmmo.primer", "row, marble row or slingshot script missing")
+else
+    check("primer damageMulti = 0.06", primer.damageMulti, 0.06)
+    check("primer critMulti >= 2.0", type(primer.critMulti) == "number" and primer.critMulti >= 2.0,
+          true)
+    check("primer rangeMulti = 1.0", primer.rangeMulti, 1.0)
+    check("primer hitBonus = 2", primer.hitBonus, 2)
+    check("primer ammoType", primer.ammoType, "radarchery:shotgun_primer")
+    check("primer has no sandboxKey", primer.sandboxKey, nil)
+    check("primer has no broken twin", primer.broken, nil)
+    check("primer bang", primer.bang, true)
+    check("primer is not in ArrowByItemKey", RadArchery.ArrowByItemKey[primer.item], nil)
+    check("primer is not in BoltByItemKey", RadArchery.BoltByItemKey[primer.item], nil)
+    local inBowArrows = false
+    for _, entry in pairs(RadArchery.BowArrows) do
+        if entry.item == primer.item then inBowArrows = true end
+    end
+    check("primer is not a BowArrows row", inBowArrows, false)
+    local rf = io.open(here .. "/../42/media/registries.lua", "r")
+    local rtext = rf and rf:read("*a") or ""
+    if rf then rf:close() end
+    local needle = 'AmmoType.register("' .. primer.ammoType .. '", "' .. primer.item .. '")'
+    check("primer ammoType registered in registries.lua",
+          rtext:find(needle, 1, true) ~= nil, true)
+
+    print("Slingshot -- primer head shots to kill (mean hp 195; best = max roll, hp 180):")
+    local hpN = RadArchery.ZombieHealthNormal
+    for lvl = 0, 10 do
+        local mean = RadArchery.headShotsToKill(sl.MinDamage, sl.MaxDamage, slScaling.crit, lvl,
+            primer.damageMulti, primer.critMulti, hpN.mean)
+        local best = RadArchery.headShotsToKill(sl.MaxDamage, sl.MaxDamage, slScaling.crit, lvl,
+            primer.damageMulti, primer.critMulti, hpN.min)
+        print(string.format("      A%-2d  mean %6.1f  best %6.1f", lvl, mean or -1, best or -1))
+        check("A" .. lvl .. " mean head shots >= 80",
+              type(mean) == "number" and math.ceil(mean) >= 80, true)
+        check("A" .. lvl .. " best head shots >= 70",
+              type(best) == "number" and math.ceil(best) >= 70, true)
+    end
+    check("primer damageMulti x 20 <= marble damageMulti",
+          primer.damageMulti * 20 <= marble.damageMulti, true)
+end
+
+-- The bang profile: the audit's item regex skips PrimerBangItem (capital I), so its declaration
+-- and its instant, noise-only shape are guarded here. OBSOLETE drops the script at load.
+print("Slingshot -- the primer's bang script:")
+local bang = readText("ammo/Primer_Bang.txt")
+if bang == nil then
+    fail("Primer_Bang.txt", "not found")
+else
+    check("declares item RadPrimerBang", bang:find("\n%s*item%s+RadPrimerBang%s") ~= nil, true)
+    check("PrimerBangItem = Base.RadPrimerBang", RadArchery.PrimerBangItem, "Base.RadPrimerBang")
+    check("NoiseRange = 30", tonumber(bang:match("\n%s*NoiseRange%s*=%s*([%d%.]+)")), 30)
+    local sound = bang:match("\n%s*ExplosionSound%s*=%s*([%w_]+)")
+    check("ExplosionSound is non-empty", sound ~= nil and sound ~= "", true)
+    check("ItemType = base:weapon", bang:find("\n%s*ItemType%s*=%s*base:weapon") ~= nil, true)
+    local lower = bang:lower()
+    for _, key in ipairs({ "explosionTimer", "sensorRange", "canBeRemote", "CanBeReused",
+                           "explosionDuration", "explosionRange", "smokeRange", "noiseDuration",
+                           "placedSprite", "remoteController", "triggerExplosionTimer",
+                           "OBSOLETE" }) do
+        check("no " .. key .. " key", lower:find("\n%s*" .. key:lower() .. "%s*=") ~= nil, false)
+    end
+    local fireRange = bang:match("\n%s*FireRange%s*=%s*([%d%.]+)")
+    check("any FireRange is 0", fireRange == nil or tonumber(fireRange) == 0, true)
+end
+
+print("Slingshot -- the primer and pack scripts:")
+local primerText = readText("ammo/Primer_Shotgun.txt")
+local packText = readText("ammo/Pack_Primer.txt")
+if primerText == nil or packText == nil then
+    fail("Primer_Shotgun.txt / Pack_Primer.txt", "not found")
+else
+    check("declares item RadShotgunPrimer",
+          primerText:find("\n%s*item%s+RadShotgunPrimer%s") ~= nil, true)
+    check("primer has no Tags line", primerText:find("\n%s*Tags%s*=") ~= nil, false)
+    check("primer Weight = 0.005",
+          tonumber(primerText:match("\n%s*Weight%s*=%s*([%d%.]+)")), 0.005)
+    check("declares item RadShotgunPrimerPack",
+          packText:find("\n%s*item%s+RadShotgunPrimerPack%s") ~= nil, true)
+    check("pack has no Tags line", packText:find("\n%s*Tags%s*=") ~= nil, false)
+    local packWeight = tonumber(packText:match("\n%s*Weight%s*=%s*([%d%.]+)"))
+    check("pack Weight < 20 x 0.005", type(packWeight) == "number" and packWeight < 20 * 0.005,
+          true)
+end
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

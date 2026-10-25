@@ -416,6 +416,30 @@ for name, entry in pairs(A) do
     check("  the slingshot refuses " .. name, RadArchery.ammoRowFor(SLING, entry.item), nil)
 end
 
+-- The PRIMER (2026-10-25-shotgun-primers-plan.md): a second slingshot round on its own AmmoType.
+-- A shared AmmoType would resolve the primer's fallback to the marble row.
+local PRIMER = "Base.RadShotgunPrimer"
+print("Slingshot -- the primer:")
+check("the primer is in AmmoByItemKey", RadArchery.AmmoByItemKey[PRIMER], M.primer)
+check("modData names the primer",
+      RadArchery.loadedArrow(typedWeapon(SLING, PRIMER, nil)), M.primer)
+check("no modData, the primer AmmoType resolves the primer",
+      RadArchery.loadedArrow(typedWeapon(SLING, nil, PRIMER)), M.primer)
+check("no modData, no AmmoType still falls back to a MARBLE",
+      RadArchery.loadedArrow(typedWeapon(SLING, nil, nil)), M.marble)
+check("slingshot + primer -> the primer row", RadArchery.ammoRowFor(SLING, PRIMER), M.primer)
+check("slingshot + marble -> still the marble row",
+      RadArchery.ammoRowFor(SLING, "Base.RadMarble"), M.marble)
+check("bow + primer -> nil", RadArchery.ammoRowFor(BOW, PRIMER), nil)
+check("crossbow + primer -> nil", RadArchery.ammoRowFor(XBOW, PRIMER), nil)
+for bowType in pairs(RadArchery.Bows) do
+    check("  " .. bowType .. " refuses the primer", RadArchery.ammoRowFor(bowType, PRIMER), nil)
+end
+local pref = RadArchery.SlingshotAmmoPreference
+check("SlingshotAmmoPreference has 2 entries", #pref, 2)
+check("SlingshotAmmoPreference[1] is marble", pref[1], "marble")
+check("SlingshotAmmoPreference[2] is primer", pref[2], "primer")
+
 -- The Load / Unload wording: one helper, the keys spelled once in the registry.
 print("Slingshot -- verbKey:")
 check("bow nock", RadArchery.verbKey(BOW, "nock"), "IGUI_RadArchery_Nock")

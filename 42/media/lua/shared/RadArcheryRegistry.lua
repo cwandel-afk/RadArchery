@@ -74,8 +74,10 @@ end
 -- PARALLEL to BowArrows/CrossbowBolts; groundOnly: never lodged, no broken twin, no sandboxKey.
 RadArchery.SlingshotAmmo = {
     marble = { ammoType = "radarchery:marble", item = "Base.RadMarble", recoverChance = 80, damageMulti = 2.1, critMulti = 2.0, rangeMulti = 1.0, hitBonus = 2, nockedDisplay = "Base.RadNockedMarble", launcher = "slingshot", groundOnly = true },
+    -- bang: goes off where it stops (RadArchery.bangPrimer), leaves nothing; never with groundOnly.
+    primer = { ammoType = "radarchery:shotgun_primer", item = "Base.RadShotgunPrimer", recoverChance = 0, damageMulti = 0.06, critMulti = 2.0, rangeMulti = 1.0, hitBonus = 2, nockedDisplay = "Base.RadNockedMarble", launcher = "slingshot", bang = true },
 }
-RadArchery.SlingshotAmmoPreference = { "marble" }
+RadArchery.SlingshotAmmoPreference = { "marble", "primer" }
 RadArchery.MarbleByItemKey = {}
 for _, entry in pairs(RadArchery.SlingshotAmmo) do RadArchery.MarbleByItemKey[entry.item] = entry end
 
@@ -759,6 +761,8 @@ end
 
 -- The ONE firecracker profile set off, whichever went into the recipe -- ammo cannot remember.
 RadArchery.FirecrackerItem = "Base.Firecracker"
+-- The primer's hidden bang profile; capital I keeps it out of the audit regex (bow-balance-test).
+RadArchery.PrimerBangItem = "Base.RadPrimerBang"
 -- Igniter uses spent per detonation, at impact and never at nock.
 RadArchery.IgnitionUses = 1
 -- Matches by type; lighters by tag in RadArcheryFirecracker.lua. NOT base:startfire (candles).
@@ -768,6 +772,9 @@ RadArchery.IgniterTypes = { ["Base.Matches"] = true, ["Base.Matchbox"] = true }
 function RadArchery.arrowDetonates(entry)
     return entry ~= nil and entry.detonates == true
 end
+
+-- PURE. Asked only by the three stop points; a bang round never meets the igniter gate.
+function RadArchery.ammoBangs(entry) return entry ~= nil and entry.bang == true end
 
 -- PURE. The ONE exclusive lookup: a slingshot only marbles, a bow only arrows, anything else nil.
 function RadArchery.ammoRowFor(launcherType, itemKey)

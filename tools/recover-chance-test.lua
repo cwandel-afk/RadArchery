@@ -548,6 +548,34 @@ for _, tbl in ipairs({ RadArchery.BowArrows, RadArchery.CrossbowBolts, RadArcher
 end
 check("exactly one ground-only row", groundRows, 1)
 
+-- The PRIMER (2026-10-25-shotgun-primers-plan.md): a bang round, never ground-only, never an
+-- igniter round -- one flag, one meaning. No arrow or bolt may carry bang.
+print("Primer -- the bang flag, and that only the primer carries it:")
+local primer = RadArchery.SlingshotAmmo.primer
+check("ammoBangs(nil) -> false", RadArchery.ammoBangs(nil), false)
+check("ammoBangs(marble) -> false", RadArchery.ammoBangs(marble), false)
+check("ammoBangs(fletched arrow) -> false", RadArchery.ammoBangs(RadArchery.BowArrows.fletched), false)
+check("ammoBangs(firecracker arrow) -> false",
+      RadArchery.ammoBangs(RadArchery.BowArrows.firecracker), false)
+check("ammoBangs(primer) -> true", RadArchery.ammoBangs(primer), true)
+check("arrowDetonates(primer) -> false", RadArchery.arrowDetonates(primer), false)
+check("ammoGroundOnly(primer) -> false", RadArchery.ammoGroundOnly(primer), false)
+check("primer has no broken twin", primer.broken, nil)
+check("primer has no sandboxKey", primer.sandboxKey, nil)
+check("primer has no detonates", primer.detonates, nil)
+check("primer recoverChance", primer.recoverChance, 0)
+local bangRows, bangInSling = 0, 0
+for _, tbl in ipairs({ RadArchery.BowArrows, RadArchery.CrossbowBolts, RadArchery.SlingshotAmmo }) do
+    for _, entry in pairs(tbl) do
+        if RadArchery.ammoBangs(entry) then
+            bangRows = bangRows + 1
+            if tbl == RadArchery.SlingshotAmmo then bangInSling = bangInSling + 1 end
+        end
+    end
+end
+check("exactly one bang row", bangRows, 1)
+check("the bang row is in SlingshotAmmo", bangInSling, 1)
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

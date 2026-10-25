@@ -24,6 +24,8 @@
     "Tooltip_RadSlingshot": "一根树杈加一段橡皮筋。轻便、安静、威力弱，而且会磨损。拉弓和发射都悄无声息。只能装填弹珠。",
     "Tooltip_RadMarble": "一颗小玻璃弹珠。只能用弹弓发射；落地后可以再捡起来。",
     "Tooltip_RadMarblePouch": "一个装着二十颗玻璃弹珠的束口袋。打开它即可取出弹珠。",
+    "Tooltip_RadShotgunPrimer": "一颗霰弹枪底火。只能用弹弓发射，几乎不造成伤害，但落点会发出巨响。发射后即消耗。",
+    "Tooltip_RadShotgunPrimerPack": "一包二十颗霰弹枪底火。打开即可取出底火。",
     "Tooltip_RadFletchedBolt": "一根装有三片箭羽的短木杆，专为弩制作。威力与弩本身完全相当。只能用弩射出。",
     "Tooltip_RadCarvedBolt": "一根未装箭羽的木弩箭，尖端经过火烤硬化。几乎不花成本，但软弱、飘忽，也很少值得回收。只能用弩射出。",
     "Tooltip_RadStoneTippedBolt": "带箭羽的弩箭杆，端头绑着一枚打制的燧石箭镞。穿透不错，但石料脆，撞击时常会碎裂。只能用弩射出。",

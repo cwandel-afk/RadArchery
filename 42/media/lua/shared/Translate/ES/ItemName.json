@@ -58,6 +58,8 @@
     "Base.RadSlingshot": "Tirachinas",
     "Base.RadMarble": "Canica",
     "Base.RadMarblePouch": "Bolsa de canicas",
+    "Base.RadShotgunPrimer": "Pistón de escopeta",
+    "Base.RadShotgunPrimerPack": "Paquete de pistones de escopeta",
     "Base.RadFletchedBolt": "Virote reforzado",
     "Base.RadBrokenFletchedBolt": "Virote reforzado roto",
     "Base.RadCarvedBolt": "Virote tallado",

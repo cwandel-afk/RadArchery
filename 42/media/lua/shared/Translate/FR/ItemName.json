@@ -58,6 +58,8 @@
     "Base.RadSlingshot": "Lance-pierre",
     "Base.RadMarble": "Bille",
     "Base.RadMarblePouch": "Sac de billes",
+    "Base.RadShotgunPrimer": "Amorce de fusil de chasse",
+    "Base.RadShotgunPrimerPack": "Paquet d'amorces de fusil de chasse",
     "Base.RadFletchedBolt": "Carreau avec plumes",
     "Base.RadBrokenFletchedBolt": "Carreau à plumes cassé",
     "Base.RadCarvedBolt": "Carreau taillé",

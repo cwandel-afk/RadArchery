@@ -24,6 +24,8 @@
     "Tooltip_RadSlingshot": "Un ramo a forcella e un pezzo di gomma. Leggera, silenziosa e debole, e si consuma. Si tende e spara in silenzio. Si carica solo con biglie.",
     "Tooltip_RadMarble": "Una piccola biglia di vetro. Si spara solo con una fionda; si può raccogliere di nuovo dove cade.",
     "Tooltip_RadMarblePouch": "Un sacchetto con laccio con venti biglie di vetro. Aprilo per tirarne fuori le biglie.",
+    "Tooltip_RadShotgunPrimer": "Un innesco di cartuccia per fucile. Si spara solo con una fionda: non fa quasi alcun danno, ma esplode con un forte botto dove si ferma. Si consuma allo sparo.",
+    "Tooltip_RadShotgunPrimerPack": "Una confezione da venti inneschi per fucile. Aprila per tirarne fuori gli inneschi.",
     "Tooltip_RadFletchedBolt": "Un'asta di legno corta con tre penne, fatta per la balestra. Colpisce esattamente forte quanto la balestra stessa. Si scocca solo con una balestra.",
     "Tooltip_RadCarvedBolt": "Un quadrello di legno senza impennaggio, con la punta indurita al fuoco. Non costa nulla, ma è debole, impreciso e raramente vale la pena recuperarlo. Si scocca solo con una balestra.",
     "Tooltip_RadStoneTippedBolt": "Un quadrello impennato con una punta di selce scheggiata e legata all'estremità. Penetra bene, ma la pietra è fragile e spesso si scheggia all'impatto. Si scocca solo con una balestra.",

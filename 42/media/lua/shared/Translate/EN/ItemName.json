@@ -58,6 +58,8 @@
     "Base.RadSlingshot": "Slingshot",
     "Base.RadMarble": "Marble",
     "Base.RadMarblePouch": "Pouch of Marbles",
+    "Base.RadShotgunPrimer": "Shotgun Primer",
+    "Base.RadShotgunPrimerPack": "Pack of Shotgun Primers",
     "Base.RadFletchedBolt": "Fletched Bolt",
     "Base.RadBrokenFletchedBolt": "Broken Fletched Bolt",
     "Base.RadCarvedBolt": "Carved Bolt",

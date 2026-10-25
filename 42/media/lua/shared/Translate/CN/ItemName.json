@@ -58,6 +58,8 @@
     "Base.RadSlingshot": "弹弓",
     "Base.RadMarble": "弹珠",
     "Base.RadMarblePouch": "一袋弹珠",
+    "Base.RadShotgunPrimer": "霰弹枪底火",
+    "Base.RadShotgunPrimerPack": "一包霰弹枪底火",
     "Base.RadFletchedBolt": "带羽弩箭",
     "Base.RadBrokenFletchedBolt": "损坏的带羽弩箭",
     "Base.RadCarvedBolt": "雕刻弩箭",

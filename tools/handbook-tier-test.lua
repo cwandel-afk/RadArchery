@@ -115,6 +115,11 @@ check("the marble pouch", RadArchery.handbookPageForItem("Base.RadMarblePouch"),
 check("the display marble opens nothing", RadArchery.handbookPageForItem("Base.RadNockedMarble"), nil)
 check("the marble registrar opens nothing", RadArchery.handbookPageForItem("Base.RadTracerMarble"),
     nil)
+check("the shotgun primer", RadArchery.handbookPageForItem("Base.RadShotgunPrimer"), "slingshot")
+check("the primer pack", RadArchery.handbookPageForItem("Base.RadShotgunPrimerPack"), "slingshot")
+check("the bang profile opens nothing", RadArchery.handbookPageForItem("Base.RadPrimerBang"), nil)
+check("the primer registrar opens nothing",
+    RadArchery.handbookPageForItem("Base.RadTracerShotgunPrimer"), nil)
 check("a bow still opens the Bows page", RadArchery.handbookPageForItem("Base.RadHornBow"), "bows")
 check("the crossbow still opens its page", RadArchery.handbookPageForItem("Base.RadCrossbow"),
     "crossbow")

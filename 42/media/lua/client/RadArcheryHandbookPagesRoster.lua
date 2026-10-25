@@ -303,6 +303,11 @@ local function marbleRows(ammoKey)
 
     local out = iconTag(entry.item) .. displayName(entry.item) .. "\n"
     out = out .. statLine("Damage", nil, string.format("x%.2f", entry.damageMulti)) .. "\n"
+    -- A bang round leaves nothing: no Recovery line, no Lands-on-the-ground line.
+    if RadArchery.ammoBangs(entry) then
+        out = out .. fieldText("Detonates") .. " " .. tierText("Yes") .. "\n"
+        return out
+    end
     out = out .. statLine("Recovery", nil,
         string.format("%d%%", RadArchery.getRecoverChance(entry))) .. "\n"
     return out .. fieldText("LandsOnGround") .. " " .. tierText("Yes") .. "\n"

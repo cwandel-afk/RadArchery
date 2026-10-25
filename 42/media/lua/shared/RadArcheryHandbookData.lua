@@ -184,6 +184,7 @@ RadArchery.HandbookPacks = {
 -- Slingshot packaging; listed and opened on the Slingshot page, not the arrow Packs list.
 RadArchery.HandbookSlingshotPacks = {
     { item = "Base.RadMarblePouch", note = "20 marbles in a drawstring pouch." },
+    { item = "Base.RadShotgunPrimerPack", note = "20 shotgun primers in a paper pack." },
 }
 
 -- TEN books, not five: RadBookArchery1-5 AND RadBookFletching1-5 both ship.

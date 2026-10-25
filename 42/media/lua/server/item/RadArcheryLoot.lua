@@ -491,8 +491,7 @@ local function addMarblePouches()
     end
 end
 
--- Primers: gun-store and army/SWAT ammo, the firearm spread, hunting. Never the slingshot's toy
--- lists, nor PawnShopGuns/GunStoreRifles/GunStoreGuns/GunStorePistols: RadGunMod crowds them.
+-- Primers: gun and ammo lists only; not toys, nor the four gun lists RadGunMod crowds. loot.md
 local PRIMER_LISTS = { GunStoreAmmunition = 3, GunStoreMagsAmmo = 2, GunStoreShotguns = 1.5,
     ArmyStorageAmmunition = 2, SWATStorageAmmunition = 1, FirearmWeapons = 0.6,
     FirearmWeapons_Mid = 0.8, FirearmWeapons_Late = 1, GarageFirearms = 0.8, Hunter = 1,

@@ -636,6 +636,69 @@ local slingshotOk = checkSlingshot()
 print("  " .. (slingshotOk and "PASS" or "FAIL"))
 
 -- ---------------------------------------------------------------------------
+-- THE SHOTGUN PRIMER (2026-10-25-shotgun-primers-plan.md): loot-only, gun and gun-ammo
+-- containers only, a pack wherever a loose primer is, never in the slingshot's toy lists.
+-- Every expectation written out here, never read from the loot file.
+-- ---------------------------------------------------------------------------
+print("")
+print("Primer placement:")
+local PRIMER, PRIMER_PACK = "Base.RadShotgunPrimer", "Base.RadShotgunPrimerPack"
+local PRIMER_NEVER = { "GunStoreCases", "CrateToys", "GiftStoreToys", "GigamartToys",
+    "BedroomSidetableChild", "ClosetSportsEquipment", "CrateSports", "SportStoreAccessories" }
+local PRIMER_ALLOWED = { GunStoreAmmunition = true, GunStoreMagsAmmo = true,
+    GunStoreShotguns = true, ArmyStorageAmmunition = true, SWATStorageAmmunition = true,
+    FirearmWeapons = true, FirearmWeapons_Mid = true, FirearmWeapons_Late = true,
+    GarageFirearms = true, Hunter = true, HuntingLockers = true }
+
+local function checkPrimers()
+    local ok = true
+    local function bad(msg) print("  *** " .. msg); ok = false end
+
+    for _, listName in ipairs(PRIMER_NEVER) do
+        for _, fullType in ipairs({ PRIMER, PRIMER_PACK }) do
+            if weightIn(ProceduralDistributions.list[listName], fullType) > 0 then
+                bad(fullType .. " is injected into " .. listName)
+            end
+        end
+    end
+
+    local primerLists = {}
+    for _, root in ipairs(lootRoots()) do
+        for listName, list in pairs(root.lists) do
+            local p, k = weightIn(list, PRIMER), weightIn(list, PRIMER_PACK)
+            local where = root.label .. ":" .. tostring(listName)
+            if (p > 0 or k > 0)
+                and not (root.label == "container" and PRIMER_ALLOWED[listName]) then
+                bad("a primer or primer pack is in " .. where .. ", which is not a primer list")
+            end
+            if p > 0 and k == 0 then bad(PRIMER .. " is in " .. where .. " but no pack is") end
+            if k > 0 and p == 0 then bad(PRIMER_PACK .. " is in " .. where .. " but no loose primer is") end
+            if p > 0 then
+                primerLists[#primerLists + 1] = string.format("%s=%.2f", where, p)
+                if weightIn(list, SLINGSHOT) > 0 then
+                    bad(SLINGSHOT .. " is in the primer list " .. where)
+                end
+            end
+        end
+    end
+    table.sort(primerLists)
+    if #primerLists == 0 then bad(PRIMER .. " appears in no list at all") end
+    print(string.format("  %s: %d lists -- %s", PRIMER, #primerLists,
+        table.concat(primerLists, ", ")))
+
+    local primerTotal, marbleTotal = weightEverywhere(PRIMER), weightEverywhere(MARBLE)
+    if not (primerTotal < marbleTotal) then
+        bad(string.format("primers (%.3f) are not rarer overall than marbles (%.3f)",
+            primerTotal, marbleTotal))
+    end
+    print(string.format("  total weight: primer %.3f < marble %.3f", primerTotal, marbleTotal))
+    return ok
+end
+
+local primersOk = checkPrimers()
+print("  " .. (primersOk and "PASS" or "FAIL"))
+
+-- ---------------------------------------------------------------------------
 -- Negative tests: an audit that can only ever pass proves nothing. Break the tables on
 -- purpose and confirm each defect class is reported.
 -- ---------------------------------------------------------------------------
@@ -963,8 +1026,28 @@ allOk = slingshotCheck("slingshot lost from every list", removeEverywhere(SLINGS
 allOk = slingshotCheck("slingshot put in the bag-and-case rack",
     appendThenRemove(pdl.GunStoreCases.items, SLINGSHOT, 1)) and allOk
 
+local function primerCheck(label, mutate)
+    quiet()
+    local undo = mutate()
+    local ok = checkPrimers()
+    if undo then undo() end
+    loud()
+    print(string.format("  %-48s %s", label, (not ok) and "detected" or "*** MISSED ***"))
+    return not ok
+end
+
 print("")
-allOk = allOk and bookOk and crossbowOk and fieldGuideOk and slingshotOk
+print("Negative tests, primer (each must be detected):")
+allOk = primerCheck("primer put in a toy crate",
+    appendThenRemove(pdl.CrateToys.items, PRIMER, 1)) and allOk
+allOk = primerCheck("primer put in the bag-and-case rack",
+    appendThenRemove(pdl.GunStoreCases.items, PRIMER, 1)) and allOk
+allOk = primerCheck("primer pack lost from one list",
+    removeThenRestore(pdl.Hunter.items, PRIMER_PACK)) and allOk
+allOk = primerCheck("primer lost from every list", removeEverywhere(PRIMER)) and allOk
+
+print("")
+allOk = allOk and bookOk and crossbowOk and fieldGuideOk and slingshotOk and primersOk
 
 if allOk then
     print("RESULT: PASS")

@@ -40,6 +40,8 @@ local NEVER_LOOTABLE = {
     "RadCarvedBolt", "RadFirecrackerBolt", "RadStoneTippedBolt", "RadBoneTippedBolt",
     "RadBodkinBolt", "RadBroadheadBolt",
     "RadBulletPointCarbonBolt", "RadBroadheadCarbonBolt",
+    -- The primer's tracer registrar and its hidden bang profile (never an inventory item).
+    "RadTracerShotgunPrimer", "RadPrimerBang",
 }
 
 -- Loot-only: the crossbow and the bolts that ride with it must each be findable somewhere.
@@ -48,6 +50,9 @@ local CROSSBOW_LOOTABLE = { "RadCrossbow", "RadFletchedBolt", "RadMetalTippedBol
 
 -- Loot-only: the slingshot, its marbles and their pouch must each be findable somewhere.
 local SLINGSHOT_LOOTABLE = { "RadSlingshot", "RadMarble", "RadMarblePouch" }
+
+-- Loot-only: the shotgun primer and its pack must each be findable somewhere.
+local PRIMER_LOOTABLE = { "RadShotgunPrimer", "RadShotgunPrimerPack" }
 
 local BOW_TIERS = { normal = "RadCompoundBow", heavy = "RadHeavyCompoundBow",
                     manufactured = "RadManufacturedRecurveBow" }
@@ -480,6 +485,13 @@ function RadArchery.auditLoot()
         end
     end
     say("lootable slingshot items present: " .. #SLINGSHOT_LOOTABLE)
+
+    for _, itemType in ipairs(PRIMER_LOOTABLE) do
+        if totalWeightEverywhere(itemType) == 0 then
+            fail(itemType .. " appears in no list at all")
+        end
+    end
+    say("lootable primer items present: " .. #PRIMER_LOOTABLE)
 
     -- Negative check: the heavy tier is the rarer find, everywhere and overall.
     local normalTotal = totalWeightEverywhere("RadCompoundBow")

@@ -491,6 +491,22 @@ local function addMarblePouches()
     end
 end
 
+-- Primers: gun-store and army/SWAT ammo, the firearm spread, hunting. Never the slingshot's toy
+-- lists, nor PawnShopGuns/GunStoreRifles/GunStoreGuns/GunStorePistols: RadGunMod crowds them.
+local PRIMER_LISTS = { GunStoreAmmunition = 3, GunStoreMagsAmmo = 2, GunStoreShotguns = 1.5,
+    ArmyStorageAmmunition = 2, SWATStorageAmmunition = 1, FirearmWeapons = 0.6,
+    FirearmWeapons_Mid = 0.8, FirearmWeapons_Late = 1, GarageFirearms = 0.8, Hunter = 1,
+    HuntingLockers = 1 }
+-- Its own share, not MARBLE_POUCH_SHARE, so retuning marbles never moves primers.
+local PRIMER_PACK_SHARE = 0.1
+
+local function addPrimers()
+    addFlat("RadShotgunPrimer", PRIMER_LISTS, "arrows")
+    for listName, weight in pairs(PRIMER_LISTS) do
+        addItem(listName, "Base.RadShotgunPrimerPack", weight * PRIMER_PACK_SHARE, "arrows")
+    end
+end
+
 -- ---------------------------------------------------------------------------
 
 local function injectLoot()
@@ -500,6 +516,7 @@ local function injectLoot()
     addFlat("RadSlingshot", SLINGSHOT_LISTS, "bows")
     addFlat("RadMarble", MARBLE_LISTS, "arrows")
     addMarblePouches()
+    addPrimers()
     addFlat("RadPinpointCarbonArrow", ARROW_LISTS, "arrows")
     addFlat("RadPinpointCarbonArrowPack", PACK_LISTS, "arrows")
     addFlat("RadPinpointCarbonArrowCrate", CRATE_LISTS, "arrows")

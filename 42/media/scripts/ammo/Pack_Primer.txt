@@ -1,0 +1,26 @@
+module Base
+{
+    /* Loot-only primer pack, opened and re-packed by RadArcheryPackingRecipes.txt. No Tags
+       line and packed-is-lighter are deliberate -- mod-inventory.md. Vanilla shell-box art. */
+
+    item RadShotgunPrimerPack
+    {
+        DisplayCategory   = Ammo,
+        Type              = Normal,
+        ItemType          = base:normal,
+        DisplayName       = Pack of Shotgun Primers,
+        Icon              = ShotgunAmmoBox,
+        Tooltip           = Tooltip_RadShotgunPrimerPack,
+        Weight            = 0.075,
+        WorldStaticModel  = RadShotgunPrimerPack,
+        DoubleClickRecipe = RadArcheryOpenPrimerPack,
+    }
+
+    /* Placeholder: vanilla shell box at half its own 0.6 scale. Task 12 swaps in Pack_Primer. */
+	model RadShotgunPrimerPack
+    {
+        mesh    = WorldItems/BoxOfShotGunShells,
+        texture = WorldItems/BoxOfShotGunShells,
+        scale   = 0.3,
+    }
+}

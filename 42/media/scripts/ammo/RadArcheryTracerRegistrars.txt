@@ -133,4 +133,14 @@ module Base
         Weight           = 0.0,
         AmmoType         = radarchery:marble,
     }
+
+    item RadTracerShotgunPrimer
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Shotgun Primer Tracer Registrar,
+        Weight           = 0.0,
+        AmmoType         = radarchery:shotgun_primer,
+    }
 }

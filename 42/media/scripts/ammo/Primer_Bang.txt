@@ -1,0 +1,23 @@
+module Base
+{
+    /* The primer's bang, built into an IsoTrap by RadArchery.bangPrimer; noise only. NEVER add a
+       timer, sensor, remote, range, duration, CanBeReused, PlacedSprite or NoiseDuration key, nor
+       OBSOLETE: dropped at load, instanceItem is nil, no bang, no error. shotgun-primer.md */
+	item RadPrimerBang
+    {
+        DisplayCategory = Explosives,
+        Type            = Weapon,
+        ItemType        = base:weapon,
+        DisplayName     = Primer Bang,
+        Icon            = ShotgunAmmo,
+        Weight          = 0.0,
+        MinDamage       = 0.0,
+        MaxDamage       = 0.0,
+        MaxHitCount     = 0,
+        ConditionMax    = 1,
+        FireRange       = 0,
+        NoiseRange      = 30,
+        ExplosionSound  = FireCrackerExplode,
+        Hidden          = TRUE,
+    }
+}

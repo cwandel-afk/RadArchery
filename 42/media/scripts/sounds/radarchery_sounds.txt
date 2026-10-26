@@ -39,4 +39,17 @@ module Base
             distanceMax = 40,
         }
     }
+
+    /* The shotgun primer's bang, played by the IsoTrap's emitter (shotgun-primer.md). */
+    sound RadPrimerBang
+    {
+        category = Item,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/RadPrimerBang.ogg,
+            volume = 1.0,
+            distanceMax = 60,
+        }
+    }
 }

@@ -17,7 +17,7 @@ module Base
         ConditionMax    = 1,
         FireRange       = 0,
         NoiseRange      = 30,
-        ExplosionSound  = FireCrackerExplode,
+        ExplosionSound  = RadPrimerBang,
         Hidden          = TRUE,
     }
 }

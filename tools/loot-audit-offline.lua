@@ -699,6 +699,88 @@ local primersOk = checkPrimers()
 print("  " .. (primersOk and "PASS" or "FAIL"))
 
 -- ---------------------------------------------------------------------------
+-- THE STEEL BALL BEARING (2026-10-26-slingshot-ammo-tiers-plan.md): loot-only, the slingshot's
+-- seven lists (rarer than the marble in each), mechanics shops and hunting cabins, a pack
+-- wherever a loose bearing is. The slingshot rock is craft-only: in no list of any root.
+-- Every expectation written out here, never read from the loot file.
+-- ---------------------------------------------------------------------------
+print("")
+print("Bearing placement:")
+local BEARING, BEARING_PACK, ROCK = "Base.RadBallBearing", "Base.RadBallBearingPack",
+    "Base.RadSlingshotRock"
+local BEARING_NEVER = { "GunStoreCases" }
+local BEARING_SLINGSHOT_LISTS = { "CrateToys", "GiftStoreToys", "GigamartToys",
+    "BedroomSidetableChild", "ClosetSportsEquipment", "CrateSports", "SportStoreAccessories" }
+local BEARING_EXTRA_LISTS = { "MechanicShelfTools", "ToolCabinetMechanics", "GarageMechanics",
+    "Hunter", "HuntingLockers" }
+local BEARING_ALLOWED = { CrateToys = true, GiftStoreToys = true, GigamartToys = true,
+    BedroomSidetableChild = true, ClosetSportsEquipment = true, CrateSports = true,
+    SportStoreAccessories = true, MechanicShelfTools = true, ToolCabinetMechanics = true,
+    GarageMechanics = true, Hunter = true, HuntingLockers = true }
+
+local function checkBearings()
+    local ok = true
+    local function bad(msg) print("  *** " .. msg); ok = false end
+
+    for _, listName in ipairs(BEARING_NEVER) do
+        for _, fullType in ipairs({ BEARING, BEARING_PACK }) do
+            if weightIn(ProceduralDistributions.list[listName], fullType) > 0 then
+                bad(fullType .. " is injected into " .. listName)
+            end
+        end
+    end
+
+    local bearingLists = {}
+    for _, root in ipairs(lootRoots()) do
+        for listName, list in pairs(root.lists) do
+            local b, k = weightIn(list, BEARING), weightIn(list, BEARING_PACK)
+            local where = root.label .. ":" .. tostring(listName)
+            if (b > 0 or k > 0)
+                and not (root.label == "container" and BEARING_ALLOWED[listName]) then
+                bad("a bearing or bearing pack is in " .. where .. ", which is not a bearing list")
+            end
+            if b > 0 and k == 0 then bad(BEARING .. " is in " .. where .. " but no pack is") end
+            if k > 0 and b == 0 then
+                bad(BEARING_PACK .. " is in " .. where .. " but no loose bearing is")
+            end
+            if b > 0 then bearingLists[#bearingLists + 1] = string.format("%s=%.2f", where, b) end
+            if weightIn(list, ROCK) > 0 then
+                bad(ROCK .. " is in " .. where .. " -- the rock is craft-only")
+            end
+        end
+    end
+    table.sort(bearingLists)
+    if #bearingLists == 0 then bad(BEARING .. " appears in no list at all") end
+    print(string.format("  %s: %d lists -- %s", BEARING, #bearingLists,
+        table.concat(bearingLists, ", ")))
+
+    for _, listName in ipairs(BEARING_SLINGSHOT_LISTS) do
+        local list = ProceduralDistributions.list[listName]
+        local b, m = weightIn(list, BEARING), weightIn(list, MARBLE)
+        if not (b < m) then
+            bad(string.format("bearings (%.3f) are not rarer than marbles (%.3f) in %s",
+                b, m, listName))
+        end
+    end
+    for _, listName in ipairs(BEARING_EXTRA_LISTS) do
+        if weightIn(ProceduralDistributions.list[listName], SLINGSHOT) > 0 then
+            bad(SLINGSHOT .. " is in the bearing-only list " .. listName)
+        end
+    end
+
+    local bearingTotal, marbleTotal = weightEverywhere(BEARING), weightEverywhere(MARBLE)
+    if not (bearingTotal < marbleTotal) then
+        bad(string.format("bearings (%.3f) are not rarer overall than marbles (%.3f)",
+            bearingTotal, marbleTotal))
+    end
+    print(string.format("  total weight: bearing %.3f < marble %.3f", bearingTotal, marbleTotal))
+    return ok
+end
+
+local bearingsOk = checkBearings()
+print("  " .. (bearingsOk and "PASS" or "FAIL"))
+
+-- ---------------------------------------------------------------------------
 -- Negative tests: an audit that can only ever pass proves nothing. Break the tables on
 -- purpose and confirm each defect class is reported.
 -- ---------------------------------------------------------------------------
@@ -1046,8 +1128,33 @@ allOk = primerCheck("primer pack lost from one list",
     removeThenRestore(pdl.Hunter.items, PRIMER_PACK)) and allOk
 allOk = primerCheck("primer lost from every list", removeEverywhere(PRIMER)) and allOk
 
+local function bearingCheck(label, mutate)
+    quiet()
+    local undo = mutate()
+    local ok = checkBearings()
+    if undo then undo() end
+    loud()
+    print(string.format("  %-48s %s", label, (not ok) and "detected" or "*** MISSED ***"))
+    return not ok
+end
+
+print("")
+print("Negative tests, bearing (each must be detected):")
+allOk = bearingCheck("bearing put in the bag-and-case rack",
+    appendThenRemove(pdl.GunStoreCases.items, BEARING, 1)) and allOk
+allOk = bearingCheck("bearing no rarer than the marble in CrateSports",
+    appendThenRemove(pdl.CrateSports.items, BEARING, 5)) and allOk
+allOk = bearingCheck("bearing pack lost from one list",
+    removeThenRestore(pdl.MechanicShelfTools.items, BEARING_PACK)) and allOk
+allOk = bearingCheck("bearing lost from every list", removeEverywhere(BEARING)) and allOk
+allOk = bearingCheck("slingshot rock put in a toy crate",
+    appendThenRemove(pdl.CrateToys.items, ROCK, 1)) and allOk
+allOk = bearingCheck("bearing put in a list outside its set",
+    appendThenRemove(pdl.GunStoreAmmunition.items, BEARING, 1)) and allOk
+
 print("")
 allOk = allOk and bookOk and crossbowOk and fieldGuideOk and slingshotOk and primersOk
+    and bearingsOk
 
 if allOk then
     print("RESULT: PASS")

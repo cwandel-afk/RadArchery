@@ -1,7 +1,7 @@
 module Base
 {
     /* Loot-only bearing pack, opened and re-packed by RadArcheryPackingRecipes.txt. No Tags
-       line and packed-is-lighter are deliberate -- mod-inventory.md. Placeholder GemBag art. */
+       line and packed-is-lighter are deliberate -- mod-inventory.md. */
 
     item RadBallBearingPack
     {
@@ -9,18 +9,24 @@ module Base
         Type              = Normal,
         ItemType          = base:normal,
         DisplayName       = Pack of Steel Ball Bearings,
-        Icon              = GemBag,
+        Icon              = Pack_Bearing,
         Tooltip           = Tooltip_RadBallBearingPack,
         Weight            = 0.3,
         WorldStaticModel  = RadBallBearingPack,
         DoubleClickRecipe = RadArcheryOpenBallBearingPack,
     }
 
-    /* Placeholder: vanilla GemBag, texture named as the marble pouch does. Task 10 swaps it. */
 	model RadBallBearingPack
     {
-        mesh    = WorldItems/GemBag,
-        texture = WorldItems/GemBag,
-        scale   = 0.25,
+        /* Our own mesh at the slingshot's unit scale; tune size here, never by re-export. */
+        mesh    = Pack_Bearing,
+        texture = Pack_Bearing,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
     }
 }

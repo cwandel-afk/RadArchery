@@ -120,6 +120,17 @@ is not on the arrow scale; the pouch is listed under Packs from
 `MarbleByItemKey` and `HandbookSlingshotPacks` to `"slingshot"`; the banner is the Bows one.
 `handbook-tier-test.lua` keeps `Bows == 8` and asserts those routes.
 
+**The shotgun primer** (2026-10-25, verified in SP) is listed from `SlingshotAmmoPreference`
+(marble, then primer) through the same `marbleRows`. For a row where `RadArchery.ammoBangs` is
+true it renders Damage, then the existing `IGUI_RadArcheryHandbook_Field_Detonates` ("Goes off
+where it stops:") with `Yes`, and returns: **no Recovery line and no Lands-on-the-ground line**,
+and no new translation key. The marble's rows and the head-shot row (still the marble's) are
+unchanged; `RadShotgunPrimerPack` is under Packs from `HandbookSlingshotPacks`. One sentence of
+`Body_Slingshot` and `Body_SlingshotAiming` in all six `IG_UI.json` now names both rounds
+(marbles drop to the ground, primers bang and leave nothing). `handbook-tier-test.lua` routes the
+primer and its pack to `"slingshot"` and the bang profile and registrar to nothing
+(`shotgun-primer.md`).
+
 **The page follows `SlingshotUsesAiming`** (2026-10-23, observed in SP: it reads exactly as before
 while the option is off). While it is on, `buildSlingshot` uses
 `IGUI_RadArcheryHandbook_Body_SlingshotAiming` (names Aiming, half a firearm's rate) and the head

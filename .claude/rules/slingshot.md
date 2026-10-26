@@ -3,13 +3,16 @@ paths:
   - "42/media/scripts/slingshots/**"
   - "42/media/scripts/ammo/Marble*.txt"
   - "42/media/scripts/ammo/Pack_Marble.txt"
+  - "42/media/scripts/ammo/Primer_*.txt"
+  - "42/media/scripts/ammo/Pack_Primer.txt"
   - "42/media/lua/client/RadArcherySlingshotHolster.lua"
 ---
 
 # The slingshot and its marbles
 
 `Base.RadSlingshot` (loot-only) fires `Base.RadMarble` (loot-only, packed 20 to a
-`Base.RadMarblePouch`). **It is a parallel family on the bow path, not a bow**: it reuses the bow's
+`Base.RadMarblePouch`), and since 2026-10-25 the loot-only shotgun primer (`shotgun-primer.md`).
+**It is a parallel family on the bow path, not a bow**: it reuses the bow's
 nock action, animations, strain, Archery scaling and hit XP by table key, and never enters
 `RadArchery.Bows`. Verified in SP and on a dedicated server with a second player watching,
 2026-10-23. Plans: `2026-10-22-slingshot-plan.md`, `2026-10-22-two-mesh-slingshot-plan.md`,
@@ -55,9 +58,11 @@ server command handlers (`Prone`, `Strain`, `Vehicle`) validate the wire's type 
 
 ## The ammo: a parallel `SlingshotAmmo` table, and exclusivity on the host
 
-`RadArchery.SlingshotAmmo = { marble = {...} }` with `MarbleByItemKey`, joined into
+`RadArchery.SlingshotAmmo = { marble = {...}, primer = {...} }` with `MarbleByItemKey`, joined into
 `AmmoByItemKey` (the only table `loadedArrow` reads, so damage, recovery, miss and target all see
-the marble). **Not a `BowArrows` row**: that table feeds the radial, quiver tiers, arrow pages,
+the marble). **`MarbleByItemKey` now holds every slingshot round**, the primer included: the name
+is a misnomer since 2026-10-25, kept rather than renamed. `SlingshotAmmoPreference` is
+`{ "marble", "primer" }`. **Not a `BowArrows` row**: that table feeds the radial, quiver tiers, arrow pages,
 repair roster and recovery tests, and a marble there would be offered to every bow.
 
 **`RadArchery.ammoRowFor(launcherType, itemKey)` is the whole exclusivity**: a slingshot resolves
@@ -83,8 +88,16 @@ The marble row: `damageMulti 2.1`, `critMulti 2.0`, `rangeMulti 1.0`, `hitBonus 
 zombie's feet with the `InventoryItem`-object overload of `AddWorldInventoryItem`
 (`arrow-recovery.md`); a lost roll places nothing. **A miss uses the same fixed 80%, not
 `MissedArrowBreakChance`**, which would lose 90% of missed marbles and make an arrow slider govern
-a marble. On the Archery Target a marble drops flat on the target's square: no face lodging, no
-capacity used. One fixed `recoverChance = 80` for hit and miss; deliberately no sandbox option.
+a marble. One fixed `recoverChance = 80` for hit and miss; deliberately no marble sandbox option.
+
+**The Archery Target is not the fixed 80.** `resolveTargetHit` (`RadArcheryTarget.lua`) rolls
+`RadArchery.getTargetRecoverChance()` -- the `TargetArrowRecovery` slider, default 90 -- for every
+non-detonating row before the drop, the marble included; only a won roll drops the marble flat on
+the target's square (no face lodging, no capacity used). Corrected 2026-10-26; this page and
+`arrow-recovery.md` had said "one fixed 80" there.
+
+A **primer** (`bang = true`) asks `RadArchery.ammoBangs` before all of this at each stop point and
+goes off instead: nothing dropped, no roll (`shotgun-primer.md`).
 
 ## The invisible loaded marble
 
@@ -154,13 +167,21 @@ pouch, or a pouch without loose marbles (`loot.md`).
 
 ## Audits that cover it
 
-`arrow-selection-audit.py` (skips `groundOnly` rows in the broken-twin count),
+`arrow-selection-audit.py` (skips `groundOnly` and `bang` rows in the broken-twin count),
 `bow-reload-audit.py` and `shot-ammo-sync-audit.py` (read `scripts/slingshots/`),
 `bow-balance-test.lua` (script drift, head shots, lighter than the crude bow),
 `loaded-arrow-test.lua` (the marble in `AmmoByItemKey`, `ammoRowFor`'s truth table, the two-mesh
 list lengths and the Drawn muzzle), `recover-chance-test.lua` (the fixed 80 and its 79/80
 boundary), `arrow-recovery-test.lua` (hit, miss and target land on the ground in all three
-deployments), `loot-audit-offline.lua` and `handbook-tier-test.lua`.
+deployments), `loot-audit-offline.lua` and `handbook-tier-test.lua`. The primer's cases in each
+are listed in `shotgun-primer.md`.
 
-Related: [[slingshot-drawn-look]], [[crossbow]], [[nocked-arrow-display]], [[arrow-recovery]],
+## The shotgun primer
+
+The second round (2026-10-25): loot-only, found where guns and gun ammo are, never in the toy and
+sport lists. Damage `0.06` (~189 / ~147 mean head shots at Archery 0 / 10), and wherever it stops
+it bangs through the firecracker's trap builder and leaves nothing. Its own AmmoType, registrar and
+pack; the marble's invisible off-hand display. Everything else is `shotgun-primer.md`.
+
+Related: [[shotgun-primer]], [[slingshot-drawn-look]], [[crossbow]], [[nocked-arrow-display]], [[arrow-recovery]],
 [[bow-damage-model]], [[animation-nodes]].

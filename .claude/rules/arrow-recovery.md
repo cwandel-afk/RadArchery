@@ -465,6 +465,15 @@ row can never carry one. Its twin is the shared `Base.RadBrokenFletchedArrow`, w
 branch: on a hit `onHitZombie` rolls `RadArchery.groundOnlyKept` once against a fixed 80 and on a
 win drops the marble at the zombie's feet through the same object-not-string `AddWorldInventoryItem`
 call as the ground-drop fallback; a lost roll places nothing (no Broken marble exists). A miss uses
-the same 80, **not** `MissedArrowBreakChance`, and a target hit drops it flat on the target's
+the same 80, **not** `MissedArrowBreakChance`. A target hit is **not** the fixed 80: like every
+non-detonating row it first rolls `RadArchery.getTargetRecoverChance()` (the `TargetArrowRecovery`
+slider, default 90; corrected 2026-10-26), and on a win drops the marble flat on the target's
 square without lodging or using capacity. `arrow-recovery-test.lua` covers all three in every
 deployment; `recover-chance-test.lua` pins the 79/80 boundary.
+
+**A bang round (the shotgun primer, `bang = true`) is the third sibling.** All three stop points
+ask `RadArchery.ammoBangs(arrow)` before every branch that could drop, roll or return early, and
+call `RadArchery.bangPrimer` instead: `onHitZombie` after the `detonates` block and before the
+ground-only block, at `zombie:getSquare()`; `landMissedArrow` after the floor resolution (no floor,
+no bang) and before `local detonates`, so only the landing roll is used; `resolveTargetHit` after
+the XP block and before the recovery roll. Nothing lodges, drops or rolls (`shotgun-primer.md`).

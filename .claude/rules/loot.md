@@ -64,7 +64,8 @@ Rules, all enforced by the audit:
 - **Watch the sum, not the single weight.** A list receives both compound tiers, the
   Manufactured Recurve, the arrows and their packaging at once. Keep each list at or under a quarter mod content; the audit flags
   anything above 25%.
-- **RadGunMod shares 21 of these lists.** Neither mod's own audit can see the other's weight,
+- **RadGunMod shares 23 of these lists** (21 until the shotgun primers added
+  `ArmyStorageAmmunition` and `SWATStorageAmmunition`, 2026-10-25). Neither mod's own audit can see the other's weight,
   so `tools/loot-audit-offline.lua` replays `../RadGunMod`'s loot script too and reports the
   combined share. `PawnShopGuns` is the tightest at **24.8%** since 2026-10-07 (it was ~23.8%
   before the Manufactured Recurve), with `GunStoreRifles` at 24.5%; lower a weight in one of the
@@ -375,6 +376,38 @@ its loose-marble weight; 20 to a pouch, that roughly doubles the list's marble s
 in `ARROW_PAYLOAD` (marbles are not arrows). `loot-audit-offline.lua` fails a slingshot list with no
 marbles, a marble list with no pouch, and a pouch list with no loose marbles; the in-game audit's
 `SLINGSHOT_LOOTABLE` requires all three findable.
+
+## The shotgun primers ride the gun and ammo lists, not the slingshot's
+
+`Base.RadShotgunPrimer` is found only where guns and gun ammo are (`shotgun-primer.md`):
+`PRIMER_LISTS` in `RadArcheryLoot.lua`, loose weight per roll before the sliders --
+`GunStoreAmmunition 3`, `GunStoreMagsAmmo 2`, `ArmyStorageAmmunition 2`, `GunStoreShotguns 1.5`,
+`SWATStorageAmmunition 1`, `FirearmWeapons_Late 1`, `Hunter 1`, `HuntingLockers 1`,
+`FirearmWeapons_Mid 0.8`, `GarageFirearms 0.8`, `FirearmWeapons 0.6`. Category `arrows`, container
+scope only. **Every primer list also rolls `Base.RadShotgunPrimerPack` at `PRIMER_PACK_SHARE =
+0.1`** of its loose weight -- its own constant, not `MARBLE_POUCH_SHARE`, so retuning marbles never
+moves primers.
+
+- **Deliberately absent:** `PawnShopGuns`, `GunStoreRifles`, `GunStoreGuns`, `GunStorePistols`
+  (RadGunMod already crowds them to 23.8-24.8% combined, the reason `MANUFACTURED_CAPS` exists);
+  `PoliceStorageAmmunition` (no room's `procList` draws it, so the reachability check would fail
+  it); every toy and sport list; `GunStoreCases`.
+- **As built** (offline audit and the in-game `RadArchery.auditLoot()`, which agreed): primer in 11
+  lists, average 3.05%, best 7.01% (`GunStoreAmmunition`) per container; pack average 0.31%, best
+  0.72%. `GunStoreShotguns` mod share 22.1% -> 23.3%. Combined with RadGunMod: `FirearmWeapons`
+  20.2%, `FirearmWeapons_Mid` 18.2%, `FirearmWeapons_Late` 19.7%, `GarageFirearms` 13.7%,
+  `ArmyStorageAmmunition` 10.1%, `GunStoreMagsAmmo` 8.6%, `GunStoreAmmunition` 6.7%,
+  `SWATStorageAmmunition` 6.0%. **The worst combined share is unchanged at 24.8%
+  (`PawnShopGuns`)**, across 23 shared lists.
+- **The audit clause:** `checkPrimers()` in `loot-audit-offline.lua`, every expectation written
+  out -- neither item in the toy/sport lists or `GunStoreCases`, the slingshot in no primer list,
+  primers only in the 11 allowed lists, a pack wherever there is a loose primer and vice versa,
+  primers somewhere, and less total weight than the marble. Four negatives (primer in a toy crate,
+  primer in `GunStoreCases`, pack lost from one list, primer lost from every list). The in-game
+  audit's `PRIMER_LOOTABLE` requires both findable, and `NEVER_LOOTABLE` carries the registrar
+  `RadTracerShotgunPrimer` and the hidden bang profile `RadPrimerBang`.
+- **Not yet checked in game:** primers and packs actually rolling in freshly generated gun-store,
+  army and hunting containers (container loot rolls once, at generation).
 
 ## Audit
 

@@ -30,8 +30,12 @@ firecracker, so there is no countdown and no duration to model. The script's `Fi
 
 ## The lever differs per deployment — copy vanilla's two paths, never a third
 
-All of it lives in one function, `RadArchery.detonateFirecracker(player, square)` in
-`RadArcheryFirecracker.lua`. Every hook calls it; nothing else builds a trap.
+The firecracker's half lives in `RadArchery.detonateFirecracker(player, square)` in
+`RadArcheryFirecracker.lua`, and every firecracker hook calls it. Since 2026-10-25 the trap itself
+is built by a file-local `placeAndTrigger(player, weapon, square)` in the same file, shared with
+the shotgun primer's `RadArchery.bangPrimer` (`shotgun-primer.md`): the constructor and the
+per-deployment branch below, unchanged, while the igniter lookup, `instanceItem` and the spend stay
+in `detonateFirecracker`. Nothing outside `placeAndTrigger` builds a trap.
 
 | Host | What runs | Why |
 |---|---|---|
@@ -182,3 +186,5 @@ and never triggers itself; an MP client errors with nothing built or spent; no i
 nothing spent; `instanceItem` runs before the spend; and at all three stop points the detonating
 arrow consumes no `ZombRand` and leaves the Broken twin. The radial, the nock refusal and the sound
 itself are not offline-testable — they were verified in game.
+
+Related: [[shotgun-primer]] (a noise-only trap through the same builder, with no igniter).

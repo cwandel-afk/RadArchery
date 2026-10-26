@@ -399,6 +399,23 @@ the slingshot now trains from hits only. Verified in SP and on a dedicated serve
 `slingshot.md`, `archery-skill-xp.md`, `archery-skill-aiming.md`,
 `2026-10-23-slingshot-uses-aiming-plan.md`.
 
+## The shotgun primer (2026-10-25 .. 2026-10-26)
+
+Added; nothing removed. `Base.RadShotgunPrimer`, a second slingshot round, loot-only and found
+only where guns and gun ammo are (11 lists, never the slingshot's toy and sport lists), with a
+20-primer pack. It does next to no damage (`damageMulti 0.06`, ~189 / ~147 mean head shots at
+Archery 0 / 10) and wherever it stops -- zombie, miss landing, Archery Target -- goes off with one
+bang (noise range 30) and leaves nothing. The bang is a hidden `HandWeapon`, `Base.RadPrimerBang`,
+built into an `IsoTrap` by the firecracker's trap builder, now the file-local `placeAndTrigger`
+shared by `detonateFirecracker` and the new `bangPrimer`; the firecracker's behaviour is
+unchanged. A new row flag, `bang`, rather than `detonates` or `groundOnly`. The user's own bang
+plays as a `file =` clip through the trap's emitter at `volume = 0.35`, set by ear; the audible
+distance was never measured. The user's mesh, texture and icon art for both items. Verified in SP
+and on a dedicated server with a second player watching (no doubled sound). Also corrected:
+`slingshot.md` and `arrow-recovery.md` had a marble's Archery Target drop as a fixed 80; it rolls
+the `TargetArrowRecovery` slider (default 90). `MarbleByItemKey` now holds every slingshot round
+and was not renamed. See `shotgun-primer.md`, `2026-10-25-shotgun-primers-plan.md`.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

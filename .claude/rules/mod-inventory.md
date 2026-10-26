@@ -22,6 +22,12 @@ the registrar `Base.RadTracerMarble`. They live in `RadArchery.Slingshots` and
 `RadArchery.SlingshotAmmo` / `MarbleByItemKey`, **never `Bows` or `BowArrows`**; the slingshot
 shares the bow path through `RadArchery.BowLike` (`slingshot.md`). No Broken marble, no recipe
 beyond packing.
+**Since 2026-10-25, the slingshot's second round, the shotgun primer**: `Base.RadShotgunPrimer`
+and the 20-primer `Base.RadShotgunPrimerPack` (both loot-only, **no `Tags` line**), the hidden
+bang profile `Base.RadPrimerBang` (a `HandWeapon` only ever built into an `IsoTrap`, never
+loot, never `OBSOLETE`) and the registrar `Base.RadTracerShotgunPrimer`. Its row is
+`SlingshotAmmo.primer` with `bang = true`; it reuses `Base.RadNockedMarble` and has no Broken twin,
+no recovery option and no recipe beyond packing (`shotgun-primer.md`).
 
 **Every `Base.*` id is prefixed `Rad`** — `Base.RadHornBow`, not `Base.HornBow`. Ids still live in
 `module Base`; only the identifier gains the prefix. The reason is that an id collision with
@@ -230,6 +236,7 @@ crossbow is in `RadArchery.Crossbows`, never `Bows` (`crossbow.md`).
 | `nockedDisplay` | the off-hand display item shown while this arrow is nocked. A typo fails silently — run `nocked-arrow-audit.py` |
 | `hitBonus` | flat points added to `HitChance` while bound |
 | `detonates` | optional; `true` makes the arrow go off where it stops, always leave its Broken twin with no roll, and need an igniter to nock. Asked only through `RadArchery.arrowDetonates`; a detonating row may share a plain arrow's `broken` because `BrokenToArrowKey` skips it (`firecracker-arrow.md`) |
+| `bang` | optional, `SlingshotAmmo` rows only (the primer); `true` makes the round go off where it stops through `RadArchery.bangPrimer` and leave **nothing** -- no lodge, no drop, no roll, no igniter. Asked only through `RadArchery.ammoBangs`, by the three stop points. Never combined with `detonates` or `groundOnly`, and spelled literally: `arrow-selection-audit.py` skips `bang = true` lines in its broken-twin pairing (`shotgun-primer.md`) |
 
 **`hitBonus` is applied by `RadArcheryAiming.lua`, not `RadArcheryBow.lua`.** Both handlers tick
 every frame on the same bow and stay compatible only because they write **disjoint** fields —

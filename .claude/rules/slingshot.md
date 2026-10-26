@@ -5,13 +5,19 @@ paths:
   - "42/media/scripts/ammo/Pack_Marble.txt"
   - "42/media/scripts/ammo/Primer_*.txt"
   - "42/media/scripts/ammo/Pack_Primer.txt"
+  - "42/media/scripts/ammo/Bearing_*.txt"
+  - "42/media/scripts/ammo/Pack_Bearing.txt"
+  - "42/media/scripts/ammo/Rock_Slingshot.txt"
+  - "42/media/scripts/crafting/RadArcherySlingshotRecipes.txt"
   - "42/media/lua/client/RadArcherySlingshotHolster.lua"
 ---
 
 # The slingshot and its marbles
 
 `Base.RadSlingshot` (loot-only) fires `Base.RadMarble` (loot-only, packed 20 to a
-`Base.RadMarblePouch`), and since 2026-10-25 the loot-only shotgun primer (`shotgun-primer.md`).
+`Base.RadMarblePouch`), since 2026-10-25 the loot-only shotgun primer (`shotgun-primer.md`), and
+since 2026-10-26 a loot-only steel ball bearing and a craft-only rock, one tier either side of the
+marble (below).
 **It is a parallel family on the bow path, not a bow**: it reuses the bow's
 nock action, animations, strain, Archery scaling and hit XP by table key, and never enters
 `RadArchery.Bows`. Verified in SP and on a dedicated server with a second player watching,
@@ -58,11 +64,11 @@ server command handlers (`Prone`, `Strain`, `Vehicle`) validate the wire's type 
 
 ## The ammo: a parallel `SlingshotAmmo` table, and exclusivity on the host
 
-`RadArchery.SlingshotAmmo = { marble = {...}, primer = {...} }` with `MarbleByItemKey`, joined into
+`RadArchery.SlingshotAmmo = { marble, bearing, rock, primer }` with `MarbleByItemKey`, joined into
 `AmmoByItemKey` (the only table `loadedArrow` reads, so damage, recovery, miss and target all see
 the marble). **`MarbleByItemKey` now holds every slingshot round**, the primer included: the name
 is a misnomer since 2026-10-25, kept rather than renamed. `SlingshotAmmoPreference` is
-`{ "marble", "primer" }`. **Not a `BowArrows` row**: that table feeds the radial, quiver tiers, arrow pages,
+`{ "bearing", "marble", "rock", "primer" }`: best first, so a bare tap-R loads the bearing. **Not a `BowArrows` row**: that table feeds the radial, quiver tiers, arrow pages,
 repair roster and recovery tests, and a marble there would be offered to every bow.
 
 **`RadArchery.ammoRowFor(launcherType, itemKey)` is the whole exclusivity**: a slingshot resolves
@@ -73,6 +79,8 @@ nocks an arrow" is enforced by the server, not the UI. A bow still refuses a mar
 
 The marble row: `damageMulti 2.1`, `critMulti 2.0`, `rangeMulti 1.0`, `hitBonus 2`,
 `recoverChance 80`, `launcher "slingshot"`, `groundOnly true`, **no `broken`, no `sandboxKey`**.
+The bearing and rock rows share that shape and differ only in `damageMulti` and `recoverChance`
+(below).
 
 - **No `Tags` line on the marble or the pouch.** The quiver admits `radarchery:arrow` only, so a
   marble falls through `stowArrow` to the main inventory, and no recipe can match an untagged item
@@ -81,20 +89,24 @@ The marble row: `damageMulti 2.1`, `critMulti 2.0`, `rangeMulti 1.0`, `hitBonus 
   `LauncherVerbKeys` gives "Load / Unload / Load in" for a slingshot and the bows' "Nock" keys
   otherwise, at the three call sites in `RadArcheryArrowSelect.lua` (`translations.md`).
 
-## Marbles land on the ground, never in a zombie
+## Marbles, bearings and rocks land on the ground, never in a zombie
 
 `groundOnly` is a per-row flag beside `detonates`. On a hit `RadArcheryRecovery.lua` rolls
-`RadArchery.groundOnlyKept(entry, ZombRand(100))` once and on a win drops the marble at the
+`RadArchery.groundOnlyKept(entry, ZombRand(100))` once and on a win drops the round at the
 zombie's feet with the `InventoryItem`-object overload of `AddWorldInventoryItem`
-(`arrow-recovery.md`); a lost roll places nothing. **A miss uses the same fixed 80%, not
-`MissedArrowBreakChance`**, which would lose 90% of missed marbles and make an arrow slider govern
-a marble. One fixed `recoverChance = 80` for hit and miss; deliberately no marble sandbox option.
+(`arrow-recovery.md`); a lost roll places nothing. **The chance is the row's own
+`recoverChance`** -- 90 bearing, 80 marble, 60 rock -- through `getRecoverChance(entry)`, which
+returns the row value when the row has no `sandboxKey`; no handler holds an 80. **A miss uses the
+same row chance, not `MissedArrowBreakChance`**, which would lose 90% of missed marbles and make
+an arrow slider govern a slingshot round. Deliberately no sandbox option for any of the three.
 
-**The Archery Target is not the fixed 80.** `resolveTargetHit` (`RadArcheryTarget.lua`) rolls
+**The Archery Target does not read the row.** `resolveTargetHit` (`RadArcheryTarget.lua`) rolls
 `RadArchery.getTargetRecoverChance()` -- the `TargetArrowRecovery` slider, default 90 -- for every
-non-detonating row before the drop, the marble included; only a won roll drops the marble flat on
-the target's square (no face lodging, no capacity used). Corrected 2026-10-26; this page and
-`arrow-recovery.md` had said "one fixed 80" there.
+non-detonating row before the drop, every ground-only round included; only a won roll drops the
+round flat on the target's square (no face lodging, no capacity used). So at the default 90 a rock
+(row 60) comes back from the target more often than from a zombie: kept by decision (user,
+2026-10-26), and `arrow-recovery-test.lua` pins that the target roll ignores the row. Corrected
+2026-10-26; this page and `arrow-recovery.md` had said "one fixed 80" there.
 
 A **primer** (`bang = true`) asks `RadArchery.ammoBangs` before all of this at each stop point and
 goes off instead: nothing dropped, no roll (`shotgun-primer.md`).
@@ -171,10 +183,10 @@ pouch, or a pouch without loose marbles (`loot.md`).
 `bow-reload-audit.py` and `shot-ammo-sync-audit.py` (read `scripts/slingshots/`),
 `bow-balance-test.lua` (script drift, head shots, lighter than the crude bow),
 `loaded-arrow-test.lua` (the marble in `AmmoByItemKey`, `ammoRowFor`'s truth table, the two-mesh
-list lengths and the Drawn muzzle), `recover-chance-test.lua` (the fixed 80 and its 79/80
-boundary), `arrow-recovery-test.lua` (hit, miss and target land on the ground in all three
-deployments), `loot-audit-offline.lua` and `handbook-tier-test.lua`. The primer's cases in each
-are listed in `shotgun-primer.md`.
+list lengths and the Drawn muzzle), `recover-chance-test.lua` (each ground-only row's chance and
+its boundary: 79/80, 89/90, 59/60), `arrow-recovery-test.lua` (hit, miss and target land on the
+ground in all three deployments), `loot-audit-offline.lua` and `handbook-tier-test.lua`. The
+primer's cases in each are listed in `shotgun-primer.md`; the bearing's and rock's are below.
 
 ## The shotgun primer
 
@@ -182,6 +194,54 @@ The second round (2026-10-25): loot-only, found where guns and gun ammo are, nev
 sport lists. Damage `0.06` (~189 / ~147 mean head shots at Archery 0 / 10), and wherever it stops
 it bangs through the firecracker's trap builder and leaves nothing. Its own AmmoType, registrar and
 pack; the marble's invisible off-hand display. Everything else is `shotgun-primer.md`.
+
+## The bearing and the rock (2026-10-26)
+
+Two more ground-only rounds, one tier either side of the marble. Verified in SP and on a dedicated
+server with a second player watching, 2026-10-26: the head-shot order and the ~90% / ~60%
+recovery were reported as passing, with no exact shot or recovery counts recorded. Plan:
+`2026-10-26-slingshot-ammo-tiers-plan.md`.
+
+| Row | Item, weight | `damageMulti` | `recoverChance` | Source |
+|---|---|---|---|---|
+| `bearing` | `Base.RadBallBearing`, 0.02 | 2.7 | 90 | loot, loose or `Base.RadBallBearingPack` of 20 (0.3) |
+| `marble` | `Base.RadMarble`, 0.01 | 2.1 | 80 | loot |
+| `rock` | `Base.RadSlingshotRock`, 0.1 | 1.6 | 60 | craft only |
+
+- **Rows, not handlers.** Both rows are `critMulti 2.0`, `rangeMulti 1.0`, `hitBonus 2`,
+  `nockedDisplay "Base.RadNockedMarble"` (the reused invisible display), `launcher "slingshot"`,
+  `groundOnly = true`, with no `broken`, `sandboxKey`, `bang` or `detonates`. No handler changed:
+  `ammoRowFor`, the radial, the off-hand leak guard, recovery, miss, target and the Handbook all
+  read the table. Each row sits on **one line with `groundOnly = true` spelled literally**, since
+  `arrow-selection-audit.py` skips the broken-twin pairing only on a line carrying that text.
+- **Own AmmoTypes and registrars**: `radarchery:ball_bearing` / `Base.RadTracerBallBearing` and
+  `radarchery:slingshot_rock` / `Base.RadTracerSlingshotRock` (`ammo-types.md`). A shared
+  `radarchery:marble` would make `loadedArrow`'s AmmoType fallback resolve the marble row. The
+  slingshot script's `AmmoType` stays the marble's.
+- **Head shots** (the model in `bow-balance-test.lua`, mean hp 195): rock 7.09, marble 5.40,
+  bearing 4.20 at Archery 0; 5.50, 4.19, 3.26 at Archery 10. The test pins the `ceil` strictly
+  ordered rock > marble > bearing at every level 0..10, with unrounded gaps of at least 1.0 and
+  0.5 shots. The marble's own hp-150 pin is untouched.
+- **Loads pay no XP**, as for every `Slingshots` launcher (`RadArcheryNockAction.lua`).
+- **No `Tags` line on any of the three items**, so the quiver refuses them (`quiver.md`). The rock
+  above all must never carry `base:stone` or `base:hammerstone`: vanilla
+  `Make_Stone_Block_from_Stone` (the only `tags[base:stone]` consumer) would eat it, and the
+  hammer tag would make it a kept hammer in ~13 vanilla recipes (`item-tags.md`).
+- **The rock recipe** is `ChiselSlingshotRocks` (`RadArcherySlingshotRecipes.txt`): one
+  `Base.Stone2` and any chisel, kept and worn, give five rocks (`time = 200`) under Miscellaneous,
+  with no XP and no gate. The chisel row is an any-of `tags[...]` union; the stone is taken by id
+  because `base:stone` also tags Limestone and the Flint Nodule (`arrow-crafting.md`). Verified
+  with all four chisels, Limestone and Flint refused.
+- **Art.** The bearing is the marble's mesh shape with its own texture and icon (`Bearing_Steel`),
+  wired exactly as the marble: `scale = 0.01`, world offset `-0.0230`. The pack has its own mesh,
+  texture and icon (`Pack_Bearing`) at `scale = 0.01`, its world attachment copied from the primer
+  pack (`offset -0.0000 0.0000 0.0044`, `rotate -90.1507 0 0`). The rock has **its own
+  `model RadSlingshotRock`** on vanilla's `WorldItems/Stone` mesh and `Stone_ChippedStone` texture
+  at `scale = 0.1333` (vanilla `Stone` is 0.5), sized down in two passes in game, and keeps
+  vanilla `Icon = Rock`. `bow-balance-test.lua` pins the block on the vanilla Stone mesh.
+- **Loot**: bearings and packs in 12 container lists -- the slingshot's seven, each strictly rarer
+  than the marble beside it, plus three mechanics and two hunting lists -- with the pack at its
+  own `BEARING_PACK_SHARE = 0.1`; the rock is in no list (`loot.md`). The slingshot gained no list.
 
 Related: [[shotgun-primer]], [[slingshot-drawn-look]], [[crossbow]], [[nocked-arrow-display]], [[arrow-recovery]],
 [[bow-damage-model]], [[animation-nodes]].

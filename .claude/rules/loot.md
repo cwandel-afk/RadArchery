@@ -70,8 +70,8 @@ Rules, all enforced by the audit:
   combined share. `PawnShopGuns` is the tightest at **24.8%** since 2026-10-07 (it was ~23.8%
   before the Manufactured Recurve), with `GunStoreRifles` at 24.5%; lower a weight in one of the
   mods before either crosses 25%.
-- **Craft-only and render-only items must appear in no list** — 53 as of 2026-10-26 (the audit prints the count): the
-  three carved bows, all five carved-line arrows (`RadCarvedArrow`, `RadFletchedArrow`,
+- **Craft-only and render-only items must appear in no list** — 56 as of 2026-10-26, after the slingshot rock and its two new registrars (the audit prints the count): the
+  three carved bows, the craft-only `RadSlingshotRock`, all five carved-line arrows (`RadCarvedArrow`, `RadFletchedArrow`,
   `RadStoneTippedArrow`, `RadBoneTippedArrow`, `RadMetalTippedArrow`), `RadBodkinArrow`/`RadBroadheadArrow`,
   the two finished carbon arrows (Bullet Point / Broadhead Carbon) and their two loose manufactured heads, the `RadNockedArrow*` display items
   and the tracer registrars. **Add a registrar here whenever you add an AmmoType** — the
@@ -408,6 +408,38 @@ moves primers.
   `RadTracerShotgunPrimer` and the hidden bang profile `RadPrimerBang`.
 - **Not yet checked in game:** primers and packs actually rolling in freshly generated gun-store,
   army and hunting containers (container loot rolls once, at generation).
+
+## Steel ball bearings: the slingshot's lists, mechanics and hunting; the rock never
+
+`Base.RadBallBearing` (`slingshot.md`) is `BEARING_LISTS` in `RadArcheryLoot.lua`, loose weight per
+roll before the sliders, category `arrows`, container scope only:
+
+- **The slingshot's seven, each strictly rarer than the marble beside it**: `CrateToys 1.5`,
+  `GiftStoreToys 1.2`, `GigamartToys 1.2`, `BedroomSidetableChild 1.0`, `ClosetSportsEquipment 0.4`,
+  `CrateSports 0.25`, `SportStoreAccessories 0.25`.
+- **Five more, because a steel bearing is a mechanic's and a hunter's part, not only a toy**:
+  `MechanicShelfTools 1.5` (room `mechanic` only), `ToolCabinetMechanics 1.0` (`mechanic`,
+  `carsupply`, `storageunit`), `GarageMechanics 0.8`, `Hunter 0.5`, `HuntingLockers 0.5`. **Not**
+  `MechanicSpecial` (also draws attics, living rooms and halls), `StoreShelfMechanics` (gas and
+  convenience stores), `CrateMechanics` (household) or `MechanicShelfMisc` (no room draws it, so the
+  reachability check would fail it). The slingshot gained none of these lists.
+- **Every bearing list also rolls `Base.RadBallBearingPack` at `BEARING_PACK_SHARE = 0.1`** of its
+  loose weight -- its own constant, never `MARBLE_POUCH_SHARE`.
+- **As built** (offline audit and the in-game `RadArchery.auditLoot()`, which agreed): bearing in
+  12 lists, average 1.96%, best 3.55% per container; pack average 0.20%, best 0.36%; total bearing
+  weight 10.1 against the marble's 23.5. `Hunter` mod share 21.5% -> 21.6% and `HuntingLockers`
+  19.4% -> 19.5%. **The worst combined share is unchanged at 24.8% (`PawnShopGuns`)**, which bearings
+  do not enter. The in-game audit's highest mod share stayed 25.0% `CampingStoreBooks`, as before.
+- **The rock is never loot**: craft-only, so `RadSlingshotRock` is in `NEVER_LOOTABLE` with the
+  registrars `RadTracerBallBearing` and `RadTracerSlingshotRock`.
+- **The audit clause:** `checkBearings()` in `loot-audit-offline.lua`, every expectation written
+  out -- neither item in `GunStoreCases` or any list outside the twelve (container root only), a
+  pack wherever there is a loose bearing and vice versa, bearings somewhere, the bearing strictly
+  rarer than the marble in each of the seven shared lists and in total, the slingshot in none of
+  the five mechanics and hunting lists, and the rock in no list of any root. Six negatives (bearing
+  in `GunStoreCases`, bearing no rarer than the marble in `CrateSports`, pack lost from one list,
+  bearing lost from every list, rock in a toy crate, bearing in a list outside its set). The
+  in-game audit's `BEARING_LOOTABLE` requires both findable.
 
 ## Audit
 

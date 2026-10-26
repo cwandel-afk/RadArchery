@@ -459,17 +459,21 @@ row can never carry one. Its twin is the shared `Base.RadBrokenFletchedArrow`, w
 `BrokenToArrowKey` skips detonating rows. The lever, the per-deployment trap and the spend are in
 `firecracker-arrow.md`.
 
-## A marble lands on the ground and never lodges
+## A marble, bearing or rock lands on the ground and never lodges
 
-**The slingshot's marble row is `groundOnly`** (`slingshot.md`), a sibling of the `detonates`
-branch: on a hit `onHitZombie` rolls `RadArchery.groundOnlyKept` once against a fixed 80 and on a
-win drops the marble at the zombie's feet through the same object-not-string `AddWorldInventoryItem`
-call as the ground-drop fallback; a lost roll places nothing (no Broken marble exists). A miss uses
-the same 80, **not** `MissedArrowBreakChance`. A target hit is **not** the fixed 80: like every
-non-detonating row it first rolls `RadArchery.getTargetRecoverChance()` (the `TargetArrowRecovery`
-slider, default 90; corrected 2026-10-26), and on a win drops the marble flat on the target's
-square without lodging or using capacity. `arrow-recovery-test.lua` covers all three in every
-deployment; `recover-chance-test.lua` pins the 79/80 boundary.
+**Three slingshot rows are `groundOnly`** (`slingshot.md`): marble, bearing and rock, siblings of
+the `detonates` branch. On a hit `onHitZombie` rolls `RadArchery.groundOnlyKept` once against **the
+row's own `recoverChance`** -- 90 bearing, 80 marble, 60 rock, read through `getRecoverChance`,
+since none has a `sandboxKey` -- and on a win drops the round at the zombie's feet through the same
+object-not-string `AddWorldInventoryItem` call as the ground-drop fallback; a lost roll places
+nothing (no Broken twin exists). A miss uses the same row chance, **not** `MissedArrowBreakChance`.
+A target hit **does not read the row**: like every non-detonating row it first rolls
+`RadArchery.getTargetRecoverChance()` (the `TargetArrowRecovery` slider, default 90; corrected
+2026-10-26), and on a win drops the round flat on the target's square without lodging or using
+capacity -- so a rock comes back from the target more often than from a zombie, by decision.
+`arrow-recovery-test.lua` covers all three stop points for every row in every deployment and pins
+that the target roll ignores the row; `recover-chance-test.lua` pins the 79/80, 89/90 and 59/60
+boundaries. Verified in SP and on a dedicated server, 2026-10-26.
 
 **A bang round (the shotgun primer, `bang = true`) is the third sibling.** All three stop points
 ask `RadArchery.ammoBangs(arrow)` before every branch that could drop, roll or return early, and

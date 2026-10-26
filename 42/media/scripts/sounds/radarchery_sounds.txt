@@ -48,7 +48,7 @@ module Base
         clip
         {
             file = media/sound/RadPrimerBang.ogg,
-            volume = 1.0,
+            volume = 0.35,
             distanceMax = 60,
         }
     }

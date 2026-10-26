@@ -1,0 +1,31 @@
+module Base
+{
+    /* Steel ball bearing -- loot-only slingshot ammo, the top tier; packs 20 to a
+       RadBallBearingPack. No Tags line: the quiver admits radarchery:arrow only. slingshot.md */
+	item RadBallBearing
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Steel Ball Bearing,
+        Icon             = GolfBall,
+        Tooltip          = Tooltip_RadBallBearing,
+        Weight           = 0.02,
+        count            = 1,
+        StaticModel      = RadBallBearing,
+        WorldStaticModel = RadBallBearing,
+    }
+	model RadBallBearing
+    {
+        /* Placeholder: vanilla golf ball. Task 10 swaps in Bearing_Steel at scale 0.01. */
+        mesh    = WorldItems/GolfBall,
+        texture = WorldItems/Golfball,
+        scale   = 0.6,
+
+        attachment world
+        {
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+}

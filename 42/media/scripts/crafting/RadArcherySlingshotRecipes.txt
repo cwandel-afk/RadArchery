@@ -1,0 +1,23 @@
+module Base
+{
+    /* Not Fletching, so no gate pair, Fast variant or magazine (bowyer-magazines.md). The tool
+       row is any-of the four chisels (tags[a;b] unions); the stone is by id, since base:stone
+       also tags Limestone and FlintNodule. No xpAward, so no XP. */
+    craftRecipe ChiselSlingshotRocks
+    {
+        time          = 200,
+        category      = Miscellaneous,
+        NeedToBeLearn = false,
+        Tags          = AnySurfaceCraft;CanBeDoneInDark,
+        timedAction   = HammerStoneStanding,
+        inputs
+        {
+            item 1 tags[base:carpentrychisel;base:masonschisel;base:metalworkingchisel;base:crudechisel] mode:keep flags[MayDegradeLight],
+            item 1 [Base.Stone2],
+        }
+        outputs
+        {
+            item 5 Base.RadSlingshotRock,
+        }
+    }
+}

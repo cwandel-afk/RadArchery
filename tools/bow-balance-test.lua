@@ -788,7 +788,7 @@ else
 end
 
 -- The PRIMER (2026-10-25-shotgun-primers-plan.md): "never kills in practice", pinned to the
--- model with the real head-shot curve -- 80+ mean head shots at every Archery level.
+-- model with the real head-shot curve -- 140+ mean head shots at every Archery level (146.7 at A10).
 local function readText(relPath)
     local f = io.open(here .. "/../42/media/scripts/" .. relPath, "r")
     if f == nil then return nil end
@@ -833,10 +833,10 @@ else
         local best = RadArchery.headShotsToKill(sl.MaxDamage, sl.MaxDamage, slScaling.crit, lvl,
             primer.damageMulti, primer.critMulti, hpN.min)
         print(string.format("      A%-2d  mean %6.1f  best %6.1f", lvl, mean or -1, best or -1))
-        check("A" .. lvl .. " mean head shots >= 80",
-              type(mean) == "number" and math.ceil(mean) >= 80, true)
-        check("A" .. lvl .. " best head shots >= 70",
-              type(best) == "number" and math.ceil(best) >= 70, true)
+        check("A" .. lvl .. " mean head shots >= 140",
+              type(mean) == "number" and math.ceil(mean) >= 140, true)
+        check("A" .. lvl .. " best head shots >= 115",
+              type(best) == "number" and math.ceil(best) >= 115, true)
     end
     check("primer damageMulti x 20 <= marble damageMulti",
           primer.damageMulti * 20 <= marble.damageMulti, true)

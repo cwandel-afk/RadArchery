@@ -119,8 +119,8 @@ slingshot's real script damage **0.22 / 0.27** (`slingshot.md`) and the head-sho
 (`headShotsToKill`, mean hp 195), the mean is **~189 head shots at Archery 0 and ~147 at Archery
 10** (best case, max roll at hp 180: ~158 / ~123), as `bow-balance-test.lua` prints. The plan's
 table assumed the pre-nerf 0.36 / 0.44 and is stale. The literal "1/20 of the marble", 0.105,
-would read about 108 / 84 by the same model (linear in `damageMulti`). The test pins mean >= 80,
-best >= 70 at every level and `damageMulti * 20 <= marble`. The Handbook's head-shot row stays the
+would read about 108 / 84 by the same model (linear in `damageMulti`). The test pins mean >= 140,
+best >= 115 at every level (A10's 146.7 / 122.8 are the floor) and `damageMulti * 20 <= marble`. The Handbook's head-shot row stays the
 marble's.
 
 **XP:** hit XP is a flat per-hit award keyed on the weapon (`archery-skill-xp.md`), so a primer

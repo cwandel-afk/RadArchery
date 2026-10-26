@@ -49,7 +49,7 @@ argument: the `(boolean)` overload is `@Deprecated` and does nothing when passed
 
 ### A bare `triggerExplosion()` on a server is SILENT — and still raises the noise
 
-`playExplosionSound` (`IsoTrap.java:489-518`) plays a trap that is not in a square
+`playExplosionSound` (`IsoTrap.java:472-502`) plays a trap that is not in a square
 (`getObjectIndex() == -1`) **only when `!GameServer.server`**. So on a dedicated server, the SP
 shape — or any "just trigger it" shortcut — runs, raises the server's noise so zombies converge,
 and **no player hears anything**. That is a half-success nothing reports. **The trap must be added

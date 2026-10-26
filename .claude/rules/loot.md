@@ -70,11 +70,11 @@ Rules, all enforced by the audit:
   combined share. `PawnShopGuns` is the tightest at **24.8%** since 2026-10-07 (it was ~23.8%
   before the Manufactured Recurve), with `GunStoreRifles` at 24.5%; lower a weight in one of the
   mods before either crosses 25%.
-- **Craft-only and render-only items must appear in no list** — 26 of them as of 2026-09-21: the
+- **Craft-only and render-only items must appear in no list** — 53 as of 2026-10-26 (the audit prints the count): the
   three carved bows, all five carved-line arrows (`RadCarvedArrow`, `RadFletchedArrow`,
   `RadStoneTippedArrow`, `RadBoneTippedArrow`, `RadMetalTippedArrow`), `RadBodkinArrow`/`RadBroadheadArrow`,
   the two finished carbon arrows (Bullet Point / Broadhead Carbon) and their two loose manufactured heads, the `RadNockedArrow*` display items
-  and the ten tracer registrars. **Add a registrar here whenever you add an AmmoType** — the
+  and the tracer registrars. **Add a registrar here whenever you add an AmmoType** — the
   enumeration is the only thing asserting they stay out of loot.
 - **Weight is not supply.** A weight is a per-roll percent chance for *one* spawn of that
   item, so a 12-arrow pack's weight buys twelve times the ammo the same weight of loose
@@ -117,7 +117,7 @@ its own, and folding it in would couple three unrelated numbers.
 **`MANUFACTURED_CAPS = { PawnShopGuns = 3.0, GunStoreRifles = 3.75 }` are absolute weights, not a
 share.** RadGunMod crowds both lists: at `0.75 ×` the light compound's 6, `PawnShopGuns` would reach
 25.4% combined and fail, and `GunStoreRifles` would sit at ~24.8%. As built, the combined shares are
-**`PawnShopGuns` 24.8% and `GunStoreRifles` 24.5%**, the worst across all 21 shared lists 24.8%; no
+**`PawnShopGuns` 24.8% and `GunStoreRifles` 24.5%**, the worst across all shared lists (21 then, 23 since the primers of 2026-10-25) 24.8%; no
 cap was changed in testing. On `PawnShopGuns` 3.0 is half the light compound's 6, so the bow is
 exactly as rare there as the Heavy Compound. **The order is therefore asserted on the whole-mod
 total, not per list:** `RadArcheryLootAudit.lua` fails unless heavy < manufactured < normal, which

@@ -1,7 +1,7 @@
 module Base
 {
-    /* Custom sounds. file= clips need playSoundLocal, which is why the bows set
-       SwingSound = null and fire through Lua instead. See animation-clips.md. */
+    /* Custom sounds. A held weapon's file= clip needs playSoundLocal, so the bows set SwingSound
+       = null and fire through Lua; an IsoTrap's emitter plays one fine. See animation-clips.md. */
     sound BowRelease
     {
         category = Item,

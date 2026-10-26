@@ -1014,7 +1014,9 @@ else
     check("rock code names no base:stone", rockCode:find("base:stone", 1, true) ~= nil, false)
     check("rock code names no base:hammerstone",
           rockCode:find("base:hammerstone", 1, true) ~= nil, false)
-    check("rock declares no model block", rockCode:find("\n%s*model%s+") ~= nil, false)
+    check("rock model block on the vanilla Stone mesh",
+          rockCode:find("\n%s*model%s+RadSlingshotRock%s") ~= nil
+          and rockCode:find("mesh%s*=%s*WorldItems/Stone%s*,") ~= nil, true)
 
     local recipeCode = stripComments(rockRecipe)
     check("declares craftRecipe ChiselSlingshotRocks",

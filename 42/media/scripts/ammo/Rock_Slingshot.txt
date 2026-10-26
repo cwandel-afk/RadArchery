@@ -1,7 +1,7 @@
 module Base
 {
-    /* Craft-only slingshot rock (ChiselSlingshotRocks); vanilla Rock icon and Stone model, so
-       no model block. Never tag it base:stone or base:hammerstone: vanilla
+    /* Craft-only slingshot rock (ChiselSlingshotRocks); vanilla Rock icon, and vanilla Stone
+       mesh at 1/3 its scale. Never tag it base:stone or base:hammerstone: vanilla
        Make_Stone_Block_from_Stone and ~13 hammer recipes would consume it. slingshot.md */
 	item RadSlingshotRock
     {
@@ -13,7 +13,19 @@ module Base
         Tooltip          = Tooltip_RadSlingshotRock,
         Weight           = 0.1,
         count            = 1,
-        StaticModel      = Stone,
-        WorldStaticModel = Stone,
+        StaticModel      = RadSlingshotRock,
+        WorldStaticModel = RadSlingshotRock,
+    }
+	model RadSlingshotRock
+    {
+        mesh    = WorldItems/Stone,
+        texture = WorldItems/Stone_ChippedStone,
+        scale   = 0.1667,
+
+        attachment world
+        {
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
     }
 }

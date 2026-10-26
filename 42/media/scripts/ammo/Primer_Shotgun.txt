@@ -8,7 +8,7 @@ module Base
         Type             = Normal,
         ItemType         = base:normal,
         DisplayName      = Shotgun Primer,
-        Icon             = ShotgunAmmo,
+        Icon             = Primer_Shotgun,
         Tooltip          = Tooltip_RadShotgunPrimer,
         Weight           = 0.005,
         count            = 1,
@@ -17,10 +17,10 @@ module Base
     }
 	model RadShotgunPrimer
     {
-        /* Placeholder: vanilla shell mesh. Task 11 swaps in Primer_Shotgun. */
-        mesh    = WorldItems/ShotGunShells,
-        texture = WorldItems/ShotGunShells,
-        scale   = 0.3,
+        /* Our own mesh at the slingshot's unit scale; tune size here, never by re-export. */
+        mesh    = Primer_Shotgun,
+        texture = Primer_Shotgun,
+        scale   = 0.01,
 
         attachment world
         {

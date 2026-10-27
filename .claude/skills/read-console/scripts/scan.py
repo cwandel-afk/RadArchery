@@ -35,7 +35,8 @@ OUR_MODS = {   # mod.info id -> the name= that Lua frames print as MOD:<name>
     'RadArcheryMPTest': 'RadArchery MP Test',
     'RadArchery': 'RadArchery',          # the frozen 1.9.1 original
 }
-WORKSHOP_IDS = {'3811905927': 'the retired RadArchery Reforged item (stale)', '3783042290': 'RadArchery MP Test',
+WORKSHOP_IDS = {'3828438336': 'RadArchery Restrung',
+                '3811905927': 'the deleted RadArchery Reforged item (stale)', '3783042290': 'RadArchery MP Test',
                 '3775407541': 'the frozen RadArchery 1.9.1'}
 # The frozen 1.9.1 ids never change again; matched only as Base.<id>.
 LEGACY_IDS = '''ArrowShaft BodkinArrow BodkinArrowhead BoneArrowhead BoneTippedArrow

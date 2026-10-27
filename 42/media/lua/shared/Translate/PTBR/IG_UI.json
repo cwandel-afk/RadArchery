@@ -23,7 +23,7 @@
     "IGUI_RadArchery_NoCrossbowInVehicle": "Não é possível recarregar uma besta dentro de um veículo.",
     "IGUI_RadArchery_CrossbowNoBolts": "Sem virotes",
     "IGUI_RadArchery_CrossbowNotCocked": "Não armada",
-    "IGUI_RadArchery_ModOptionsTitle": "RadArchery Reforged",
+    "IGUI_RadArchery_ModOptionsTitle": "RadArchery Restrung",
     "IGUI_RadArchery_OptCrossbowCockFailed": "Besta: avisar quando armar for interrompido",
     "IGUI_RadArchery_OptCrossbowCockFailedTip": "Quando armar uma besta é interrompido antes de terminar, mostra uma mensagem curta acima do personagem dizendo que ela não está armada.",
     "IGUI_RadArchery_RepairContextOption": "Consertar",

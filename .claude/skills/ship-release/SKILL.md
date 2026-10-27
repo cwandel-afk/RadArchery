@@ -1,6 +1,6 @@
 ---
 name: ship-release
-description: Use when cutting a RadArchery Reforged release — "ship it", "release 2.1", "bump the version", "write the release notes", "prep the Workshop upload", or a plan's release tail (version bump, release notes, sync-workshop.ps1). Covers the pre-flight gate, the version bump in every place it lives, the Workshop listing (workshop.txt), the vault release notes with their Discord and Steam halves, the staging run, and what is handed back. Not for the frozen 1.9.1 RadArchery mod, which never ships again.
+description: Use when cutting a RadArchery Restrung release — "ship it", "release 2.1", "bump the version", "write the release notes", "prep the Workshop upload", or a plan's release tail (version bump, release notes, sync-workshop.ps1). Covers the pre-flight gate, the version bump in every place it lives, the Workshop listing (workshop.txt), the vault release notes with their Discord and Steam halves, the staging run, and what is handed back. Not for the frozen 1.9.1 RadArchery mod, which never ships again.
 ---
 
 # Ship a release
@@ -16,17 +16,19 @@ files; `git show --stat` any of them to see it.
 
 - **Version number.** Patch (`2.0.1`) or minor (`2.1`) is the user's call. Never pick one
   yourself.
-- **Is this the first public release?** Reforged was uploaded **unlisted** on 2026-10-02
-  (`cd1e50c`) only to get its Workshop id. 2.0 never got release notes, and its listing says
+- **Is this the first public release?** Restrung (`3828438336`) was uploaded **unlisted** on
+  2026-10-27 only to get its Workshop id, replacing the never-listed Reforged item (`3811905927`,
+  deleted). 2.0 never got release notes, and its listing says
   "Nothing yet". Going public means flipping `visibility=unlisted` to `public` **and** the user
-  approving the whole listing text. Both are deferred items on the Reforged plan. Ask
-  explicitly; never flip it as a side effect.
+  approving the whole listing text. Both are deferred items on the 2.0 checklist. Ask
+  explicitly; never flip it as a side effect. The first public notes must also tell server
+  admins the id changed: both `Mods=RadArcheryRestrung` and `WorkshopItems=3828438336`.
 - **What is in it.** Build the candidate list in step 2 and confirm it with the user. Any
   feature merged but deliberately held back stays out, and its commit is named in the prep
   commit's body (the 1.9.1 commit did this for the movable target).
 - **Thanks line.** Who from the Discord, if anyone. Never invent names.
 - **A listing notice?** A large update has carried an "unsubscribe and resubscribe before
-  reporting" line, and a save break carries a warning. Reforged is new-games-only, so any change
+  reporting" line, and a save break carries a warning. Restrung is new-games-only, so any change
   that breaks a 2.x save must say so loudly.
 
 ## 1. Pre-flight: stop on any failure
@@ -66,7 +68,7 @@ git log --oneline --no-merges <that release's prep commit>..main
 ```
 
 The two can differ. `77ff998` bumped to 2.0 during the Reforged rebrand without a release, so
-the first Reforged notes run from `59d8a23` (1.9.1). Starting at `77ff998` would miss the movable
+the first 2.0 notes run from `59d8a23` (1.9.1). Starting at `77ff998` would miss the movable
 target, which landed between the two. The notes cover **everything since the last announced
 release**, unannounced uploads included.
 
@@ -108,7 +110,7 @@ Steam reads this file as the listing's title, description and tags. It is publis
 - **`NEW IN THIS RELEASE`**: replace the previous release's bullets with this one's, in plain
   sentences. Steam renders `description=` lines without markdown.
 - `WHAT IT SHIPS WITH`: refresh the counts if the roster changed.
-- **Keep `id=3811905927` and the `visibility=` line as they are** unless step 0 settled the
+- **Keep `id=3828438336` and the `visibility=` line as they are** unless step 0 settled the
   first public release. Removing the line flips the item public on the next upload.
 - **Never leave a `PASTE_*_HERE` placeholder**; the staging gate refuses one. The submitted
   description (the `description=` lines plus Steam's appended ids) must stay **under 8000
@@ -128,7 +130,7 @@ the emoji and the Thanks section. It has **two halves for two places**:
 **Top half: the Discord post** (Discord markdown):
 
 ```
-# 🏹 RadArchery Reforged <version>
+# 🏹 RadArchery Restrung <version>
 
 <one or two sentences: what kind of release this is>
 
@@ -180,7 +182,7 @@ powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1
 
 It gates on the comment audit, placeholders, the 8000-char limit and **`preview.png` being a
 square 256 or 512 PNG under 1000KB**, then copies and MD5-verifies the upload folder at
-`Zomboid/Workshop/RadArcheryReforged/`. Report its summary lines. A gate failure means fixing
+`Zomboid/Workshop/RadArcheryRestrung/`. Report its summary lines. A gate failure means fixing
 the source and re-running, never editing the staged copy. **It must never be pointed at
 `Zomboid/Workshop/RadArchery/`**, the frozen 1.9.1 original (`release-and-workshop.md`).
 
@@ -189,14 +191,14 @@ Nothing to port: `mod.info`, `42/mod.info`, `README.md` and `workshop.txt` are a
 
 ## 7. Hand back: the user's steps
 
-- [ ] **Upload** from the game's Workshop menu (item `3811905927`), pasting the Steam release
+- [ ] **Upload** from the game's Workshop menu (item `3828438336`), pasting the Steam release
       notes as the change note.
 - [ ] **Push**: `git push origin main` when they ask. Never push the twin.
 - [ ] **Discord**: post the top half of the release notes.
 - [ ] **Check the listing** after upload. Hard-refresh if the thumbnail looks stale; the CDN
       caches it.
 - [ ] **Close the release tails**: in each shipped feature's plan doc, tick the version bump /
-      notes / sync tasks (for the first public release, the Reforged plan's deferred
+      notes / sync tasks (for the first public release, the 2.0 checklist's deferred
       visibility task too). Offer to update the status memories that become stale
       (`grep -l "release tail\|ships in\|unlisted" ` the memory folder).
 

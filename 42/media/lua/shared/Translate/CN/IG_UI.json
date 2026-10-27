@@ -23,7 +23,7 @@
     "IGUI_RadArchery_NoCrossbowInVehicle": "在载具中无法给弩装填。",
     "IGUI_RadArchery_CrossbowNoBolts": "没有弩箭",
     "IGUI_RadArchery_CrossbowNotCocked": "未上弦",
-    "IGUI_RadArchery_ModOptionsTitle": "RadArchery Reforged",
+    "IGUI_RadArchery_ModOptionsTitle": "RadArchery Restrung",
     "IGUI_RadArchery_OptCrossbowCockFailed": "弩：上弦被中断时提示",
     "IGUI_RadArchery_OptCrossbowCockFailedTip": "给弩上弦在完成前被中断时，在角色头顶显示简短提示，说明弩未上弦。",
     "IGUI_RadArchery_RepairContextOption": "修复",

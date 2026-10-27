@@ -23,7 +23,7 @@
     "IGUI_RadArchery_NoCrossbowInVehicle": "Impossibile ricaricare una balestra in un veicolo.",
     "IGUI_RadArchery_CrossbowNoBolts": "Nessun quadrello",
     "IGUI_RadArchery_CrossbowNotCocked": "Non armata",
-    "IGUI_RadArchery_ModOptionsTitle": "RadArchery Reforged",
+    "IGUI_RadArchery_ModOptionsTitle": "RadArchery Restrung",
     "IGUI_RadArchery_OptCrossbowCockFailed": "Balestra: avvisa se l'armamento viene interrotto",
     "IGUI_RadArchery_OptCrossbowCockFailedTip": "Quando l'armamento di una balestra viene interrotto prima della fine, mostra un breve messaggio sopra il personaggio che indica che non è armata.",
     "IGUI_RadArchery_RepairContextOption": "Ripara",

@@ -1,9 +1,10 @@
-# CLAUDE.md — RadArchery Reforged
+# CLAUDE.md — RadArchery Restrung
 
-Standalone Project Zomboid **Build 42** archery mod (id: `RadArcheryReforged`, folder still `RadArchery`) — bows, arrows, arrow
+Standalone Project Zomboid **Build 42** archery mod (id: `RadArcheryRestrung`, folder still `RadArchery`) — bows, arrows, arrow
 crafting and a custom Archery skill. No dependency on RadGunMod. Item IDs stay in `module Base`.
 
-**This is RadArchery Reforged** (`RadArcheryReforged`, 2.0, new saves only). The original
+**This is RadArchery Restrung** (`RadArcheryRestrung`, Workshop `3828438336`, 2.0, new saves only;
+called RadArchery Reforged, `RadArcheryReforged`, until 2026-10-27). The original
 `RadArchery` (Workshop `3775407541`) is frozen forever at 1.9.1 (`9cee394`) as a static copy with no
 link to this repo; nothing here ships into it.
 

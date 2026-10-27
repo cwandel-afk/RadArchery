@@ -61,7 +61,7 @@ How to read each line it prints:
 
 | Line | Meaning |
 |---|---|
-| `== pass N … mods: X` | which of our three mods loaded in that pass: `RadArcheryReforged` (this repo), `RadArcheryMPTest` (the twin) or `RadArchery` (the **frozen 1.9.1** mod) |
+| `== pass N … mods: X` | which of our mods loaded in that pass: `RadArcheryRestrung` (this repo), `RadArcheryMPTest` (the twin), `RadArchery` (the **frozen 1.9.1** mod) or `RadArcheryReforged` (this repo's id until 2026-10-27; after that a **stale copy**, its Workshop item deleted) |
 | `!! … loaded TOGETHER` | two of ours in one game. They share every `Base.*` id and Lua global, so **nothing else in that pass means anything**. Stop and tell the user |
 | `note: RadArchery is the FROZEN 1.9.1 mod` | the user tested the old mod, not this repo. Ask whether that was intended before reading on. For a log from before 2026-10-01 the scanner says instead that the id **was** this repo then |
 | `hooks: 5/5` | the five hook banners the client prints at every Lua load since 2026-09-07. `MISSING` in a client log with our mod loaded means our client Lua did not run, or a different copy ran |
@@ -93,7 +93,7 @@ The scanner shows the top of a trace, not all of it.
    - testing the twin means RadArchery must be disabled, and the reverse.
 
    One launch often loads **different** mods of ours in sequence: the frozen mod at the main
-   menu, the twin after joining a server, Reforged after a mod-list change. That is not the
+   menu, the twin after joining a server, Restrung after a mod-list change. That is not the
    `TOGETHER` problem, but it means "the console" covers several tests. Name the pass you read.
 2. **Items the save lost** (`cannot create item` / `skipped bytes`). The game deleted a saved
    item whose id this build does not define. With an old world that is expected; with a world

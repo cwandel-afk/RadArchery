@@ -261,7 +261,7 @@ function RadArchery.crossbowNextStep(state)
 end
 
 -- Options -> Mods id (RadArcheryCrossbowMessages.lua); a ModOptions.ini key, FROZEN once released.
-RadArchery.ModOptionsId = "RadArcheryReforged"
+RadArchery.ModOptionsId = "RadArcheryRestrung"
 
 -- The cock-interrupted tick box id; also a ModOptions.ini key, frozen likewise.
 RadArchery.CrossbowMessageOptions = {

@@ -23,7 +23,7 @@
     "IGUI_RadArchery_NoCrossbowInVehicle": "Can't reload a crossbow while in a vehicle.",
     "IGUI_RadArchery_CrossbowNoBolts": "No bolts",
     "IGUI_RadArchery_CrossbowNotCocked": "Not cocked",
-    "IGUI_RadArchery_ModOptionsTitle": "RadArchery Reforged",
+    "IGUI_RadArchery_ModOptionsTitle": "RadArchery Restrung",
     "IGUI_RadArchery_OptCrossbowCockFailed": "Crossbow: show when a cock is interrupted",
     "IGUI_RadArchery_OptCrossbowCockFailedTip": "When cocking a crossbow is interrupted before it finishes, show a short message above your character saying it is not cocked.",
     "IGUI_RadArchery_RepairContextOption": "Repair",

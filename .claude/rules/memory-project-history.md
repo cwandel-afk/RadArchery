@@ -416,6 +416,23 @@ and on a dedicated server with a second player watching (no doubled sound). Also
 the `TargetArrowRecovery` slider (default 90). `MarbleByItemKey` now holds every slingshot round
 and was not renamed. See `shotgun-primer.md`, `2026-10-25-shotgun-primers-plan.md`.
 
+## Slingshot ammo tiers: the bearing and the rock (2026-10-26)
+
+Added; nothing removed. Two more ground-only slingshot rounds, one tier either side of the marble:
+the loot-only steel ball bearing `Base.RadBallBearing` (`damageMulti 2.7`, recovered 90%, loose or
+in a 20-bearing pack, in 12 toy, sport, mechanics and hunting lists) and the craft-only
+`Base.RadSlingshotRock` (`damageMulti 1.6`, recovered 60%), five chiselled from one vanilla Stone
+with any of the four chisels by `ChiselSlingshotRocks`. Each has its own AmmoType and registrar;
+both reuse the marble's invisible display. No handler changed: the recovery chance is the row's
+`recoverChance`, the Archery Target still rolls its own slider for every round, and tap-R now
+prefers bearing, marble, rock, primer. No item carries a `Tags` line. During the run the user gave
+the rock its own `RadSlingshotRock` model block on vanilla's Stone mesh at `scale = 0.1333` instead
+of vanilla's `Stone` block by name; the user's bearing and pack art replaced the placeholders.
+Verified in SP and on a dedicated server with a second player watching; the head-shot order and
+recovery rates were reported as passing, with no counts recorded. Also corrected: `slingshot.md`
+and `arrow-recovery.md` had the marble's 80 as "fixed"; it is the row's value. See `slingshot.md`,
+`loot.md`, `2026-10-26-slingshot-ammo-tiers-plan.md`.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

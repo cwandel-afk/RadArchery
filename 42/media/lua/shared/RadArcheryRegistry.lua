@@ -74,10 +74,12 @@ end
 -- PARALLEL to BowArrows/CrossbowBolts; groundOnly: never lodged, no broken twin, no sandboxKey.
 RadArchery.SlingshotAmmo = {
     marble = { ammoType = "radarchery:marble", item = "Base.RadMarble", recoverChance = 80, damageMulti = 2.1, critMulti = 2.0, rangeMulti = 1.0, hitBonus = 2, nockedDisplay = "Base.RadNockedMarble", launcher = "slingshot", groundOnly = true },
+    bearing = { ammoType = "radarchery:ball_bearing", item = "Base.RadBallBearing", recoverChance = 90, damageMulti = 2.7, critMulti = 2.0, rangeMulti = 1.0, hitBonus = 2, nockedDisplay = "Base.RadNockedMarble", launcher = "slingshot", groundOnly = true },
+    rock = { ammoType = "radarchery:slingshot_rock", item = "Base.RadSlingshotRock", recoverChance = 60, damageMulti = 1.6, critMulti = 2.0, rangeMulti = 1.0, hitBonus = 2, nockedDisplay = "Base.RadNockedMarble", launcher = "slingshot", groundOnly = true },
     -- bang: goes off where it stops (RadArchery.bangPrimer), leaves nothing; never with groundOnly.
     primer = { ammoType = "radarchery:shotgun_primer", item = "Base.RadShotgunPrimer", recoverChance = 0, damageMulti = 0.06, critMulti = 2.0, rangeMulti = 1.0, hitBonus = 2, nockedDisplay = "Base.RadNockedMarble", launcher = "slingshot", bang = true },
 }
-RadArchery.SlingshotAmmoPreference = { "marble", "primer" }
+RadArchery.SlingshotAmmoPreference = { "bearing", "marble", "rock", "primer" }
 RadArchery.MarbleByItemKey = {}
 for _, entry in pairs(RadArchery.SlingshotAmmo) do RadArchery.MarbleByItemKey[entry.item] = entry end
 

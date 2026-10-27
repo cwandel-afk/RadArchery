@@ -546,7 +546,34 @@ for _, tbl in ipairs({ RadArchery.BowArrows, RadArchery.CrossbowBolts, RadArcher
         end
     end
 end
-check("exactly one ground-only row", groundRows, 1)
+check("exactly three ground-only rows", groundRows, 3)
+
+-- The BEARING and the ROCK (2026-10-26-slingshot-ammo-tiers-plan.md): fixed 90 / 60 on the
+-- row, no sandbox option. Literals written out on purpose, as the marble's 80 above.
+print("Bearing and rock -- fixed chances, no sandbox option, and their roll boundaries:")
+local bearing = RadArchery.SlingshotAmmo.bearing
+local rock = RadArchery.SlingshotAmmo.rock
+for _, case in ipairs({ { "bearing", bearing, 90 }, { "rock", rock, 60 } }) do
+    local name, row, want = case[1], case[2], case[3]
+    local saved = SandboxVars
+    SandboxVars = nil
+    check(name .. " chance, SandboxVars absent", RadArchery.getRecoverChance(row), want)
+    SandboxVars = { RadArchery = {} }
+    check(name .. " chance, empty RadArchery vars", RadArchery.getRecoverChance(row), want)
+    SandboxVars = { RadArchery = { CarvedArrowRecovery = 3, FletchedArrowRecovery = 100,
+                                   BodkinArrowRecovery = 0 } }
+    check(name .. " ignores every arrow slider", RadArchery.getRecoverChance(row), want)
+    SandboxVars = saved
+    check(name .. " roll 0 -> kept", RadArchery.groundOnlyKept(row, 0), true)
+    check(name .. " roll " .. (want - 1) .. " -> kept", RadArchery.groundOnlyKept(row, want - 1), true)
+    check(name .. " roll " .. want .. " -> lost", RadArchery.groundOnlyKept(row, want), false)
+    check(name .. " roll 99 -> lost", RadArchery.groundOnlyKept(row, 99), false)
+    check("ammoGroundOnly(" .. name .. ") -> true", RadArchery.ammoGroundOnly(row), true)
+    check(name .. " has no sandboxKey", row.sandboxKey, nil)
+    check(name .. " has no broken twin", row.broken, nil)
+    check(name .. " has no bang", row.bang, nil)
+    check(name .. " has no detonates", row.detonates, nil)
+end
 
 -- The PRIMER (2026-10-25-shotgun-primers-plan.md): a bang round, never ground-only, never an
 -- igniter round -- one flag, one meaning. No arrow or bolt may carry bang.

@@ -506,6 +506,21 @@ local function addPrimers()
     end
 end
 
+-- Bearings: slingshot lists (rarer than marbles), mechanics, hunting; never GunStoreCases. loot.md
+local BEARING_LISTS = { CrateToys = 1.5, GiftStoreToys = 1.2, GigamartToys = 1.2,
+    BedroomSidetableChild = 1.0, ClosetSportsEquipment = 0.4, CrateSports = 0.25,
+    SportStoreAccessories = 0.25, MechanicShelfTools = 1.5, ToolCabinetMechanics = 1.0,
+    GarageMechanics = 0.8, Hunter = 0.5, HuntingLockers = 0.5 }
+-- Its own share, not MARBLE_POUCH_SHARE, so retuning marbles never moves bearings.
+local BEARING_PACK_SHARE = 0.1
+
+local function addBearings()
+    addFlat("RadBallBearing", BEARING_LISTS, "arrows")
+    for listName, weight in pairs(BEARING_LISTS) do
+        addItem(listName, "Base.RadBallBearingPack", weight * BEARING_PACK_SHARE, "arrows")
+    end
+end
+
 -- ---------------------------------------------------------------------------
 
 local function injectLoot()
@@ -516,6 +531,7 @@ local function injectLoot()
     addFlat("RadMarble", MARBLE_LISTS, "arrows")
     addMarblePouches()
     addPrimers()
+    addBearings()
     addFlat("RadPinpointCarbonArrow", ARROW_LISTS, "arrows")
     addFlat("RadPinpointCarbonArrowPack", PACK_LISTS, "arrows")
     addFlat("RadPinpointCarbonArrowCrate", CRATE_LISTS, "arrows")

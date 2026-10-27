@@ -885,6 +885,159 @@ else
           true)
 end
 
+-- The BEARING and the ROCK (2026-10-26-slingshot-ammo-tiers-plan.md): one tier either side of
+-- the marble, felt in head shots. Pinned with the real headShotsToKill, as the marble and primer.
+print("Slingshot -- the bearing and the rock rows:")
+local bearing = RadArchery.SlingshotAmmo and RadArchery.SlingshotAmmo.bearing
+local rock = RadArchery.SlingshotAmmo and RadArchery.SlingshotAmmo.rock
+if bearing == nil or rock == nil or marble == nil or sl == nil or sl.MinDamage == nil
+   or slScaling == nil then
+    fail("SlingshotAmmo.bearing / rock", "row, marble row or slingshot script missing")
+else
+    check("bearing damageMulti = 2.7", bearing.damageMulti, 2.7)
+    check("rock damageMulti = 1.6", rock.damageMulti, 1.6)
+    local rf = io.open(here .. "/../42/media/registries.lua", "r")
+    local rtext = rf and rf:read("*a") or ""
+    if rf then rf:close() end
+    for _, case in ipairs({ { "bearing", bearing, "radarchery:ball_bearing" },
+                            { "rock", rock, "radarchery:slingshot_rock" } }) do
+        local name, row, ammoType = case[1], case[2], case[3]
+        check(name .. " critMulti >= 2.0",
+              type(row.critMulti) == "number" and row.critMulti >= 2.0, true)
+        check(name .. " rangeMulti = 1.0", row.rangeMulti, 1.0)
+        check(name .. " hitBonus = 2", row.hitBonus, 2)
+        check(name .. " groundOnly", row.groundOnly, true)
+        check(name .. " nockedDisplay", row.nockedDisplay, "Base.RadNockedMarble")
+        check(name .. " launcher", row.launcher, "slingshot")
+        check(name .. " has no sandboxKey", row.sandboxKey, nil)
+        check(name .. " has no broken twin", row.broken, nil)
+        check(name .. " has no bang", row.bang, nil)
+        check(name .. " has no detonates", row.detonates, nil)
+        check(name .. " is not in ArrowByItemKey", RadArchery.ArrowByItemKey[row.item], nil)
+        check(name .. " is not in BoltByItemKey", RadArchery.BoltByItemKey[row.item], nil)
+        local inBowArrows = false
+        for _, entry in pairs(RadArchery.BowArrows) do
+            if entry.item == row.item then inBowArrows = true end
+        end
+        check(name .. " is not a BowArrows row", inBowArrows, false)
+        check(name .. " ammoType", row.ammoType, ammoType)
+        local needle = 'AmmoType.register("' .. row.ammoType .. '", "' .. row.item .. '")'
+        check(name .. " ammoType registered in registries.lua",
+              rtext:find(needle, 1, true) ~= nil, true)
+    end
+    check("rock < marble < bearing (damageMulti)",
+          rock.damageMulti < marble.damageMulti and marble.damageMulti < bearing.damageMulti, true)
+
+    local function hs(minD, maxD, lvl, row, hp)
+        return RadArchery.headShotsToKill(minD, maxD, slScaling.crit, lvl, row.damageMulti,
+                                          row.critMulti, hp)
+    end
+    local function within(v, lo, hi) return type(v) == "number" and v >= lo and v <= hi end
+    print("Slingshot -- rock / marble / bearing head shots (mean hp 195; best = max roll, hp 180):")
+    local hpN = RadArchery.ZombieHealthNormal
+    for lvl = 0, 10 do
+        local r = hs(sl.MinDamage, sl.MaxDamage, lvl, rock, hpN.mean)
+        local m = hs(sl.MinDamage, sl.MaxDamage, lvl, marble, hpN.mean)
+        local b = hs(sl.MinDamage, sl.MaxDamage, lvl, bearing, hpN.mean)
+        local rBest = hs(sl.MaxDamage, sl.MaxDamage, lvl, rock, hpN.min)
+        local bBest = hs(sl.MaxDamage, sl.MaxDamage, lvl, bearing, hpN.min)
+        if type(r) ~= "number" or type(m) ~= "number" or type(b) ~= "number"
+           or type(rBest) ~= "number" or type(bBest) ~= "number" then
+            fail("A" .. lvl .. " tier head shots", "headShotsToKill returned a non-number")
+        else
+            print(string.format("      A%-2d  rock %.2f  marble %.2f  bearing %.2f  (best %.2f / %.2f)",
+                                lvl, r, m, b, rBest, bBest))
+            check("A" .. lvl .. " ceil rock > marble > bearing",
+                  math.ceil(r) > math.ceil(m) and math.ceil(m) > math.ceil(b), true)
+            check("A" .. lvl .. " rock - marble >= 1.0", r - m >= 1.0, true)
+            check("A" .. lvl .. " marble - bearing >= 0.5", m - b >= 0.5, true)
+            check("A" .. lvl .. " rock ceil in [6, 8]", within(math.ceil(r), 6, 8), true)
+            check("A" .. lvl .. " bearing ceil in [4, 5]", within(math.ceil(b), 4, 5), true)
+            check("A" .. lvl .. " best rock ceil in [5, 6]", within(math.ceil(rBest), 5, 6), true)
+            check("A" .. lvl .. " best bearing ceil in [3, 4]", within(math.ceil(bBest), 3, 4), true)
+        end
+    end
+    print("Slingshot -- rock / bearing head shots, hp 150 as the marble's pin:")
+    for lvl = 0, 10 do
+        local rT = hs(sl.MinDamage, sl.MaxDamage, lvl, rock, 150)
+        local rB = hs(sl.MaxDamage, sl.MaxDamage, lvl, rock, 150)
+        local rW = hs(sl.MinDamage, sl.MinDamage, lvl, rock, 150)
+        local bT = hs(sl.MinDamage, sl.MaxDamage, lvl, bearing, 150)
+        local bB = hs(sl.MaxDamage, sl.MaxDamage, lvl, bearing, 150)
+        local bW = hs(sl.MinDamage, sl.MinDamage, lvl, bearing, 150)
+        if type(rT) ~= "number" or type(rB) ~= "number" or type(rW) ~= "number"
+           or type(bT) ~= "number" or type(bB) ~= "number" or type(bW) ~= "number" then
+            fail("A" .. lvl .. " hp 150 tier head shots", "headShotsToKill returned a non-number")
+        else
+            print(string.format("      A%-2d  rock %.2f (%.2f..%.2f)  bearing %.2f (%.2f..%.2f)",
+                                lvl, rT, rB, rW, bT, bB, bW))
+            check("A" .. lvl .. " rock typical ceil in {5, 6}", within(math.ceil(rT), 5, 6), true)
+            check("A" .. lvl .. " rock best/worst ceil in [4, 7]",
+                  within(math.ceil(rB), 4, 7) and within(math.ceil(rW), 4, 7), true)
+            check("A" .. lvl .. " bearing typical ceil in {3, 4}", within(math.ceil(bT), 3, 4), true)
+            check("A" .. lvl .. " bearing best/worst ceil in [3, 4]",
+                  within(math.ceil(bB), 3, 4) and within(math.ceil(bW), 3, 4), true)
+        end
+    end
+end
+
+-- The new scripts. A Tags line on any of them is a promise to every recipe that matches it:
+-- base:stone / base:hammerstone on the rock would feed vanilla masonry and hammer recipes.
+print("Slingshot -- the bearing, pack and rock scripts, and the chisel recipe:")
+local function stripComments(text) return (text:gsub("/%*.-%*/", "")) end
+local bearingText = readText("ammo/Bearing_Steel.txt")
+local bearingPackText = readText("ammo/Pack_Bearing.txt")
+local rockText = readText("ammo/Rock_Slingshot.txt")
+local rockRecipe = readText("crafting/RadArcherySlingshotRecipes.txt")
+if bearingText == nil or bearingPackText == nil or rockText == nil or rockRecipe == nil then
+    fail("Bearing_Steel / Pack_Bearing / Rock_Slingshot / RadArcherySlingshotRecipes", "not found")
+else
+    check("declares item RadBallBearing",
+          bearingText:find("\n%s*item%s+RadBallBearing%s") ~= nil, true)
+    check("bearing Weight = 0.02",
+          tonumber(bearingText:match("\n%s*Weight%s*=%s*([%d%.]+)")), 0.02)
+    check("bearing has no Tags line", bearingText:find("\n%s*Tags%s*=") ~= nil, false)
+    check("declares item RadBallBearingPack",
+          bearingPackText:find("\n%s*item%s+RadBallBearingPack%s") ~= nil, true)
+    check("bearing pack has no Tags line", bearingPackText:find("\n%s*Tags%s*=") ~= nil, false)
+    local bpWeight = tonumber(bearingPackText:match("\n%s*Weight%s*=%s*([%d%.]+)"))
+    check("bearing pack Weight < 20 x 0.02", type(bpWeight) == "number" and bpWeight < 20 * 0.02,
+          true)
+    check("bearing pack DoubleClickRecipe = RadArcheryOpenBallBearingPack",
+          bearingPackText:find("\n%s*DoubleClickRecipe%s*=%s*RadArcheryOpenBallBearingPack%s*,")
+              ~= nil, true)
+    local rockCode = stripComments(rockText)
+    check("declares item RadSlingshotRock",
+          rockText:find("\n%s*item%s+RadSlingshotRock%s") ~= nil, true)
+    check("rock Icon = Rock", rockText:find("\n%s*Icon%s*=%s*Rock%s*,") ~= nil, true)
+    check("rock has no Tags line", rockText:find("\n%s*Tags%s*=") ~= nil, false)
+    check("rock code names no base:stone", rockCode:find("base:stone", 1, true) ~= nil, false)
+    check("rock code names no base:hammerstone",
+          rockCode:find("base:hammerstone", 1, true) ~= nil, false)
+    check("rock model block on the vanilla Stone mesh",
+          rockCode:find("\n%s*model%s+RadSlingshotRock%s") ~= nil
+          and rockCode:find("mesh%s*=%s*WorldItems/Stone%s*,") ~= nil, true)
+
+    local recipeCode = stripComments(rockRecipe)
+    check("declares craftRecipe ChiselSlingshotRocks",
+          recipeCode:find("\n%s*craftRecipe%s+ChiselSlingshotRocks%s") ~= nil, true)
+    for _, tag in ipairs({ "base:carpentrychisel", "base:masonschisel", "base:metalworkingchisel",
+                           "base:crudechisel" }) do
+        check("recipe takes " .. tag, recipeCode:find(tag, 1, true) ~= nil, true)
+    end
+    check("recipe keeps the chisel", recipeCode:find("mode:keep", 1, true) ~= nil, true)
+    check("recipe wears the chisel (MayDegradeLight)",
+          recipeCode:find("MayDegradeLight", 1, true) ~= nil, true)
+    check("recipe takes [Base.Stone2]", recipeCode:find("[Base.Stone2]", 1, true) ~= nil, true)
+    check("recipe makes item 5 Base.RadSlingshotRock",
+          recipeCode:find("item 5 Base.RadSlingshotRock", 1, true) ~= nil, true)
+    check("recipe has no xpAward", recipeCode:find("xpAward", 1, true) ~= nil, false)
+    check("recipe has no SkillRequired", recipeCode:find("SkillRequired", 1, true) ~= nil, false)
+    check("recipe is not Fletching", recipeCode:find("Fletching", 1, true) ~= nil, false)
+    check("recipe takes no tags[base:stone",
+          recipeCode:find("tags[base:stone", 1, true) ~= nil, false)
+end
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

@@ -435,10 +435,36 @@ check("crossbow + primer -> nil", RadArchery.ammoRowFor(XBOW, PRIMER), nil)
 for bowType in pairs(RadArchery.Bows) do
     check("  " .. bowType .. " refuses the primer", RadArchery.ammoRowFor(bowType, PRIMER), nil)
 end
+
+-- The BEARING and the ROCK (2026-10-26-slingshot-ammo-tiers-plan.md): two more slingshot rounds,
+-- each on its own AmmoType -- a shared one would resolve the fallback to the wrong row.
+local ROUNDS = { { "bearing", "Base.RadBallBearing" }, { "rock", "Base.RadSlingshotRock" } }
+print("Slingshot -- the bearing and the rock:")
+for _, r in ipairs(ROUNDS) do
+    local key, item = r[1], r[2]
+    check("the " .. key .. " is in AmmoByItemKey", RadArchery.AmmoByItemKey[item], M[key])
+    check("modData names the " .. key, RadArchery.loadedArrow(typedWeapon(SLING, item, nil)), M[key])
+    check("no modData, the " .. key .. " AmmoType resolves the " .. key,
+          RadArchery.loadedArrow(typedWeapon(SLING, nil, item)), M[key])
+    check("slingshot + " .. key .. " -> the " .. key .. " row", RadArchery.ammoRowFor(SLING, item), M[key])
+    check("bow + " .. key .. " -> nil", RadArchery.ammoRowFor(BOW, item), nil)
+    check("crossbow + " .. key .. " -> nil", RadArchery.ammoRowFor(XBOW, item), nil)
+    for bowType in pairs(RadArchery.Bows) do
+        check("  " .. bowType .. " refuses the " .. key, RadArchery.ammoRowFor(bowType, item), nil)
+    end
+end
+check("bearing and rock AmmoTypes differ from the marble's",
+      M.bearing.ammoType ~= M.marble.ammoType and M.rock.ammoType ~= M.marble.ammoType
+          and M.bearing.ammoType ~= M.rock.ammoType, true)
+check("no modData, no AmmoType still falls back to a MARBLE (not a new row)",
+      RadArchery.loadedArrow(typedWeapon(SLING, nil, nil)), M.marble)
+
 local pref = RadArchery.SlingshotAmmoPreference
-check("SlingshotAmmoPreference has 2 entries", #pref, 2)
-check("SlingshotAmmoPreference[1] is marble", pref[1], "marble")
-check("SlingshotAmmoPreference[2] is primer", pref[2], "primer")
+check("SlingshotAmmoPreference has 4 entries", #pref, 4)
+check("SlingshotAmmoPreference[1] is bearing", pref[1], "bearing")
+check("SlingshotAmmoPreference[2] is marble", pref[2], "marble")
+check("SlingshotAmmoPreference[3] is rock", pref[3], "rock")
+check("SlingshotAmmoPreference[4] is primer", pref[4], "primer")
 
 -- The Load / Unload wording: one helper, the keys spelled once in the registry.
 print("Slingshot -- verbKey:")

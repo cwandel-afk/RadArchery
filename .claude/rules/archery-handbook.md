@@ -131,6 +131,15 @@ unchanged; `RadShotgunPrimerPack` is under Packs from `HandbookSlingshotPacks`. 
 primer and its pack to `"slingshot"` and the bang profile and registrar to nothing
 (`shotgun-primer.md`).
 
+**The bearing and the rock** (2026-10-26, verified in SP) needed no page code: `buildSlingshot`
+loops `SlingshotAmmoPreference`, so the page lists bearing, marble, rock, primer in that order, and
+`marbleRows` prints `Damage x2.70 / x2.10 / x1.60`, `Recovery 90% / 80% / 60%` and "Lands on the
+ground: Yes" for the first three. The head-shot row is still the marble's. `RadBallBearingPack` is
+the third Packs row in `HandbookSlingshotPacks` (pouch, primer pack, bearing pack). Both body
+strings, in all six `IG_UI.json`, now name bearings, marbles and chiselled rocks as dropping to the
+ground and say a fired round "can sometimes be picked up again". `handbook-tier-test.lua` routes
+the bearing, its pack and the rock to `"slingshot"` and both new registrars to nothing.
+
 **The page follows `SlingshotUsesAiming`** (2026-10-23, observed in SP: it reads exactly as before
 while the option is off). While it is on, `buildSlingshot` uses
 `IGUI_RadArcheryHandbook_Body_SlingshotAiming` (names Aiming, half a firearm's rate) and the head

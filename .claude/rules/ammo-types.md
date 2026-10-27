@@ -31,9 +31,10 @@ and `CarbonHuntingArrow`/`TippedCarvedArrow` crashed on the first shot while car
 
 ## The fix
 
-`scripts/ammo/RadArcheryTracerRegistrars.txt` declares every type -- 14 registrars today, the bolts' and the slingshot's
-`RadTracerMarble` (`radarchery:marble`) and `RadTracerShotgunPrimer` (`radarchery:shotgun_primer`,
-2026-10-25) included -- on parser-only
+`scripts/ammo/RadArcheryTracerRegistrars.txt` declares every type -- 16 registrars today, the bolts' and the slingshot's
+`RadTracerMarble` (`radarchery:marble`), `RadTracerShotgunPrimer` (`radarchery:shotgun_primer`,
+2026-10-25), `RadTracerBallBearing` (`radarchery:ball_bearing`) and `RadTracerSlingshotRock`
+(`radarchery:slingshot_rock`, both 2026-10-26) included -- on parser-only
 `Type = Normal` items:
 
 - **`Normal`, not `Weapon`** — a weapon with no `WeaponSprite` NPEs in `ModelManager` if it is
@@ -47,8 +48,9 @@ condition), and run `python tools/tracer-config-audit.py`.
 
 **Never let two registry rows share an AmmoType.** `loadedArrow`'s fallback for a launcher with no
 modData key resolves the row through the weapon's live AmmoType (`at:getItemKey()`), so a primer
-on `radarchery:marble` would resolve to the marble row. That is why the primer has its own type and
-registrar even though the slingshot script's `AmmoType` stays the marble's (`shotgun-primer.md`).
+on `radarchery:marble` would resolve to the marble row. That is why the primer, the bearing and the rock each have their
+own type and registrar even though the slingshot script's `AmmoType` stays the marble's
+(`shotgun-primer.md`, `slingshot.md`).
 
 Scripts parse at startup only, so this fix needs a full restart — `/reloadlua` cannot apply it.
 

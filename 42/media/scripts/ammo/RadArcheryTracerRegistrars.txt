@@ -143,4 +143,24 @@ module Base
         Weight           = 0.0,
         AmmoType         = radarchery:shotgun_primer,
     }
+
+    item RadTracerBallBearing
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Steel Ball Bearing Tracer Registrar,
+        Weight           = 0.0,
+        AmmoType         = radarchery:ball_bearing,
+    }
+
+    item RadTracerSlingshotRock
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Slingshot Rock Tracer Registrar,
+        Weight           = 0.0,
+        AmmoType         = radarchery:slingshot_rock,
+    }
 }

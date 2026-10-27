@@ -28,6 +28,12 @@ bang profile `Base.RadPrimerBang` (a `HandWeapon` only ever built into an `IsoTr
 loot, never `OBSOLETE`) and the registrar `Base.RadTracerShotgunPrimer`. Its row is
 `SlingshotAmmo.primer` with `bang = true`; it reuses `Base.RadNockedMarble` and has no Broken twin,
 no recovery option and no recipe beyond packing (`shotgun-primer.md`).
+**Since 2026-10-26, a round either side of the marble**: the loot-only `Base.RadBallBearing` and
+its 20-bearing `Base.RadBallBearingPack`, the craft-only `Base.RadSlingshotRock` (chiselled from a
+vanilla Stone, `ChiselSlingshotRocks`), and the registrars `Base.RadTracerBallBearing` and
+`Base.RadTracerSlingshotRock`. **None carries a `Tags` line.** Their rows are
+`SlingshotAmmo.bearing` and `.rock`, both `groundOnly` like the marble, reusing
+`Base.RadNockedMarble`, with no Broken twin and no recovery option (`slingshot.md`).
 
 **Every `Base.*` id is prefixed `Rad`** — `Base.RadHornBow`, not `Base.HornBow`. Ids still live in
 `module Base`; only the identifier gains the prefix. The reason is that an id collision with
@@ -236,6 +242,7 @@ crossbow is in `RadArchery.Crossbows`, never `Bows` (`crossbow.md`).
 | `nockedDisplay` | the off-hand display item shown while this arrow is nocked. A typo fails silently — run `nocked-arrow-audit.py` |
 | `hitBonus` | flat points added to `HitChance` while bound |
 | `detonates` | optional; `true` makes the arrow go off where it stops, always leave its Broken twin with no roll, and need an igniter to nock. Asked only through `RadArchery.arrowDetonates`; a detonating row may share a plain arrow's `broken` because `BrokenToArrowKey` skips it (`firecracker-arrow.md`) |
+| `groundOnly` | optional, `SlingshotAmmo` rows only (marble, bearing, rock); `true` means the round never lodges: a won `recoverChance` roll drops it on the ground at a hit or a miss, a lost one leaves nothing, and it has no `broken`. Spelled literally on the row's own line: `arrow-selection-audit.py` skips `groundOnly = true` lines in its broken-twin pairing (`slingshot.md`) |
 | `bang` | optional, `SlingshotAmmo` rows only (the primer); `true` makes the round go off where it stops through `RadArchery.bangPrimer` and leave **nothing** -- no lodge, no drop, no roll, no igniter. Asked only through `RadArchery.ammoBangs`, by the three stop points. Never combined with `detonates` or `groundOnly`, and spelled literally: `arrow-selection-audit.py` skips `bang = true` lines in its broken-twin pairing (`shotgun-primer.md`) |
 
 **`hitBonus` is applied by `RadArcheryAiming.lua`, not `RadArcheryBow.lua`.** Both handlers tick

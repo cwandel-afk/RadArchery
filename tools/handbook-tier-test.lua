@@ -118,6 +118,13 @@ check("the marble registrar opens nothing", RadArchery.handbookPageForItem("Base
 check("the shotgun primer", RadArchery.handbookPageForItem("Base.RadShotgunPrimer"), "slingshot")
 check("the primer pack", RadArchery.handbookPageForItem("Base.RadShotgunPrimerPack"), "slingshot")
 check("the bang profile opens nothing", RadArchery.handbookPageForItem("Base.RadPrimerBang"), nil)
+check("the steel ball bearing", RadArchery.handbookPageForItem("Base.RadBallBearing"), "slingshot")
+check("the bearing pack", RadArchery.handbookPageForItem("Base.RadBallBearingPack"), "slingshot")
+check("the slingshot rock", RadArchery.handbookPageForItem("Base.RadSlingshotRock"), "slingshot")
+check("the bearing registrar opens nothing",
+    RadArchery.handbookPageForItem("Base.RadTracerBallBearing"), nil)
+check("the rock registrar opens nothing",
+    RadArchery.handbookPageForItem("Base.RadTracerSlingshotRock"), nil)
 check("the primer registrar opens nothing",
     RadArchery.handbookPageForItem("Base.RadTracerShotgunPrimer"), nil)
 check("a bow still opens the Bows page", RadArchery.handbookPageForItem("Base.RadHornBow"), "bows")

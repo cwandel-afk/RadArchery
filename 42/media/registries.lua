@@ -14,6 +14,8 @@ AmmoType.register("radarchery:firecracker_arrow", "Base.RadFirecrackerArrow")
 AmmoType.register("radarchery:crossbow_bolt", "Base.RadFletchedBolt")
 AmmoType.register("radarchery:marble", "Base.RadMarble")
 AmmoType.register("radarchery:shotgun_primer", "Base.RadShotgunPrimer")
+AmmoType.register("radarchery:ball_bearing", "Base.RadBallBearing")
+AmmoType.register("radarchery:slingshot_rock", "Base.RadSlingshotRock")
 
 -- Custom ItemTag registrations. Same slot, same reason: ModRegistries.init() runs this file
 -- before ScriptManager.Load(), so a tag registered here exists by the time an item script's

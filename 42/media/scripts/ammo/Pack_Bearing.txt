@@ -1,0 +1,32 @@
+module Base
+{
+    /* Loot-only bearing pack, opened and re-packed by RadArcheryPackingRecipes.txt. No Tags
+       line and packed-is-lighter are deliberate -- mod-inventory.md. */
+
+    item RadBallBearingPack
+    {
+        DisplayCategory   = Ammo,
+        Type              = Normal,
+        ItemType          = base:normal,
+        DisplayName       = Pack of Steel Ball Bearings,
+        Icon              = Pack_Bearing,
+        Tooltip           = Tooltip_RadBallBearingPack,
+        Weight            = 0.3,
+        WorldStaticModel  = RadBallBearingPack,
+        DoubleClickRecipe = RadArcheryOpenBallBearingPack,
+    }
+
+	model RadBallBearingPack
+    {
+        /* Our own mesh at the slingshot's unit scale; tune size here, never by re-export. */
+        mesh    = Pack_Bearing,
+        texture = Pack_Bearing,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = -0.0000 0.0000 0.0044,
+            rotate = -90.1507 0.0000 0.0000,
+        }
+    }
+}

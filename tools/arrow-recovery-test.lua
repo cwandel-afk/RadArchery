@@ -770,6 +770,52 @@ check("MP client: a slingshot hit defers to the server",
 check("MP client: ... nothing dropped", lastGround, nil)
 check("MP client: ... and no roll consumed", slingZr, 0)
 asSinglePlayer()
+
+-- The BEARING and the ROCK (2026-10-26-slingshot-ammo-tiers-plan.md): the same handler, each
+-- row's OWN chance on the one roll -- 90 and 60, literals on purpose. No handler names either.
+local TIER = {
+    { key = "bearing", item = RadArchery.SlingshotAmmo.bearing.item, chance = 90 },
+    { key = "rock", item = RadArchery.SlingshotAmmo.rock.item, chance = 60 },
+}
+print("Slingshot -- a zombie hit drops a bearing or a rock by its own chance:")
+for _, dep in ipairs({ { "SP", asSinglePlayer, true }, { "MP server", asMpServer, false } }) do
+    local name, set, localFlag = dep[1], dep[2], dep[3]
+    set()
+    for _, r in ipairs(TIER) do
+        local tag = name .. " " .. r.key
+        check(tag .. ": roll 0 drops it, attaches nothing",
+            slingFire(player{ localPlayer = localFlag }, slingshot(r.item), 0), "ground:" .. r.item)
+        local g = lastGround
+        check(tag .. ": the drop passes the INSTANCE (a table), never a string",
+            g ~= nil and type(g.item) == "table" and g.item.itemKey, r.item)
+        check(tag .. ": x offset in [0, 1]", g ~= nil and g.x >= 0.0 and g.x <= 1.0, true)
+        check(tag .. ": y offset in [0, 1]", g ~= nil and g.y >= 0.0 and g.y <= 1.0, true)
+        check(tag .. ": z is 0.0", g ~= nil and g.z, 0.0)
+        check(tag .. ": ... and broadcasts no attach", #sentAttach, 0)
+        check(tag .. ": a kept hit is ONE roll plus the two offsets", slingZr, 3)
+        check(tag .. ": roll " .. (r.chance - 1) .. " still keeps it",
+            slingFire(player{ localPlayer = localFlag }, slingshot(r.item), r.chance - 1),
+            "ground:" .. r.item)
+        check(tag .. ": roll " .. r.chance .. " loses it",
+            slingFire(player{ localPlayer = localFlag }, slingshot(r.item), r.chance), "none")
+        check(tag .. ": ... and nothing reached the ground call", lastGround, nil)
+        check(tag .. ": a lost hit consumes exactly one ZombRand", slingZr, 1)
+        check(tag .. ": roll 99 loses it",
+            slingFire(player{ localPlayer = localFlag }, slingshot(r.item), 99), "none")
+        check(tag .. ": a shove recovers nothing",
+            slingFire(player{ localPlayer = localFlag, shove = true }, slingshot(r.item), 0), "none")
+    end
+    check(name .. ": an unresolved slingshot still drops a MARBLE, not a new round",
+        slingFire(player{ localPlayer = localFlag }, slingshot(nil), 0), "ground:" .. MARBLE)
+end
+asMpClient()
+for _, r in ipairs(TIER) do
+    check("MP client: a " .. r.key .. " hit defers to the server",
+        slingFire(player{ localPlayer = true }, slingshot(r.item), 0), "none")
+    check("MP client: ... nothing dropped", lastGround, nil)
+    check("MP client: ... and no roll consumed", slingZr, 0)
+end
+asSinglePlayer()
 ZombRand = zombRandBeforeSling
 
 -- ---------------------------------------------------------------------------------------
@@ -1276,6 +1322,46 @@ asMpClient()
 ok = pcall(RadArchery.landMissedArrow, archer(), slingshot(MARBLE))
 check("MP client: the mutator refuses for a slingshot", ok, false)
 check("... and placed nothing", #world.placed, 0)
+asSinglePlayer()
+breakRoll = 99
+
+-- The bearing's and the rock's misses: each row's own chance, never MissedArrowBreakChance.
+print("Slingshot -- a missed bearing or rock lands by its own chance, whatever the slider:")
+for _, dep in ipairs({ { "SP", asSinglePlayer }, { "MP server", asMpServer } }) do
+    dep[2]()
+    for _, sliderValue in ipairs({ 0, 100 }) do
+        SandboxVars = { RadArchery = { MissedArrowBreakChance = sliderValue } }
+        for _, r in ipairs(TIER) do
+            local tag = dep[1] .. " slider " .. sliderValue .. " " .. r.key
+            resetWorld()
+            bandRoll, breakRoll = 1000, r.chance - 1
+            result, drop, count = land(archer(), slingshot(r.item))
+            check(tag .. ": roll " .. (r.chance - 1) .. " lands it WHOLE",
+                result .. ":" .. count, "landed:whole:1")
+            check(tag .. ": ... the INSTANCE, never a string",
+                drop and type(drop.item) == "table" and drop.item.itemKey, r.item)
+            check(tag .. ": ... x sub-tile [0.01, 0.99]",
+                drop and drop.x >= 0.01 and drop.x <= 0.99, true)
+            check(tag .. ": ... y sub-tile [0.01, 0.99]",
+                drop and drop.y >= 0.01 and drop.y <= 0.99, true)
+            check(tag .. ": ... z is 0.0", drop and drop.z, 0.0)
+            resetWorld()
+            breakRoll = r.chance
+            result, _, count = land(archer(), slingshot(r.item))
+            check(tag .. ": roll " .. r.chance .. " loses it, nothing placed",
+                result .. ":" .. count, "lost:0")
+        end
+    end
+end
+SandboxVars = nil
+asSinglePlayer()
+resetWorld()
+asMpClient()
+for _, r in ipairs(TIER) do
+    ok = pcall(RadArchery.landMissedArrow, archer(), slingshot(r.item))
+    check("MP client: the mutator refuses a " .. r.key, ok, false)
+    check("... and placed nothing", #world.placed, 0)
+end
 asSinglePlayer()
 breakRoll = 99
 
@@ -1929,6 +2015,72 @@ xpCalls = {}
 tsq = marbleTargetSquare()
 realResolve(aimShooter(0, 0), slingshot(MARBLE), tsq)
 check("the string \"true\" reads OFF: Archery once", #xpCalls == 1 and xpCalls[1].perk, "Archery")
+SandboxVars = nil
+xpCalls = {}
+
+-- The bearing and the rock on the target: the TARGET slider decides (default 90), never the
+-- row's 90 / 60. Pinned on purpose (user, 2026-10-26), so a change here is a deliberate one.
+print("Slingshot -- a bearing or rock on the target follows the target slider, not its row:")
+for _, r in ipairs(TIER) do
+    SandboxVars = nil
+    xpCalls = {}
+    extendedCalls = 0
+    breakRoll = 89
+    tsq = marbleTargetSquare()
+    check(r.key .. ", default slider, roll 89 -> ground",
+        realResolve(xpShooter(), slingshot(r.item), tsq), "ground")
+    local tc = tsq.calls[1]
+    check("... AddWorldInventoryItem called once", #tsq.calls, 1)
+    check("... with the INSTANCE, never a string",
+        tc and type(tc.item) == "table" and tc.item.itemKey, r.item)
+    check("... x in [0, 1]", tc ~= nil and tc.x >= 0.0 and tc.x <= 1.0, true)
+    check("... y in [0, 1]", tc ~= nil and tc.y >= 0.0 and tc.y <= 1.0, true)
+    check("... z is 0.0 (flat at the base)", tc and tc.z, 0.0)
+    check("... setExtendedPlacement never called", extendedCalls, 0)
+    check("... NO TargetLodged flag",
+        tc and tc.item:getModData()[RadArchery.TargetLodgedModDataKey], nil)
+    check("... and awards Archery XP exactly once (option off)",
+        #xpCalls == 1 and xpCalls[1].perk, "Archery")
+    breakRoll = 90
+    tsq = marbleTargetSquare()
+    check(r.key .. ", default slider, roll 90 -> not recovered",
+        realResolve(xpShooter(), slingshot(r.item), tsq), "not recovered")
+    check("... nothing placed", #tsq.calls, 0)
+    SandboxVars = { RadArchery = { TargetArrowRecovery = 0 } }
+    breakRoll = 0
+    tsq = marbleTargetSquare()
+    check(r.key .. ", slider 0, roll 0 -> not recovered",
+        realResolve(xpShooter(), slingshot(r.item), tsq), "not recovered")
+    SandboxVars = { RadArchery = { TargetArrowRecovery = 100 } }
+    breakRoll = 99
+    tsq = marbleTargetSquare()
+    check(r.key .. ", slider 100, roll 99 -> ground",
+        realResolve(xpShooter(), slingshot(r.item), tsq), "ground")
+end
+SandboxVars = nil
+
+-- Target XP is keyed on the weapon, never the round: the marble's cases, over all three.
+print("Slingshot -- target XP is the same for a marble, a bearing and a rock:")
+Perks = { Archery = "Archery", Aiming = "Aiming" }
+for _, item in ipairs({ MARBLE, TIER[1].item, TIER[2].item }) do
+    breakRoll = 0
+    SandboxVars = nil
+    xpCalls = {}
+    tsq = marbleTargetSquare()
+    realResolve(aimShooter(0, 0), slingshot(item), tsq)
+    check(item .. ", option OFF: Archery once", #xpCalls == 1 and xpCalls[1].perk, "Archery")
+    SandboxVars = { RadArchery = { SlingshotUsesAiming = true } }
+    xpCalls = {}
+    tsq = marbleTargetSquare()
+    realResolve(aimShooter(0, 7), slingshot(item), tsq)
+    check(item .. ", option ON, Aiming 0: Aiming once", #xpCalls == 1 and xpCalls[1].perk, "Aiming")
+    check("... at 1.35", near(xpCalls[1] and xpCalls[1].amount, 1.35), true)
+    check("... and no Archery", perkCount("Archery"), 0)
+    xpCalls = {}
+    tsq = marbleTargetSquare()
+    realResolve(aimShooter(5, 0), slingshot(item), tsq)
+    check(item .. ", option ON, Aiming 5 at cap 5: no XP", #xpCalls, 0)
+end
 SandboxVars = nil
 xpCalls = {}
 Perks = perksBeforeAiming

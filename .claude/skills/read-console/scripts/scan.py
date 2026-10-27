@@ -30,11 +30,12 @@ from collections import OrderedDict
 from pathlib import Path
 
 OUR_MODS = {   # mod.info id -> the name= that Lua frames print as MOD:<name>
-    'RadArcheryReforged': 'RadArchery Reforged',
+    'RadArcheryRestrung': 'RadArchery Restrung',   # this repo
+    'RadArcheryReforged': 'RadArchery Reforged',   # this repo's id 2026-10-01 to 2026-10-27
     'RadArcheryMPTest': 'RadArchery MP Test',
     'RadArchery': 'RadArchery',          # the frozen 1.9.1 original
 }
-WORKSHOP_IDS = {'3811905927': 'RadArchery Reforged', '3783042290': 'RadArchery MP Test',
+WORKSHOP_IDS = {'3811905927': 'the retired RadArchery Reforged item (stale)', '3783042290': 'RadArchery MP Test',
                 '3775407541': 'the frozen RadArchery 1.9.1'}
 # The frozen 1.9.1 ids never change again; matched only as Base.<id>.
 LEGACY_IDS = '''ArrowShaft BodkinArrow BodkinArrowhead BoneArrowhead BoneTippedArrow
@@ -323,6 +324,7 @@ def scan(path, ours, args):
 
 
 REFORGED_SPLIT = '2026-10-01'   # the id RadArchery became the frozen copy (memory-project-history.md)
+RESTRUNG_SPLIT = '2026-10-27'   # this repo's id became RadArcheryRestrung
 HOOKS_SINCE = '2026-09-07'      # RadArcheryHookGuard's banners, 03b8bee
 
 
@@ -362,10 +364,16 @@ def report(path, passes, args):
                   'two of them at once.' % ' + '.join(sorted(set(ourmods))))
         if 'RadArchery' in ourmods and args.log_date >= REFORGED_SPLIT:
             print('   note: RadArchery is the FROZEN 1.9.1 mod, not this repo '
-                  '(RadArcheryReforged).')
+                  '(RadArcheryRestrung).')
         elif 'RadArchery' in ourmods:
             print('   note: before %s the id RadArchery WAS this repo; map the log to the code '
                   'with git log --until=%s' % (REFORGED_SPLIT, args.log_date))
+        if 'RadArcheryReforged' in ourmods and args.log_date >= RESTRUNG_SPLIT:
+            print('   note: RadArcheryReforged is a stale copy: this repo is RadArcheryRestrung '
+                  'now (Workshop subscription to 3811905927?)')
+        elif 'RadArcheryReforged' in ourmods:
+            print('   note: before %s the id RadArcheryReforged WAS this repo; map the log to the '
+                  'code with git log --until=%s' % (RESTRUNG_SPLIT, args.log_date))
         if p['save']:
             made = save_created(p['save'])
             print('   save: %s%s' % (p['save'], ('  (created %s)' % made) if made else
@@ -416,7 +424,7 @@ def report(path, passes, args):
                       'engine failed to register a current option: a real bug')
         # A frame in a Lua file neither checkout has means the code that ran came from somewhere
         # else -- a Workshop subscription, the staging folder, or an older copy.
-        live = (OUR_MODS['RadArcheryReforged'], OUR_MODS['RadArcheryMPTest'])
+        live = (OUR_MODS['RadArcheryRestrung'], OUR_MODS['RadArcheryMPTest'])
         stray = sorted({f[2] for e in entries for f in e['frames']
                         if f[0] in live and f[2] not in args.lua_known})
         if stray:

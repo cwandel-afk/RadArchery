@@ -1,14 +1,13 @@
 version=1
-id=3811905927
-title=RadArchery Reforged
-description=RadArchery Reforged
+title=RadArchery Restrung
+description=RadArchery Restrung
 description=
 description=Adds archery to Project Zomboid Build 42. Eight bows, eleven arrows, a crossbow with eleven bolts, a wearable quiver, a buildable practice target, a full set of custom bow animations, and two brand-new skills - Archery and Fletching - that level alongside your other perks. Fully standalone - no dependencies, no other mod required.
 description=
 description=A bow is quiet. When a gunshot would bring the whole street down on you, a drawn bow is a real alternative - and every arrow you loose is one you can go pick back up.
 description=
 description=THIS MOD IS FOR NEW GAMES
-description=RadArchery Reforged picks up where RadArchery (https://steamcommunity.com/sharedfiles/filedetails/?id=3775407541) left off at its last update, 1.9.1, and will take changes that an existing save cannot safely follow. Start a new game on this mod rather than adding it to one you already have.
+description=RadArchery Restrung picks up where RadArchery (https://steamcommunity.com/sharedfiles/filedetails/?id=3775407541) left off at its last update, 1.9.1, and will take changes that an existing save cannot safely follow. Start a new game on this mod rather than adding it to one you already have.
 description=
 description=If you already have a save on RadArchery, stay there - it is frozen at 1.9.1 and will keep working exactly as it does today, indefinitely. Do not add this mod to that save, and never run the two together: they define the same items.
 description=
@@ -38,8 +37,8 @@ description=CREDITS
 description=- kERHUS - the body-part arrow lodging: the arrow anchors and their placement on the zombie body
 description=- Unknown Lifeform - the Unidentified Flying Bolts field guide, a magazine that makes cocking the crossbow faster
 description=
-description=USING RADARCHERY REFORGED IN YOUR OWN MOD
-description=If you take anything from this mod for another mod - code, animations, models, textures, sounds or recipes - please credit RadArchery Reforged in your mod's description and link back to this page.
+description=USING RADARCHERY RESTRUNG IN YOUR OWN MOD
+description=If you take anything from this mod for another mod - code, animations, models, textures, sounds or recipes - please credit RadArchery Restrung in your mod's description and link back to this page.
 description=
 tags=Build 42;Items;Models;Weapons
 visibility=unlisted

@@ -371,9 +371,11 @@ Verified SP and on a dedicated server with a watcher, 2026-10-21.
   adds a second panel. Names and tooltips are **translation keys** (`MainOptions.lua:2815-2817`).
   Register at client file scope: the Mods panel is built once at main-menu time, and
   `ModOptions:load()` writes the saved ini values onto options already registered. The reader
-  treats an absent option as on. `RadArchery.ModOptionsId = "RadArcheryReforged"` and the
+  treats an absent option as on. `RadArchery.ModOptionsId = "RadArcheryRestrung"` and the
   tick-box id `crossbowMsgCockFailed` are **`ModOptions.ini` keys -- frozen once released**;
-  renaming one resets every player's choice. The twin uses the same id, harmless since the two
+  renaming one resets every player's choice. The id followed the 2026-10-27 rename from
+  `RadArcheryReforged`, before any release: `load` parks a line whose id is not registered in
+  `OtherOptions` and writes it back unchanged (`ModOptions.lua:292-330`), so the old line is inert. The twin uses the same id, harmless since the two
   are never enabled together.
 - **Cut: a fire-attempt "Needs loading" message.** A second `Hook.Attack` listener beside
   vanilla's `attackHook` was built and dropped by decision (2026-10-21); in SP it never showed,

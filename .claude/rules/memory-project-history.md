@@ -433,6 +433,32 @@ recovery rates were reported as passing, with no counts recorded. Also corrected
 and `arrow-recovery.md` had the marble's 80 as "fixed"; it is the row's value. See `slingshot.md`,
 `loot.md`, `2026-10-26-slingshot-ammo-tiers-plan.md`.
 
+## RadArchery Reforged became RadArchery Restrung (2026-10-27)
+
+The mod id changed from `RadArcheryReforged` to **`RadArcheryRestrung`** (name "RadArchery
+Restrung"), on a **new Workshop item `3828438336`**. These followed:
+- both `mod.info` files;
+- `RadArchery.ModOptionsId`;
+- `IGUI_RadArchery_ModOptionsTitle` in all six languages;
+- `workshop.txt`'s title and prose;
+- the README;
+- `sync-workshop.ps1`, whose staging folder is now `Zomboid/Workshop/RadArcheryRestrung/`;
+- `read-console`'s id tables.
+
+**Unchanged:** every `Base.*` id, recipe name, translation key and file stem; the `RadArchery`
+Lua global; the repo folder; `pack=` and `tiledef=radarchery 4729`; `modversion=2.0`; and the
+twin's own identity. "RadArchery" stays the family name. The twin took the registry and
+translation lines only.
+
+**It was free for the same reason as the naming cleanup:** Reforged (`3811905927`) was never
+listed and had no saves. A save records its mods by id (`<save>/mods.txt`,
+`GameLoadingState.java:449-456`), so after a public release an id change orphans every save.
+
+**`3811905927` and its staging folder were deleted**, rather than given a pointer description,
+once Restrung was verified in SP. An old item must never be updated by an upload from the game
+while its staging folder's `42`/`common` are junctions into this repo: the upload would ship the
+current tree under the old id.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

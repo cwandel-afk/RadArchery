@@ -459,6 +459,17 @@ once Restrung was verified in SP. An old item must never be updated by an upload
 while its staging folder's `42`/`common` are junctions into this repo: the upload would ship the
 current tree under the old id.
 
+## Crossbow bolt balance and Crackling Crackshots (2026-10-29)
+
+The bolts' compressed ladder (`BoltDamageCompression = 1/9`, the Fletched Bolt exactly an MSR7T)
+was replaced by literal multipliers giving 5 / 4 / 3 / 2 body shots by tier, the two carbon bolts
+above the rifle on purpose (`crossbow.md`). Built 2026-10-21 and parked for player feedback, then
+pulled into 2.0 on that feedback; the in-game shot count was waived by the user.
+
+Magazine 3 (`Base.RadMagazineBowyerSpecialArrows`, id unchanged) was renamed from "The American
+Bowyer: Special Delivery" to **"Crackling Crackshots, by Ada Harding"** and given its first
+tooltip (`bowyer-magazines.md`).
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

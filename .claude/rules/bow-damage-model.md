@@ -41,7 +41,7 @@ two-hander `-min` at `CombatManager.java:935`, the skill `getDamageMod`, and Str
 ## `grip = 0.5` — every bow shot is permanently halved
 
 **This is a constant of this mod, not an open bug.** `applyOneHandedDamagePenalty`
-(`IsoGameCharacter.java:6919`) applies `0.5F` when `isTwoHandWeapon() && !isItemInBothHands(weapon)`,
+(`IsoGameCharacter.java:6920`) applies `0.5F` when `isTwoHandWeapon() && !isItemInBothHands(weapon)`,
 and `isItemInBothHands` (`IsoGameCharacter.java:4180`) requires **the same item object in both hand
 slots**. `RadArcheryNockedArrow.lua:113` puts the display arrow in the secondary slot, so the grip
 test fails on every shot.
@@ -58,7 +58,7 @@ damage pipeline, and it currently omits two things the engine does:
 
 | omitted | engine truth | effect on the estimate |
 |---|---|---|
-| the `grip` x0.5 | `IsoGameCharacter.java:6919` | shots-to-kill reads **2x optimistic** |
+| the `grip` x0.5 | `IsoGameCharacter.java:6920` | shots-to-kill reads **2x optimistic** |
 | the crit-chance clamp | `PZMath.clamp(var14, 10.0F, 90.0F)`, `IsoPlayer.java:3978` | a sub-10 or over-90 crit chance is modelled unclamped |
 
 Both are deliberate for now and **flagged, not hidden**: `tools/bow-balance-test.lua` asserts the
@@ -259,6 +259,19 @@ so the test pins it at hp 150 where it matches the felt 3-4 head shots. **Separa
 fixed:** this page's `HP = 150` (`bow-balance-test.lua`) disagrees with the engine's
 Normal-toughness 180-210 (`IsoZombie.java:4506`, `RadArchery.ZombieHealthNormal`). Change neither
 without re-deriving every pinned corner.
+
+## The crossbow's shot model
+
+`RadArchery.crossbowShotsToKill` (2026-10-29) models the crossbow's bolts against a **real**
+Normal zombie, `RadArchery.ZombieHealthNormal` 180-210 (`IsoZombie.java:4506`), not the bows'
+`HP = 150`, which stays a comparison convention for the bow sheet. Inputs: the MSR7T script roll,
+the bolt's `damageMulti`, the hit factor (`HeadHitMultiplier` 3.0 or 1.0) and the facing factor.
+**`NotFacingBonus` 1.5** applies whenever the zombie is not facing the shooter (dot > -0.3,
+`IsoGameCharacter.java:6905-6906`), which is why a bolt from behind kills about one shot sooner.
+Grip is `GripCrossbow = 1.0`: `RequiresEquippedBothHands` puts the crossbow in both hands
+(`ISEquipWeaponAction.lua:281`), so `isItemInBothHands` (`IsoGameCharacter.java:4180`) holds and the
+one-handed halving never applies. A 1-shot head kill implies 3 body shots or fewer. The per-bolt
+table is in `crossbow.md`; the bows' formula is the vault's `shots-to-kill-formula.md`.
 
 ## Testing
 

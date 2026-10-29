@@ -25,8 +25,8 @@ back when it existed only in the Workshop folder.
 ## Contents
 - **Bows:** Crude Carved Bow, Carved Bow, Fine Carved Bow (carved with the Carving skill at
   levels 1 / 4 / 9), Compound Bow (loot, mid), Heavy Compound Bow (loot, high). Both compound
-  bows are one item each, and every bow you find rolls one of eight colours — red, blue, green,
-  tan, white, black, yellow or pink — and keeps it. The colours look different but shoot
+  bows are one item each, and every bow you find rolls one of eight colors — red, blue, green,
+  tan, white, black, yellow or pink — and keeps it. The colors look different but shoot
   identically. The Manufactured Recurve Bow (loot) is a factory-made recurve, one item that
   rolls Camo, Carbon, Purple or Yellow when found; it hits as hard as the light compound but
   tires the arms faster.
@@ -139,7 +139,7 @@ with one of seven arrow-bundle props chosen by the count it holds — 1, 2, 3, 4
   stock, and survivalist and criminal stashes. There is a small chance of finding one in a
   garage, and a smaller one in ordinary household shelving. Hunter, ranger, ghillie, camper,
   backpacker, survivalist, redneck and farmer zombies can also be carrying archery gear, so
-  some of it is found out in the world rather than in a container. Each compound bow's colour
+  some of it is found out in the world rather than in a container. Each compound bow's color
   is rolled when it spawns, so all eight are equally likely; the heavy tier is half as common
   as the normal one. The Manufactured Recurve turns up in the same places, less often than the
   Compound Bow and more often than the Heavy Compound Bow.

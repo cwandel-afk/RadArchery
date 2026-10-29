@@ -1,6 +1,6 @@
 module Base
 {
-    /* Special arrows, taught only by The American Bowyer: Special Delivery (magazine 3). One
+    /* Special arrows, taught only by Crackling Crackshots (magazine 3). One
        version each -- no Fast twin, so the generator never reads this file: bowyer-magazines.md */
 
     craftRecipe RigFirecrackerArrow

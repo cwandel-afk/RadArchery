@@ -151,8 +151,8 @@ decided, not a bug.
   `generate-bowyer-fast-recipes.py` never reads it and its counts are unchanged. The binder row
   `[Base.DuctTape;Base.Scotchtape;Base.Twine]` is priced at 1 and carries no `mode:destroy`
   (`arrow-crafting.md`).
-- **Taught only by magazine 3**, `Base.RadMagazineBowyerSpecialArrows` ("The American Bowyer:
-  Special Delivery", vanilla `HuntingMag3` art), whose `LearnedRecipes` also carries the synthetic
+- **Taught only by magazine 3**, `Base.RadMagazineBowyerSpecialArrows` ("Crackling Crackshots, by Ada
+  Harding", vanilla `HuntingMag3` art), whose `LearnedRecipes` also carries the synthetic
   marker `RadArcheryBowyerMag3Learned`. The fifth gate pair, `RadArcheryBowyerSpecialMenuGate` /
   `RadArcheryBowyerSpecialTestGate`, shows the recipe iff magazine 3 is known — **independent of
   magazines 1 and 2** (`bowyer-magazines.md`). Future special arrows go in this magazine.

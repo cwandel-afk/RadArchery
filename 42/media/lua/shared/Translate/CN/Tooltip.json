@@ -29,7 +29,7 @@
     "Tooltip_RadBallBearing": "一颗抛光的钢珠。只能用弹弓发射，威力比弹珠大，落地后可以捡回。",
     "Tooltip_RadBallBearingPack": "一包二十颗钢珠。打开即可取出钢珠。",
     "Tooltip_RadSlingshotRock": "一块凿成适合弹弓的小石子。只能用弹弓发射，威力比弹珠小，落地后可以捡回。",
-    "Tooltip_RadFletchedBolt": "一根装有三片箭羽的短木杆，专为弩制作。威力与弩本身完全相当。只能用弩射出。",
+    "Tooltip_RadFletchedBolt": "一根装有三片箭羽的短木杆，专为弩制作。威力明显不及步枪子弹；箭头更好的弩箭威力更大。只能用弩射出。",
     "Tooltip_RadCarvedBolt": "一根未装箭羽的木弩箭，尖端经过火烤硬化。几乎不花成本，但软弱、飘忽，也很少值得回收。只能用弩射出。",
     "Tooltip_RadStoneTippedBolt": "带箭羽的弩箭杆，端头绑着一枚打制的燧石箭镞。穿透不错，但石料脆，撞击时常会碎裂。只能用弩射出。",
     "Tooltip_RadBoneTippedBolt": "带箭羽的弩箭杆，端头绑着一枚磨利的骨制箭镞。穿透与燧石相当，也一样易损。只能用弩射出。",
@@ -37,7 +37,7 @@
     "Tooltip_RadBodkinBolt": "带箭羽的弩箭杆，装有锻造的锥形箭镞。穿透干净利落，而且几乎总能完好取回。只能用弩射出。",
     "Tooltip_RadBroadheadBolt": "带箭羽的弩箭杆，装有锻造的宽刃箭镞。锻造箭镞的弩箭中威力最大的一种，但也更容易折断。只能用弩射出。",
     "Tooltip_RadPinpointCarbonBolt": "工厂制造的碳纤维弩箭，配有机加工的狩猎箭镞。致命且足够结实，可以反复射用。只能用弩射出。",
-    "Tooltip_RadBulletPointCarbonBolt": "装在碳素箭杆上的量产锥形箭鏃弩箭。威力略强于碳素狩猎弩箭。只能用弩射出。",
+    "Tooltip_RadBulletPointCarbonBolt": "装在碳素箭杆上的量产锥形箭鏃弩箭。威力明显强于碳素狩猎弩箭。只能用弩射出。",
     "Tooltip_RadBroadheadCarbonBolt": "装在碳素箭杆上的量产宽刃箭鏃弩箭。本模组中威力最大的弩箭。只能用弩射出。",
     "Tooltip_RadFirecrackerBolt": "一支在箭头上绑了爆竹的带羽弩箭。物品栏中需有打火机或火柴才能装填。爆竹会在弩箭停下的地方炸响，弩箭随之损坏。只能用弩射出。",
     "Tooltip_RadBrokenBolt": "一支折断的弩箭，箭杆开裂，箭羽也被扯掉。已无法作为弹药使用。可以重新装羽，修复成可用的弩箭。",
@@ -63,5 +63,6 @@
     "Tooltip_RadLeatherQuiver": "一只缝制的皮革箭袋，挂在腰间。只能装箭，让箭矢随手可取，不必占用背包。",
     "Tooltip_craft_RadArcheryTargetDesc": "一个在木架上塞满稻草的练习靶。射击它来练习弓术，之后再把箭拔回来。",
     "Tooltip_RadCarbonArrowShaftPack": "一包未开封的市售碳素箭杆。打开它即可取出箭杆。",
+    "Tooltip_RadMagazineBowyerSpecialArrows": "一本让别人噼啪作响、乐开花的指南！请勿用于活人或动物，仅供娱乐。",
     "Tooltip_RadMagazineUnidentifiedFlyingBolts": "一本 Unknown Lifeform 野外指南。目击记录、各种传闻，还有一章非常实用的弩弦操作讲解。"
 }

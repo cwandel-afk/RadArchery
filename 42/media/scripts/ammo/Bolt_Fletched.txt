@@ -1,7 +1,7 @@
 module Base
 {
-    /* Fletched Bolt -- the crossbow's baseline round, an MSR7T exactly. No radarchery:arrow tag
-       (item-tags.md); model block RadFletchedBolt in RadArcheryBoltModels.txt.
+    /* Fletched Bolt -- the lowest bolt tier. No radarchery:arrow tag (item-tags.md);
+       model block RadFletchedBolt in RadArcheryBoltModels.txt.
        Stats in RadArchery.CrossbowBolts. */
 
     item RadFletchedBolt

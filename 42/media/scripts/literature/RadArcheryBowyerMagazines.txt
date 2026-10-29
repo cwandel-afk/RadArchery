@@ -39,7 +39,7 @@ module Base
     {
         DisplayCategory = RecipeResource,
         ItemType = base:literature,
-        DisplayName = The American Bowyer: Special Delivery,
+        DisplayName = Crackling Crackshots,
         Weight = 0.5,
         Icon = MagazineHunting3,
         BoredomChange = -20,
@@ -47,6 +47,7 @@ module Base
         LearnedRecipes = RigFirecrackerArrow;RigFirecrackerBolt;RadArcheryBowyerMag3Learned,
         StaticModel = Magazine,
         WorldStaticModel = MagazineHunter3Ground,
+        Tooltip = Tooltip_RadMagazineBowyerSpecialArrows,
         Tags = base:magazine,
         OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,
     }

@@ -34,23 +34,22 @@ for _, entry in pairs(RadArchery.BowArrows) do
     RadArchery.ArrowByItemKey[entry.item] = entry
 end
 
--- The bolt ladder's compression: 1 + (arrow ratio - 1) x this, so the top bolt is 1.5x an MSR7T.
-RadArchery.BoltDamageCompression = 1 / 9
+-- Literals for 5/4/3/2 body shots in the arrows' order; only carbon beats an MSR7T (crossbow.md).
 
 -- PARALLEL to BowArrows, never rows in it: four tests and the bow radial iterate that table.
 RadArchery.CrossbowBolts = {
     carved = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadCarvedBolt", recoverChance = 25, sandboxKey = "CarvedArrowRecovery", damageMulti = 0.9167, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenCarvedBolt", launcher = "crossbow", lookIndex = 2 },
-    fletched = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadFletchedBolt", recoverChance = 40, sandboxKey = "FletchedArrowRecovery", damageMulti = 1.0, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenFletchedBolt", launcher = "crossbow", lookIndex = 3 },
-    stoneTipped = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadStoneTippedBolt", recoverChance = 50, sandboxKey = "StoneTippedArrowRecovery", damageMulti = 1.2778, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenStoneTippedBolt", launcher = "crossbow", lookIndex = 5 },
-    boneTipped = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBoneTippedBolt", recoverChance = 50, sandboxKey = "BoneTippedArrowRecovery", damageMulti = 1.2778, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBoneTippedBolt", launcher = "crossbow", lookIndex = 6 },
-    metalTipped = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadMetalTippedBolt", recoverChance = 55, sandboxKey = "MetalTippedArrowRecovery", damageMulti = 1.1667, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenMetalTippedBolt", launcher = "crossbow", lookIndex = 7 },
-    pinpointCarbon = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadPinpointCarbonBolt", recoverChance = 90, sandboxKey = "PinpointCarbonArrowRecovery", damageMulti = 1.4444, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenPinpointCarbonBolt", launcher = "crossbow", lookIndex = 8 },
-    bodkin = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBodkinBolt", recoverChance = 75, sandboxKey = "BodkinArrowRecovery", damageMulti = 1.3889, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBodkinBolt", launcher = "crossbow", lookIndex = 9 },
-    broadhead = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBroadheadBolt", recoverChance = 65, sandboxKey = "BroadheadArrowRecovery", damageMulti = 1.4444, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBroadheadBolt", launcher = "crossbow", lookIndex = 10 },
-    bulletPointCarbon = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBulletPointCarbonBolt", recoverChance = 90, sandboxKey = "BulletPointCarbonArrowRecovery", damageMulti = 1.4722, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBulletPointCarbonBolt", launcher = "crossbow", lookIndex = 11 },
+    fletched = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadFletchedBolt", recoverChance = 40, sandboxKey = "FletchedArrowRecovery", damageMulti = 0.60, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenFletchedBolt", launcher = "crossbow", lookIndex = 3 },
+    stoneTipped = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadStoneTippedBolt", recoverChance = 50, sandboxKey = "StoneTippedArrowRecovery", damageMulti = 0.78, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenStoneTippedBolt", launcher = "crossbow", lookIndex = 5 },
+    boneTipped = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBoneTippedBolt", recoverChance = 50, sandboxKey = "BoneTippedArrowRecovery", damageMulti = 0.78, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBoneTippedBolt", launcher = "crossbow", lookIndex = 6 },
+    metalTipped = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadMetalTippedBolt", recoverChance = 55, sandboxKey = "MetalTippedArrowRecovery", damageMulti = 0.72, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenMetalTippedBolt", launcher = "crossbow", lookIndex = 7 },
+    pinpointCarbon = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadPinpointCarbonBolt", recoverChance = 90, sandboxKey = "PinpointCarbonArrowRecovery", damageMulti = 1.00, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenPinpointCarbonBolt", launcher = "crossbow", lookIndex = 8 },
+    bodkin = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBodkinBolt", recoverChance = 75, sandboxKey = "BodkinArrowRecovery", damageMulti = 0.95, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBodkinBolt", launcher = "crossbow", lookIndex = 9 },
+    broadhead = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBroadheadBolt", recoverChance = 65, sandboxKey = "BroadheadArrowRecovery", damageMulti = 1.00, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBroadheadBolt", launcher = "crossbow", lookIndex = 10 },
+    bulletPointCarbon = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBulletPointCarbonBolt", recoverChance = 90, sandboxKey = "BulletPointCarbonArrowRecovery", damageMulti = 1.45, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBulletPointCarbonBolt", launcher = "crossbow", lookIndex = 11 },
     broadheadCarbon = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadBroadheadCarbonBolt", recoverChance = 85, sandboxKey = "BroadheadCarbonArrowRecovery", damageMulti = 1.5, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenBroadheadCarbonBolt", launcher = "crossbow", lookIndex = 12 },
     -- detonates: always breaks into the Fletched Bolt's twin -- no roll, no sandboxKey.
-    firecracker = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadFirecrackerBolt", recoverChance = 0, damageMulti = 1.0, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenFletchedBolt", launcher = "crossbow", lookIndex = 4, detonates = true },
+    firecracker = { ammoType = "radarchery:crossbow_bolt", item = "Base.RadFirecrackerBolt", recoverChance = 0, damageMulti = 0.60, critMulti = 4.0, rangeMulti = 1.0, hitBonus = 0, broken = "Base.RadBrokenFletchedBolt", launcher = "crossbow", lookIndex = 4, detonates = true },
 }
 
 -- Auto-pick order, strongest first; same logic as BowArrowPreference.
@@ -974,6 +973,26 @@ function RadArchery.slingshotHeadShotsToKill(slingType, minS, maxS, level, aimin
             scaling.crit + perk.crit * clampPerkLevel(level), 0, dmgMulti, critMulti, hp)
     end
     return RadArchery.headShotsToKill(minS, maxS, scaling.crit, level, dmgMulti, critMulti, hp)
+end
+
+-- Applied whenever the zombie is NOT facing the shooter (IsoGameCharacter.java:6905-6906).
+RadArchery.NotFacingBonus = 1.5
+
+-- PURE. Script-scale roll in; typical, best, worst non-crit shots on a real Normal zombie.
+function RadArchery.crossbowShotsToKill(minScript, maxScript, damageMulti, hitFactor,
+                                        facingFactor, grip)
+    local args = { minScript, maxScript, damageMulti, hitFactor, facingFactor, grip }
+    for i = 1, 6 do
+        if type(args[i]) ~= "number" or args[i] <= 0 then return nil end
+    end
+    local health = RadArchery.ZombieHealthNormal
+    local factor = RadArchery.ShotsToKillK * hitFactor * facingFactor * grip * damageMulti * 100
+    local meanHealth = (health.min + health.max) / 2
+    -- The 1e-9 keeps an exact integer quotient from being bumped up a shot by float noise.
+    local typical = math.ceil(meanHealth / (((minScript + maxScript) / 2) * factor) - 1e-9)
+    local best = math.ceil(health.min / (maxScript * factor) - 1e-9)
+    local worst = math.ceil(health.max / (minScript * factor) - 1e-9)
+    return typical, best, worst
 end
 
 -- ARCHERY TARGET: its XP rate, cap and recovery chance (2026-09-14-archery-target-plan.md).

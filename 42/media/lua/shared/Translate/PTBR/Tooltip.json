@@ -29,7 +29,7 @@
     "Tooltip_RadBallBearing": "Uma esfera de aço polida. Só é disparada por um estilingue: bate mais forte que uma bolinha de gude e pode ser recolhida onde cair.",
     "Tooltip_RadBallBearingPack": "Um pacote de papel com vinte esferas de aço. Abra-o para tirá-las.",
     "Tooltip_RadSlingshotRock": "Uma pedrinha cinzelada para caber num estilingue. Só é disparada por um estilingue: bate mais fraco que uma bolinha de gude e pode ser recolhida onde cair.",
-    "Tooltip_RadFletchedBolt": "Uma haste curta de madeira com três penas, feita para besta. Bate exatamente tão forte quanto a própria besta. Só pode ser disparado por uma besta.",
+    "Tooltip_RadFletchedBolt": "Uma haste curta de madeira com três penas, feita para besta. Bate bem mais fraco que uma bala de fuzil; os virotes com pontas melhores batem mais forte. Só pode ser disparado por uma besta.",
     "Tooltip_RadCarvedBolt": "Um virote de madeira sem penas, com a ponta endurecida no fogo. Não custa nada, mas é fraco, impreciso e raramente vale a pena recuperar. Só pode ser disparado por uma besta.",
     "Tooltip_RadStoneTippedBolt": "Um virote empenado com uma ponta de sílex lascada e amarrada na extremidade. Penetra bem, mas a pedra é frágil e costuma lascar no impacto. Só pode ser disparado por uma besta.",
     "Tooltip_RadBoneTippedBolt": "Um virote empenado com uma ponta de osso afiada e amarrada na extremidade. Penetra tanto quanto o sílex, e é igualmente frágil. Só pode ser disparado por uma besta.",
@@ -37,7 +37,7 @@
     "Tooltip_RadBodkinBolt": "Um virote empenado com uma ponta bodkin forjada. Perfura de forma limpa e quase sempre volta intacto. Só pode ser disparado por uma besta.",
     "Tooltip_RadBroadheadBolt": "Um virote empenado com uma ponta larga de lâmina forjada. O virote de ponta forjada que bate mais forte, embora quebre com mais frequência. Só pode ser disparado por uma besta.",
     "Tooltip_RadPinpointCarbonBolt": "Um virote de carbono de fábrica, com ponta de caça usinada. Letal e resistente o bastante para ser disparado muitas vezes. Só pode ser disparado por uma besta.",
-    "Tooltip_RadBulletPointCarbonBolt": "Um virote bodkin industrial em uma haste de carbono. Um pouco mais forte que um virote de caça de carbono. Só pode ser disparado por uma besta.",
+    "Tooltip_RadBulletPointCarbonBolt": "Um virote bodkin industrial em uma haste de carbono. Bem mais forte que um virote de caça de carbono. Só pode ser disparado por uma besta.",
     "Tooltip_RadBroadheadCarbonBolt": "Um virote de ponta larga industrial em uma haste de carbono. O virote que bate mais forte do mod. Só pode ser disparado por uma besta.",
     "Tooltip_RadFirecrackerBolt": "Um virote empenado com uma bombinha presa na ponta. É preciso ter um isqueiro ou fósforos no inventário para carregá-lo. A bombinha estoura onde o virote parar, e o virote se quebra. Só pode ser disparado por uma besta.",
     "Tooltip_RadBrokenBolt": "Um virote quebrado, com a haste rachada e as penas arrancadas. Inútil como munição. Pode ser empenado de novo para voltar a ser um virote funcional.",
@@ -63,5 +63,6 @@
     "Tooltip_RadLeatherQuiver": "Uma aljava de couro costurada que fica presa ao quadril. Só aceita flechas, e as mantém à mão e fora da sua mochila.",
     "Tooltip_craft_RadArcheryTargetDesc": "Um alvo de treino recheado de palha sobre uma armação de madeira. Atire nele para treinar Arquearia e depois retire suas flechas dele.",
     "Tooltip_RadCarbonArrowShaftPack": "Um pacote comercial lacrado de hastes de flecha de carbono. Abra-o para tirar as hastes.",
+    "Tooltip_RadMagazineBowyerSpecialArrows": "Um guia para fazer os outros estalarem de alegria! Não use em pessoas ou animais vivos; feito exclusivamente para entretenimento.",
     "Tooltip_RadMagazineUnidentifiedFlyingBolts": "Um guia de campo da Unknown Lifeform. Avistamentos, boatos e um capítulo muito prático sobre como trabalhar a corda de uma besta."
 }

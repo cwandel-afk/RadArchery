@@ -29,7 +29,7 @@
     "Tooltip_RadBallBearing": "A polished steel ball bearing. Fired only from a slingshot, it hits harder than a marble and can be picked up again when it lands.",
     "Tooltip_RadBallBearingPack": "A paper pack of twenty steel ball bearings. Open it to get the bearings out.",
     "Tooltip_RadSlingshotRock": "A small rock chiselled to fit a slingshot. Fired only from a slingshot, it hits weaker than a marble and can be picked up again when it lands.",
-    "Tooltip_RadFletchedBolt": "A short wooden shaft fletched with three vanes, made for a crossbow. Hits exactly as hard as the crossbow itself. Fired only from a crossbow.",
+    "Tooltip_RadFletchedBolt": "A short wooden shaft fletched with three vanes, made for a crossbow. The plainest bolt that hits properly: noticeably softer than a rifle round, with the better-tipped bolts hitting harder. Fired only from a crossbow.",
     "Tooltip_RadCarvedBolt": "A plain wooden bolt with a fire-hardened point and no fletching. Cheap to make, but weak, wayward and rarely worth recovering. Fired only from a crossbow.",
     "Tooltip_RadStoneTippedBolt": "A fletched bolt with a knapped flint point lashed to the end. Cuts deep, but stone is brittle and often chips on impact. Fired only from a crossbow.",
     "Tooltip_RadBoneTippedBolt": "A fletched bolt with a sharpened bone point lashed to the end. Cuts as deep as flint, and is just as brittle. Fired only from a crossbow.",
@@ -37,7 +37,7 @@
     "Tooltip_RadBodkinBolt": "A fletched bolt tipped with a narrow forged bodkin point. Punches through cleanly and usually comes back intact. Fired only from a crossbow.",
     "Tooltip_RadBroadheadBolt": "A fletched bolt tipped with a wide forged broadhead. The hardest-hitting bolt with a forged head, though it breaks more often. Fired only from a crossbow.",
     "Tooltip_RadPinpointCarbonBolt": "A factory-made Pinpoint Carbon Bolt with a machined hunting point. Deadly and tough enough to shoot again and again. Fired only from a crossbow.",
-    "Tooltip_RadBulletPointCarbonBolt": "A manufactured bullet point bolt on a carbon shaft. Slightly stronger than a Pinpoint Carbon Bolt. Fired only from a crossbow.",
+    "Tooltip_RadBulletPointCarbonBolt": "A manufactured bullet point bolt on a carbon shaft. Clearly stronger than a Pinpoint Carbon Bolt. Fired only from a crossbow.",
     "Tooltip_RadBroadheadCarbonBolt": "A manufactured broadhead bolt on a carbon shaft. The hardest-hitting bolt in the mod. Fired only from a crossbow.",
     "Tooltip_RadFirecrackerBolt": "A Fletched Bolt with a firecracker taped to the tip. Needs a lighter or matches in your inventory to load. The firecracker goes off where the bolt stops, and the bolt breaks. Fired only from a crossbow.",
     "Tooltip_RadBrokenBolt": "A snapped crossbow bolt, its shaft cracked and its fletching torn loose. Useless as ammunition. Can be re-fletched back into a working bolt.",
@@ -63,5 +63,6 @@
     "Tooltip_RadLeatherQuiver": "A stitched leather quiver worn on the hip. Holds arrows and nothing else, keeping them to hand and out of your pack.",
     "Tooltip_craft_RadArcheryTargetDesc": "A straw-stuffed practice target on a wooden frame. Shoot it to train Archery, then pull your arrows back out of it.",
     "Tooltip_RadCarbonArrowShaftPack": "A sealed retail pack of carbon arrow shafts. Open it to get the shafts out.",
+    "Tooltip_RadMagazineBowyerSpecialArrows": "A guide on making others crackle with delight! Do not use on living people or animals, exclusively meant for entertainment.",
     "Tooltip_RadMagazineUnidentifiedFlyingBolts": "An Unknown Lifeform Field Guide. Sightings, rumours and one very practical chapter on working a crossbow string."
 }

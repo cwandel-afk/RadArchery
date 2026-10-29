@@ -16,7 +16,7 @@ second player watching.** Design and the full verification record: the vault's
 
 Three lootable magazines, `Base.RadMagazineBowyerNockFletch` ("The Nock & Fletch"),
 `Base.RadMagazineBowyerSkipShaft` ("Skip the Shaft") and, since 2026-10-06,
-`Base.RadMagazineBowyerSpecialArrows` ("Special Delivery"), using vanilla
+`Base.RadMagazineBowyerSpecialArrows` ("Crackling Crackshots, by Ada Harding" since 2026-10-29; was "Special Delivery"), using vanilla
 `HuntingMag1`/`HuntingMag2`/`HuntingMag3` art.
 
 - **The Nock & Fletch** teaches a **Fast** twin of all 27 Fletching-chain recipes. Each twin has
@@ -27,7 +27,7 @@ Three lootable magazines, `Base.RadMagazineBowyerNockFletch` ("The Nock & Fletch
 - **The player sees exactly one version of each recipe, and the other versions have no row at all
   (not a greyed row).** A reader of both magazines sees only the fastest version of everything,
   Shortcuts included.
-- **Special Delivery** teaches the special arrows — so far one recipe, `RigFirecrackerArrow`
+- **Crackling Crackshots** teaches the special arrows — so far one recipe, `RigFirecrackerArrow`
   (`firecracker-arrow.md`). Future special arrows go in this magazine.
 
 ## `NeedToBeLearn` does not remove a row; only `OnAddToMenu` does

@@ -29,7 +29,7 @@
     "Tooltip_RadBallBearing": "Una bola de acero pulida. Solo se dispara con un tirachinas: golpea más fuerte que una canica y se puede recoger donde cae.",
     "Tooltip_RadBallBearingPack": "Un paquete de veinte bolas de acero. Ábrelo para sacarlas.",
     "Tooltip_RadSlingshotRock": "Una piedra pequeña tallada a cincel para un tirachinas. Solo se dispara con un tirachinas: golpea menos que una canica y se puede recoger donde cae.",
-    "Tooltip_RadFletchedBolt": "Un astil corto de madera con tres plumas, hecho para ballesta. Golpea exactamente tan fuerte como la propia ballesta. Solo se dispara con una ballesta.",
+    "Tooltip_RadFletchedBolt": "Un astil corto de madera con tres plumas, hecho para ballesta. Pega bastante más suave que una bala de fusil; los virotes con mejores puntas golpean más fuerte. Solo se dispara con una ballesta.",
     "Tooltip_RadCarvedBolt": "Un virote de madera sin emplumar, con la punta endurecida al fuego. Sale barato, pero es débil, impreciso y rara vez merece la pena recuperarlo. Solo se dispara con una ballesta.",
     "Tooltip_RadStoneTippedBolt": "Un virote emplumado con una punta de pedernal tallada y atada al extremo. Penetra bien, pero la piedra es frágil y suele astillarse con el impacto. Solo se dispara con una ballesta.",
     "Tooltip_RadBoneTippedBolt": "Un virote emplumado con una punta de hueso afilada y atada al extremo. Penetra tanto como el pedernal, y es igual de frágil. Solo se dispara con una ballesta.",
@@ -37,7 +37,7 @@
     "Tooltip_RadBodkinBolt": "Un virote emplumado con una punta perforante forjada. Atraviesa limpiamente y casi siempre vuelve intacto. Solo se dispara con una ballesta.",
     "Tooltip_RadBroadheadBolt": "Un virote emplumado con una punta de hoja ancha forjada. El virote de punta forjada que más daño hace, aunque se rompe más a menudo. Solo se dispara con una ballesta.",
     "Tooltip_RadPinpointCarbonBolt": "Un virote de carbono de fábrica con punta de caza mecanizada. Letal y lo bastante resistente para dispararlo una y otra vez. Solo se dispara con una ballesta.",
-    "Tooltip_RadBulletPointCarbonBolt": "Un virote industrial con punta perforante sobre un astil de carbono. Algo más potente que un virote de carbono. Solo se dispara con una ballesta.",
+    "Tooltip_RadBulletPointCarbonBolt": "Un virote industrial con punta perforante sobre un astil de carbono. Claramente más potente que un virote de carbono. Solo se dispara con una ballesta.",
     "Tooltip_RadBroadheadCarbonBolt": "Un virote industrial con punta de hoja ancha sobre un astil de carbono. El virote que más daño hace del mod. Solo se dispara con una ballesta.",
     "Tooltip_RadFirecrackerBolt": "Un virote reforzado con un petardo pegado a la punta. Necesitas un mechero o cerillas en el inventario para cargarlo. El petardo estalla donde se detiene el virote, y el virote se rompe. Solo se dispara con una ballesta.",
     "Tooltip_RadBrokenBolt": "Un virote partido, con el astil agrietado y las plumas arrancadas. Inservible como munición. Se puede volver a emplumar para recuperar un virote funcional.",
@@ -63,5 +63,6 @@
     "Tooltip_RadLeatherQuiver": "Un carcaj de cuero cosido que se lleva en la cadera. Solo admite flechas, y las mantiene a mano y fuera de tu mochila.",
     "Tooltip_craft_RadArcheryTargetDesc": "Un blanco de práctica relleno de paja sobre un armazón de madera. Dispárale para entrenar Arquería y luego recupera tus flechas.",
     "Tooltip_RadCarbonArrowShaftPack": "Un paquete comercial sellado de astiles de carbono. Ábrelo para sacar los astiles.",
+    "Tooltip_RadMagazineBowyerSpecialArrows": "¡Una guía para hacer que los demás chisporroteen de alegría! No usar con personas ni animales vivos; pensada exclusivamente para el entretenimiento.",
     "Tooltip_RadMagazineUnidentifiedFlyingBolts": "Una guía de campo de Unknown Lifeform. Avistamientos, rumores y un capítulo muy práctico sobre cómo manejar la cuerda de una ballesta."
 }

@@ -16,6 +16,24 @@ items in all. Plus **eleven arrows** — ten with a **Broken counterpart** of th
 and the Firecracker Arrow, which shares the Fletched Arrow's — twenty-one arrow items in all.
 **Since 2026-10-20, one crossbow and its 21 bolts** (11 bolts, 10 Broken; the Firecracker Bolt
 shares the Fletched Bolt's twin) -- 22 more items, in their own tables (`crossbow.md`).
+**Since 2026-10-23, one slingshot and its marbles**: `Base.RadSlingshot` (loot-only, two meshes),
+`Base.RadMarble`, the 20-marble `Base.RadMarblePouch`, the render-only `Base.RadNockedMarble` and
+the registrar `Base.RadTracerMarble`. They live in `RadArchery.Slingshots` and
+`RadArchery.SlingshotAmmo` / `MarbleByItemKey`, **never `Bows` or `BowArrows`**; the slingshot
+shares the bow path through `RadArchery.BowLike` (`slingshot.md`). No Broken marble, no recipe
+beyond packing.
+**Since 2026-10-25, the slingshot's second round, the shotgun primer**: `Base.RadShotgunPrimer`
+and the 20-primer `Base.RadShotgunPrimerPack` (both loot-only, **no `Tags` line**), the hidden
+bang profile `Base.RadPrimerBang` (a `HandWeapon` only ever built into an `IsoTrap`, never
+loot, never `OBSOLETE`) and the registrar `Base.RadTracerShotgunPrimer`. Its row is
+`SlingshotAmmo.primer` with `bang = true`; it reuses `Base.RadNockedMarble` and has no Broken twin,
+no recovery option and no recipe beyond packing (`shotgun-primer.md`).
+**Since 2026-10-26, a round either side of the marble**: the loot-only `Base.RadBallBearing` and
+its 20-bearing `Base.RadBallBearingPack`, the craft-only `Base.RadSlingshotRock` (chiselled from a
+vanilla Stone, `ChiselSlingshotRocks`), and the registrars `Base.RadTracerBallBearing` and
+`Base.RadTracerSlingshotRock`. **None carries a `Tags` line.** Their rows are
+`SlingshotAmmo.bearing` and `.rock`, both `groundOnly` like the marble, reusing
+`Base.RadNockedMarble`, with no Broken twin and no recovery option (`slingshot.md`).
 
 **Every `Base.*` id is prefixed `Rad`** — `Base.RadHornBow`, not `Base.HornBow`. Ids still live in
 `module Base`; only the identifier gains the prefix. The reason is that an id collision with
@@ -163,6 +181,14 @@ three synthetic markers the registry's ten `RadArcheryBowyer*Gate` globals read,
 decide which of the 50 slow/Fast/Shortcut Fletching recipes, and the special-arrow recipe, a player
 sees. See `bowyer-magazines.md` before touching either the magazines or the gates.
 
+**One standalone field guide** beside them, `Base.RadMagazineUnidentifiedFlyingBolts`
+("Unidentified Flying Bolts", 2026-10-21), in
+`42/media/scripts/literature/RadArcheryUnidentifiedFlyingBolts.txt`. It teaches no recipe, only
+the marker `RadArcheryUnidentifiedFlyingBoltsLearned`, and a reader cocks the crossbow in 0.65x the
+time. Vanilla Strange History art by name (`Icon = Magazine_StrangeHistory`, `WorldStaticModel =
+ArmorMag6`); the id and the marker are frozen once saves exist. Lootable, never in
+`NEVER_LOOTABLE`. See `crossbow.md`.
+
 **One quiver**, the Leather Quiver -- an arrows-only container worn on `base:satchel`, crafted at
 Tailoring 2 and lootable. It ships with **seven display-only arrow-bundle props** (`RadQuiverArrows01`, `_02`,
 `_03`, `_04`, `_05`, `_07`, `_10`) that are not real items: they never enter an inventory, never
@@ -216,6 +242,8 @@ crossbow is in `RadArchery.Crossbows`, never `Bows` (`crossbow.md`).
 | `nockedDisplay` | the off-hand display item shown while this arrow is nocked. A typo fails silently — run `nocked-arrow-audit.py` |
 | `hitBonus` | flat points added to `HitChance` while bound |
 | `detonates` | optional; `true` makes the arrow go off where it stops, always leave its Broken twin with no roll, and need an igniter to nock. Asked only through `RadArchery.arrowDetonates`; a detonating row may share a plain arrow's `broken` because `BrokenToArrowKey` skips it (`firecracker-arrow.md`) |
+| `groundOnly` | optional, `SlingshotAmmo` rows only (marble, bearing, rock); `true` means the round never lodges: a won `recoverChance` roll drops it on the ground at a hit or a miss, a lost one leaves nothing, and it has no `broken`. Spelled literally on the row's own line: `arrow-selection-audit.py` skips `groundOnly = true` lines in its broken-twin pairing (`slingshot.md`) |
+| `bang` | optional, `SlingshotAmmo` rows only (the primer); `true` makes the round go off where it stops through `RadArchery.bangPrimer` and leave **nothing** -- no lodge, no drop, no roll, no igniter. Asked only through `RadArchery.ammoBangs`, by the three stop points. Never combined with `detonates` or `groundOnly`, and spelled literally: `arrow-selection-audit.py` skips `bang = true` lines in its broken-twin pairing (`shotgun-primer.md`) |
 
 **`hitBonus` is applied by `RadArcheryAiming.lua`, not `RadArcheryBow.lua`.** Both handlers tick
 every frame on the same bow and stay compatible only because they write **disjoint** fields —

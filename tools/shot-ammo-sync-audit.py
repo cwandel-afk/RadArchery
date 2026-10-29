@@ -49,6 +49,8 @@ REGISTRY = MEDIA / "lua" / "shared" / "RadArcheryRegistry.lua"
 SCRIPTS = MEDIA / "scripts" / "bows"
 # The crossbow ships MaxAmmo = 1 too, and RadArcheryShotAmmo.lua serves it as a launcher.
 CROSSBOW_SCRIPTS = MEDIA / "scripts" / "crossbows"
+# So does the slingshot, a launcher on the bow path (slingshot.md).
+SLINGSHOT_SCRIPTS = MEDIA / "scripts" / "slingshots"
 
 PZ_CANDIDATES = [
     Path(r"D:/SteamLibrary/steamapps/common/ProjectZomboid"),
@@ -179,8 +181,12 @@ def check_bows_are_single_shot(defects):
     if not CROSSBOW_SCRIPTS.is_dir():
         defects.append("42/media/scripts/crossbows/ is missing.")
         return
+    if not SLINGSHOT_SCRIPTS.is_dir():
+        defects.append("42/media/scripts/slingshots/ is missing.")
+        return
 
-    for path in sorted(SCRIPTS.glob("*.txt")) + sorted(CROSSBOW_SCRIPTS.glob("*.txt")):
+    for path in (sorted(SCRIPTS.glob("*.txt")) + sorted(CROSSBOW_SCRIPTS.glob("*.txt"))
+                 + sorted(SLINGSHOT_SCRIPTS.glob("*.txt"))):
         text = strip_comments(path.read_text(encoding="utf-8"))
         match = re.search(r"\bMaxAmmo\s*=\s*(\d+)", text)
         if match is None:

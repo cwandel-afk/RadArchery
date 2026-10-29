@@ -1,9 +1,10 @@
-# CLAUDE.md — RadArchery Reforged
+# CLAUDE.md — RadArchery Restrung
 
-Standalone Project Zomboid **Build 42** archery mod (id: `RadArcheryReforged`, folder still `RadArchery`) — bows, arrows, arrow
+Standalone Project Zomboid **Build 42** archery mod (id: `RadArcheryRestrung`, folder still `RadArchery`) — bows, arrows, arrow
 crafting and a custom Archery skill. No dependency on RadGunMod. Item IDs stay in `module Base`.
 
-**This is RadArchery Reforged** (`RadArcheryReforged`, 2.0, new saves only). The original
+**This is RadArchery Restrung** (`RadArcheryRestrung`, Workshop `3828438336`, 2.0, new saves only;
+called RadArchery Reforged, `RadArcheryReforged`, until 2026-10-27). The original
 `RadArchery` (Workshop `3775407541`) is frozen forever at 1.9.1 (`9cee394`) as a static copy with no
 link to this repo; nothing here ships into it.
 
@@ -17,7 +18,16 @@ packs, the Leather Quiver, three recipe magazines and two creation traits. One l
 rifle-posed **crossbow** (`RadCrossbow`, cock then load) firing 11 bolts with 10 Broken twins --
 not a bow, no Archery unless the `CrossbowUsesArchery` option is on (`crossbow.md`). The bolts draw their own meshes everywhere, and the loaded
 bolt shows on the crossbow's rail to every player. An interrupted cock shows "Not cocked" over the
-player, behind an Options -> Mods tick box (default on).
+player, behind an Options -> Mods tick box (default on). A fourth, standalone magazine, the
+lootable *Unidentified Flying Bolts* field guide, is no recipe magazine: read once, the crossbow
+cocks in 0.65x the time for good (`crossbow.md`). One loot-only **slingshot** (`RadSlingshot`) on
+the bow path, firing loot-only marbles (also in 20-marble pouches), harder loot-only steel ball
+bearings (also in 20-bearing packs) and weaker rocks chiselled from a vanilla Stone, all three landing
+on the ground, never in a zombie, recovered 80 / 90 / 60%: Archery, or Aiming behind `SlingshotUsesAiming` (default off), its own aim, strafe
+and release poses, Drawn while aiming and Rest otherwise, hip holsters only
+(`slingshot.md`, `slingshot-drawn-look.md`). It also fires loot-only **shotgun primers** (also in
+20-primer packs, found only where guns and gun ammo are) that do next to no damage and go off with
+one bang wherever they stop, leaving nothing (`shotgun-primer.md`).
 
 **Standing rules from past changes:**
 - **Every `Base.*` id is prefixed `Rad`; recipe names are not** (`mod-inventory.md` — the rename
@@ -32,6 +42,11 @@ player, behind an Options -> Mods tick box (default on).
   `Launchers`, and it gets no Archery except behind `CrossbowUsesArchery`, default off
   (`weaponUsesArchery`). Its 13 held-look values are frozen once saves exist; they map to 2 model
   blocks (`crossbow.md`).
+- **The slingshot is in `Slingshots`, never `Bows`**, and its marbles in `SlingshotAmmo`, never
+  `BowArrows`; it shares the bow path only through `RadArchery.BowLike` / `isBowLike`, and
+  `ammoRowFor` keeps the two ammo families exclusive on the host. Its look order (0 Rest, 1 Drawn)
+  is frozen once saves exist, and `RadArcherySlingshotLook` must stay non-empty while one is held:
+  six AnimSet nodes gate on it (`slingshot.md`).
 - `broadhead` and `pinpointCarbon` tie on damage, and Horn ties the light Compound, on purpose
   (`bow-damage-model.md`).
 - Trait ids must be registered in `registries.lua` or the trait script NPEs at parse
@@ -111,21 +126,21 @@ removed, where each one's knowledge went, and the three checks that are now manu
 |---|---|
 | `python tools/tracer-config-audit.py` | every AmmoType is script-declared (else firing crashes) |
 | `python tools/comment-audit.py` | shipped comments -- the `//` / unpaired `/*` that drop a whole script file at parse time, plus block/line length and bare doc names. **Blocks a release on both** since 2026-09-04, when the Lua backlog was cleared and `sync-workshop.ps1` moved to `--all`. `/cleanup-comments` clears them |
-| `python tools/arrow-selection-audit.py` | the nock path and the crossbow's three actions, and the rack door `x` opens into it (catches MP-only silent failures) |
-| `python tools/bow-reload-audit.py` | the nock-speed table -- roster, agreement with the `BowStrain` ladder, and that the derived clip speed stays watchable |
-| `luajit tools/bow-reload-test.lua` | the nock curve and its corners -- 1.55 s at Archery 0 with a heavy compound, 0.62 s at Archery 10 with a crude bow |
-| `python tools/reload-timing-audit.py` | server nock/un-nock and crossbow cock/load timers still match their clips, and none re-divides by `ReloadSpeed` |
-| `python tools/shot-ammo-sync-audit.py` | the client spends its own arrow or bolt on the shot -- else a bow or crossbow that loses condition is unreloadable for the session (MP only) |
+| `python tools/arrow-selection-audit.py` | the nock path and the crossbow's three actions, and the rack door `x` opens into it (catches MP-only silent failures); the slingshot's ground-only marble and bang-flagged primer skip the broken-twin count |
+| `python tools/bow-reload-audit.py` | the nock-speed table -- roster (bows and the slingshot), agreement with the `BowStrain` ladder, and that the derived clip speed stays watchable |
+| `luajit tools/bow-reload-test.lua` | the nock curve and its corners -- 1.55 s at Archery 0 with a heavy compound, 0.62 s at Archery 10 with a crude bow; and the crossbow field guide's cock factor -- the 0.65 pin, the clip at exactly 0.65x, the step corners and that the glue cannot compound |
+| `python tools/reload-timing-audit.py` | server nock/un-nock and crossbow cock/load timers still match their clips, and none re-divides by `ReloadSpeed`; and that the field guide's call sits once in the cock's `initVars`, between `setReloadSpeed` and the step, and never in load or unload |
+| `python tools/shot-ammo-sync-audit.py` | the client spends its own arrow, bolt or marble on the shot -- else a bow, crossbow or slingshot that loses condition is unreloadable for the session (MP only) |
 | `luajit tools/shot-ammo-sync-test.lua` | replays the two-host packet order behind that bug, with and without the fix |
-| `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` -- the nocked state itself |
-| `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance`, and the missed-arrow break chance, walk and landing step |
-| `luajit tools/arrow-recovery-test.lua` | where the recovered arrow ends up, in all three deployments -- the hit-reaction to body-part mapping and its torso fallback, the 24-anchor registrar (both naming layers, no duplicate adds), the guarded fall-back to the vanilla anchors, the occupied-slot fallback, and the ground drop's `[0,1]` offset and object-not-string overload contract; plus where a missed shot lands (walls, low fences, windows, upper floors), the miss command in all three deployments, and the once-per-shot decide step; and that a crossbow Archery Target hit awards Archery XP only with `CrossbowUsesArchery` on |
+| `luajit tools/loaded-arrow-test.lua` | `RadArchery.loadedArrow` -- the nocked state itself; the marble, bearing, rock and primer in `AmmoByItemKey`, `ammoRowFor`'s exclusivity, their own-AmmoType fallbacks, the four-round preference, and the two-mesh slingshot's list lengths and Drawn muzzle |
+| `luajit tools/recover-chance-test.lua` | `RadArchery.getRecoverChance`, and the missed-arrow break chance, walk and landing step; the ground-only rows' own chances (marble 80, bearing 90, rock 60); `ammoBangs` and exactly one bang row, in `SlingshotAmmo` |
+| `luajit tools/arrow-recovery-test.lua` | where the recovered arrow ends up, in all three deployments -- the hit-reaction to body-part mapping and its torso fallback, the 24-anchor registrar (both naming layers, no duplicate adds), the guarded fall-back to the vanilla anchors, the occupied-slot fallback, and the ground drop's `[0,1]` offset and object-not-string overload contract; plus where a missed shot lands (walls, low fences, windows, upper floors), the miss command in all three deployments, and the once-per-shot decide step; and that a crossbow Archery Target hit awards Archery XP only with `CrossbowUsesArchery` on; and that a marble, bearing or rock lands on the ground on a hit and a miss by its row's chance, and on a target by the target slider; and the slingshot's target XP -- Archery with `SlingshotUsesAiming` off, reduced Aiming capped on the Aiming level with it on; and the primer's bang -- `bangPrimer`'s per-deployment trap shape beside the unchanged firecracker's, and one bang with nothing left and no roll at the zombie, miss and target |
 | `python tools/muzzle-attachment-audit.py` | every bow's (−Z) and crossbow's (+Y) `muzzle` aims down the bore (else hits are culled before damage) -- including every `WeaponSpritesByIndex` model, and that the by-index lists are the same length |
-| `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod, and that a skill book is reachable in every camping/fishing/hunting store and library |
-| `luajit tools/loot-sandbox-scaling-test.lua` | the five sandbox loot percent sliders — the multiplicative math and that every category reaches all four injection roots (container, vehicle, outfit, books) |
-| `luajit tools/bow-balance-test.lua` | `RadArchery.shotsToKill` -- the damage model's shots-to-kill curve, including the x100 script-scale conversion (`bow-damage-model.md`); plus the crossbow's script duplicates, the `CrossbowUsesArchery` mirror (under the 95 cap, and the revert to script values when off), the `usesArchery` predicate and the option reader (`archery-skill-aiming.md`) |
+| `luajit tools/loot-audit-offline.lua` | loot injection + combined weight with RadGunMod, and that a skill book is reachable in every camping/fishing/hunting store and library; and that the crossbow field guide is in every crossbow list and both shop lists, and nowhere the crossbow never goes; and that the slingshot, marbles and marble pouches go together, never in `GunStoreCases`; and that shotgun primers and their packs go together, only in the 11 gun and ammo lists; and that bearings and their packs go together, only in their 12 lists and rarer than marbles, and the rock is never loot |
+| `luajit tools/loot-sandbox-scaling-test.lua` | the five sandbox loot percent sliders — the multiplicative math and that every category reaches all four injection roots (container, vehicle, outfit, books); the books slider covers the crossbow field guide too |
+| `luajit tools/bow-balance-test.lua` | `RadArchery.shotsToKill` -- the damage model's shots-to-kill curve, including the x100 script-scale conversion (`bow-damage-model.md`); plus the crossbow's script duplicates, the `CrossbowUsesArchery` mirror (under the 95 cap, and the revert to script values when off), the `usesArchery` predicate and the option reader (`archery-skill-aiming.md`); and the slingshot's script duplicates, head shots to kill and lighter nock and strain (`slingshot.md`); and `SlingshotUsesAiming` -- the slingshot's Aiming script duplicates, the predicate's slingshot corner and the Archery/Aiming exclusivity, the option reader, the 0.5 scale and `aimingXpAmount` against vanilla's formula, the pure fold under the 95 cap, and head shots under either skill (`archery-skill-aiming.md`); and the shotgun primer -- its row, its head-shot floor, and that the hidden bang script is instant, noise-only and never `OBSOLETE` (`shotgun-primer.md`); and the bearing and rock -- their rows, head shots strictly ordered rock > marble > bearing at every Archery level, no `Tags` on any new item, and the chisel recipe's shape (`slingshot.md`) |
 | `luajit tools/bowyer-magazine-gate-test.lua` | the magazine recipe-visibility truth table -- which slow/Fast/Shortcut recipe a player is shown, as real booleans (`bowyer-magazines.md`) |
-| `luajit tools/handbook-tier-test.lua` | `RadArchery.tierByMin`/`tierByMax` and every Handbook tier band's boundary values (`archery-handbook.md`) |
+| `luajit tools/handbook-tier-test.lua` | `RadArchery.tierByMin`/`tierByMax` and every Handbook tier band's boundary values (`archery-handbook.md`); and that the primer, the bearing, the rock and both packs route to the Slingshot page |
 | `luajit tools/mod-compat-hook-test.lua` | `RadArchery.installTableHook` never forms a delegate cycle with another mod's hook, across every known load order |
 | `python tools/parity-audit.py` | this mod has not drifted from its MP test twin (see below) |
 | `powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1` | stages the Workshop upload — run before every upload. Gates on the comment audit, the description length and **`preview.png` being a square 256 or 512 PNG under 1000KB**, which is all the game's uploader accepts (`release-and-workshop.md`) |
@@ -264,7 +279,10 @@ what the old glob covered by accident and leave a cross-link: narrowing
 | `archery-target.md` | the buildable target -- our own raycast, the server re-check, arrows lodged as world items, and moving it (tile properties only) |
 | `bow-back-attachment.md` | `AttachmentType = Rifle` and back-slot fit |
 | `muzzle-attachment.md` | the `muzzle` block — it controls hit registration, not visuals |
-| `crossbow.md` | the crossbow -- `Launchers` vs `Bows`, the cocked flag, bolts as a parallel table, the 13 synced held looks over 2 model blocks, the loaded bolt on the rail (a client-local attached item), the bolts' own model blocks, and its three actions |
+| `slingshot.md` | the slingshot -- `Slingshots` vs `Bows` and the shared `BowLike` path, the exclusive `SlingshotAmmo`, ground-only marbles, the invisible loaded marble, the head-shot model, its own attachment type, the pouch and loot |
+| `slingshot-drawn-look.md` | the slingshot's Rest/Drawn mesh -- the synced look variable, Rest through release and reload, observers' two paths, and the world-model tag |
+| `shotgun-primer.md` | the slingshot's shotgun primer -- the hidden `RadPrimerBang` trap profile (never `OBSOLETE`), the `bang` flag, the branch order at the three stop points, the shared trap builder, the `file =` sound that worked, the damage and the gun-list loot |
+| `crossbow.md` | the crossbow -- `Launchers` vs `Bows`, the cocked flag, bolts as a parallel table, the 13 synced held looks over 2 model blocks, the loaded bolt on the rail (a client-local attached item), the bolts' own model blocks, its three actions, and the field guide that shortens the cock |
 | `muzzle-flash.md` | putting the gunshot light out — and why the arrow tracer cannot be one |
 | `bow-color-variants.md` | one item, many colours -- the by-index lists, the frozen colour order, and adding a colour |
 | `bow-repair.md` | the `fixing` blocks -- why every block holds exactly ONE fixer |

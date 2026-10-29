@@ -16,7 +16,7 @@ local function onClientCommand(module, command, player, args)
 
     -- Nothing from the wire is trusted; validating makes a stale client visible in the log.
     local bowType = args and args.bow
-    if type(bowType) ~= "string" or RadArchery.Bows[bowType] == nil then
+    if type(bowType) ~= "string" or not RadArchery.isBowLikeType(bowType) then
         if DEBUG then
             print("[RadArchery] vehicle un-nock REJECTED: " .. tostring(bowType)
                 .. " is not a known bow.")

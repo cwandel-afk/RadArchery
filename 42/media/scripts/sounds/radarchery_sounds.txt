@@ -1,7 +1,7 @@
 module Base
 {
-    /* Custom sounds. file= clips need playSoundLocal, which is why the bows set
-       SwingSound = null and fire through Lua instead. See animation-clips.md. */
+    /* Custom sounds. A held weapon's file= clip needs playSoundLocal, so the bows set SwingSound
+       = null and fire through Lua; an IsoTrap's emitter plays one fine. See animation-clips.md. */
     sound BowRelease
     {
         category = Item,
@@ -11,6 +11,19 @@ module Base
             file = media/sound/BowRelease.ogg,
             volume = 0.6,
             distanceMax = 40,
+        }
+    }
+
+    /* The slingshot's release, played through RadArchery.SlingshotFireSound. */
+    sound SlingshotRelease
+    {
+        category = Item,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/SlingshotRelease.ogg,
+            volume = 0.5,
+            distanceMax = 25,
         }
     }
 
@@ -24,6 +37,19 @@ module Base
             file = media/sound/BowDryFire.ogg,
             volume = 0.6,
             distanceMax = 40,
+        }
+    }
+
+    /* The shotgun primer's bang, played by the IsoTrap's emitter (shotgun-primer.md). */
+    sound RadPrimerBang
+    {
+        category = Item,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/RadPrimerBang.ogg,
+            volume = 0.35,
+            distanceMax = 60,
         }
     }
 }

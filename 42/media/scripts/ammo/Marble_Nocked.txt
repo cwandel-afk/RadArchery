@@ -1,0 +1,40 @@
+module Base
+{
+    /* Off-hand display marble, put in the hand slot by RadArcheryNockedArrow.lua. Display
+       only; never lootable; the scale makes it invisible, see slingshot.md. Type = Weapon
+       and WeaponSprite are both mandatory: nocked-arrow-display.md */
+	item RadNockedMarble
+    {
+        DisplayCategory  = Ammo,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Nocked Marble,
+        Icon             = GolfBall,
+        Weight           = 0.0,
+        WeaponSprite     = RadNockedMarble,
+        StaticModel      = RadNockedMarble,
+        WorldStaticModel = RadNockedMarble,
+        SwingAnim        = Rifle,
+        Ranged           = FALSE,
+        TwoHandWeapon    = FALSE,
+    }
+	model RadNockedMarble
+    {
+        /* A real, loadable mesh: a missing one logs Model not found on every reset. */
+        mesh    = WorldItems/GolfBall,
+        texture = WorldItems/Golfball,
+        scale   = 0.0001,
+
+        attachment world
+        {
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+
+        attachment Bip01_Prop2
+        {
+            offset = 0.0000 0.0000 0.0000,
+            rotate = 0.0000 0.0000 0.0000,
+        }
+    }
+}

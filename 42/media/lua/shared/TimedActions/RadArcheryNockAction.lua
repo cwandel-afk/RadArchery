@@ -41,11 +41,12 @@ function RadArcheryNockAction:initVars()
     self.nockMs = nockMs
 
     if not self.arrowType then return end
-    -- A bolt, or any unknown key, is never nocked into a bow: refused before self.bullets is set.
-    if RadArchery.ArrowByItemKey[self.arrowType] == nil then return end
+    -- A bolt, a foreign family or an unknown key is never nocked: refused before self.bullets.
+    local row = RadArchery.ammoRowFor(self.gun:getType(), self.arrowType)
+    if row == nil then return end
 
     -- THE authoritative refusal, on every host: no bullets -> start forceStops, serverStart ends.
-    if RadArchery.arrowDetonates(RadArchery.ArrowByItemKey[self.arrowType])
+    if RadArchery.arrowDetonates(row)
             and RadArchery.findIgniter(self.character:getInventory()) == nil then
         return
     end
@@ -111,7 +112,8 @@ function RadArcheryNockAction:animEvent(event, parameter)
 
     -- Vanilla's own guard: single-player and the server load the ammo, an MP client never does.
     self:loadAmmo()
-    awardNockXp(self.character)
+    -- A marble load pays nothing in either mode (user, 2026-10-23); only a bow pays the token.
+    if RadArchery.Slingshots[self.gun:getType()] == nil then awardNockXp(self.character) end
 end
 
 -- Completes on the CLIP, and NOT through getReloadTime, which would divide a real duration.

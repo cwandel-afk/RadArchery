@@ -43,8 +43,11 @@ the abstract node loses; (2) `a.conditionPriority` vs `b.conditionPriority`; (3)
 `a.conditions.length` vs `b.conditions.length`; (4) else 0. `AnimState.addNode` keeps
 `AnimState.nodes` sorted **descending** by that comparator, and `AnimState.getAnimNodes` walks the
 sorted list, skipping nodes whose conditions fail and **breaking** as soon as an already-passing
-node strictly outranks the candidate — so the winner is the highest-ranked node whose conditions
-pass, and a node that is outranked is never even evaluated.
+node strictly outranks the candidate — so the highest-ranked passing node wins, and a node that is
+outranked is never even evaluated. **Nodes that TIE at the top rank are all made live, not broken**
+(`AnimState.java:43-56`: equal rank does not break the loop), so two passing nodes with the same cp
+and the same condition count both play. Any new node must be checked for an equal-count peer that
+can pass with it.
 
 `m_Priority` is read exactly once engine-wide: `AnimLayer` copies `AnimNode.getPriority()` into
 `StartAnimTrackParameters.priority`, i.e. animation **track** blend priority. **Never try to fix a
@@ -67,9 +70,10 @@ the `m_ConditionPriority 500` band described below.
   postures it has no business overriding** — a prone Lethal Stealth player, a crawling character.
   Reading the old text against the current tree sends the next person to raise conditions instead
   of checking gates.
-- **The carve-outs are `ltsproneposition == false`** on the twenty-four *standing* full-body
-  nodes (fourteen locomotion/aim nodes plus the ten full-body state-folder nodes of 2026-10-14) --
-  every node except the two masked fire nodes, the two masked shoves, the five masking shadows,
+- **The carve-outs are `ltsproneposition == false`** on the twenty-seven *standing* full-body
+  nodes (fourteen locomotion/aim nodes, the ten full-body state-folder nodes of 2026-10-14, and the
+  three full-body slingshot copies of 2026-10-23) -- 35 files carry the condition, the eight prone
+  nodes included -- every node except the four masked fire nodes, the two masked shoves, the five masking shadows,
   the eight prone nodes (which gate it `true`), `aim/sneakAim_bow.xml` (kept out of prone by its
   `sneaking == true` gate, which LS clears) and the two `actions/` reload nodes. Re-count with
   `grep -rl "<m_Name>ltsproneposition</m_Name>" 42/media/AnimSets/player` before trusting the
@@ -392,6 +396,49 @@ collision). A node may point at one of those while tuning. **It must never ship*
 reference a working copy. `graph-audit.py` prints every scratch reference on each run and turns it
 into a hard failure under `python tools/graph-audit.py --ship`; `node-selection-audit.py` strips the
 marker before comparing so its clip assertions keep working mid-tune.
+
+## Slingshot nodes (2026-10-23)
+
+Six nodes give the slingshot its own pose while every bow and the crossbow stay unchanged. **Each is
+a byte copy of one bow node plus ONE condition, `RadArcherySlingshotLook STRNEQ ""`, with only its
+clips changed.** Verified in SP and on a dedicated server with a watcher (`slingshot.md`).
+
+| File | Copies | Conditions | Clip |
+|---|---|---|---|
+| `aim/aim_slingshot.xml` | `aim/aim_bow.xml` | 5 | `Bob_RadSlingshot_Aim` |
+| `aim/sneakAim_slingshot.xml` | `aim/sneakAim_bow.xml` | 4 | `Bob_RadSlingshot_Aim` |
+| `aim-strafe/aim_slingshot.xml` | `aim-strafe/aim_bow.xml` | 4 | `Bob_RadSlingshot_AimStrafe` |
+| `strafe/strafeRifle_slingshot.xml` | `strafe/strafeRifle_bow.xml` | 5 | root + centre slot only |
+| `ranged/firearm/FirearmEmptySingle_Slingshot.xml` | `FirearmEmptySingle_Bow.xml` | 6 | `Bob_RadSlingshot_Aim` |
+| `ranged/firearm/FirearmSingle_Slingshot.xml` | `FirearmSingle_Bow.xml` | 6 | `Bob_RadSlingshot_Release` |
+
+- **Why it outranks and why no bow can pass it.** Same cp 500, one more condition, so the copy
+  sorts above its original: it wins when the gate passes and the original is picked up unchanged
+  when it fails. A bow never writes the variable, and an unset variable fails `STRNEQ ""`
+  (`AnimCondition.java:120-128`); `"0"` and `"1"` pass. An empty `<m_Value></m_Value>` parses to
+  `""`, as vanilla `aim/aim.xml` uses it.
+- **The gate is identity, not aim.** `RadArcherySlingshotLook` is written `"0"`/`"1"` for as long
+  as a slingshot is held and `""` once it leaves (`slingshot-drawn-look.md`); both values pass, so
+  the gate does not flip on the aim edge or during a release. **Keep it non-empty while a slingshot
+  is held** or every slingshot node drops to its bow original.
+- **Ties, checked exhaustively** (576 variable combinations x 4 states offline, 0 violations; 112
+  with the gate removed). Every pair at an equal count is exclusive by a boolean that cannot be true
+  together: `sneakAim_slingshot` (4) vs `aim_bow` (4) by `sneaking`; the two fire nodes (6) by
+  `RangedWeaponEmpty`.
+- **The vanilla `m_Name`s are kept** (`aim_rifle`, `strafeRifle`, `FirearmEmptySingle`,
+  `FirearmSingle`) with their transitions verbatim, so the bow raise and lower clips still play
+  into and out of the slingshot pose (`AnimNode.java:224`).
+- **`strafeRifle_slingshot.xml` changes the root `m_AnimName` and slot 1 together**, and leaves
+  slots 2-9 on the bow walk clips: the root must equal the slot carrying the primary track
+  (`animation-clips.md`).
+- **The two fire nodes are masked and take no carve-out**; the four full-body copies keep their
+  originals' `ltsproneposition == false` where the original has it. No prone slingshot node: Lethal
+  Stealth blocks a prone shot (`lethal-stealth.md`).
+- **The gaps fall back to the bow pose**, never an empty one: after an equip an observer may get
+  `RangedType` a few frames before the look variable; the reverse (a bow briefly in the slingshot
+  pose after a swap) is cosmetic and bounded. Neither was visible on the server pass.
+- `FirearmSingle_Slingshot.xml` keeps the bow node's `0.15` shot cue and sound cue, tuned on the
+  bow clip; no mistimed shot was reported in SP or MP. Retune both together if the clip changes.
 
 ## Audit
 

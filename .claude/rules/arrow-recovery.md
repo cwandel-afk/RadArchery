@@ -458,3 +458,26 @@ has `recoverChance = 0` and no `sandboxKey`, and `recover-chance-test.lua` asser
 row can never carry one. Its twin is the shared `Base.RadBrokenFletchedArrow`, which is why
 `BrokenToArrowKey` skips detonating rows. The lever, the per-deployment trap and the spend are in
 `firecracker-arrow.md`.
+
+## A marble, bearing or rock lands on the ground and never lodges
+
+**Three slingshot rows are `groundOnly`** (`slingshot.md`): marble, bearing and rock, siblings of
+the `detonates` branch. On a hit `onHitZombie` rolls `RadArchery.groundOnlyKept` once against **the
+row's own `recoverChance`** -- 90 bearing, 80 marble, 60 rock, read through `getRecoverChance`,
+since none has a `sandboxKey` -- and on a win drops the round at the zombie's feet through the same
+object-not-string `AddWorldInventoryItem` call as the ground-drop fallback; a lost roll places
+nothing (no Broken twin exists). A miss uses the same row chance, **not** `MissedArrowBreakChance`.
+A target hit **does not read the row**: like every non-detonating row it first rolls
+`RadArchery.getTargetRecoverChance()` (the `TargetArrowRecovery` slider, default 90; corrected
+2026-10-26), and on a win drops the round flat on the target's square without lodging or using
+capacity -- so a rock comes back from the target more often than from a zombie, by decision.
+`arrow-recovery-test.lua` covers all three stop points for every row in every deployment and pins
+that the target roll ignores the row; `recover-chance-test.lua` pins the 79/80, 89/90 and 59/60
+boundaries. Verified in SP and on a dedicated server, 2026-10-26.
+
+**A bang round (the shotgun primer, `bang = true`) is the third sibling.** All three stop points
+ask `RadArchery.ammoBangs(arrow)` before every branch that could drop, roll or return early, and
+call `RadArchery.bangPrimer` instead: `onHitZombie` after the `detonates` block and before the
+ground-only block, at `zombie:getSquare()`; `landMissedArrow` after the floor resolution (no floor,
+no bang) and before `local detonates`, so only the landing roll is used; `resolveTargetHit` after
+the XP block and before the recovery roll. Nothing lodges, drops or rolls (`shotgun-primer.md`).

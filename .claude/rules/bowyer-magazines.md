@@ -115,6 +115,12 @@ neither" for the first four columns, and a reader of all three as "read both".
   own "this may be a false positive" line. It only logs
   (`ScriptManager.java:982`, from `VerifyAllCraftRecipesAreLearnable`, `IsoWorld.java:2425`). **Do not "fix" it by
   turning a marker into a real recipe.**
+- **Every marker needs a `Recipes.json` key, or it shows raw in the tooltip.** `Literature.DoTooltip`
+  prints "Teaches: %1" for every `LearnedRecipes` entry through `Translator.getRecipeName`, which
+  falls back to the raw name (`Literature.java:155-160`, `Translator.java:678-689`). Until
+  2026-10-21 the three Bowyer lines read as the raw `RadArcheryBowyerMag{1,2,3}Learned` ids; each
+  now has a summary key in all six languages, like the crossbow field guide's marker (`crossbow.md`,
+  `translations.md`). The Bowyer keys are not yet seen in game. A new marker gets its key too.
 - **A read is permanent and syncs to other players with no code of ours.** `ISReadABook`
   calls `ReadLiterature` (`ISReadABook.lua:344`) and syncs the recipe field
   (`sendSyncPlayerFields(..., 0x00000007)`, `:374`). In MP, player A's menu updated live, and an
@@ -209,4 +215,10 @@ hand-edit them.**
   from books or magazines, fails `loot-audit-offline.lua`. Lower something first, and do not
   special-case one list (`loot.md`).
 
-Related: [[arrow-crafting]], [[loot]], [[mod-inventory]], [[firecracker-arrow]].
+**The crossbow field guide is NOT one of these magazines and is NOT in `MAGAZINES` /
+`BOOK_LISTS`** (2026-10-21). It teaches no recipe, has no gate, and is absent from
+`bowyer-magazine-gate-test.lua`. A fourth entry at `MAGAZINE_SHARE` would have pushed
+`CampingStoreBooks` past the cap, so it has its own table, `injectCrossbowMagazine()`, keyed to
+the crossbow's lists (`loot.md`, `crossbow.md`).
+
+Related: [[arrow-crafting]], [[loot]], [[mod-inventory]], [[firecracker-arrow]], [[crossbow]].

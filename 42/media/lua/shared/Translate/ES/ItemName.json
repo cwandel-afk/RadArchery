@@ -55,6 +55,14 @@
     "Base.RadBrokenCarvedArrow": "Flecha tallada rota",
     "Base.RadBrokenFletchedArrow": "Flecha reforzada rota",
     "Base.RadCrossbow": "Ballesta",
+    "Base.RadSlingshot": "Tirachinas",
+    "Base.RadMarble": "Canica",
+    "Base.RadMarblePouch": "Bolsa de canicas",
+    "Base.RadShotgunPrimer": "Pistón de escopeta",
+    "Base.RadShotgunPrimerPack": "Paquete de pistones de escopeta",
+    "Base.RadBallBearing": "Bola de acero",
+    "Base.RadBallBearingPack": "Paquete de bolas de acero",
+    "Base.RadSlingshotRock": "Piedra para tirachinas",
     "Base.RadFletchedBolt": "Virote reforzado",
     "Base.RadBrokenFletchedBolt": "Virote reforzado roto",
     "Base.RadCarvedBolt": "Virote tallado",
@@ -93,5 +101,6 @@
     "Base.RadBrokenBulletPointCarbonArrow": "Flecha industrial rota con punta perforante",
     "Base.RadBrokenBroadheadCarbonArrow": "Flecha industrial rota con punta de hoja ancha",
     "Base.RadBrokenBroadheadArrow": "Flecha rota con punta de hoja ancha",
-    "Base.RadCarbonArrowShaftPack": "Paquete de astiles de carbono"
+    "Base.RadCarbonArrowShaftPack": "Paquete de astiles de carbono",
+    "Base.RadMagazineUnidentifiedFlyingBolts": "Virotes voladores no identificados"
 }

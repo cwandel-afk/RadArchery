@@ -21,6 +21,14 @@
     "Tooltip_RadPinpointCarbonArrow": "工厂制造的碳纤维箭，配有机加工的狩猎箭镞。致命且足够结实，可以反复射用，但无法制作，只能寻获。任何弓都能射出。",
     "Tooltip_RadBrokenArrow": "一支折断的箭，箭杆开裂，箭羽也被扯掉。已无法作为弹药使用。可以重新装羽，修复成可用的箭矢。",
     "Tooltip_RadCrossbow": "一把工厂制造的弩，只能找到，无法自制。先上弦（需站立不动，会让手臂疲劳），再装填弩箭。只能发射弩箭，不能发射箭矢，弓术技能对它无效。",
+    "Tooltip_RadSlingshot": "一根树杈加一段橡皮筋。轻便、安静、威力弱，而且会磨损。拉弓和发射都悄无声息。只能装填弹珠。",
+    "Tooltip_RadMarble": "一颗小玻璃弹珠。只能用弹弓发射；落地后可以再捡起来。",
+    "Tooltip_RadMarblePouch": "一个装着二十颗玻璃弹珠的束口袋。打开它即可取出弹珠。",
+    "Tooltip_RadShotgunPrimer": "一颗霰弹枪底火。只能用弹弓发射，几乎不造成伤害，但落点会发出巨响。发射后即消耗。",
+    "Tooltip_RadShotgunPrimerPack": "一包二十颗霰弹枪底火。打开即可取出底火。",
+    "Tooltip_RadBallBearing": "一颗抛光的钢珠。只能用弹弓发射，威力比弹珠大，落地后可以捡回。",
+    "Tooltip_RadBallBearingPack": "一包二十颗钢珠。打开即可取出钢珠。",
+    "Tooltip_RadSlingshotRock": "一块凿成适合弹弓的小石子。只能用弹弓发射，威力比弹珠小，落地后可以捡回。",
     "Tooltip_RadFletchedBolt": "一根装有三片箭羽的短木杆，专为弩制作。威力明显不及步枪子弹；箭头更好的弩箭威力更大。只能用弩射出。",
     "Tooltip_RadCarvedBolt": "一根未装箭羽的木弩箭，尖端经过火烤硬化。几乎不花成本，但软弱、飘忽，也很少值得回收。只能用弩射出。",
     "Tooltip_RadStoneTippedBolt": "带箭羽的弩箭杆，端头绑着一枚打制的燧石箭镞。穿透不错，但石料脆，撞击时常会碎裂。只能用弩射出。",
@@ -54,5 +62,6 @@
     "Tooltip_RadFletchedArrowShaft": "用三片箭羽与一段细绳绑扎好的箭杆，尚未装上箭镞。把尖端削尖，或装上一枚箭镞，即可完成箭矢。",
     "Tooltip_RadLeatherQuiver": "一只缝制的皮革箭袋，挂在腰间。只能装箭，让箭矢随手可取，不必占用背包。",
     "Tooltip_craft_RadArcheryTargetDesc": "一个在木架上塞满稻草的练习靶。射击它来练习弓术，之后再把箭拔回来。",
-    "Tooltip_RadCarbonArrowShaftPack": "一包未开封的市售碳素箭杆。打开它即可取出箭杆。"
+    "Tooltip_RadCarbonArrowShaftPack": "一包未开封的市售碳素箭杆。打开它即可取出箭杆。",
+    "Tooltip_RadMagazineUnidentifiedFlyingBolts": "一本 Unknown Lifeform 野外指南。目击记录、各种传闻，还有一章非常实用的弩弦操作讲解。"
 }

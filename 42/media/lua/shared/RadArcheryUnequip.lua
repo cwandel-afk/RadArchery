@@ -12,7 +12,7 @@ require "RadArcheryUnnock"
 local lastBow = {}
 
 local function isBow(item)
-    return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
+    return RadArchery.isBowLike(item)
 end
 
 local function onEquipPrimary(character, item)

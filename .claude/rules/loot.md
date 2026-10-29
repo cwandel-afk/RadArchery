@@ -64,16 +64,17 @@ Rules, all enforced by the audit:
 - **Watch the sum, not the single weight.** A list receives both compound tiers, the
   Manufactured Recurve, the arrows and their packaging at once. Keep each list at or under a quarter mod content; the audit flags
   anything above 25%.
-- **RadGunMod shares 21 of these lists.** Neither mod's own audit can see the other's weight,
+- **RadGunMod shares 23 of these lists** (21 until the shotgun primers added
+  `ArmyStorageAmmunition` and `SWATStorageAmmunition`, 2026-10-25). Neither mod's own audit can see the other's weight,
   so `tools/loot-audit-offline.lua` replays `../RadGunMod`'s loot script too and reports the
   combined share. `PawnShopGuns` is the tightest at **24.8%** since 2026-10-07 (it was ~23.8%
   before the Manufactured Recurve), with `GunStoreRifles` at 24.5%; lower a weight in one of the
   mods before either crosses 25%.
-- **Craft-only and render-only items must appear in no list** — 26 of them as of 2026-09-21: the
-  three carved bows, all five carved-line arrows (`RadCarvedArrow`, `RadFletchedArrow`,
+- **Craft-only and render-only items must appear in no list** — 56 as of 2026-10-26, after the slingshot rock and its two new registrars (the audit prints the count): the
+  three carved bows, the craft-only `RadSlingshotRock`, all five carved-line arrows (`RadCarvedArrow`, `RadFletchedArrow`,
   `RadStoneTippedArrow`, `RadBoneTippedArrow`, `RadMetalTippedArrow`), `RadBodkinArrow`/`RadBroadheadArrow`,
   the two finished carbon arrows (Bullet Point / Broadhead Carbon) and their two loose manufactured heads, the `RadNockedArrow*` display items
-  and the ten tracer registrars. **Add a registrar here whenever you add an AmmoType** — the
+  and the tracer registrars. **Add a registrar here whenever you add an AmmoType** — the
   enumeration is the only thing asserting they stay out of loot.
 - **Weight is not supply.** A weight is a per-roll percent chance for *one* spawn of that
   item, so a 12-arrow pack's weight buys twelve times the ammo the same weight of loose
@@ -116,7 +117,7 @@ its own, and folding it in would couple three unrelated numbers.
 **`MANUFACTURED_CAPS = { PawnShopGuns = 3.0, GunStoreRifles = 3.75 }` are absolute weights, not a
 share.** RadGunMod crowds both lists: at `0.75 ×` the light compound's 6, `PawnShopGuns` would reach
 25.4% combined and fail, and `GunStoreRifles` would sit at ~24.8%. As built, the combined shares are
-**`PawnShopGuns` 24.8% and `GunStoreRifles` 24.5%**, the worst across all 21 shared lists 24.8%; no
+**`PawnShopGuns` 24.8% and `GunStoreRifles` 24.5%**, the worst across all shared lists (21 then, 23 since the primers of 2026-10-25) 24.8%; no
 cap was changed in testing. On `PawnShopGuns` 3.0 is half the light compound's 6, so the bow is
 exactly as rare there as the Heavy Compound. **The order is therefore asserted on the whole-mod
 total, not per list:** `RadArcheryLootAudit.lua` fails unless heavy < manufactured < normal, which
@@ -226,6 +227,38 @@ subject of "The five sandbox loot sliders" below.)
 
 Related: [[skill-books]].
 
+## The crossbow field guide rides the crossbow, not the books
+
+`Base.RadMagazineUnidentifiedFlyingBolts` (2026-10-21, `crossbow.md`) is injected by its own
+`injectCrossbowMagazine()`, **not** through `MAGAZINES` / `BOOK_LISTS`: `CampingStoreBooks` is at
+exactly 25.0%, and a fourth magazine there breaks the cap (`bowyer-magazines.md`). Container scope
+only, category `"books"`, so `LootBooks` and `LootGeneral` scale it.
+
+| Where | Weight | Per container (audit) |
+|---|---|---|
+| the 22 `CROSSBOW_LISTS` | crossbow weight × `UFO_SHARE_OF_CROSSBOW` (0.5) | best 3.55% (`Hunter`, `HuntingLockers`, weight 1.5) |
+| `BookstoreOutdoors` | 0.3 | 0.72% |
+| `MagazineRackMixed` | 0.1 | 0.24% |
+
+- **Half the crossbow's own weight**, so the magazine never out-drops the thing it improves, and
+  it inherits the crossbow's exclusions (never shelving, garages, `PawnShopGuns` or
+  `GunStoreRifles`).
+- **The two shop lists are vanilla's**, disjoint from `CROSSBOW_LISTS`, so there is no double
+  injection. `BookstoreOutdoors` is the `bookstore` room's outdoors shelf (vanilla's own comment
+  calls it the hunting-focus magazine shelf); `MagazineRackMixed` is the magazine rack in
+  convenience, corner, gas and general stores.
+- **Shares after it, from `loot-audit-offline.lua`:** `Hunter` 21.3%, `CampingStoreCases` 22.8%;
+  combined with RadGunMod `RangerLockers` 22.2% and `GunStoreGuns` 24.4%. The worst combined share
+  is still `PawnShopGuns` at 24.8%, which the field guide does not enter. Average over its 24 lists
+  1.24% per container.
+- **If a list ever goes over 25%, lower `UFO_SHARE_OF_CROSSBOW` uniformly** -- never special-case
+  one list.
+- `checkFieldGuide()` in `tools/loot-audit-offline.lua` asserts, with lists written out: absent from
+  every crossbow-never list, present in every list holding the crossbow, present in both shop
+  lists, at most once per list. Two negative cases (put on household shelving, lost from a crossbow
+  list). `loot-sandbox-scaling-test.lua`'s `books` pattern is a list of two (the Archery books and
+  the field guide); the three Bowyer magazines are still not in it.
+
 ## The five sandbox loot sliders
 
 `sandbox-options.txt` ships five integer options on the `RadArchery` page — `LootGeneral`,
@@ -334,12 +367,86 @@ duplication is the point; do not "DRY" it.
   (`...Loot.lua` before `...LootAudit.lua`) and handlers fire in registration order. If that ever
   changes, the manual console call still works.
 
+## The slingshot, marbles and the marble pouch
+
+Toy and sport containers only, never `GunStoreCases` (`slingshot.md`). The slingshot rides
+category `bows`, the marble and the pouch `arrows`. **The pouch is priced by payload, like the
+arrow packs:** every marble list also rolls `Base.RadMarblePouch` at `MARBLE_POUCH_SHARE = 0.1` of
+its loose-marble weight; 20 to a pouch, that roughly doubles the list's marble supply. They are not
+in `ARROW_PAYLOAD` (marbles are not arrows). `loot-audit-offline.lua` fails a slingshot list with no
+marbles, a marble list with no pouch, and a pouch list with no loose marbles; the in-game audit's
+`SLINGSHOT_LOOTABLE` requires all three findable.
+
+## The shotgun primers ride the gun and ammo lists, not the slingshot's
+
+`Base.RadShotgunPrimer` is found only where guns and gun ammo are (`shotgun-primer.md`):
+`PRIMER_LISTS` in `RadArcheryLoot.lua`, loose weight per roll before the sliders --
+`GunStoreAmmunition 3`, `GunStoreMagsAmmo 2`, `ArmyStorageAmmunition 2`, `GunStoreShotguns 1.5`,
+`SWATStorageAmmunition 1`, `FirearmWeapons_Late 1`, `Hunter 1`, `HuntingLockers 1`,
+`FirearmWeapons_Mid 0.8`, `GarageFirearms 0.8`, `FirearmWeapons 0.6`. Category `arrows`, container
+scope only. **Every primer list also rolls `Base.RadShotgunPrimerPack` at `PRIMER_PACK_SHARE =
+0.1`** of its loose weight -- its own constant, not `MARBLE_POUCH_SHARE`, so retuning marbles never
+moves primers.
+
+- **Deliberately absent:** `PawnShopGuns`, `GunStoreRifles`, `GunStoreGuns`, `GunStorePistols`
+  (RadGunMod already crowds them to 23.8-24.8% combined, the reason `MANUFACTURED_CAPS` exists);
+  `PoliceStorageAmmunition` (no room's `procList` draws it, so the reachability check would fail
+  it); every toy and sport list; `GunStoreCases`.
+- **As built** (offline audit and the in-game `RadArchery.auditLoot()`, which agreed): primer in 11
+  lists, average 3.05%, best 7.01% (`GunStoreAmmunition`) per container; pack average 0.31%, best
+  0.72%. `GunStoreShotguns` mod share 22.1% -> 23.3%. Combined with RadGunMod: `FirearmWeapons`
+  20.2%, `FirearmWeapons_Mid` 18.2%, `FirearmWeapons_Late` 19.7%, `GarageFirearms` 13.7%,
+  `ArmyStorageAmmunition` 10.1%, `GunStoreMagsAmmo` 8.6%, `GunStoreAmmunition` 6.7%,
+  `SWATStorageAmmunition` 6.0%. **The worst combined share is unchanged at 24.8%
+  (`PawnShopGuns`)**, across 23 shared lists.
+- **The audit clause:** `checkPrimers()` in `loot-audit-offline.lua`, every expectation written
+  out -- neither item in the toy/sport lists or `GunStoreCases`, the slingshot in no primer list,
+  primers only in the 11 allowed lists, a pack wherever there is a loose primer and vice versa,
+  primers somewhere, and less total weight than the marble. Four negatives (primer in a toy crate,
+  primer in `GunStoreCases`, pack lost from one list, primer lost from every list). The in-game
+  audit's `PRIMER_LOOTABLE` requires both findable, and `NEVER_LOOTABLE` carries the registrar
+  `RadTracerShotgunPrimer` and the hidden bang profile `RadPrimerBang`.
+- **Not yet checked in game:** primers and packs actually rolling in freshly generated gun-store,
+  army and hunting containers (container loot rolls once, at generation).
+
+## Steel ball bearings: the slingshot's lists, mechanics and hunting; the rock never
+
+`Base.RadBallBearing` (`slingshot.md`) is `BEARING_LISTS` in `RadArcheryLoot.lua`, loose weight per
+roll before the sliders, category `arrows`, container scope only:
+
+- **The slingshot's seven, each strictly rarer than the marble beside it**: `CrateToys 1.5`,
+  `GiftStoreToys 1.2`, `GigamartToys 1.2`, `BedroomSidetableChild 1.0`, `ClosetSportsEquipment 0.4`,
+  `CrateSports 0.25`, `SportStoreAccessories 0.25`.
+- **Five more, because a steel bearing is a mechanic's and a hunter's part, not only a toy**:
+  `MechanicShelfTools 1.5` (room `mechanic` only), `ToolCabinetMechanics 1.0` (`mechanic`,
+  `carsupply`, `storageunit`), `GarageMechanics 0.8`, `Hunter 0.5`, `HuntingLockers 0.5`. **Not**
+  `MechanicSpecial` (also draws attics, living rooms and halls), `StoreShelfMechanics` (gas and
+  convenience stores), `CrateMechanics` (household) or `MechanicShelfMisc` (no room draws it, so the
+  reachability check would fail it). The slingshot gained none of these lists.
+- **Every bearing list also rolls `Base.RadBallBearingPack` at `BEARING_PACK_SHARE = 0.1`** of its
+  loose weight -- its own constant, never `MARBLE_POUCH_SHARE`.
+- **As built** (offline audit and the in-game `RadArchery.auditLoot()`, which agreed): bearing in
+  12 lists, average 1.96%, best 3.55% per container; pack average 0.20%, best 0.36%; total bearing
+  weight 10.1 against the marble's 23.5. `Hunter` mod share 21.5% -> 21.6% and `HuntingLockers`
+  19.4% -> 19.5%. **The worst combined share is unchanged at 24.8% (`PawnShopGuns`)**, which bearings
+  do not enter. The in-game audit's highest mod share stayed 25.0% `CampingStoreBooks`, as before.
+- **The rock is never loot**: craft-only, so `RadSlingshotRock` is in `NEVER_LOOTABLE` with the
+  registrars `RadTracerBallBearing` and `RadTracerSlingshotRock`.
+- **The audit clause:** `checkBearings()` in `loot-audit-offline.lua`, every expectation written
+  out -- neither item in `GunStoreCases` or any list outside the twelve (container root only), a
+  pack wherever there is a loose bearing and vice versa, bearings somewhere, the bearing strictly
+  rarer than the marble in each of the seven shared lists and in total, the slingshot in none of
+  the five mechanics and hunting lists, and the rock in no list of any root. Six negatives (bearing
+  in `GunStoreCases`, bearing no rarer than the marble in `CrateSports`, pack lost from one list,
+  bearing lost from every list, rock in a toy crate, bearing in a list outside its set). The
+  in-game audit's `BEARING_LOOTABLE` requires both findable.
+
 ## Audit
 
 `luajit tools/loot-audit-offline.lua` replays the loot injection against the real vanilla
 `ProceduralDistributions`, `Distributions` and `VehicleDistributions` tables without launching the
-game, then breaks those tables **fifteen** ways for the gear and **nine** more for the books, to
-confirm each defect class is still detected. Three of the gear cases are the reachability net: an
+game, then breaks those tables **sixteen** ways for the gear, **nine** more for the books and
+**two** for the crossbow field guide, to confirm each defect class is still detected. Three of the gear cases are the reachability net: an
 injection into a real, correctly named list that no room draws from; a served room type left
 unreachable; and a vehicle part flooded with packaged arrows. Every earlier check passes on all
 three.

@@ -33,16 +33,33 @@ local NEVER_LOOTABLE = {
     "RadTracerStoneTipped", "RadTracerBoneTipped",
     "RadTracerBodkin", "RadTracerBroadhead",
     "RadTracerBulletPointCarbon", "RadTracerBroadheadCarbon",
-    "RadTracerFirecracker", "RadTracerCrossbowBolt",
+    "RadTracerFirecracker", "RadTracerCrossbowBolt", "RadTracerMarble",
+    -- The slingshot's render-only off-hand marble.
+    "RadNockedMarble",
     -- Craft-only bolts, as their arrows; only the Fletched, Metal-Tipped and Pinpoint are loot.
     "RadCarvedBolt", "RadFirecrackerBolt", "RadStoneTippedBolt", "RadBoneTippedBolt",
     "RadBodkinBolt", "RadBroadheadBolt",
     "RadBulletPointCarbonBolt", "RadBroadheadCarbonBolt",
+    -- The primer's tracer registrar and its hidden bang profile (never an inventory item).
+    "RadTracerShotgunPrimer", "RadPrimerBang",
+    -- Craft-only: the slingshot rock is chiselled from a Stone2, never found.
+    "RadSlingshotRock",
+    -- The bearing's and the rock's tracer registrars.
+    "RadTracerBallBearing", "RadTracerSlingshotRock",
 }
 
 -- Loot-only: the crossbow and the bolts that ride with it must each be findable somewhere.
 local CROSSBOW_LOOTABLE = { "RadCrossbow", "RadFletchedBolt", "RadMetalTippedBolt",
                             "RadPinpointCarbonBolt" }
+
+-- Loot-only: the slingshot, its marbles and their pouch must each be findable somewhere.
+local SLINGSHOT_LOOTABLE = { "RadSlingshot", "RadMarble", "RadMarblePouch" }
+
+-- Loot-only: the shotgun primer and its pack must each be findable somewhere.
+local PRIMER_LOOTABLE = { "RadShotgunPrimer", "RadShotgunPrimerPack" }
+
+-- Loot-only: the steel ball bearing and its pack must each be findable somewhere.
+local BEARING_LOOTABLE = { "RadBallBearing", "RadBallBearingPack" }
 
 local BOW_TIERS = { normal = "RadCompoundBow", heavy = "RadHeavyCompoundBow",
                     manufactured = "RadManufacturedRecurveBow" }
@@ -469,6 +486,27 @@ function RadArchery.auditLoot()
     end
     say("lootable crossbow items present: " .. #CROSSBOW_LOOTABLE)
 
+    for _, itemType in ipairs(SLINGSHOT_LOOTABLE) do
+        if totalWeightEverywhere(itemType) == 0 then
+            fail(itemType .. " appears in no list at all")
+        end
+    end
+    say("lootable slingshot items present: " .. #SLINGSHOT_LOOTABLE)
+
+    for _, itemType in ipairs(PRIMER_LOOTABLE) do
+        if totalWeightEverywhere(itemType) == 0 then
+            fail(itemType .. " appears in no list at all")
+        end
+    end
+    say("lootable primer items present: " .. #PRIMER_LOOTABLE)
+
+    for _, itemType in ipairs(BEARING_LOOTABLE) do
+        if totalWeightEverywhere(itemType) == 0 then
+            fail(itemType .. " appears in no list at all")
+        end
+    end
+    say("lootable bearing items present: " .. #BEARING_LOOTABLE)
+
     -- Negative check: the heavy tier is the rarer find, everywhere and overall.
     local normalTotal = totalWeightEverywhere("RadCompoundBow")
     local heavyTotal = totalWeightEverywhere("RadHeavyCompoundBow")
@@ -503,6 +541,11 @@ function RadArchery.auditLoot()
         if #weightsOf(caseRack.items, "Base.RadCrossbow") > 0 then
             leaks = leaks + 1
             fail("RadCrossbow is in " .. NO_WEAPONS_LIST
+                .. " -- that list holds bags and cases, never a weapon")
+        end
+        if #weightsOf(caseRack.items, "Base.RadSlingshot") > 0 then
+            leaks = leaks + 1
+            fail("RadSlingshot is in " .. NO_WEAPONS_LIST
                 .. " -- that list holds bags and cases, never a weapon")
         end
         say(NO_WEAPONS_LIST .. " weapon leaks: " .. leaks .. " (must be 0)")

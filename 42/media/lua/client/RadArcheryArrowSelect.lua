@@ -16,7 +16,7 @@ require "RadArcheryCrossbowSelect"
 RadArchery.Select = RadArchery.Select or {}
 
 local function isBow(item)
-    return item ~= nil and item.getType ~= nil and RadArchery.Bows[item:getType()] ~= nil
+    return RadArchery.isBowLike(item)
 end
 
 local function displayName(itemKey)
@@ -24,15 +24,19 @@ local function displayName(itemKey)
     return script and script:getDisplayName() or itemKey
 end
 
--- Ordered by preference, not by count, so the slice order never jitters as arrows are spent.
-function RadArchery.Select.carried(character)
+-- By preference, not count, so slices never jitter; a slingshot is offered only its marbles.
+function RadArchery.Select.carried(character, weapon)
     local out = {}
     local inv = character and character:getInventory()
     if not inv then return out end
+    local preference, rows = RadArchery.BowArrowPreference, RadArchery.BowArrows
+    if RadArchery.isSlingshot(weapon) then
+        preference, rows = RadArchery.SlingshotAmmoPreference, RadArchery.SlingshotAmmo
+    end
     -- blocked: a detonating arrow with no igniter carried. Asked at most once per call.
     local lit
-    for _, key in ipairs(RadArchery.BowArrowPreference) do
-        local entry = RadArchery.BowArrows[key]
+    for _, key in ipairs(preference) do
+        local entry = rows[key]
         if entry then
             local n = inv:getItemCountRecurse(entry.item)
             if n > 0 then
@@ -50,7 +54,7 @@ end
 
 -- What a bare tap of R nocks: the last choice if still carried, else the best (arrow-nocking.md).
 function RadArchery.Select.autoPick(character, bow)
-    local carried = RadArchery.Select.carried(character)
+    local carried = RadArchery.Select.carried(character, bow)
     if #carried == 0 then return nil end
 
     local md = bow.getModData and bow:getModData()
@@ -78,7 +82,7 @@ function RadArchery.Select.nock(character, bow, itemKey)
     end
     if bow:getCurrentAmmoCount() >= bow:getMaxAmmo() then return end
     -- Refused before the arrow is moved; RadArcheryNockAction:initVars is what holds the line.
-    if RadArchery.arrowDetonates(RadArchery.ArrowByItemKey[itemKey])
+    if RadArchery.arrowDetonates(RadArchery.ammoRowFor(bow:getType(), itemKey))
             and not RadArchery.hasIgniter(character) then
         HaloTextHelper.addBadText(character, getText("IGUI_RadArchery_NoIgniter"))
         return
@@ -114,10 +118,10 @@ local function fillMenuBow(callThrough, self)
     local inVehicle = RadArchery.inVehicle(character)
 
     if not inVehicle and weapon:getCurrentAmmoCount() < weapon:getMaxAmmo() then
-        for _, row in ipairs(RadArchery.Select.carried(character)) do
+        for _, row in ipairs(RadArchery.Select.carried(character, weapon)) do
             if not row.blocked then
                 local itemKey = row.entry.item
-                local text = getText("IGUI_RadArchery_Nock", displayName(itemKey))
+                local text = getText(RadArchery.verbKey(weapon:getType(), "nock"), displayName(itemKey))
                              .. "\n" .. tostring(row.count)
                 menu:addSlice(text, getTexture("media/ui/FirearmRadial_BulletsIntoFirearm.png"),
                     function() RadArchery.Select.nock(character, weapon, itemKey) end)
@@ -127,7 +131,7 @@ local function fillMenuBow(callThrough, self)
 
     if weapon:getCurrentAmmoCount() > 0 then
         local arrow = RadArchery.loadedArrow(weapon)
-        local text = getText("IGUI_RadArchery_Unnock", displayName(arrow.item))
+        local text = getText(RadArchery.verbKey(weapon:getType(), "unnock"), displayName(arrow.item))
         menu:addSlice(text, getTexture("media/ui/FirearmRadial_BulletsFromFirearm.png"),
             function() RadArchery.Select.unnock(character, weapon) end)
     end
@@ -163,7 +167,7 @@ end
 RadArchery.installTableHook("BeginAutomaticReload", ISReloadWeaponAction,
     "BeginAutomaticReload", beginAutomaticReloadBow)
 
--- Right-click an arrow: "Nock in <bow>". Requires the bow in the PRIMARY hand, deliberately.
+-- Right-click an arrow: "Nock in <bow>" ("Load in" a slingshot). The PRIMARY hand, deliberately.
 local function onFillInventoryObjectContextMenu(playerNum, context, items)
     local character = getSpecificPlayer(playerNum)
     if not character then return end
@@ -181,7 +185,7 @@ local function onFillInventoryObjectContextMenu(playerNum, context, items)
         if not instanceof(selected, "InventoryItem") then
             item = selected.items and selected.items[1]
         end
-        local arrow = item and RadArchery.ArrowByItemKey[item:getFullType()]
+        local arrow = item and RadArchery.ammoRowFor(bow:getType(), item:getFullType())
         -- Same rule again: no option for a Firecracker Arrow nock would refuse for want of a light.
         if arrow and RadArchery.arrowDetonates(arrow) and not RadArchery.hasIgniter(character) then
             arrow = nil
@@ -189,7 +193,7 @@ local function onFillInventoryObjectContextMenu(playerNum, context, items)
         if arrow and not seen[arrow.item] then
             seen[arrow.item] = true
             local itemKey = arrow.item
-            context:addOption(getText("IGUI_RadArchery_NockInBow", bow:getName()), nil,
+            context:addOption(getText(RadArchery.verbKey(bow:getType(), "nockIn"), bow:getName()), nil,
                 function() RadArchery.Select.nock(character, bow, itemKey) end)
         end
     end

@@ -21,6 +21,14 @@
     "Tooltip_RadPinpointCarbonArrow": "Una flecha de carbono de fábrica con punta de caza mecanizada. Letal y lo bastante resistente para dispararla una y otra vez, pero no se puede fabricar: solo encontrar. Se dispara con cualquier arco.",
     "Tooltip_RadBrokenArrow": "Una flecha partida, con el astil agrietado y las plumas arrancadas. Inservible como munición. Se puede volver a emplumar para recuperar una flecha funcional.",
     "Tooltip_RadCrossbow": "Una ballesta fabricada en serie, que se encuentra en lugar de construirse. Primero se arma (sin moverse, y cansa los brazos) y luego se carga un virote. Dispara virotes, no flechas, y la habilidad de Arquería no se le aplica.",
+    "Tooltip_RadSlingshot": "Una rama en horquilla y un trozo de goma. Ligero, silencioso y débil, y se desgasta. Se tensa y dispara en silencio. Solo admite canicas.",
+    "Tooltip_RadMarble": "Una pequeña canica de cristal. Solo se dispara con un tirachinas; se puede recoger de nuevo donde cae.",
+    "Tooltip_RadMarblePouch": "Una bolsa con cordón con veinte canicas de cristal. Ábrela para sacar las canicas.",
+    "Tooltip_RadShotgunPrimer": "Un pistón de cartucho de escopeta. Solo se dispara con un tirachinas: casi no hace daño, pero estalla con un fuerte estruendo donde cae. Se gasta al disparar.",
+    "Tooltip_RadShotgunPrimerPack": "Un paquete de veinte pistones de escopeta. Ábrelo para sacar los pistones.",
+    "Tooltip_RadBallBearing": "Una bola de acero pulida. Solo se dispara con un tirachinas: golpea más fuerte que una canica y se puede recoger donde cae.",
+    "Tooltip_RadBallBearingPack": "Un paquete de veinte bolas de acero. Ábrelo para sacarlas.",
+    "Tooltip_RadSlingshotRock": "Una piedra pequeña tallada a cincel para un tirachinas. Solo se dispara con un tirachinas: golpea menos que una canica y se puede recoger donde cae.",
     "Tooltip_RadFletchedBolt": "Un astil corto de madera con tres plumas, hecho para ballesta. Pega bastante más suave que una bala de fusil; los virotes con mejores puntas golpean más fuerte. Solo se dispara con una ballesta.",
     "Tooltip_RadCarvedBolt": "Un virote de madera sin emplumar, con la punta endurecida al fuego. Sale barato, pero es débil, impreciso y rara vez merece la pena recuperarlo. Solo se dispara con una ballesta.",
     "Tooltip_RadStoneTippedBolt": "Un virote emplumado con una punta de pedernal tallada y atada al extremo. Penetra bien, pero la piedra es frágil y suele astillarse con el impacto. Solo se dispara con una ballesta.",
@@ -54,5 +62,6 @@
     "Tooltip_RadFletchedArrowShaft": "Un astil de flecha atado con tres plumas y un trozo de cuerda, aún sin punta. Afila el extremo o colócale una punta para terminar la flecha.",
     "Tooltip_RadLeatherQuiver": "Un carcaj de cuero cosido que se lleva en la cadera. Solo admite flechas, y las mantiene a mano y fuera de tu mochila.",
     "Tooltip_craft_RadArcheryTargetDesc": "Un blanco de práctica relleno de paja sobre un armazón de madera. Dispárale para entrenar Arquería y luego recupera tus flechas.",
-    "Tooltip_RadCarbonArrowShaftPack": "Un paquete comercial sellado de astiles de carbono. Ábrelo para sacar los astiles."
+    "Tooltip_RadCarbonArrowShaftPack": "Un paquete comercial sellado de astiles de carbono. Ábrelo para sacar los astiles.",
+    "Tooltip_RadMagazineUnidentifiedFlyingBolts": "Una guía de campo de Unknown Lifeform. Avistamientos, rumores y un capítulo muy práctico sobre cómo manejar la cuerda de una ballesta."
 }

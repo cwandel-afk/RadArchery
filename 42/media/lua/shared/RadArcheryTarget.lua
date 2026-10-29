@@ -251,8 +251,23 @@ function RadArchery.resolveTargetHit(player, weapon, square)
             print(("[RadArchery] target XP: none -- Archery %d is at or over the cap %d")
                 :format(archery, cap))
         end
+    else
+        -- Slingshot on Aiming: vanilla's rule at the reduced scale, capped on the Aiming level.
+        local scale = RadArchery.weaponAimingXpScale(weapon)
+        if scale ~= nil and Perks and Perks.Aiming then
+            local aiming = player:getPerkLevel(Perks.Aiming)
+            local cap = RadArchery.getTargetXpCapLevel()
+            if not (cap ~= 0 and aiming >= cap) then
+                addXp(player, Perks.Aiming, RadArchery.aimingXpAmount(aiming, 1, scale))
+            end
+        end
     end
 
+
+    -- A bang round skips the recovery roll and the drop: the noise is the whole outcome.
+    if RadArchery.ammoBangs(arrow) then
+        return RadArchery.bangPrimer(player, square)
+    end
 
     -- A detonating arrow skips the roll and ALWAYS lodges its Broken twin, then goes off.
     local detonates = RadArchery.arrowDetonates(arrow)
@@ -276,6 +291,12 @@ function RadArchery.resolveTargetHit(player, weapon, square)
             print("[RadArchery] target hit: instanceItem returned nil for " .. tostring(lodgeType))
         end
         return nil
+    end
+    -- A ground-only round drops flat on the square: no face slot, no lodged flag (slingshot.md).
+    if RadArchery.ammoGroundOnly(arrow) then
+        square:AddWorldInventoryItem(item, subTile(ZombRand(100) / 100),
+            subTile(ZombRand(100) / 100), 0.0)
+        return "ground"
     end
     item:getModData()[RadArchery.TargetLodgedModDataKey] = true
 

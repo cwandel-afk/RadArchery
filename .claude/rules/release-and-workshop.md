@@ -12,8 +12,8 @@ paths:
 
 `powershell -ExecutionPolicy Bypass -File tools\sync-workshop.ps1` stages the Steam Workshop
 upload. **Run it before every upload.** The Workshop item lives at
-`Zomboid/Workshop/RadArcheryReforged/` (outside this repo; mod id `RadArcheryReforged`, Workshop id `3811905927`, first uploaded
-**unlisted** 2026-10-02 — `visibility=unlisted` in `workshop.txt` is what keeps a re-sync from
+`Zomboid/Workshop/RadArcheryRestrung/` (outside this repo; mod id `RadArcheryRestrung`, Workshop id `3828438336`, first uploaded
+**unlisted** 2026-10-27 — `visibility=unlisted` in `workshop.txt` is what keeps a re-sync from
 flipping it public). A Workshop id is assigned only at an item's first upload: with no `id=` line
 the uploader creates a new item and writes the id into the **staged** `workshop.txt` only
 (`SteamWorkshopItem.java:577-655`), so it had to be copied back into this repo by hand.
@@ -22,11 +22,16 @@ the uploader creates a new item and writes the id into the **staged** `workshop.
 it is a plain `git archive 9cee394` copy with no junctions; never point `sync-workshop.ps1` at it
 again — the script's junction check throws there by design (`memory-project-history.md`).
 
-The Reforged layout is deliberate:
+**`RadArcheryReforged` (`3811905927`) is gone.** It was this repo's identity from 2026-10-01 to
+2026-10-27, never listed, and was deleted once Restrung was verified; its staging folder went with
+it. **Never delete a staging folder with a recursive delete while its junctions exist** -- unlink
+`42` and `common` first (`rmdir` on the junction), or the delete walks into this repo.
 
-- `Contents/mods/RadArcheryReforged/42` is a **junction** to this repo's `42/`, so all game content is
+The staging layout is deliberate:
+
+- `Contents/mods/RadArcheryRestrung/42` is a **junction** to this repo's `42/`, so all game content is
   always live and can never be stale.
-- `Contents/mods/RadArcheryReforged/common` is a **junction** too, since 2026-09-14. `spriteModels.txt`
+- `Contents/mods/RadArcheryRestrung/common` is a **junction** too, since 2026-09-14. `spriteModels.txt`
   lives under `common/media/`, not `42/media/`, and without it the archery target reaches
   subscribers as a flat sprite with no error (`archery-target.md`).
 - `mod.info`, `preview.png` and `README.md` are **copies**, because the folder can no

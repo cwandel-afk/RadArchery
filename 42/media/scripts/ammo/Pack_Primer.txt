@@ -1,0 +1,32 @@
+module Base
+{
+    /* Loot-only primer pack, opened and re-packed by RadArcheryPackingRecipes.txt. No Tags
+       line and packed-is-lighter are deliberate -- mod-inventory.md. */
+
+    item RadShotgunPrimerPack
+    {
+        DisplayCategory   = Ammo,
+        Type              = Normal,
+        ItemType          = base:normal,
+        DisplayName       = Pack of Shotgun Primers,
+        Icon              = Pack_Primer,
+        Tooltip           = Tooltip_RadShotgunPrimerPack,
+        Weight            = 0.075,
+        WorldStaticModel  = RadShotgunPrimerPack,
+        DoubleClickRecipe = RadArcheryOpenPrimerPack,
+    }
+
+	model RadShotgunPrimerPack
+    {
+        /* Our own mesh at the slingshot's unit scale; tune size here, never by re-export. */
+        mesh    = Pack_Primer,
+        texture = Pack_Primer,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = -0.0000 0.0000 0.0044,
+            rotate = -90.1507 0.0000 0.0000,
+        }
+    }
+}

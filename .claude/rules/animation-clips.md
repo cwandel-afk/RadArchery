@@ -233,6 +233,10 @@ fails on any zero-duration clip.
 would also fire `SwingSound` at the animation's start rather than a chosen frame. Sounds live in
 `scripts/sounds/radarchery_sounds.txt`: `BowRelease` → `media/sound/BowRelease.ogg`.
 
+**The rule is about a held weapon, not every emitter.** An `IsoTrap`'s own emitter plays a `file=`
+clip and applies its `volume`: the shotgun primer's `RadPrimerBang` does, verified SP and on a
+server 2026-10-26 (`shotgun-primer.md`).
+
 `distanceMax` is deliberately short -- a bow is quiet. What attracts zombies is the bow item's
 own `SoundRadius`, not these clips, so shortening one does not make the weapon stealthier.
 `playSoundLocal` is local player feedback and does not itself draw zombies.
@@ -334,6 +338,27 @@ in this mod animates the object and every held pose does not -- but `strafeRifle
 is the blend space's centre slot. An audit rule of the form "a strafe clip must translate" was
 written, measured against the shipped set, found false for those two nodes, and removed rather than
 carried with an exception list.
+
+## The slingshot clips (2026-10-23)
+
+Three clips, each played only by a gated slingshot copy of a bow node (`animation-nodes.md`,
+*Slingshot nodes*): `Bob_RadSlingshot_Aim` (standing and crouched aim, dry-fire hold, the strafe
+centre), `Bob_RadSlingshot_AimStrafe` (the aim-strafe overlay) and `Bob_RadSlingshot_Release` (the
+loose). Each is 0.6667 s with `Dummy01` and `Translation_Data`, the bow clips' contract; the held
+aim keys every channel twice rather than once (*Never export a held pose as a single keyframe*).
+Extra `[Action Stash].NNN` entries in the file are harmless; ten shipped clips carry them.
+
+- **A node naming a missing clip is a silent no-op.** `AnimationPlayer.play` finds no clip, logs
+  `Anim Clip not found` on the `Animation` WARN channel (off by default) and returns null; the node
+  is still selected and live, so the character holds no pose and nothing reaches `console.txt`
+  (`AnimationPlayer.java:425-432`). The health check cannot see it either: it matches only the
+  `Bob_Rad` prefix. **Never land a node before its clip is on disk.**
+- **The root `m_AnimName` must equal the slot that carries the primary track.**
+  `startLiveNodeTracks` starts the primary track only for a blend slot whose clip equals the
+  node's own `m_AnimName` (`AnimLayer.java:936-947`); a root that matches no slot never starts
+  one. `strafeRifle_slingshot.xml` therefore changes its root and slot 1 together.
+- **The user's Blender scene exports every clip at once.** New clips arrive with every existing
+  `Bob_Rad*.glb` modified; keep the new files and restore the rest unless the change touches them.
 
 ## Audit
 

@@ -461,12 +461,77 @@ local function addCrossbow(adder, lists)
     end
 end
 
+-- Field guide: half the crossbow's weight plus two shops. Not MAGAZINES: CampingStoreBooks is full.
+local UFO_SHARE_OF_CROSSBOW = 0.5
+local UFO_SHOP_LISTS = { BookstoreOutdoors = 0.3, MagazineRackMixed = 0.1 }
+
+local function injectCrossbowMagazine()
+    for listName, weight in pairs(CROSSBOW_LISTS) do
+        addItem(listName, RadArchery.CrossbowCockMagItem, weight * UFO_SHARE_OF_CROSSBOW, "books")
+    end
+    for listName, weight in pairs(UFO_SHOP_LISTS) do
+        addItem(listName, RadArchery.CrossbowCockMagItem, weight, "books")
+    end
+end
+
+-- The slingshot: toy and sport containers; loot-only; rarer than its ammo.
+local SLINGSHOT_LISTS = { CrateToys = 1.2, GiftStoreToys = 1.0, GigamartToys = 1.0,
+    BedroomSidetableChild = 0.6, ClosetSportsEquipment = 0.8, CrateSports = 0.6,
+    SportStoreAccessories = 0.6 }
+-- Marbles: toy and sport containers; loot-only; commoner than the slingshot that fires them.
+local MARBLE_LISTS = { CrateToys = 6, GiftStoreToys = 5, GigamartToys = 5,
+    BedroomSidetableChild = 4, ClosetSportsEquipment = 1.5, CrateSports = 1.0,
+    SportStoreAccessories = 1.0 }
+-- A pouch holds 20, so a tenth of a list's loose weight doubles that list's marble payload.
+local MARBLE_POUCH_SHARE = 0.1
+
+local function addMarblePouches()
+    for listName, weight in pairs(MARBLE_LISTS) do
+        addItem(listName, "Base.RadMarblePouch", weight * MARBLE_POUCH_SHARE, "arrows")
+    end
+end
+
+-- Primers: gun and ammo lists only; not toys, nor the four gun lists RadGunMod crowds. loot.md
+local PRIMER_LISTS = { GunStoreAmmunition = 3, GunStoreMagsAmmo = 2, GunStoreShotguns = 1.5,
+    ArmyStorageAmmunition = 2, SWATStorageAmmunition = 1, FirearmWeapons = 0.6,
+    FirearmWeapons_Mid = 0.8, FirearmWeapons_Late = 1, GarageFirearms = 0.8, Hunter = 1,
+    HuntingLockers = 1 }
+-- Its own share, not MARBLE_POUCH_SHARE, so retuning marbles never moves primers.
+local PRIMER_PACK_SHARE = 0.1
+
+local function addPrimers()
+    addFlat("RadShotgunPrimer", PRIMER_LISTS, "arrows")
+    for listName, weight in pairs(PRIMER_LISTS) do
+        addItem(listName, "Base.RadShotgunPrimerPack", weight * PRIMER_PACK_SHARE, "arrows")
+    end
+end
+
+-- Bearings: slingshot lists (rarer than marbles), mechanics, hunting; never GunStoreCases. loot.md
+local BEARING_LISTS = { CrateToys = 1.5, GiftStoreToys = 1.2, GigamartToys = 1.2,
+    BedroomSidetableChild = 1.0, ClosetSportsEquipment = 0.4, CrateSports = 0.25,
+    SportStoreAccessories = 0.25, MechanicShelfTools = 1.5, ToolCabinetMechanics = 1.0,
+    GarageMechanics = 0.8, Hunter = 0.5, HuntingLockers = 0.5 }
+-- Its own share, not MARBLE_POUCH_SHARE, so retuning marbles never moves bearings.
+local BEARING_PACK_SHARE = 0.1
+
+local function addBearings()
+    addFlat("RadBallBearing", BEARING_LISTS, "arrows")
+    for listName, weight in pairs(BEARING_LISTS) do
+        addItem(listName, "Base.RadBallBearingPack", weight * BEARING_PACK_SHARE, "arrows")
+    end
+end
+
 -- ---------------------------------------------------------------------------
 
 local function injectLoot()
     addBows(BOW_LISTS)
     addManufactured(addItem, BOW_LISTS, MANUFACTURED_CAPS)
     addCrossbow(addItem, CROSSBOW_LISTS)
+    addFlat("RadSlingshot", SLINGSHOT_LISTS, "bows")
+    addFlat("RadMarble", MARBLE_LISTS, "arrows")
+    addMarblePouches()
+    addPrimers()
+    addBearings()
     addFlat("RadPinpointCarbonArrow", ARROW_LISTS, "arrows")
     addFlat("RadPinpointCarbonArrowPack", PACK_LISTS, "arrows")
     addFlat("RadPinpointCarbonArrowCrate", CRATE_LISTS, "arrows")
@@ -491,6 +556,7 @@ local function injectLoot()
 
     injectBooks()
     injectMagazines()
+    injectCrossbowMagazine()
 end
 
 Events.OnInitWorld.Add(injectLoot)

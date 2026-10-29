@@ -344,6 +344,121 @@ fold writes the script's values back, which a save needs because `hitChance` per
 SP and on a dedicated server. See `crossbow.md`, `archery-skill-aiming.md`,
 `2026-10-21-crossbow-uses-archery-plan.md`.
 
+## The crossbow field guide (2026-10-21)
+
+`Base.RadMagazineUnidentifiedFlyingBolts`, "Unidentified Flying Bolts", an Unknown Lifeform
+field guide, added as a standalone lootable magazine: read once, the crossbow's cock clip plays in
+0.65x the time for good. It is not a recipe magazine and has no gate. The lever is one multiply of
+vanilla's racking `ReloadSpeed`, between `setReloadSpeed` and the step read in the cock action's
+`initVars`; observers get the faster clip through the engine's own State param, with no sync code.
+Fixed factor, no sandbox option, strain per cock unchanged, load and unload untouched. It loots at
+half the crossbow's weight in its lists plus two vanilla shop lists, outside `BOOK_LISTS` because
+`CampingStoreBooks` is at the cap. Vanilla Strange History art, no asset shipped. The marker and
+the id are frozen once saves exist. Verified in SP and on a dedicated server with a second player
+watching; the server's debug line showed its own known list holding the marker. Credited to
+Unknown Lifeform in `workshop.txt` CREDITS and owed a 2.0 release-notes line, never in code. See `crossbow.md`,
+`2026-10-21-unidentified-flying-bolts-plan.md`.
+
+## The slingshot (2026-10-22 .. 2026-10-23)
+
+`Base.RadSlingshot` and `Base.RadMarble`, a loot-only family on the bow path (`slingshot.md`):
+`Slingshots` beside `Bows`, joined through `RadArchery.BowLike`, with its own `SlingshotAmmo`
+table and `ammoRowFor` making ammo exclusive on the host. Marbles land on the ground only, at a
+fixed 80%, and the loaded marble is an invisible off-hand display. Damage was nerfed after the
+first SP pass (0.36/0.44 -> 0.22/0.27), the nock sped up (1340 -> 1118 ms, no quiver bonus) and
+strain halved (1.00 -> 0.58). Then, the same week:
+
+- **Two meshes** (2026-10-22): Rest and Drawn by model index, synced through a fifth anim variable,
+  `RadArcherySlingshotLook`; belt and ground are Rest by the `UseWorldStaticModel` tag
+  (`slingshot-drawn-look.md`). Rest also through a release and a reload (2026-10-23).
+- **Own poses** (2026-10-23): six slingshot-only AnimSet nodes, each a bow node plus
+  `RadArcherySlingshotLook STRNEQ ""`, on three new clips; every bow unchanged
+  (`animation-nodes.md`).
+- **Own sound, holster and art**: `SlingshotRelease`; an `AttachmentType` of its own so only the
+  hip holsters take it; the marble's own mesh and icon; the Pouch of Marbles (20, vanilla DiceBag
+  art, in loot beside loose marbles); a Handbook page.
+
+Verified in SP and on a dedicated server with a second player watching. Out of scope and recorded:
+`bow-balance-test.lua`'s `HP = 150` disagrees with the engine's 180-210 Normal-toughness health
+(`bow-damage-model.md`), and the head-shot model reads ~1.28x weaker than play. Plans:
+`2026-10-22-slingshot-plan.md`, `2026-10-22-two-mesh-slingshot-plan.md`,
+`2026-10-23-slingshot-aim-pose-plan.md`.
+
+## The slingshot can use Aiming, behind a toggle (2026-10-23)
+
+The slingshot's "Archery, always" stays the default, but is now optional: the boolean sandbox
+option `RadArchery.SlingshotUsesAiming`, **default off**, makes its zombie and Archery Target hits
+train Aiming at half a firearm hit's rate instead of Archery, and makes Aiming, not Archery, set
+its accuracy and critical chance as for a firearm. It is behind a toggle because some players see
+the slingshot as a toy, not archery kit. The mirror image of `CrossbowUsesArchery`: the slingshot
+stays in `Slingshots` and on the bow path, and the existing predicate gained a third flag. The
+zombie award hands vanilla's own Aiming listener half the `hitCount`; the target counts its cap on
+Aiming. Nock speed and strain stay on Archery, and earned XP is never migrated. **Mid-run, the
+user also dropped the marble-load XP in both modes** (it had paid 0.25 Archery); bows keep it, so
+the slingshot now trains from hits only. Verified in SP and on a dedicated server. See
+`slingshot.md`, `archery-skill-xp.md`, `archery-skill-aiming.md`,
+`2026-10-23-slingshot-uses-aiming-plan.md`.
+
+## The shotgun primer (2026-10-25 .. 2026-10-26)
+
+Added; nothing removed. `Base.RadShotgunPrimer`, a second slingshot round, loot-only and found
+only where guns and gun ammo are (11 lists, never the slingshot's toy and sport lists), with a
+20-primer pack. It does next to no damage (`damageMulti 0.06`, ~189 / ~147 mean head shots at
+Archery 0 / 10) and wherever it stops -- zombie, miss landing, Archery Target -- goes off with one
+bang (noise range 30) and leaves nothing. The bang is a hidden `HandWeapon`, `Base.RadPrimerBang`,
+built into an `IsoTrap` by the firecracker's trap builder, now the file-local `placeAndTrigger`
+shared by `detonateFirecracker` and the new `bangPrimer`; the firecracker's behaviour is
+unchanged. A new row flag, `bang`, rather than `detonates` or `groundOnly`. The user's own bang
+plays as a `file =` clip through the trap's emitter at `volume = 0.35`, set by ear; the audible
+distance was never measured. The user's mesh, texture and icon art for both items. Verified in SP
+and on a dedicated server with a second player watching (no doubled sound). Also corrected:
+`slingshot.md` and `arrow-recovery.md` had a marble's Archery Target drop as a fixed 80; it rolls
+the `TargetArrowRecovery` slider (default 90). `MarbleByItemKey` now holds every slingshot round
+and was not renamed. See `shotgun-primer.md`, `2026-10-25-shotgun-primers-plan.md`.
+
+## Slingshot ammo tiers: the bearing and the rock (2026-10-26)
+
+Added; nothing removed. Two more ground-only slingshot rounds, one tier either side of the marble:
+the loot-only steel ball bearing `Base.RadBallBearing` (`damageMulti 2.7`, recovered 90%, loose or
+in a 20-bearing pack, in 12 toy, sport, mechanics and hunting lists) and the craft-only
+`Base.RadSlingshotRock` (`damageMulti 1.6`, recovered 60%), five chiselled from one vanilla Stone
+with any of the four chisels by `ChiselSlingshotRocks`. Each has its own AmmoType and registrar;
+both reuse the marble's invisible display. No handler changed: the recovery chance is the row's
+`recoverChance`, the Archery Target still rolls its own slider for every round, and tap-R now
+prefers bearing, marble, rock, primer. No item carries a `Tags` line. During the run the user gave
+the rock its own `RadSlingshotRock` model block on vanilla's Stone mesh at `scale = 0.1333` instead
+of vanilla's `Stone` block by name; the user's bearing and pack art replaced the placeholders.
+Verified in SP and on a dedicated server with a second player watching; the head-shot order and
+recovery rates were reported as passing, with no counts recorded. Also corrected: `slingshot.md`
+and `arrow-recovery.md` had the marble's 80 as "fixed"; it is the row's value. See `slingshot.md`,
+`loot.md`, `2026-10-26-slingshot-ammo-tiers-plan.md`.
+
+## RadArchery Reforged became RadArchery Restrung (2026-10-27)
+
+The mod id changed from `RadArcheryReforged` to **`RadArcheryRestrung`** (name "RadArchery
+Restrung"), on a **new Workshop item `3828438336`**. These followed:
+- both `mod.info` files;
+- `RadArchery.ModOptionsId`;
+- `IGUI_RadArchery_ModOptionsTitle` in all six languages;
+- `workshop.txt`'s title and prose;
+- the README;
+- `sync-workshop.ps1`, whose staging folder is now `Zomboid/Workshop/RadArcheryRestrung/`;
+- `read-console`'s id tables.
+
+**Unchanged:** every `Base.*` id, recipe name, translation key and file stem; the `RadArchery`
+Lua global; the repo folder; `pack=` and `tiledef=radarchery 4729`; `modversion=2.0`; and the
+twin's own identity. "RadArchery" stays the family name. The twin took the registry and
+translation lines only.
+
+**It was free for the same reason as the naming cleanup:** Reforged (`3811905927`) was never
+listed and had no saves. A save records its mods by id (`<save>/mods.txt`,
+`GameLoadingState.java:449-456`), so after a public release an id change orphans every save.
+
+**`3811905927` and its staging folder were deleted**, rather than given a pointer description,
+once Restrung was verified in SP. An old item must never be updated by an upload from the game
+while its staging folder's `42`/`common` are junctions into this repo: the upload would ship the
+current tree under the old id.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

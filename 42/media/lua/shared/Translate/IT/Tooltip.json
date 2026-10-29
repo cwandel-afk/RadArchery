@@ -21,6 +21,14 @@
     "Tooltip_RadPinpointCarbonArrow": "Una freccia in carbonio di fabbrica, con punta da caccia lavorata a macchina. Letale e abbastanza resistente da essere scoccata molte volte, ma non si può fabbricare: si trova soltanto. Si scocca con qualsiasi arco.",
     "Tooltip_RadBrokenArrow": "Una freccia rotta, con l'asta incrinata e l'impennaggio strappato. Inutilizzabile come munizione. Può essere reimpennata per tornare una freccia funzionante.",
     "Tooltip_RadCrossbow": "Una balestra di fabbrica, da trovare anziché costruire. Prima va armata (da fermi, e stanca le braccia), poi si carica un quadrello. Scocca quadrelli, non frecce, e l'abilità Tiro con l'Arco non si applica.",
+    "Tooltip_RadSlingshot": "Un ramo a forcella e un pezzo di gomma. Leggera, silenziosa e debole, e si consuma. Si tende e spara in silenzio. Si carica solo con biglie.",
+    "Tooltip_RadMarble": "Una piccola biglia di vetro. Si spara solo con una fionda; si può raccogliere di nuovo dove cade.",
+    "Tooltip_RadMarblePouch": "Un sacchetto con laccio con venti biglie di vetro. Aprilo per tirarne fuori le biglie.",
+    "Tooltip_RadShotgunPrimer": "Un innesco di cartuccia per fucile. Si spara solo con una fionda: non fa quasi alcun danno, ma esplode con un forte botto dove si ferma. Si consuma allo sparo.",
+    "Tooltip_RadShotgunPrimerPack": "Una confezione da venti inneschi per fucile. Aprila per tirarne fuori gli inneschi.",
+    "Tooltip_RadBallBearing": "Una sfera d'acciaio levigata. Si spara solo con una fionda: colpisce più forte di una biglia e si può raccogliere dove cade.",
+    "Tooltip_RadBallBearingPack": "Una confezione da venti sfere d'acciaio. Aprila per tirarle fuori.",
+    "Tooltip_RadSlingshotRock": "Un sassolino scalpellato per una fionda. Si spara solo con una fionda: colpisce meno di una biglia e si può raccogliere dove cade.",
     "Tooltip_RadFletchedBolt": "Un'asta di legno corta con tre penne, fatta per la balestra. Colpisce nettamente più piano di un proiettile da fucile; i quadrelli con punte migliori colpiscono più forte. Si scocca solo con una balestra.",
     "Tooltip_RadCarvedBolt": "Un quadrello di legno senza impennaggio, con la punta indurita al fuoco. Non costa nulla, ma è debole, impreciso e raramente vale la pena recuperarlo. Si scocca solo con una balestra.",
     "Tooltip_RadStoneTippedBolt": "Un quadrello impennato con una punta di selce scheggiata e legata all'estremità. Penetra bene, ma la pietra è fragile e spesso si scheggia all'impatto. Si scocca solo con una balestra.",
@@ -54,5 +62,6 @@
     "Tooltip_RadFletchedArrowShaft": "Un'asta da freccia legata con tre penne e un pezzo di corda, ancora senza punta. Affilane l'estremità o montaci una punta per completare la freccia.",
     "Tooltip_RadLeatherQuiver": "Una faretra di cuoio cucita che si porta al fianco. Accetta soltanto frecce, e le tiene a portata di mano e fuori dallo zaino.",
     "Tooltip_craft_RadArcheryTargetDesc": "Un bersaglio da allenamento imbottito di paglia su un telaio di legno. Tiraci contro per allenare il Tiro con l'Arco, poi estrai le tue frecce.",
-    "Tooltip_RadCarbonArrowShaftPack": "Una confezione commerciale sigillata di aste in carbonio. Aprila per tirarne fuori le aste."
+    "Tooltip_RadCarbonArrowShaftPack": "Una confezione commerciale sigillata di aste in carbonio. Aprila per tirarne fuori le aste.",
+    "Tooltip_RadMagazineUnidentifiedFlyingBolts": "Una guida sul campo di Unknown Lifeform. Avvistamenti, voci e un capitolo molto pratico su come lavorare la corda di una balestra."
 }

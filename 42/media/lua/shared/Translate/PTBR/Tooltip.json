@@ -21,6 +21,14 @@
     "Tooltip_RadPinpointCarbonArrow": "Uma flecha de carbono de fábrica, com ponta de caça usinada. Letal e resistente o bastante para ser disparada muitas vezes, mas não pode ser fabricada: só encontrada. Pode ser disparada por qualquer arco.",
     "Tooltip_RadBrokenArrow": "Uma flecha quebrada, com a haste rachada e as penas arrancadas. Inútil como munição. Pode ser empenada de novo para voltar a ser uma flecha funcional.",
     "Tooltip_RadCrossbow": "Uma besta feita em fábrica, para ser encontrada e não construída. Primeiro é preciso armá-la (parado, e isso cansa os braços), depois carregar um virote. Dispara virotes, não flechas, e a habilidade Arquearia não se aplica a ela.",
+    "Tooltip_RadSlingshot": "Um galho em forquilha e um pedaço de borracha. Leve, silencioso e fraco, e se desgasta. Puxa e dispara em silêncio. Só aceita bolinhas de gude.",
+    "Tooltip_RadMarble": "Uma pequena bolinha de gude de vidro. Só é disparada por um estilingue; pode ser recolhida de novo onde cair.",
+    "Tooltip_RadMarblePouch": "Um saquinho com cordão com vinte bolinhas de gude de vidro. Abra-o para tirar as bolinhas.",
+    "Tooltip_RadShotgunPrimer": "Uma espoleta de cartucho de espingarda. Só é disparada por um estilingue: quase não causa dano, mas explode com um estrondo onde parar. É consumida ao disparar.",
+    "Tooltip_RadShotgunPrimerPack": "Um pacote com vinte espoletas de espingarda. Abra-o para tirar as espoletas.",
+    "Tooltip_RadBallBearing": "Uma esfera de aço polida. Só é disparada por um estilingue: bate mais forte que uma bolinha de gude e pode ser recolhida onde cair.",
+    "Tooltip_RadBallBearingPack": "Um pacote de papel com vinte esferas de aço. Abra-o para tirá-las.",
+    "Tooltip_RadSlingshotRock": "Uma pedrinha cinzelada para caber num estilingue. Só é disparada por um estilingue: bate mais fraco que uma bolinha de gude e pode ser recolhida onde cair.",
     "Tooltip_RadFletchedBolt": "Uma haste curta de madeira com três penas, feita para besta. Bate bem mais fraco que uma bala de fuzil; os virotes com pontas melhores batem mais forte. Só pode ser disparado por uma besta.",
     "Tooltip_RadCarvedBolt": "Um virote de madeira sem penas, com a ponta endurecida no fogo. Não custa nada, mas é fraco, impreciso e raramente vale a pena recuperar. Só pode ser disparado por uma besta.",
     "Tooltip_RadStoneTippedBolt": "Um virote empenado com uma ponta de sílex lascada e amarrada na extremidade. Penetra bem, mas a pedra é frágil e costuma lascar no impacto. Só pode ser disparado por uma besta.",
@@ -54,5 +62,6 @@
     "Tooltip_RadFletchedArrowShaft": "Uma haste de flecha amarrada com três penas e um pedaço de corda, ainda sem ponta. Afie a extremidade ou encaixe uma ponta para terminar a flecha.",
     "Tooltip_RadLeatherQuiver": "Uma aljava de couro costurada que fica presa ao quadril. Só aceita flechas, e as mantém à mão e fora da sua mochila.",
     "Tooltip_craft_RadArcheryTargetDesc": "Um alvo de treino recheado de palha sobre uma armação de madeira. Atire nele para treinar Arquearia e depois retire suas flechas dele.",
-    "Tooltip_RadCarbonArrowShaftPack": "Um pacote comercial lacrado de hastes de flecha de carbono. Abra-o para tirar as hastes."
+    "Tooltip_RadCarbonArrowShaftPack": "Um pacote comercial lacrado de hastes de flecha de carbono. Abra-o para tirar as hastes.",
+    "Tooltip_RadMagazineUnidentifiedFlyingBolts": "Um guia de campo da Unknown Lifeform. Avistamentos, boatos e um capítulo muito prático sobre como trabalhar a corda de uma besta."
 }

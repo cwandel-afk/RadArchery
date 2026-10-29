@@ -21,6 +21,14 @@
     "Tooltip_RadPinpointCarbonArrow": "A factory-made Pinpoint Carbon Arrow with a machined hunting point. Deadly and tough enough to shoot again and again, but it cannot be crafted -- only found. Fired from any bow.",
     "Tooltip_RadBrokenArrow": "A snapped arrow, its shaft cracked and its fletching torn loose. Useless as ammunition. Can be re-fletched back into a working arrow.",
     "Tooltip_RadCrossbow": "A factory-made crossbow, found rather than built. Cock it first (standing still, and it tires the arms), then load a bolt. Fires bolts, not arrows, and the Archery skill does not apply to it.",
+    "Tooltip_RadSlingshot": "A forked branch and a length of rubber. Light, quiet and weak, and it wears out. Draws and fires silently. Loaded with marbles only.",
+    "Tooltip_RadMarble": "A small glass marble. Fired only from a slingshot; it can be picked up again when it lands.",
+    "Tooltip_RadMarblePouch": "A drawstring pouch of twenty glass marbles. Open it to get the marbles out.",
+    "Tooltip_RadShotgunPrimer": "A shotgun shell primer. Fired only from a slingshot, it does almost no damage but goes off with a loud bang where it stops. It is used up.",
+    "Tooltip_RadShotgunPrimerPack": "A paper pack of twenty shotgun primers. Open it to get the primers out.",
+    "Tooltip_RadBallBearing": "A polished steel ball bearing. Fired only from a slingshot, it hits harder than a marble and can be picked up again when it lands.",
+    "Tooltip_RadBallBearingPack": "A paper pack of twenty steel ball bearings. Open it to get the bearings out.",
+    "Tooltip_RadSlingshotRock": "A small rock chiselled to fit a slingshot. Fired only from a slingshot, it hits weaker than a marble and can be picked up again when it lands.",
     "Tooltip_RadFletchedBolt": "A short wooden shaft fletched with three vanes, made for a crossbow. The plainest bolt that hits properly: noticeably softer than a rifle round, with the better-tipped bolts hitting harder. Fired only from a crossbow.",
     "Tooltip_RadCarvedBolt": "A plain wooden bolt with a fire-hardened point and no fletching. Cheap to make, but weak, wayward and rarely worth recovering. Fired only from a crossbow.",
     "Tooltip_RadStoneTippedBolt": "A fletched bolt with a knapped flint point lashed to the end. Cuts deep, but stone is brittle and often chips on impact. Fired only from a crossbow.",
@@ -54,5 +62,6 @@
     "Tooltip_RadFletchedArrowShaft": "An arrow shaft bound with three fletchings and a length of cord, still without a point. Sharpen it or fit an arrowhead to finish the arrow.",
     "Tooltip_RadLeatherQuiver": "A stitched leather quiver worn on the hip. Holds arrows and nothing else, keeping them to hand and out of your pack.",
     "Tooltip_craft_RadArcheryTargetDesc": "A straw-stuffed practice target on a wooden frame. Shoot it to train Archery, then pull your arrows back out of it.",
-    "Tooltip_RadCarbonArrowShaftPack": "A sealed retail pack of carbon arrow shafts. Open it to get the shafts out."
+    "Tooltip_RadCarbonArrowShaftPack": "A sealed retail pack of carbon arrow shafts. Open it to get the shafts out.",
+    "Tooltip_RadMagazineUnidentifiedFlyingBolts": "An Unknown Lifeform Field Guide. Sightings, rumours and one very practical chapter on working a crossbow string."
 }

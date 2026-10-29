@@ -82,6 +82,9 @@ map **0/absent → 0.25, 1 → 1.0, 2 → 1.33, 3 → 1.66**.
 - **A crossbow award inherits both boosts** when `CrossbowUsesArchery` is on (`crossbow.md`): the
   boost is keyed on the perk, not the weapon (`IsoGameCharacter.java:18125`), so no code was
   needed. Observed 2026-10-21 with Amateur Archer.
+- **A slingshot with `SlingshotUsesAiming` on earns no Archery at all** (`slingshot.md`), so the
+  Archery boosts never apply to it; its Aiming XP follows the character's Aiming boost like a
+  firearm's. A marble load pays nothing in either mode, so the measured nock gain above is a bow's.
 - **Fletching is not gated.** Every Fletching `xpAward` and the Arrow Repair award are authored at
   4x the landed value with no boost check (`arrow-crafting.md`), so a Bowyer lands **4x** an
   unboosted character: Fletch Shaft +15 vs +3.75, Make Fletching +10 vs +2.5, repair +6 vs +1.5.

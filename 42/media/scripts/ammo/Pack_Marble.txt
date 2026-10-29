@@ -1,0 +1,26 @@
+module Base
+{
+    /* Loot-only marble pouch, opened and re-packed by RadArcheryPackingRecipes.txt. No Tags
+       line and packed-is-lighter are deliberate -- mod-inventory.md. Vanilla DiceBag art. */
+
+    item RadMarblePouch
+    {
+        DisplayCategory   = Ammo,
+        Type              = Normal,
+        ItemType          = base:normal,
+        DisplayName       = Pouch of Marbles,
+        Icon              = GemBag,
+        Tooltip           = Tooltip_RadMarblePouch,
+        Weight            = 0.15,
+        WorldStaticModel  = RadMarblePouch,
+        DoubleClickRecipe = RadArcheryOpenMarblePouch,
+    }
+
+    /* Vanilla's DiceBag block names no texture (its clothing item picks one), so name it here. */
+	model RadMarblePouch
+    {
+        mesh    = WorldItems/GemBag,
+        texture = WorldItems/GemBag,
+        scale   = 0.25,
+    }
+}

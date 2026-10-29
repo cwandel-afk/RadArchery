@@ -82,6 +82,13 @@
     "RadArcheryPackArrowCrate": "Encaixotar Flechas de Carbono",
     "RadArcheryOpenShaftPack": "Abrir Pacote de Hastes de Carbono",
     "RadArcheryPackShafts": "Empacotar Hastes de Carbono",
+    "RadArcheryOpenMarblePouch": "Abrir Saquinho de Bolinhas de Gude",
+    "RadArcheryPackMarbles": "Ensacar Bolinhas de Gude",
+    "RadArcheryOpenPrimerPack": "Abrir Pacote de Espoletas",
+    "RadArcheryPackPrimers": "Embalar Espoletas",
+    "RadArcheryOpenBallBearingPack": "Abrir Pacote de Esferas de Aço",
+    "RadArcheryPackBallBearings": "Embalar Esferas de Aço",
+    "ChiselSlingshotRocks": "Cinzelar Pedras de Estilingue",
     "SharpenFletchedShaftBolt": "Afiar uma Haste de Flecha Empenada como Virote",
     "SharpenFletchedShaftBoltFast": "Afiar uma Haste de Flecha Empenada como Virote (Experiente)",
     "TipBoltStone": "Encaixar Ponta de Pedra em um Virote",
@@ -97,5 +104,9 @@
     "TipBoltBulletPointCarbon": "Encaixar uma Ponta Bodkin Industrial em um Virote",
     "TipBoltBulletPointCarbonFast": "Encaixar uma Ponta Bodkin Industrial em um Virote (Experiente)",
     "TipBoltBroadheadCarbon": "Encaixar uma Ponta Larga Industrial em um Virote",
-    "TipBoltBroadheadCarbonFast": "Encaixar uma Ponta Larga Industrial em um Virote (Experiente)"
+    "TipBoltBroadheadCarbonFast": "Encaixar uma Ponta Larga Industrial em um Virote (Experiente)",
+    "RadArcheryUnidentifiedFlyingBoltsLearned": "Armar a besta leva muito menos tempo",
+    "RadArcheryBowyerMag1Learned": "Versões Experientes de todas as receitas de arcos, flechas e virotes",
+    "RadArcheryBowyerMag2Learned": "Moldar e empenar hastes em uma só etapa",
+    "RadArcheryBowyerMag3Learned": "Montar flechas e virotes de bombinha"
 }

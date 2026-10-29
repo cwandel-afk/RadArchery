@@ -164,6 +164,21 @@ traps). In face mode, it then:
   - So the log reads `passed 2.000 … (landed 0.500)` at Archery 0.
 - **The cap is checked in `resolveTargetHit` only.** A zombie hit at any level still awards XP
   (verified at Archery 5).
+- **A slingshot with `SlingshotUsesAiming` on pays reduced Aiming, no Archery** (added 2026-10-23,
+  verified in SP and on a dedicated server; `slingshot.md`). It fails `weaponUsesArchery`, so the
+  `else` branch pays `addXp(player, Perks.Aiming, RadArchery.aimingXpAmount(aiming, 1, scale))`
+  with `scale = weaponAimingXpScale(weapon)` = 0.5: vanilla's ranged rule restated, 1.35 below
+  Aiming 5 and 0.5 from 5, with **no** ×4 (the same amount a zombie hit hands vanilla,
+  `archery-skill-xp.md`). Any other non-Archery weapon gets `scale == nil` and no XP, as before.
+- **On that branch the cap is counted on Aiming**, since Aiming is the skill being trained: an
+  Archery-10 / Aiming-0 player still earns, and target XP stops at Aiming = `TargetXpCapLevel`.
+  The cap's sandbox label still says Archery; the option's tooltip says it is counted on Aiming.
+  The award precedes the recovery roll, so a lost marble still pays, as on the Archery branch.
+  `luajit tools/arrow-recovery-test.lua` pins the slingshot's target XP with the option off and on.
+- **The target raycast still sizes a slingshot's shot with Archery** (`launcherRange` at the
+  Archery level) with the option on, although its real range is then 12 + Aiming / 2: an
+  Archery-10 / Aiming-0 player's target hits register beyond what the slingshot can reach, and the
+  reverse. Left out on purpose; a follow-on plan if wanted.
 - `RadArchery.TargetArrowRecovery`: 0–100, default 90. `ZombRand(100) < chance` recovers, so
   0 never recovers and 100 always does.
 - `RadArchery.TargetXpCapLevel`: 0–10, default 5. **0 means no cap**, not "no XP".

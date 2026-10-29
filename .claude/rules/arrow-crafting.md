@@ -119,6 +119,17 @@ Wood", `Base.SharpedStone` is "Sharp Flint Flake" (there is no "flint stake").
   (`base:smallsaw;base:pliers;base:metalworkingpliers;base:lightmetalsnips`) and
   `MakeArrowheadWelded` a welding mask and a file -- and both material rows list item ids, not
   tags, so neither can be satisfied by the stock it destroys.
+- **`ChiselSlingshotRocks` (`RadArcherySlingshotRecipes.txt`, 2026-10-26) is the any-of tool row
+  done right.** `item 1 tags[base:carpentrychisel;base:masonschisel;base:metalworkingchisel;base:crudechisel]
+  mode:keep flags[MayDegradeLight]` accepts any of the four vanilla chisels: `InputScript.java:726-737`
+  splits the list on `;` and `:888-893` unions each tag's items into the input set (a tag with zero
+  items throws at load). `MayDegradeLight` on a kept tool is a wear **roll**,
+  `inventoryItem.damageCheck(skill, 3.0F, false)` (`CraftRecipeData.java:1290-1296`), vanilla's norm
+  for chisels. The stone is taken **by id**, `[Base.Stone2]`, because `base:stone` also tags
+  `FlintNodule` and `Limestone`. No `xpAward` key means no XP (`CraftRecipe.java:462-464`), and
+  `category = Miscellaneous` is a free string. **It is not a Fletching recipe**, so it carries no
+  gate pair, Fast variant or magazine (`bowyer-magazines.md`). Verified in game with all four
+  chisels; Limestone and Flint refused (`slingshot.md`).
 
 ## Arrowheads
 
@@ -346,6 +357,12 @@ is modelled on vanilla's `OpenBoxOfBullets50` (`recipes_ammunition.txt:20`) and 
 `Base.RadPinpointCarbonArrowPack` are `base:normal`, so both branches of `ItemUser` remove exactly the
 counted items and the drainable trap above does not apply. **No `itemMapper`**: vanilla needs one
 because a single recipe serves eleven calibres, and each of these has exactly one input type.
+
+**The marble pouch pair copies them** (`slingshot.md`): `RadArcheryOpenMarblePouch` (1 pouch ->
+20 `Base.RadMarble`) and `RadArcheryPackMarbles` (20 -> 1, `mode:destroy` on a `base:normal`
+input), ungated, so the double-click works. So does the bearing pack pair (2026-10-26):
+`RadArcheryOpenBallBearingPack` (1 pack -> 20 `Base.RadBallBearing`) and
+`RadArcheryPackBallBearings` (20 -> 1).
 
 ## The Fletching tab
 

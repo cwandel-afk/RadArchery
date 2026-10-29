@@ -44,5 +44,7 @@
     "Sandbox_MissedArrowBreakChance": "未命中箭矢损坏概率",
     "Sandbox_MissedArrowBreakChance_tooltip": "未命中任何僵尸的箭矢落地时变为损坏版本（而非完好）的百分比概率。所有箭矢类型相同。100 表示每支未命中的箭矢都会损坏；0 表示都不会损坏。",
     "Sandbox_CrossbowUsesArchery": "弩使用弓术",
-    "Sandbox_CrossbowUsesArchery_tooltip": "开启后，弩将训练弓术而非瞄准：命中僵尸和射箭靶会获得弓术经验，弩的命中率和暴击率由弓术等级（而非瞄准）决定，数值与瞄准默认提供的相同。装填仍然训练装填技能。默认关闭。"
+    "Sandbox_CrossbowUsesArchery_tooltip": "开启后，弩将训练弓术而非瞄准：命中僵尸和射箭靶会获得弓术经验，弩的命中率和暴击率由弓术等级（而非瞄准）决定，数值与瞄准默认提供的相同。装填仍然训练装填技能。默认关闭。",
+    "Sandbox_SlingshotUsesAiming": "弹弓使用瞄准",
+    "Sandbox_SlingshotUsesAiming_tooltip": "开启后，弹弓将训练瞄准而非弓术：命中僵尸只获得火器命中所得瞄准经验的一半，装填弹珠不获得经验，命中射箭靶获得同样减半的瞄准经验，达到射箭靶经验上限等级时停止（此时按瞄准等级计算）。弹弓的命中率和暴击率由瞄准等级（而非弓术）决定，与火器相同。装填速度和手臂疲劳仍按弓术计算。默认关闭。"
 }

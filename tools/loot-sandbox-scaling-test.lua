@@ -93,7 +93,7 @@ local PATTERN = {
     bows   = { "^Base%.Rad%a*CompoundBow", "^Base%.RadManufacturedRecurveBow$" },
     arrows = "^Base%.RadPinpointCarbonArrow$",
     quiver = "^Base%.RadLeatherQuiver",
-    books  = "^Base%.RadBookArchery%d$",
+    books  = { "^Base%.RadBookArchery%d$", "^Base%.RadMagazineUnidentifiedFlyingBolts$" },
 }
 
 local function autoVivifying()

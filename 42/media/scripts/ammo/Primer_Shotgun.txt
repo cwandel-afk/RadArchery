@@ -1,0 +1,31 @@
+module Base
+{
+    /* Shotgun primer -- loot-only slingshot ammo that goes off where it stops and leaves nothing.
+       No Tags line: the quiver admits radarchery:arrow only. shotgun-primer.md */
+	item RadShotgunPrimer
+    {
+        DisplayCategory  = Ammo,
+        Type             = Normal,
+        ItemType         = base:normal,
+        DisplayName      = Shotgun Primer,
+        Icon             = Primer_Shotgun,
+        Tooltip          = Tooltip_RadShotgunPrimer,
+        Weight           = 0.005,
+        count            = 1,
+        StaticModel      = RadShotgunPrimer,
+        WorldStaticModel = RadShotgunPrimer,
+    }
+	model RadShotgunPrimer
+    {
+        /* Our own mesh at the slingshot's unit scale; tune size here, never by re-export. */
+        mesh    = Primer_Shotgun,
+        texture = Primer_Shotgun,
+        scale   = 0.01,
+
+        attachment world
+        {
+            offset = -0.0000 -0.0109 -0.0003,
+            rotate = 1.3260 -0.0000 0.0000,
+        }
+    }
+}

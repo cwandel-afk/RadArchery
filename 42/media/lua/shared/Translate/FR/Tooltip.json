@@ -21,6 +21,14 @@
     "Tooltip_RadPinpointCarbonArrow": "Une flèche en carbone d'usine, avec une pointe de chasse usinée. Redoutable et assez solide pour être tirée encore et encore, mais elle ne se fabrique pas : elle se trouve. Se tire avec n'importe quel arc.",
     "Tooltip_RadBrokenArrow": "Une flèche brisée, la tige fendue et le plumage arraché. Inutilisable comme munition. Peut être réempennée pour redevenir une flèche utilisable.",
     "Tooltip_RadCrossbow": "Une arbalète fabriquée en usine, à trouver plutôt qu'à construire. Il faut d'abord l'armer (immobile, et cela fatigue les bras), puis charger un carreau. Tire des carreaux, pas des flèches, et la compétence Tir à l'arc ne s'y applique pas.",
+    "Tooltip_RadSlingshot": "Une branche fourchue et un bout de caoutchouc. Léger, silencieux et faible, et il s'use. Se tend et tire en silence. Ne se charge qu'avec des billes.",
+    "Tooltip_RadMarble": "Une petite bille de verre. Ne se tire qu'avec un lance-pierre ; on peut la ramasser là où elle tombe.",
+    "Tooltip_RadMarblePouch": "Un petit sac à cordon contenant vingt billes de verre. Ouvrez-le pour en sortir les billes.",
+    "Tooltip_RadShotgunPrimer": "Une amorce de cartouche de fusil de chasse. Elle ne se tire qu'avec un lance-pierre : presque aucun dégât, mais une forte détonation là où elle s'arrête. Elle est consommée au tir.",
+    "Tooltip_RadShotgunPrimerPack": "Un paquet de vingt amorces de fusil de chasse. Ouvrez-le pour en sortir les amorces.",
+    "Tooltip_RadBallBearing": "Une bille d'acier polie. Elle ne se tire qu'avec un lance-pierre : elle frappe plus fort qu'une bille de verre et se ramasse là où elle tombe.",
+    "Tooltip_RadBallBearingPack": "Un paquet de vingt billes d'acier. Ouvrez-le pour en sortir les billes.",
+    "Tooltip_RadSlingshotRock": "Un petit caillou taillé au ciseau pour un lance-pierre. Il ne se tire qu'avec un lance-pierre : il frappe moins fort qu'une bille de verre et se ramasse là où il tombe.",
     "Tooltip_RadFletchedBolt": "Une courte tige de bois munie de trois plumes, faite pour l'arbalète. Frappe nettement moins fort qu'une balle de fusil ; les carreaux à meilleure pointe frappent plus fort. Se tire uniquement à l'arbalète.",
     "Tooltip_RadCarvedBolt": "Un carreau de bois sans plumage, à la pointe durcie au feu. Il ne coûte rien, mais reste faible, imprécis et rarement digne d'être récupéré. Se tire uniquement à l'arbalète.",
     "Tooltip_RadStoneTippedBolt": "Un carreau empenné avec une pointe en silex taillée et ligaturée au bout. Il pénètre bien, mais la pierre est fragile et s'ébrèche souvent à l'impact. Se tire uniquement à l'arbalète.",
@@ -54,5 +62,6 @@
     "Tooltip_RadFletchedArrowShaft": "Une tige de flèche ligaturée de trois plumes et d'un morceau de corde, encore sans pointe. Aiguisez le bout ou fixez-y une pointe pour terminer la flèche.",
     "Tooltip_RadLeatherQuiver": "Un carquois en cuir cousu qui se porte à la hanche. Il n'accepte que des flèches, et les garde à portée de main et hors de votre sac.",
     "Tooltip_craft_RadArcheryTargetDesc": "Une cible d'entraînement rembourrée de paille sur un cadre en bois. Tirez dessus pour entraîner votre Tir à l'arc, puis retirez-en vos flèches.",
-    "Tooltip_RadCarbonArrowShaftPack": "Un paquet commercial scellé de tiges de flèche en carbone. Ouvrez-le pour en sortir les tiges."
+    "Tooltip_RadCarbonArrowShaftPack": "Un paquet commercial scellé de tiges de flèche en carbone. Ouvrez-le pour en sortir les tiges.",
+    "Tooltip_RadMagazineUnidentifiedFlyingBolts": "Un guide de terrain Unknown Lifeform. Observations, rumeurs et un chapitre très pratique sur le maniement de la corde d'une arbalète."
 }

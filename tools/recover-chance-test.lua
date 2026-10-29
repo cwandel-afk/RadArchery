@@ -502,6 +502,107 @@ check("Fletched Bolt twin -> the PLAIN fletched bolt",
       RadArchery.BrokenToAmmo[RadArchery.CrossbowBolts.fletched.broken],
       RadArchery.CrossbowBolts.fletched)
 
+-- The MARBLE (2026-10-22-slingshot-plan.md): ONE fixed chance for a hit and a miss, no sandbox
+-- option -- so no arrow slider may ever reach it, and the 0..99 roll boundary sits at 80.
+print("Marble -- a fixed chance, no sandbox option, and the groundOnlyKept boundary:")
+local marble = RadArchery.SlingshotAmmo.marble
+local savedSandbox = SandboxVars
+SandboxVars = nil
+check("marble chance, SandboxVars absent", RadArchery.getRecoverChance(marble), 80)
+SandboxVars = { RadArchery = {} }
+check("marble chance, empty RadArchery vars", RadArchery.getRecoverChance(marble), 80)
+SandboxVars = { RadArchery = { CarvedArrowRecovery = 3, FletchedArrowRecovery = 100,
+                               BodkinArrowRecovery = 0 } }
+check("marble ignores every arrow slider", RadArchery.getRecoverChance(marble), 80)
+SandboxVars = savedSandbox
+check("marble has no sandboxKey", marble.sandboxKey, nil)
+check("marble has no broken twin", marble.broken, nil)
+
+check("roll 0 at 80 -> kept", RadArchery.groundOnlyKept(marble, 0), true)
+check("roll 79 at 80 -> kept", RadArchery.groundOnlyKept(marble, 79), true)
+check("roll 80 at 80 -> lost", RadArchery.groundOnlyKept(marble, 80), false)
+check("roll 99 at 80 -> lost", RadArchery.groundOnlyKept(marble, 99), false)
+check("non-number roll -> lost", RadArchery.groundOnlyKept(marble, nil), false)
+local never = { recoverChance = 0, groundOnly = true }
+local always = { recoverChance = 100, groundOnly = true }
+check("chance 0, roll 0 -> lost (never)", RadArchery.groundOnlyKept(never, 0), false)
+check("chance 0, roll 99 -> lost (never)", RadArchery.groundOnlyKept(never, 99), false)
+check("chance 100, roll 0 -> kept (always)", RadArchery.groundOnlyKept(always, 0), true)
+check("chance 100, roll 99 -> kept (always)", RadArchery.groundOnlyKept(always, 99), true)
+
+check("ammoGroundOnly(nil) -> false", RadArchery.ammoGroundOnly(nil), false)
+check("ammoGroundOnly(fletched arrow) -> false",
+      RadArchery.ammoGroundOnly(RadArchery.BowArrows.fletched), false)
+check("ammoGroundOnly(marble) -> true", RadArchery.ammoGroundOnly(marble), true)
+
+-- A ground-only row is never lodged, so a broken twin or a slider on one would be dead data.
+local groundRows = 0
+for _, tbl in ipairs({ RadArchery.BowArrows, RadArchery.CrossbowBolts, RadArchery.SlingshotAmmo }) do
+    for key, entry in pairs(tbl) do
+        if RadArchery.ammoGroundOnly(entry) then
+            groundRows = groundRows + 1
+            check(key .. " (ground-only) carries no sandboxKey", entry.sandboxKey, nil)
+            check(key .. " (ground-only) carries no broken", entry.broken, nil)
+        end
+    end
+end
+check("exactly three ground-only rows", groundRows, 3)
+
+-- The BEARING and the ROCK (2026-10-26-slingshot-ammo-tiers-plan.md): fixed 90 / 60 on the
+-- row, no sandbox option. Literals written out on purpose, as the marble's 80 above.
+print("Bearing and rock -- fixed chances, no sandbox option, and their roll boundaries:")
+local bearing = RadArchery.SlingshotAmmo.bearing
+local rock = RadArchery.SlingshotAmmo.rock
+for _, case in ipairs({ { "bearing", bearing, 90 }, { "rock", rock, 60 } }) do
+    local name, row, want = case[1], case[2], case[3]
+    local saved = SandboxVars
+    SandboxVars = nil
+    check(name .. " chance, SandboxVars absent", RadArchery.getRecoverChance(row), want)
+    SandboxVars = { RadArchery = {} }
+    check(name .. " chance, empty RadArchery vars", RadArchery.getRecoverChance(row), want)
+    SandboxVars = { RadArchery = { CarvedArrowRecovery = 3, FletchedArrowRecovery = 100,
+                                   BodkinArrowRecovery = 0 } }
+    check(name .. " ignores every arrow slider", RadArchery.getRecoverChance(row), want)
+    SandboxVars = saved
+    check(name .. " roll 0 -> kept", RadArchery.groundOnlyKept(row, 0), true)
+    check(name .. " roll " .. (want - 1) .. " -> kept", RadArchery.groundOnlyKept(row, want - 1), true)
+    check(name .. " roll " .. want .. " -> lost", RadArchery.groundOnlyKept(row, want), false)
+    check(name .. " roll 99 -> lost", RadArchery.groundOnlyKept(row, 99), false)
+    check("ammoGroundOnly(" .. name .. ") -> true", RadArchery.ammoGroundOnly(row), true)
+    check(name .. " has no sandboxKey", row.sandboxKey, nil)
+    check(name .. " has no broken twin", row.broken, nil)
+    check(name .. " has no bang", row.bang, nil)
+    check(name .. " has no detonates", row.detonates, nil)
+end
+
+-- The PRIMER (2026-10-25-shotgun-primers-plan.md): a bang round, never ground-only, never an
+-- igniter round -- one flag, one meaning. No arrow or bolt may carry bang.
+print("Primer -- the bang flag, and that only the primer carries it:")
+local primer = RadArchery.SlingshotAmmo.primer
+check("ammoBangs(nil) -> false", RadArchery.ammoBangs(nil), false)
+check("ammoBangs(marble) -> false", RadArchery.ammoBangs(marble), false)
+check("ammoBangs(fletched arrow) -> false", RadArchery.ammoBangs(RadArchery.BowArrows.fletched), false)
+check("ammoBangs(firecracker arrow) -> false",
+      RadArchery.ammoBangs(RadArchery.BowArrows.firecracker), false)
+check("ammoBangs(primer) -> true", RadArchery.ammoBangs(primer), true)
+check("arrowDetonates(primer) -> false", RadArchery.arrowDetonates(primer), false)
+check("ammoGroundOnly(primer) -> false", RadArchery.ammoGroundOnly(primer), false)
+check("primer has no broken twin", primer.broken, nil)
+check("primer has no sandboxKey", primer.sandboxKey, nil)
+check("primer has no detonates", primer.detonates, nil)
+check("primer recoverChance", primer.recoverChance, 0)
+local bangRows, bangInSling = 0, 0
+for _, tbl in ipairs({ RadArchery.BowArrows, RadArchery.CrossbowBolts, RadArchery.SlingshotAmmo }) do
+    for _, entry in pairs(tbl) do
+        if RadArchery.ammoBangs(entry) then
+            bangRows = bangRows + 1
+            if tbl == RadArchery.SlingshotAmmo then bangInSling = bangInSling + 1 end
+        end
+    end
+end
+check("exactly one bang row", bangRows, 1)
+check("the bang row is in SlingshotAmmo", bangInSling, 1)
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

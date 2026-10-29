@@ -55,6 +55,14 @@
     "Base.RadBrokenCarvedArrow": "Freccia intagliata rotta",
     "Base.RadBrokenFletchedArrow": "Freccia impennata rotta",
     "Base.RadCrossbow": "Balestra",
+    "Base.RadSlingshot": "Fionda",
+    "Base.RadMarble": "Biglia",
+    "Base.RadMarblePouch": "Sacchetto di biglie",
+    "Base.RadShotgunPrimer": "Innesco per fucile",
+    "Base.RadShotgunPrimerPack": "Confezione di inneschi per fucile",
+    "Base.RadBallBearing": "Sfera d'acciaio",
+    "Base.RadBallBearingPack": "Confezione di sfere d'acciaio",
+    "Base.RadSlingshotRock": "Sasso per fionda",
     "Base.RadFletchedBolt": "Quadrello impennato",
     "Base.RadBrokenFletchedBolt": "Quadrello impennato rotto",
     "Base.RadCarvedBolt": "Quadrello intagliato",
@@ -93,5 +101,6 @@
     "Base.RadBrokenBulletPointCarbonArrow": "Freccia industriale rotta con punta bodkin",
     "Base.RadBrokenBroadheadCarbonArrow": "Freccia industriale rotta con punta a lama larga",
     "Base.RadBrokenBroadheadArrow": "Freccia rotta con punta a lama larga",
-    "Base.RadCarbonArrowShaftPack": "Confezione di aste in carbonio"
+    "Base.RadCarbonArrowShaftPack": "Confezione di aste in carbonio",
+    "Base.RadMagazineUnidentifiedFlyingBolts": "Quadrelli volanti non identificati"
 }

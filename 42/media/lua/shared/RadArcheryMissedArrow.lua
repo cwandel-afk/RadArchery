@@ -149,11 +149,19 @@ function RadArchery.landMissedArrow(player, weapon)
         end
     end
 
+    -- A bang round needs the landing square to know where the noise goes, then leaves nothing.
+    if RadArchery.ammoBangs(arrow) then
+        return RadArchery.bangPrimer(player, square)
+    end
+
     -- ZombRand(100) is 0..99: 0 never breaks, 100 always does. A detonating arrow never rolls.
     local detonates = RadArchery.arrowDetonates(arrow)
     local toLand, outcome = arrow, "landed:whole"
     if detonates then
         toLand, outcome = { item = arrow.broken }, "landed:broken"
+    elseif RadArchery.ammoGroundOnly(arrow) then
+        -- The marble's own fixed chance: it never reads MissedArrowBreakChance (slingshot.md).
+        if not RadArchery.groundOnlyKept(arrow, ZombRand(100)) then return "lost" end
     elseif RadArchery.rollMissBroken(RadArchery.getMissBreakChance(), ZombRand(100)) then
         if arrow.broken == nil then return "lost" end
         toLand, outcome = { item = arrow.broken }, "landed:broken"

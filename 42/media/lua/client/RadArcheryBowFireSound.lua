@@ -15,7 +15,7 @@ local BOW_FIRE_SOUND = "BowRelease"
 local playedThisShot = {}
 
 local function isBow(item)
-    return item and item.getType and RadArchery.Bows[item:getType()] ~= nil
+    return RadArchery.isBowLike(item)
 end
 
 local function onPlayerUpdate(player)
@@ -28,9 +28,11 @@ local function onPlayerUpdate(player)
         and player:getVariableString(SHOT_VAR) == "true"
 
     if shot and not playedThisShot[player] then
-        player:playSoundLocal(BOW_FIRE_SOUND)
+        local sound = RadArchery.isSlingshot(primary) and RadArchery.SlingshotFireSound
+            or BOW_FIRE_SOUND
+        player:playSoundLocal(sound)
         playedThisShot[player] = true
-        if DEBUG then print("[RadArchery] bow fire sound -> " .. BOW_FIRE_SOUND) end
+        if DEBUG then print("[RadArchery] bow fire sound -> " .. sound) end
     elseif not shot then
         playedThisShot[player] = false
     end

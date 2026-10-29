@@ -55,6 +55,14 @@
     "Base.RadBrokenCarvedArrow": "Flèche taillée cassée",
     "Base.RadBrokenFletchedArrow": "Flèche à plumes cassée",
     "Base.RadCrossbow": "Arbalète",
+    "Base.RadSlingshot": "Lance-pierre",
+    "Base.RadMarble": "Bille",
+    "Base.RadMarblePouch": "Sac de billes",
+    "Base.RadShotgunPrimer": "Amorce de fusil de chasse",
+    "Base.RadShotgunPrimerPack": "Paquet d'amorces de fusil de chasse",
+    "Base.RadBallBearing": "Bille d'acier",
+    "Base.RadBallBearingPack": "Paquet de billes d'acier",
+    "Base.RadSlingshotRock": "Pierre de lance-pierre",
     "Base.RadFletchedBolt": "Carreau avec plumes",
     "Base.RadBrokenFletchedBolt": "Carreau à plumes cassé",
     "Base.RadCarvedBolt": "Carreau taillé",
@@ -93,5 +101,6 @@
     "Base.RadBrokenBulletPointCarbonArrow": "Flèche perce-armure industrielle cassée",
     "Base.RadBrokenBroadheadCarbonArrow": "Flèche industrielle cassée à lame large",
     "Base.RadBrokenBroadheadArrow": "Flèche cassée à lame large",
-    "Base.RadCarbonArrowShaftPack": "Paquet de tiges de flèche en carbone"
+    "Base.RadCarbonArrowShaftPack": "Paquet de tiges de flèche en carbone",
+    "Base.RadMagazineUnidentifiedFlyingBolts": "Carreaux volants non identifiés"
 }

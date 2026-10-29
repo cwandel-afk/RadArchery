@@ -55,6 +55,14 @@
     "Base.RadBrokenCarvedArrow": "Broken Carved Arrow",
     "Base.RadBrokenFletchedArrow": "Broken Fletched Arrow",
     "Base.RadCrossbow": "Crossbow",
+    "Base.RadSlingshot": "Slingshot",
+    "Base.RadMarble": "Marble",
+    "Base.RadMarblePouch": "Pouch of Marbles",
+    "Base.RadShotgunPrimer": "Shotgun Primer",
+    "Base.RadShotgunPrimerPack": "Pack of Shotgun Primers",
+    "Base.RadBallBearing": "Steel Ball Bearing",
+    "Base.RadBallBearingPack": "Pack of Steel Ball Bearings",
+    "Base.RadSlingshotRock": "Slingshot Rock",
     "Base.RadFletchedBolt": "Fletched Bolt",
     "Base.RadBrokenFletchedBolt": "Broken Fletched Bolt",
     "Base.RadCarvedBolt": "Carved Bolt",
@@ -93,5 +101,6 @@
     "Base.RadBrokenBulletPointCarbonArrow": "Broken Bullet Point Carbon Arrow",
     "Base.RadBrokenBroadheadCarbonArrow": "Broken Broadhead Carbon Arrow",
     "Base.RadBrokenBroadheadArrow": "Broken Broadhead Arrow",
-    "Base.RadCarbonArrowShaftPack": "Pack of Carbon Arrow Shafts"
+    "Base.RadCarbonArrowShaftPack": "Pack of Carbon Arrow Shafts",
+    "Base.RadMagazineUnidentifiedFlyingBolts": "Unidentified Flying Bolts"
 }

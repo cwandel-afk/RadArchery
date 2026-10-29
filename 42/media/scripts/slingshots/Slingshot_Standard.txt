@@ -1,0 +1,155 @@
+module Base
+{
+    /* Slingshot -- loot-only, no recipe. Plays as a bow, loads marbles. slingshot.md
+       Rules: muzzle-attachment.md, muscle-strain.md */
+	item RadSlingshot
+    {
+        DisplayCategory  = Weapon,
+        Type             = Weapon,
+        ItemType         = base:weapon,
+        DisplayName      = Slingshot,
+        Icon             = Slingshot_Standard,
+        WeaponSprite     = RadSlingshot_Rest,
+        StaticModel      = RadSlingshot_Rest,
+        WorldStaticModel = RadSlingshot_Rest,
+        /* Index 0 Rest, 1 Drawn while aiming; belt and ground are Rest. slingshot-drawn-look.md */
+        WeaponSpritesByIndex     = RadSlingshot_Rest;RadSlingshot_Drawn,
+        WorldStaticModelsByIndex = RadSlingshot_Rest;RadSlingshot_Rest,
+        IconsForTexture          = Slingshot_Standard;Slingshot_Standard,
+        Tooltip          = Tooltip_RadSlingshot,
+        Weight           = 0.4,
+
+        AmmoType         = radarchery:marble,
+        MaxAmmo          = 1,
+        ClipSize         = 1,
+        HaveChamber      = FALSE,
+        ManuallyRemoveSpentRounds = FALSE,
+        InsertAllBulletsReload = FALSE,
+
+        MinDamage        = 0.22,
+        MaxDamage        = 0.27,
+        MinRange         = 0.61,
+        MaxRange         = 12.0,
+
+        /* Overridden per shot by the arrow's crit multiplier -- bow-damage-model.md. */
+        CritDmgMultiplier = 2.0,
+
+        SoundRadius      = 4,
+        SoundVolume      = 3,
+        SoundGain        = 0.6,
+        NPCSoundBoost    = 1.0,
+
+        FireMode              = Single,
+        FireModePossibilities = Single,
+
+        ReloadTime       = 32,
+        AimingTime       = 42,
+        RecoilDelay      = 25,
+
+        /* 0 disables the engine's Aiming-scaled strain; Lua replaces it. muscle-strain.md */
+        StrainModifier   = 0,
+
+        HitChance        = 28,
+        CriticalChance   = 4,
+        MinAngle         = 0.90,
+        KnockdownMod     = 2,
+        AimingPerkCritModifier = 6,
+        AimingPerkHitChanceModifier = 4,
+        AimingPerkMinAngleModifier = 0.05,
+        AimingPerkRangeModifier = 1,
+
+
+        JamGunChance     = 0,
+        ConditionLowerChanceOneIn = 20,
+        ConditionMax     = 4,
+
+        /* UseWorldStaticModel: a belt-hung slingshot draws its ground model, never Drawn. */
+        Tags             = Firearm;UseWorldStaticModel,
+        IsAimedFirearm   = TRUE,
+        ProjectileCount  = 1,
+
+        /* One zombie per arrow -- the engine default is 1000. mod-inventory.md */
+        MaxHitCount      = 1,
+        MultipleHitConditionAffected = FALSE,
+        Ranged           = TRUE,
+        SubCategory      = Firearm,
+        SwingAnim        = Rifle,
+        AttachmentType   = RadSlingshot,
+        WeaponReloadType = handgun,
+        RequiresEquippedBothHands = TRUE,
+        TwoHandWeapon    = TRUE,
+
+        /* Dry fire; replaces the engine default pistol click. Sound: radarchery_sounds.txt */
+        ClickSound       = BowDryFire,
+        SwingSound       = null,
+        HitSound         = BulletImpact,
+        ImpactSound      = null,
+    }
+	model RadSlingshot_Rest
+    {
+        mesh    = Slingshot_Standard_Rest,
+        texture = Slingshot_Standard,
+        scale   = 0.01,
+
+        /* Tuned in game 2026-10-23 on the Rest mesh. bow-back-attachment.md */
+        attachment world
+        {
+            offset = 0.0279 -0.0190 0.0061,
+            rotate = 0.0000 -12.2546 90.0000,
+        }
+
+        /* Aims the ballistics ray; wrong and hits are culled. muzzle-attachment.md */
+        attachment muzzle
+        {
+            offset = 0.0005 -0.0000 -0.0008,
+            rotate = 180.0000 0.0000 0.0000,
+        }
+
+        /* Tuned in game 2026-10-23 on the Rest mesh. bow-back-attachment.md */
+        attachment Bip01_Prop1
+        {
+            offset = -0.0035 -0.0132 0.0067,
+            rotate = 99.1927 2.4216 175.8375,
+        }
+
+        /* Hip holsters only (RadArcherySlingshotHolster.lua); Rest, as the tag draws it hung. */
+        attachment holster_right
+        {
+            offset = -0.0024 0.0347 0.0012,
+            rotate = 163.7057 -3.1238 -8.9607,
+        }
+
+        attachment holster_left
+        {
+            offset = 0.0025 0.0365 0.0013,
+            rotate = 171.1098 1.3676 8.1763,
+        }
+    }
+	model RadSlingshot_Drawn
+    {
+        mesh    = Slingshot_Standard_Drawn,
+        texture = Slingshot_Standard,
+        scale   = 0.01,
+
+        /* Tuned in game 2026-10-23 on the Rest mesh. bow-back-attachment.md */
+        attachment world
+        {
+            offset = 0.0219 -0.0190 0.0000,
+            rotate = 0.0000 -0.0000 90.0000,
+        }
+
+        /* Aims the ballistics ray; wrong and hits are culled. muzzle-attachment.md */
+        attachment muzzle
+        {
+            offset = 0.0005 -0.0000 -0.0008,
+            rotate = 180.0000 0.0000 0.0000,
+        }
+
+        /* Tuned in game 2026-10-23 on the Drawn mesh. bow-back-attachment.md */
+        attachment Bip01_Prop1
+        {
+            offset = -0.0035 -0.0132 0.0067,
+            rotate = 99.1927 2.4216 175.8375,
+        }
+    }
+}

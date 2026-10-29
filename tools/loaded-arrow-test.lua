@@ -380,6 +380,173 @@ for i = 0, 12 do
 end
 check("  highest model index fits the sprite list", maxModel <= #sprites - 1, true)
 
+-- The SLINGSHOT (2026-10-22-slingshot-plan.md). Its marbles are a third PARALLEL table, so the
+-- fallback must be launcher-aware like the crossbow's, and the nock lookup must be exclusive.
+local M = RadArchery.SlingshotAmmo
+print("Slingshot -- loadedArrow:")
+check("the marble is in AmmoByItemKey", RadArchery.AmmoByItemKey["Base.RadMarble"], M.marble)
+check("modData names the marble",
+      RadArchery.loadedArrow(typedWeapon("RadSlingshot", "Base.RadMarble", nil)), M.marble)
+check("no modData falls back to the marble AmmoType",
+      RadArchery.loadedArrow(typedWeapon("RadSlingshot", nil, "Base.RadMarble")), M.marble)
+check("no modData, no AmmoType falls back to a MARBLE",
+      RadArchery.loadedArrow(typedWeapon("RadSlingshot", nil, nil)), M.marble)
+check("both unknown on a slingshot falls back to a MARBLE",
+      RadArchery.loadedArrow(typedWeapon("RadSlingshot", "Base.Nope", "Base.AlsoNope")), M.marble)
+check("a bow with no key still falls back to fletched",
+      RadArchery.loadedArrow(typedWeapon("RadCrudeCarvedBow", nil, nil)), A.fletched)
+
+print("Slingshot -- ammoRowFor, the exclusive nock lookup:")
+local BOW, SLING, XBOW = "RadCrudeCarvedBow", "RadSlingshot", "RadCrossbow"
+check("bow + arrow -> the arrow row", RadArchery.ammoRowFor(BOW, "Base.RadFletchedArrow"), A.fletched)
+check("bow + marble -> nil", RadArchery.ammoRowFor(BOW, "Base.RadMarble"), nil)
+check("bow + bolt -> nil", RadArchery.ammoRowFor(BOW, "Base.RadFletchedBolt"), nil)
+check("slingshot + marble -> the marble row", RadArchery.ammoRowFor(SLING, "Base.RadMarble"), M.marble)
+check("slingshot + arrow -> nil", RadArchery.ammoRowFor(SLING, "Base.RadFletchedArrow"), nil)
+check("slingshot + bolt -> nil", RadArchery.ammoRowFor(SLING, "Base.RadFletchedBolt"), nil)
+check("crossbow + bolt -> nil", RadArchery.ammoRowFor(XBOW, "Base.RadFletchedBolt"), nil)
+check("crossbow + arrow -> nil", RadArchery.ammoRowFor(XBOW, "Base.RadFletchedArrow"), nil)
+check("crossbow + marble -> nil", RadArchery.ammoRowFor(XBOW, "Base.RadMarble"), nil)
+check("nil launcher -> nil", RadArchery.ammoRowFor(nil, "Base.RadMarble"), nil)
+check("nil item key -> nil", RadArchery.ammoRowFor(SLING, nil), nil)
+check("non-string launcher -> nil", RadArchery.ammoRowFor(42, "Base.RadMarble"), nil)
+check("non-string item key -> nil", RadArchery.ammoRowFor(BOW, {}), nil)
+for name, entry in pairs(A) do
+    check("  every bow takes " .. name, RadArchery.ammoRowFor(BOW, entry.item), entry)
+    check("  the slingshot refuses " .. name, RadArchery.ammoRowFor(SLING, entry.item), nil)
+end
+
+-- The PRIMER (2026-10-25-shotgun-primers-plan.md): a second slingshot round on its own AmmoType.
+-- A shared AmmoType would resolve the primer's fallback to the marble row.
+local PRIMER = "Base.RadShotgunPrimer"
+print("Slingshot -- the primer:")
+check("the primer is in AmmoByItemKey", RadArchery.AmmoByItemKey[PRIMER], M.primer)
+check("modData names the primer",
+      RadArchery.loadedArrow(typedWeapon(SLING, PRIMER, nil)), M.primer)
+check("no modData, the primer AmmoType resolves the primer",
+      RadArchery.loadedArrow(typedWeapon(SLING, nil, PRIMER)), M.primer)
+check("no modData, no AmmoType still falls back to a MARBLE",
+      RadArchery.loadedArrow(typedWeapon(SLING, nil, nil)), M.marble)
+check("slingshot + primer -> the primer row", RadArchery.ammoRowFor(SLING, PRIMER), M.primer)
+check("slingshot + marble -> still the marble row",
+      RadArchery.ammoRowFor(SLING, "Base.RadMarble"), M.marble)
+check("bow + primer -> nil", RadArchery.ammoRowFor(BOW, PRIMER), nil)
+check("crossbow + primer -> nil", RadArchery.ammoRowFor(XBOW, PRIMER), nil)
+for bowType in pairs(RadArchery.Bows) do
+    check("  " .. bowType .. " refuses the primer", RadArchery.ammoRowFor(bowType, PRIMER), nil)
+end
+
+-- The BEARING and the ROCK (2026-10-26-slingshot-ammo-tiers-plan.md): two more slingshot rounds,
+-- each on its own AmmoType -- a shared one would resolve the fallback to the wrong row.
+local ROUNDS = { { "bearing", "Base.RadBallBearing" }, { "rock", "Base.RadSlingshotRock" } }
+print("Slingshot -- the bearing and the rock:")
+for _, r in ipairs(ROUNDS) do
+    local key, item = r[1], r[2]
+    check("the " .. key .. " is in AmmoByItemKey", RadArchery.AmmoByItemKey[item], M[key])
+    check("modData names the " .. key, RadArchery.loadedArrow(typedWeapon(SLING, item, nil)), M[key])
+    check("no modData, the " .. key .. " AmmoType resolves the " .. key,
+          RadArchery.loadedArrow(typedWeapon(SLING, nil, item)), M[key])
+    check("slingshot + " .. key .. " -> the " .. key .. " row", RadArchery.ammoRowFor(SLING, item), M[key])
+    check("bow + " .. key .. " -> nil", RadArchery.ammoRowFor(BOW, item), nil)
+    check("crossbow + " .. key .. " -> nil", RadArchery.ammoRowFor(XBOW, item), nil)
+    for bowType in pairs(RadArchery.Bows) do
+        check("  " .. bowType .. " refuses the " .. key, RadArchery.ammoRowFor(bowType, item), nil)
+    end
+end
+check("bearing and rock AmmoTypes differ from the marble's",
+      M.bearing.ammoType ~= M.marble.ammoType and M.rock.ammoType ~= M.marble.ammoType
+          and M.bearing.ammoType ~= M.rock.ammoType, true)
+check("no modData, no AmmoType still falls back to a MARBLE (not a new row)",
+      RadArchery.loadedArrow(typedWeapon(SLING, nil, nil)), M.marble)
+
+local pref = RadArchery.SlingshotAmmoPreference
+check("SlingshotAmmoPreference has 4 entries", #pref, 4)
+check("SlingshotAmmoPreference[1] is bearing", pref[1], "bearing")
+check("SlingshotAmmoPreference[2] is marble", pref[2], "marble")
+check("SlingshotAmmoPreference[3] is rock", pref[3], "rock")
+check("SlingshotAmmoPreference[4] is primer", pref[4], "primer")
+
+-- The Load / Unload wording: one helper, the keys spelled once in the registry.
+print("Slingshot -- verbKey:")
+check("bow nock", RadArchery.verbKey(BOW, "nock"), "IGUI_RadArchery_Nock")
+check("bow unnock", RadArchery.verbKey(BOW, "unnock"), "IGUI_RadArchery_Unnock")
+check("bow nockIn", RadArchery.verbKey(BOW, "nockIn"), "IGUI_RadArchery_NockInBow")
+check("slingshot nock", RadArchery.verbKey(SLING, "nock"), "IGUI_RadArchery_Load")
+check("slingshot unnock", RadArchery.verbKey(SLING, "unnock"), "IGUI_RadArchery_Unload")
+check("slingshot nockIn", RadArchery.verbKey(SLING, "nockIn"), "IGUI_RadArchery_LoadInSlingshot")
+for bowType in pairs(RadArchery.Bows) do
+    check("  " .. bowType .. " reads the bow row",
+          RadArchery.verbKey(bowType, "nock"), RadArchery.LauncherVerbKeys.bow.nock)
+end
+check("crossbow -> nil", RadArchery.verbKey(XBOW, "nock"), nil)
+check("nil launcher -> nil", RadArchery.verbKey(nil, "nock"), nil)
+check("unknown verb -> nil", RadArchery.verbKey(SLING, "fire"), nil)
+check("nil verb -> nil", RadArchery.verbKey(BOW, nil), nil)
+
+-- A key typo would ship as the raw key on screen; read EN's IG_UI.json and match each one.
+local function readFile(rel)
+    local f = io.open(here .. "/../42/media/" .. rel, "r")
+    if f == nil then return nil end
+    local text = f:read("*a")
+    f:close()
+    return text
+end
+local enUi = readFile("lua/shared/Translate/EN/IG_UI.json")
+check("EN IG_UI.json readable", enUi ~= nil, true)
+for family, row in pairs(RadArchery.LauncherVerbKeys) do
+    for verb, key in pairs(row) do
+        check("  " .. family .. "." .. verb .. " key in EN IG_UI.json",
+              enUi ~= nil and enUi:find('"' .. key .. '"', 1, true) ~= nil, true)
+    end
+end
+
+-- The two-mesh slingshot (2026-10-22-two-mesh-slingshot-plan.md): CORE only. Every shot is fired
+-- through the Drawn mesh, so its muzzle decides hit registration; the by-index gets are unguarded.
+local slingText = readScript("slingshots/Slingshot_Standard.txt")
+print("Slingshot_Standard.txt carries the Rest and Drawn blocks:")
+check("  Slingshot_Standard.txt readable", slingText ~= nil, true)
+check("  model RadSlingshot_Rest exactly once", countModel(slingText, "RadSlingshot_Rest"), 1)
+check("  model RadSlingshot_Drawn exactly once", countModel(slingText, "RadSlingshot_Drawn"), 1)
+check("  no leftover bare model RadSlingshot", countModel(slingText, "RadSlingshot"), 0)
+check("  WeaponSpritesByIndex has 2 entries", #byIndexList(slingText, "WeaponSpritesByIndex"), 2)
+check("  WorldStaticModelsByIndex has 2 entries", #byIndexList(slingText, "WorldStaticModelsByIndex"), 2)
+check("  IconsForTexture has 2 entries", #byIndexList(slingText, "IconsForTexture"), 2)
+
+-- The body of `model <name> { ... }` in the slingshot script, braces counted; nil when absent.
+local function slingBlock(name)
+    if slingText == nil then return nil end
+    local s, e = slingText:find(modelPattern(name))
+    if s == nil then return nil end
+    local open = slingText:find("{", e, true)
+    local depth, i = 0, open
+    while i ~= nil and i <= #slingText do
+        local c = slingText:sub(i, i)
+        if c == "{" then depth = depth + 1 elseif c == "}" then depth = depth - 1 end
+        if depth == 0 then return slingText:sub(open, i) end
+        i = i + 1
+    end
+    return nil
+end
+local SLING_MUZZLE = "offset = 0.0005 -0.0000 -0.0008, rotate = 180.0000 0.0000 0.0000,"
+print("Both slingshot blocks aim the ballistics ray down the bore:")
+for _, name in ipairs({ "RadSlingshot_Rest", "RadSlingshot_Drawn" }) do
+    local block = slingBlock(name)
+    check("  model " .. name .. " found", block ~= nil, true)
+    local muzzle = block and block:match("attachment%s+muzzle%s*{(.-)}")
+    check("  " .. name .. " has a muzzle", muzzle ~= nil, true)
+    check("  " .. name .. " muzzle is the bows'",
+          muzzle and (muzzle:gsub("%s+", " "):match("^%s*(.-)%s*$")), SLING_MUZZLE)
+end
+
+-- A missing mesh logs `Model not found` and draws nothing (ModelManager.java:1195-1205).
+print("Slingshot assets exist:")
+for _, rel in ipairs({ "models_x/Slingshot_Standard_Rest.fbx", "models_x/Slingshot_Standard_Drawn.fbx",
+                       "textures/Slingshot_Standard.png", "textures/Item_Slingshot_Standard.png" }) do
+    local f = io.open(here .. "/../42/media/" .. rel, "rb")
+    check("  " .. rel, f ~= nil, true)
+    if f then f:close() end
+end
+
 print("")
 if failures > 0 then
     print(string.format("FAIL %d assertion(s)", failures))

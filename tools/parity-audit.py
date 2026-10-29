@@ -67,10 +67,11 @@ ALLOW = {
         "test harness. An exact path, so a real difference in the shared pipeline "
         "commands still surfaces as drift.",
     'README.md':
-        "mod identity. RadArchery became RadArchery Reforged on 2026-10-01 -- its own "
-        "name, Workshop id 3811905927, version 2.0 and a new-games-only notice -- while "
-        "the twin's README still names the original mod. Same reason as mod.info and "
-        "workshop.txt: mirroring it would make the test harness describe the real mod.",
+        "mod identity. RadArchery became RadArchery Reforged on 2026-10-01 and RadArchery "
+        "Restrung on 2026-10-27 -- its own name, its own Workshop id, version 2.0 and a "
+        "new-games-only notice -- while the twin's README still names the original mod. "
+        "Same reason as mod.info and workshop.txt: mirroring it would make the test "
+        "harness describe the real mod.",
 }
 
 # Whole subtrees that are meant to differ, matched by path prefix. Same contract as

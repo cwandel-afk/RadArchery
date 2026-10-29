@@ -82,6 +82,13 @@
     "PackBroadheadCarbonArrowheadPack10": "Pack 10 Broadhead Carbon Arrowheads",
     "RadArcheryOpenShaftPack": "Open Pack of Carbon Arrow Shafts",
     "RadArcheryPackShafts": "Pack Carbon Arrow Shafts",
+    "RadArcheryOpenMarblePouch": "Open Pouch of Marbles",
+    "RadArcheryPackMarbles": "Pack Marbles into a Pouch",
+    "RadArcheryOpenPrimerPack": "Open Pack of Shotgun Primers",
+    "RadArcheryPackPrimers": "Pack Shotgun Primers",
+    "RadArcheryOpenBallBearingPack": "Open Pack of Steel Ball Bearings",
+    "RadArcheryPackBallBearings": "Pack Steel Ball Bearings",
+    "ChiselSlingshotRocks": "Chisel Slingshot Rocks",
     "SharpenFletchedShaftBolt": "Sharpen a Fletched Arrow Shaft into a Bolt",
     "SharpenFletchedShaftBoltFast": "Sharpen a Fletched Arrow Shaft into a Bolt (Practiced)",
     "TipBoltStone": "Fit Stone Arrowhead to a Bolt",
@@ -97,5 +104,9 @@
     "TipBoltBulletPointCarbon": "Fit Bullet Point Arrowhead to a Bolt",
     "TipBoltBulletPointCarbonFast": "Fit Bullet Point Arrowhead to a Bolt (Practiced)",
     "TipBoltBroadheadCarbon": "Fit Broadhead Carbon Arrowhead to a Bolt",
-    "TipBoltBroadheadCarbonFast": "Fit Broadhead Carbon Arrowhead to a Bolt (Practiced)"
+    "TipBoltBroadheadCarbonFast": "Fit Broadhead Carbon Arrowhead to a Bolt (Practiced)",
+    "RadArcheryUnidentifiedFlyingBoltsLearned": "Cocking the crossbow takes much less time",
+    "RadArcheryBowyerMag1Learned": "Practiced versions of every bow, arrow and bolt recipe",
+    "RadArcheryBowyerMag2Learned": "Shaping and fletching shafts in one step",
+    "RadArcheryBowyerMag3Learned": "Rigging firecracker arrows and bolts"
 }

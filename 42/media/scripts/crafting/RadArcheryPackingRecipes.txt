@@ -107,4 +107,109 @@ module Base
             item 1 Base.RadCarbonArrowShaftPack,
         }
     }
+
+    craftRecipe RadArcheryOpenMarblePouch
+    {
+        timedAction   = OpenAmmoBox,
+        time          = 15,
+        category      = Packing,
+        recipeGroup   = OpenBox,
+        NeedToBeLearn = false,
+        Tags          = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 1 [Base.RadMarblePouch] flags[AllowFavorite;InheritFavorite],
+        }
+        outputs
+        {
+            item 20 Base.RadMarble,
+        }
+    }
+
+    craftRecipe RadArcheryPackMarbles
+    {
+        timedAction   = PackingBox,
+        time          = 80,
+        category      = Packing,
+        NeedToBeLearn = false,
+        Tags          = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 20 [Base.RadMarble] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
+        }
+        outputs
+        {
+            item 1 Base.RadMarblePouch,
+        }
+    }
+
+    craftRecipe RadArcheryOpenPrimerPack
+    {
+        timedAction   = OpenAmmoBox,
+        time          = 15,
+        category      = Packing,
+        recipeGroup   = OpenBox,
+        NeedToBeLearn = false,
+        Tags          = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 1 [Base.RadShotgunPrimerPack] flags[AllowFavorite;InheritFavorite],
+        }
+        outputs
+        {
+            item 20 Base.RadShotgunPrimer,
+        }
+    }
+
+    craftRecipe RadArcheryPackPrimers
+    {
+        timedAction   = PackingBox,
+        time          = 80,
+        category      = Packing,
+        NeedToBeLearn = false,
+        Tags          = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 20 [Base.RadShotgunPrimer] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
+        }
+        outputs
+        {
+            item 1 Base.RadShotgunPrimerPack,
+        }
+    }
+
+    craftRecipe RadArcheryOpenBallBearingPack
+    {
+        timedAction   = OpenAmmoBox,
+        time          = 15,
+        category      = Packing,
+        recipeGroup   = OpenBox,
+        NeedToBeLearn = false,
+        Tags          = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 1 [Base.RadBallBearingPack] flags[AllowFavorite;InheritFavorite],
+        }
+        outputs
+        {
+            item 20 Base.RadBallBearing,
+        }
+    }
+
+    craftRecipe RadArcheryPackBallBearings
+    {
+        timedAction   = PackingBox,
+        time          = 80,
+        category      = Packing,
+        NeedToBeLearn = false,
+        Tags          = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 20 [Base.RadBallBearing] mode:destroy flags[AllowFavorite;InheritFavorite;ItemCount],
+        }
+        outputs
+        {
+            item 1 Base.RadBallBearingPack,
+        }
+    }
 }

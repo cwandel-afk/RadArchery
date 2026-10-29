@@ -25,7 +25,7 @@ stages it. Keep it in step with this page when items change.
 - **Arrows (11):** Carved, Fletched, Stone-Tipped, Bone-Tipped, Metal-Tipped, Bodkin, Broadhead,
   Pinpoint Carbon, Bullet Point Carbon, Broadhead Carbon and Firecracker. Crafted from shafts,
   fletching and heads; the carbon shafts and heads are found, loose or in sealed packs.
-- **Crossbow:** found. R once cocks it, R again loads one of 11 bolts, and it aims and fires like
+- **Crossbow:** found. R once draws the string, R again loads one of 11 bolts, and it aims and fires like
   a rifle. Bolts are crafted from the arrows' materials.
 - **Slingshot:** found. Fires marbles, steel ball bearings, rocks chiselled from a stone, and
   shotgun primers that go off with a bang where they land.
@@ -34,7 +34,7 @@ stages it. Keep it in step with this page when items change.
 - **Archery Target:** built at Carpentry 2. Trains Archery and holds the arrows you land in it;
   it can be picked up and moved.
 - **Books:** five Archery and five Fletching skill books, three recipe magazines, and the
-  *Unidentified Flying Bolts* field guide, which makes cocking the crossbow faster.
+  *Unidentified Flying Bolts* field guide, which makes drawing the crossbow string faster.
 - **Traits:** Amateur Archer and Bowyer.
 - **Archery Handbook:** an in-game reference for every system and item, opened with its keybind
   or by right-clicking any RadArchery item.

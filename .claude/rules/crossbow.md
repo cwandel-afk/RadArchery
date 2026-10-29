@@ -104,9 +104,15 @@ and `BrokenToAmmo` (broken full type → row, the repair roster).
   fallback; the real bolt is the modData key.
 - **No tag** on any bolt or Broken bolt (`item-tags.md`): not quiver-admissible, never an arrow
   recipe input. **No quiver, no packs.**
-- **Damage** is a compressed ladder: `1 + (arrowMulti / 0.4 − 1) × BoltDamageCompression`,
-  `BoltDamageCompression = 1/9`. The Fletched Bolt is exactly an MSR7T, the Broadhead Carbon Bolt
-  1.5×, the Carved 0.92×; the arrows' order and ties carry over. `critMulti = 4.0` on every row,
+- **Damage** is a literal `damageMulti` per row (2026-10-29), on the unchanged MSR7T script:
+  Fletched and Firecracker 0.60, Metal-Tipped 0.72, Stone- and Bone-Tipped 0.78, Bodkin 0.95,
+  Broadhead and Pinpoint Carbon 1.00, Bullet Point Carbon 1.45, Broadhead Carbon 1.50. Non-crit
+  torso shots to kill a facing Normal zombie (real health 180-210, `bow-damage-model.md`) are
+  **5 / 4 / 3 / 2 by tier**; 1.00 is the rifle itself (3 body, 1 head). **The two carbon bolts
+  beat the MSR7T on body shots (2 against 3) on purpose**, by user decision 2026-10-21, so the
+  floor is 2 body / 1 head. The Carved Bolt (0.9167, 3 / 1) was left out of the retune. The
+  arrows' order and ties carry over, and `bow-balance-test.lua` pins the table. The old compressed
+  ladder (`BoltDamageCompression`) is gone. `critMulti = 4.0` on every row,
   equal to the script's `CritDmgMultiplier`. **Grip:** `GripCrossbow = 1.0` -- no off-hand display
   arrow, so the engine's one-handed halving the bows pay never applies (`bow-damage-model.md`).
 - **Recovery** reuses each arrow's `sandboxKey` and `recoverChance`: zero new sandbox options.

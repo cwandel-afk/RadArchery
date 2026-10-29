@@ -388,12 +388,14 @@ Verified SP and on a dedicated server with a watcher, 2026-10-21.
   and that was not diagnosed. A listener's return is ignored (`Event.java:26-66`), so one could
   never change vanilla's outcome.
 
-## Not yet observed
+## The four-mod pass
 
-The four-mod pass named in the plan (Hot Brass, Gunworks, TacHold, 3D Gun Racks with the crossbow
-reloading on exactly two presses) is designed for, not recorded as observed. If a reload with one
-of those mods misbehaves, start from the door table above: every crossbow door is ours and never
-calls through.
+Observed 2026-10-29 on a dedicated server with a second player watching: Hot Brass Tactical
+Reload (with its casing framework), Gunworks, TacHold and 3D Gun Racks enabled together. The
+crossbow cocked and loaded on exactly two presses, R spam queued nothing, the bolt stayed loaded,
+no casing ejected, TacHold left the rifle pose and our clips alone, and a loaded crossbow kept its
+bolt through a rack round trip. If a reload with one of those mods misbehaves later, start from
+the door table above: every crossbow door is ours and never calls through.
 
 Related: [[reload-speed]], [[bowyer-magazines]], [[loot]], [[archery-handbook]],
 [[slingshot-drawn-look]], [[slingshot]].

@@ -49,7 +49,7 @@ archer, and kills animals with it faster too. Known and accepted.
 - The wind penalty (`CombatManager.java:2592`) and the `(aiming + nimble) / 40` hit-chance penalty
   scale (`CombatManager.java:2536`).
 - A PvP ranged critical-hit term (`CombatManager.java:3312`).
-- Animals shot with a bow bleed out faster (`IsoAnimal.java:1166` —
+- Animals shot with a bow bleed out faster (`IsoAnimal.java:1155` —
   `dropDeadTimer /= 1 + perkLevel(Aiming) / 10`).
 
 **`muscleStrainMod` is no longer on this list — it was resolved on 2026-08-18** by shipping
@@ -114,12 +114,96 @@ one row and one script.
 
 ## Hit chance caps at 95
 
-`CombatManager.java:2651` clamps `min(getHitChance(), 95)` — `MAXIMUM_START_TO_HIT_CHANCE`,
+`CombatManager.java:2682-2683` clamps `min(getHitChance(), 95)` — `MAXIMUM_START_TO_HIT_CHANCE`,
 `combat/CombatConfigKey.java:28` — *before* adding the perk modifier, so a base-folded bonus
-saturates where vanilla's would not; RadCompoundBow reaches it at Archery 9 and RadHeavyCompoundBow
-reaches it at Archery 8. Each stops improving there while crit and range keep climbing.
-`getHitChance()` still reads the raw `105` (`HandWeapon.java:1543`) for a maxed RadHeavyCompoundBow,
-which is expected, not a bug to fix.
+saturates where vanilla's would not. Since the 2026-11-04 raise (*Animals take the roll*, below),
+RadFineCarvedBow and RadRecurveBow reach it at Archery 8, and RadManufacturedRecurveBow,
+RadHornBow, RadCompoundBow and RadHeavyCompoundBow at Archery 7; the Crude and plain Carved bows
+never do (90 and 94 at Archery 10, before an arrow's `hitBonus`). Each stops improving there while
+crit and range keep climbing. `getHitChance()` still reads the raw `114` (`HandWeapon.java:1543`)
+for a maxed RadHeavyCompoundBow, which is expected, not a bug to fix.
+
+## Animals take the roll; zombies do not
+
+Found and fixed 2026-11-04 (`2026-11-04-animal-hit-chance-plan.md`). **Verified in single player
+only; MP animal hits are unverified** (the last bullet).
+
+Every ranged target is rolled, `Rand.Next(100) <= hitInfo.chance` (`CombatManager.java:728`). What
+a failed roll does is decided by the sandbox option `FirearmUseDamageChance`
+(`CombatManager.java:731-733`; jar `zombie.CombatManager.attackCollisionCheck` bytecode 686-753):
+
+```java
+if (firearmUseDamageChance != 3 && (firearmUseDamageChance != 2 || hitZombie == null)) continue;
+```
+
+`hitZombie` is null for every animal. At the engine default **2**, which the game labels "Zombies
+only" (`Sandbox.json:1015`), a failed roll on a **zombie** falls through and still calls `Hit` with
+full damage (only `ignoreHitCountDamage` is set, which suppresses `OnWeaponHitXp`,
+`CombatManager.java:1134`), while on an **animal** it `continue`s: no hit, no reaction, no damage,
+and nothing logged.
+
+| `FirearmUseDamageChance` | Animals | Zombies |
+|---|---|---|
+| 1 ("Disabled") | rolled | **also rolled**: a failed roll skips them, so a higher `HitChance` hits them more often too (accepted) |
+| 2 ("Zombies only", default) | rolled | damage is unconditional; `HitChance` changes nothing |
+| 3 ("All types of target") | a failed roll never skips | a failed roll never skips |
+
+**So at the default our `HitChance` only matters against animals**, which is how the old 26-55
+bases went unnoticed: zombies masked them, and a deer shot with a weak bow almost never took a hit.
+**The discriminator is `Character.Debug.AlwaysHitTarget`** (debug menu, Options, Character, Debug),
+which forces `chance` to 100: with it on, one arrow killed the deer outright (2026-11-04). If animal
+hits ever vanish again, try it first. If it brings them back, the cause is the roll; a muzzle or
+geometry fault would stop zombie hits too (`muzzle-attachment.md`).
+
+**The target is vanilla parity.** The vanilla Pistol and Hunting Rifle are `HitChance 50` with
+`AimingPerkHitChanceModifier 4`, so 50 / 70 / 90 at Aiming 0 / 5 / 10
+(`media/scripts/generated/items/weapon.txt`). Each base was raised to `50 + floor((old - 26) / 2)`
+with every `hitChancePerLevel` unchanged, so the Crude bow is exactly a vanilla gun, every other bow
+sits above it, and the tier order (the Horn = light Compound tie, the Manufactured Recurve strictly
+between Recurve and Compound) is kept. `hit = min(95, base + slope x Archery)`, before the arrow's
+`hitBonus` (0-5; marble, bearing and rock 2; bolts 0):
+
+| Weapon | base / slope | Archery 0 / 5 / 10 (raw above 95 in brackets) |
+|---|---|---|
+| RadCrudeCarvedBow | 50 / 4 | 50 / 70 / 90 |
+| RadCarvedBow | 54 / 4 | 54 / 74 / 94 |
+| RadFineCarvedBow | 57 / 5 | 57 / 82 / 95 [107] |
+| RadRecurveBow | 59 / 5 | 59 / 84 / 95 [109] |
+| RadManufacturedRecurveBow | 60 / 5 | 60 / 85 / 95 [110] |
+| RadHornBow | 62 / 5 | 62 / 87 / 95 [112] |
+| RadCompoundBow | 62 / 5 | 62 / 87 / 95 [112] |
+| RadHeavyCompoundBow | 64 / 5 | 64 / 89 / 95 [114] |
+| RadSlingshot (the level is Aiming with `SlingshotUsesAiming` on) | 51 / 4 | 51 / 71 / 91 (with a marble 53 / 73 / 93) |
+| RadCrossbow (unchanged; Aiming with `CrossbowUsesArchery` off) | 50 / 4 | 50 / 70 / 90 |
+
+- **The crossbow is not raised.** It already is a vanilla gun: its stats are copied from vanilla
+  `MSR7T_Rifle` (`Crossbow_Standard.txt:29`) and `bow-balance-test.lua` pins them to that rifle.
+  Raising it would break the copy for no parity gain.
+- **Script and registry must agree.** A dedicated server never runs `lua/client`
+  (`GameServer.java:1453`), so its weapon copy carries the **script** `HitChance` plus 4 x the
+  shooter's Aiming. `bow-balance-test.lua` pins each bow's script `HitChance` to
+  `BowArcheryScaling` (since 2026-11-04; the slingshot was already pinned).
+- **XP.** Archery XP rides `OnHitZombie` (`RadArcheryXP.lua`), which fires inside `Hit` whatever
+  the roll, so it did not move. With `SlingshotUsesAiming` on, the slingshot's vanilla Aiming XP
+  rides `OnWeaponHitXp`, which a failed zombie roll skips, so more zombie hits now pay it.
+- **An animal hit is still a miss to the recovery code.** `RadArcheryTargetShot.lua:72` treats only
+  `OnHitZombie` as a hit, so the arrow lands downrange. Accepted, out of scope.
+- **A shot right after raising the bow is worse than a Pistol's.** The aim-delay penalty is
+  0.75-0.875 x the current delay, which starts at `AimingTime` (bows 31-42, Pistol 25) and decays
+  only while aiming and not nocking (`IsoGameCharacter.java:11755-11768`). Not changed.
+- **Observed, SP, 2026-11-04, `AlwaysHitTarget` off.** A Compound bow with Bodkin arrows at
+  Archery 0 read back **66** through `Say(getHitChance())` (62 plus the bodkin's 4; the old build
+  read 54). Against a standing deer at about 4 tiles: 1 hit in 7 with the aim not held; with the aim
+  held, the hit rate matched the prediction (count not recorded). The slingshot and the crossbow
+  both hit the deer, both option toggles still work, and zombies still take hits. Beside a vanilla
+  Pistol at the same spot the mod's weapons felt a little more accurate, which is expected (every
+  bow but the Crude sits above 50) and was accepted. The Crude, Heavy and slingshot values were not
+  read back in game.
+- **MP is unverified.** In MP the jar's `attackCollisionCheck` routes through `processClientHit` /
+  `TargetHitList` (bytecode ~3673-3858), which the decompile does not show, so where the animal
+  roll runs and which weapon copy it reads is not established. Raising the script values covers
+  both (the client folds to the same base at Archery 0; the server copy is the script). **No
+  dedicated-server test has been run.**
 
 ## The crossbow: Archery mirrors Aiming, behind `CrossbowUsesArchery`
 
@@ -172,8 +256,8 @@ at all). The test is `Slingshots[type]` first, then `not RadArchery.weaponUsesAr
 the option is read only for a slingshot and the fold cannot disagree with the XP hook. The numbers
 come from the pure `RadArchery.slingshotAimingStats(type, hitBonus, rangeMulti)`.
 
-- **On writes no level-dependent term**: HitChance 30 (`BowArcheryScaling` 28 plus the loaded
-  marble's `hitBonus` 2; 28 with nothing loaded), CriticalChance 4, MaxRange 12.0 (through
+- **On writes no level-dependent term**: HitChance 53 (`BowArcheryScaling` 51 plus the loaded
+  marble's `hitBonus` 2; 51 with nothing loaded), CriticalChance 4, MaxRange 12.0 (through
   `effectiveBowRange(type, 0, rangeMulti)`), and `AimingPerk*` hit / crit / range / min-angle
   4 / 6 / 1 / 0.05 from `RadArchery.SlingshotAimingPerk`. The engine then adds Aiming as for a
   firearm (`CombatManager.java:2682-2683`, `IsoPlayer.java:3906-3907`, `HandWeapon.java:965-967`).
@@ -187,7 +271,7 @@ come from the pure `RadArchery.slingshotAimingStats(type, hitBonus, rangeMulti)`
   crossbow section above), so a stashed slingshot shows the last mode's numbers until it is
   equipped. Observed: flipping the option on a save swapped the numbers on equip, in both
   directions.
-- **The 95 cap does not bite.** 30 + 10 × 4 = 70 < 95, so `min(HitChance, 95)` is the identity;
+- **The 95 cap does not bite.** 53 + 10 × 4 = 93 < 95, so `min(HitChance, 95)` is the identity;
   `bow-balance-test.lua` fails if a retune pushes `HitChance + 10 × AimingPerkHitChanceModifier`
   past 95.
 - **What the player gets, by level N** (engine arithmetic on the written fields; the Archery column
@@ -195,9 +279,9 @@ come from the pure `RadArchery.slingshotAimingStats(type, hitBonus, rangeMulti)`
 
 | N | On: hit | On: crit (clamped 10..90) | On: range | Off: hit | Off: crit | Off: range |
 |---|---|---|---|---|---|---|
-| 0 | 30 | 4 -> 10 | 12.0 | 30 | 4 -> 10 | 12.0 |
-| 5 | 50 | 34 | 14.5 | 50 | 16 | 17.0 |
-| 10 | 70 | 64 | 17.0 | 70 | 34 | 27.0 |
+| 0 | 53 | 4 -> 10 | 12.0 | 53 | 4 -> 10 | 12.0 |
+| 5 | 73 | 34 | 14.5 | 73 | 16 | 17.0 |
+| 10 | 93 | 64 | 17.0 | 93 | 34 | 27.0 |
 
   Hit chance matches level for level; crit is higher and range lower at the top -- the
   consequence of "like a vanilla firearm", accepted, not tuned.
@@ -222,7 +306,7 @@ alternating ticks.
 
 ### Scaled values persist on the item — known, accepted, cosmetic
 
-`HandWeapon` serialises `maxRange` and `hitChance`, so a bow scaled at Archery 10 keeps e.g. 105 /
+`HandWeapon` serialises `maxRange` and `hitChance`, so a bow scaled at Archery 10 keeps e.g. 114 /
 31 across save/load and in the inventory until the next `OnEquipPrimary`/`Secondary` or
 `OnPlayerUpdate` tick recomputes it. A stashed bow's tooltip can therefore show already-scaled
 values, and a nil `Perks.Archery` does **not** leave an already-scaled bow at its base stats — it

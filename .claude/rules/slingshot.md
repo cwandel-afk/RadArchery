@@ -43,7 +43,7 @@ server command handlers (`Prone`, `Strain`, `Vehicle`) validate the wire's type 
   `shot-ammo-sync-audit.py`) read both directories; `muzzle-attachment-audit.py` `rglob`s every
   script and classes anything outside `crossbows/` as a bow (-Z), so it covers it unedited.
 - **Every bow table it needs is one row**: `BowReloadAnim` (`"bownock"`), `BowNockMs` (1118 ms),
-  `BowStrain` (0.58, half the crude bow), `BowArcheryScaling` (hit 28 + 4/level, crit 4, range 12).
+  `BowStrain` (0.58, half the crude bow), `BowArcheryScaling` (hit 51 + 4/level, crit 4, range 12).
   `BowArcheryScaling` duplicates the script and `bow-balance-test.lua` pins the drift.
 - **Archery by default, Aiming behind `RadArchery.SlingshotUsesAiming`** (boolean, default off,
   added 2026-10-23, `2026-10-23-slingshot-uses-aiming-plan.md`). `RadArchery.usesArchery(type,
@@ -55,7 +55,7 @@ server command handlers (`Prone`, `Strain`, `Vehicle`) validate the wire's type 
   Archery 5, the bows' rate) and Archery Target hits only. **On:** the XP wrapper hands vanilla's
   own Aiming award `hitCount × SlingshotAimingXpScale` (0.5) and no Archery is paid
   (`archery-skill-xp.md`); the target pays `aimingXpAmount` under the cap counted on **Aiming**
-  (`archery-target.md`); the fold writes the script's Aiming terms back -- HitChance 30 (28 plus
+  (`archery-target.md`); the fold writes the script's Aiming terms back -- HitChance 53 (51 plus
   the marble's 2), CriticalChance 4, MaxRange 12.0, `AimingPerk*` 4 / 6 / 1 / 0.05 -- so the
   engine applies Aiming (`archery-skill-aiming.md`). **A marble load never pays XP, in either
   mode** (user, 2026-10-23): the nock skips its 0.25 token for any `Slingshots` type by table key,

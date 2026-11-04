@@ -46,7 +46,7 @@ module Base
         /* 0 disables the engine's Aiming-scaled strain; Lua replaces it. muscle-strain.md */
         StrainModifier   = 0,
 
-        HitChance        = 44,
+        HitChance        = 59,
         CriticalChance   = 14,
         MinAngle         = 0.90,
         KnockdownMod     = 3,

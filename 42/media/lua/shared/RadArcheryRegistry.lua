@@ -651,20 +651,20 @@ end
 
 -- DUPLICATED from each bow script -- those Item fields have no getters. Drift is silent.
 RadArchery.BowArcheryScaling = {
-    RadSlingshot              = { hitChance = 28, hitChancePerLevel = 4, crit = 4,  maxRange = 12.0 },
+    RadSlingshot              = { hitChance = 51, hitChancePerLevel = 4, crit = 4,  maxRange = 12.0 },
 
-    RadCrudeCarvedBow         = { hitChance = 26, hitChancePerLevel = 4, crit = 4,  maxRange = 15.0 },
-    RadCarvedBow              = { hitChance = 34, hitChancePerLevel = 4, crit = 8,  maxRange = 18.0 },
-    RadFineCarvedBow          = { hitChance = 40, hitChancePerLevel = 5, crit = 12, maxRange = 19.0 },
+    RadCrudeCarvedBow         = { hitChance = 50, hitChancePerLevel = 4, crit = 4,  maxRange = 15.0 },
+    RadCarvedBow              = { hitChance = 54, hitChancePerLevel = 4, crit = 8,  maxRange = 18.0 },
+    RadFineCarvedBow          = { hitChance = 57, hitChancePerLevel = 5, crit = 12, maxRange = 19.0 },
 
-    RadRecurveBow             = { hitChance = 44, hitChancePerLevel = 5, crit = 14, maxRange = 21.0 },
-    RadHornBow                = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    RadRecurveBow             = { hitChance = 59, hitChancePerLevel = 5, crit = 14, maxRange = 21.0 },
+    RadHornBow                = { hitChance = 62, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
 
-    RadManufacturedRecurveBow = { hitChance = 47, hitChancePerLevel = 5, crit = 15, maxRange = 22.0 },
+    RadManufacturedRecurveBow = { hitChance = 60, hitChancePerLevel = 5, crit = 15, maxRange = 22.0 },
 
-    RadCompoundBow            = { hitChance = 50, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
+    RadCompoundBow            = { hitChance = 62, hitChancePerLevel = 5, crit = 16, maxRange = 23.0 },
 
-    RadHeavyCompoundBow       = { hitChance = 55, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
+    RadHeavyCompoundBow       = { hitChance = 64, hitChancePerLevel = 5, crit = 16, maxRange = 28.0 },
 }
 
 -- DUPLICATES the slingshot script's AimingPerk* values; Item has no getter. Pinned by test.

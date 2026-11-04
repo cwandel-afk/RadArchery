@@ -129,14 +129,14 @@ Added 2026-09-22 (`2026-09-21-craftable-bow-ladder-plan.md`). Shots to kill a 15
 
 | bow | MinDmg | MaxDmg | MaxRange | HitChance | Crit | ConditionMax | shots to kill |
 |---|---|---|---|---|---|---|---|
-| RadCrudeCarvedBow | 0.30 | 0.50 | 15.0 | 26 | 4 | 3 | 20.03 |
-| RadCarvedBow | 0.40 | 0.65 | 18.0 | 34 | 8 | 5 | 14.70 |
-| RadFineCarvedBow | 0.50 | 0.65 | 19.0 | 40 | 12 | 8 | 12.94 |
-| **RadRecurveBow** | 0.60 | 0.80 | 21.0 | 44 | 14 | 8 | **10.44** |
-| **RadManufacturedRecurveBow** | 0.70 | 1.00 | 22.0 | 47 | 15 | 8 | **8.53** |
-| RadCompoundBow (light) | 0.70 | 1.00 | 23.0 | 50 | 16 | 8 | 8.45 |
-| **RadHornBow** | 0.70 | 1.00 | 23.0 | 50 | 16 | **7** | **8.45 (tie)** |
-| RadHeavyCompoundBow | 1.00 | 1.40 | 28.0 | 55 | 16 | 9 | 5.99 |
+| RadCrudeCarvedBow | 0.30 | 0.50 | 15.0 | 50 | 4 | 3 | 20.03 |
+| RadCarvedBow | 0.40 | 0.65 | 18.0 | 54 | 8 | 5 | 14.70 |
+| RadFineCarvedBow | 0.50 | 0.65 | 19.0 | 57 | 12 | 8 | 12.94 |
+| **RadRecurveBow** | 0.60 | 0.80 | 21.0 | 59 | 14 | 8 | **10.44** |
+| **RadManufacturedRecurveBow** | 0.70 | 1.00 | 22.0 | 60 | 15 | 8 | **8.53** |
+| RadCompoundBow (light) | 0.70 | 1.00 | 23.0 | 62 | 16 | 8 | 8.45 |
+| **RadHornBow** | 0.70 | 1.00 | 23.0 | 62 | 16 | **7** | **8.45 (tie)** |
+| RadHeavyCompoundBow | 1.00 | 1.40 | 28.0 | 64 | 16 | 9 | 5.99 |
 
 **`RadHornBow` ties the light Compound on every offensive number on purpose** — the mod's
 established pattern for a designed tie reached by two different routes, already shipped once for
@@ -153,7 +153,7 @@ line**, and this is the part to not "fix":
 
 **The Manufactured Recurve (2026-10-07) makes it a three-way damage tie** —
 `RadManufacturedRecurveBow` ships the same 0.70/1.00 as Horn and the light Compound, and is
-separated from both on everything else: 22.0 range, 47 hit, 15 crit (each strictly between the
+separated from both on everything else: 22.0 range, 60 hit, 15 crit (each strictly between the
 crafted Recurve and the light Compound), **no let-off** (5.196/s, close to Horn's 5.516/s, against
 the compound's 1.601/s), and a 1474 ms nock. Its 8.53 shots against their 8.45 is the crit step
 (15 against 16) alone; the damage tie is exact. Its `CritDmgMultiplier = 3.5` is the dead field

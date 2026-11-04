@@ -46,9 +46,9 @@ RadArchery.HandbookBowDamageTiers = {
 
 -- RadArchery.BowArcheryScaling[bow].hitChance, the base value at Archery 0.
 RadArchery.HandbookBowHitChanceTiers = {
-    { min = 50, label = "VeryHigh" },
-    { min = 40, label = "High" },
-    { min = 30, label = "Moderate" },
+    { min = 62, label = "VeryHigh" },
+    { min = 57, label = "High" },
+    { min = 54, label = "Moderate" },
     { min = 0,  label = "Low" },
 }
 

@@ -563,6 +563,40 @@ local function readScript(relPath, names)
     return fields
 end
 
+-- A dedicated server never runs lua/client, so its weapon copy keeps the SCRIPT HitChance while
+-- the client folds in the registry's. A mismatch silently reopens the animal-miss bug on servers
+-- only (2026-11-04-animal-hit-chance-plan.md). The level table is printed, not asserted.
+print("Hit chance -- each bow's script = registry:")
+local HIT_ORDER = { "RadCrudeCarvedBow", "RadCarvedBow", "RadFineCarvedBow", "RadRecurveBow",
+                    "RadManufacturedRecurveBow", "RadHornBow", "RadCompoundBow",
+                    "RadHeavyCompoundBow" }
+for _, id in ipairs(HIT_ORDER) do
+    local file = BOW_FILE[id]
+    local scaling = RadArchery.BowArcheryScaling[id]
+    local s = file and readScript("bows/" .. file, { "HitChance" })
+    if s == nil or s.HitChance == nil then
+        fail(tostring(file) .. " HitChance", "not found -- the script = registry pin cannot run")
+    elseif scaling == nil then
+        fail(id .. " BowArcheryScaling row", "missing from the registry")
+    else
+        checkNear(id .. " script HitChance = registry", s.HitChance, scaling.hitChance)
+    end
+end
+print("Hit chance at Archery 0 / 5 / 10, min(95, base + slope x L), no ammo bonus:")
+local HIT_ROWS = { "RadSlingshot" }
+for _, id in ipairs(HIT_ORDER) do HIT_ROWS[#HIT_ROWS + 1] = id end
+for _, id in ipairs(HIT_ROWS) do
+    local scaling = RadArchery.BowArcheryScaling[id]
+    if scaling ~= nil then
+        local row = {}
+        for _, lvl in ipairs({ 0, 5, 10 }) do
+            row[#row + 1] = math.min(95, math.floor(scaling.hitChance
+                                                    + scaling.hitChancePerLevel * lvl))
+        end
+        print(string.format("      %-46s %d / %d / %d", id, row[1], row[2], row[3]))
+    end
+end
+
 print("Slingshot -- the registry duplicates of the script:")
 local sl = readScript("slingshots/Slingshot_Standard.txt",
                       { "MinDamage", "MaxDamage", "MaxRange", "HitChance", "CriticalChance",

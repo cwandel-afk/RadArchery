@@ -1,7 +1,7 @@
 name=RadArchery Restrung
 id=RadArcheryRestrung
 author=cwand
-modversion=2.0.1
+modversion=2.0.2
 versionMin=42.12.13
 pack=radarchery
 tiledef=radarchery 4729

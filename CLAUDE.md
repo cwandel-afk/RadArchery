@@ -230,8 +230,8 @@ Four things the pipeline is built around, all of them earned:
   (`models-and-icons.md`, `mod-inventory.md`).
 - **Ground every engine claim in the decompiled engine or shipped vanilla scripts**, never in
   another mod. Cite `File.java:line` when you rely on a behaviour. The decompile at
-  `~/OneDrive/Documents/ZomboidModStuff/DecompiledZomboid` was regenerated from 42.22 on
-  2026-11-25 (Vineflower 1.11.1) and drifts again with every game update — for
+  `~/OneDrive/Documents/ZomboidModStuff/DecompiledZomboid` was regenerated from 42.23 RC4 (pre-release) on
+  2026-12-11 (Vineflower 1.11.1) and drifts again with every game update — for
   anything load-bearing, check the jar with `javap -c -cp projectzomboid.jar <class>`.
 - **Never reference or copy from the GaelGunStore mod.** Its assets do not exist here, so values
   borrowed from it resolve to nothing and break silently.

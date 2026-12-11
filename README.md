@@ -11,7 +11,7 @@ together: they define the same items.
 **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3828438336
 **Discord:** https://discord.gg/5eKgSQFfZa
 
-Version 2.0.1. The Workshop listing is `workshop.txt` in this repo; `tools/sync-workshop.ps1`
+Version 2.0.2. The Workshop listing is `workshop.txt` in this repo; `tools/sync-workshop.ps1`
 stages it. Keep it in step with this page when items change.
 
 ## Contents

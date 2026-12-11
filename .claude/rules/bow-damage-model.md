@@ -54,15 +54,24 @@ the arrow off the hand slot.** Balance against 0.225. See `nocked-arrow-display.
 ## `RadArchery.shotsToKill` knowingly models a simpler game
 
 The offline formula in the registry is the design sheet's predictive model, **not** a copy of the
-damage pipeline, and it currently omits two things the engine does:
+damage pipeline, and it currently omits three things the engine does:
 
 | omitted | engine truth | effect on the estimate |
 |---|---|---|
 | the `grip` x0.5 | `IsoGameCharacter.java:6920` | shots-to-kill reads **2x optimistic** |
-| the crit-chance clamp | `PZMath.clamp(var14, 10.0F, 90.0F)`, `IsoPlayer.java:3978` | a sub-10 or over-90 crit chance is modelled unclamped |
+| the crit-chance clamp | `PZMath.clamp(var14, 10.0F, 90.0F)`, `IsoPlayer.java:3918` | a sub-10 or over-90 crit chance is modelled unclamped |
+| the distance term on crit | `IsoPlayer.java:3849-3850`, the hit chance's own sight-band term | `c` is distance-free; in game a shot inside the band gains up to +15 points at its centre and loses points past its edge |
 
-Both are deliberate for now and **flagged, not hidden**: `tools/bow-balance-test.lua` asserts the
-model as written, so adding either term is a change to the test's expectations too. Treat the
+**The distance term is live since 2026-12-11.** Before then every bow had a 0 / 0 sight band, so
+crit chance sat on the engine's 10 floor past about 5 tiles and the Archery crit ladder did nothing
+at range. With the band written (`archery-skill-aiming.md`, *Sight range*), crit returns to the
+registry value plus the engine's in-band bonus (`OPTIMAL_RANGE_TO_HIT_MAXIMUM_BONUS` 15.0), so a
+mid-range shot can sit up to 15 points **above** this model's `c`: e.g. a Heavy Compound at Archery
+10 reads 60% at 10 tiles by the decompile's arithmetic, against the model's 46%. Accepted by the
+planner as the ladder finally applying; the user judged crit in game, not from a log.
+
+All three are deliberate for now and **flagged, not hidden**: `tools/bow-balance-test.lua` asserts the
+model as written, so adding any of them is a change to the test's expectations too. Treat the
 function as a *relative* tier-ordering tool, which is what the test actually pins.
 
 ## Arrow fields

@@ -151,6 +151,12 @@ is `0.22 / 0.27` after the first SP pass (the 0.36 / 0.44 design killed in ~2 he
   world model (always Rest), `slingshot-drawn-look.md`.
 - **Repair: three single-fixer blocks** (`bow-repair.md`): the self-donor (50%), `Base.RubberBand=2`
   (35%) and `Base.DuctTape=2` (20%). No `base:repairwithtape` tag.
+- **Sight band** (2026-12-11): `MinSightRange = 2`, `MaxSightRange = 4.8`, 0.4 x its `MaxRange`
+  as for a bow (the vanilla Pistol's ratio); omitted, the band was 0 / 0. The fold writes
+  `RadArchery.bowSightRange` every tick: with `SlingshotUsesAiming` off, at the Archery level and
+  the loaded ammo's `rangeMulti` (2 / 4.8 at Archery 0 and 2 / 10.8 at 10 with a marble, observed);
+  on, at level 0 (2 / 4.8 at any Archery, observed) and the engine scales it by Aiming
+  (`archery-skill-aiming.md`, *Sight range*).
 - **Sound**: `SlingshotRelease` (`radarchery_sounds.txt`, volume 0.5, `distanceMax 25`) through
   `RadArchery.SlingshotFireSound`; the dry-fire click stays `BowDryFire`.
 - **The in-game attachment viewer strips every comment in the file** and can write back blocks the

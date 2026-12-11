@@ -843,6 +843,33 @@ function RadArchery.launcherRange(launcherType, archeryLevel, ammoRangeMulti)
     return mathMin(RadArchery.MaxEffectiveRange, crossbowRange)
 end
 
+-- Sight band anchor: vanilla Pistol, MaxRange 15 / MinSightRange 2 / MaxSightRange 6.0 (0.4).
+RadArchery.SightRangeFraction = 0.4
+RadArchery.SightRangeMin = 2.0
+
+-- DUPLICATES the crossbow script, a copy of vanilla MSR7T_Rifle's; Item has no getter. Pinned.
+RadArchery.CrossbowSight = {
+    RadCrossbow = { min = 2.0, max = 10.0 },
+}
+
+-- PURE. An omitted script key leaves the base 0 (Item.java:1642-1643), so every tick writes this.
+function RadArchery.bowSightRange(weaponType, archeryLevel, arrowRangeMulti)
+    local range = RadArchery.effectiveBowRange(weaponType, archeryLevel, arrowRangeMulti)
+    if range == nil then return nil, nil end
+    return RadArchery.SightRangeMin, RadArchery.SightRangeFraction * range
+end
+
+-- PURE. ON mirrors Aiming's 1 -/+ L/30; the engine still scales by Aiming (HandWeapon.java:1606).
+function RadArchery.crossbowSightRange(crossbowType, archeryLevel, archeryOn)
+    local base = crossbowType and RadArchery.CrossbowSight[crossbowType]
+    if base == nil then return nil, nil end
+    if archeryOn then
+        local level = clampPerkLevel(archeryLevel)
+        return base.min * (1 - level / 30), base.max * (1 + level / 30)
+    end
+    return base.min, base.max
+end
+
 -- Fraction of vanilla's ranged Aiming award a slingshot hit earns on Aiming (XpUpdate.lua:80).
 RadArchery.SlingshotAimingXpScale = 0.5
 

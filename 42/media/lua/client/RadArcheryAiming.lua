@@ -1,6 +1,6 @@
--- Archery replaces Aiming for bow and slingshot accuracy (and the crossbow's, while that option is
--- on): AimingPerk* zeroed, an Archery bonus folded in; the crossbow off, or the slingshot while
--- SlingshotUsesAiming is on, gets its script's Aiming terms back. See archery-skill-aiming.md.
+-- Archery replaces Aiming for bow and slingshot accuracy and sight band (the crossbow's too, while
+-- that option is on): AimingPerk* zeroed, Archery folded in; the crossbow off, or the slingshot on
+-- SlingshotUsesAiming, gets its script's Aiming terms and band back. See archery-skill-aiming.md.
 
 require "RadArcheryRegistry"
 local mathFloor = math.floor
@@ -21,18 +21,28 @@ local function scaleCrossbow(weapon, character, weaponType)
     weapon:setAimingPerkCritModifier(perkCrit)
     weapon:setAimingPerkRangeModifier(perkRange)
     weapon:setAimingPerkMinAngleModifier(perkAngle)
+    -- Written OFF too: the band persists in the save, so only a write restores the script's 2 / 10.
+    local sightMin, sightMax = RadArchery.crossbowSightRange(weaponType, level, on)
+    if sightMin ~= nil then
+        weapon:setMinSightRange(sightMin)
+        weapon:setMaxSightRange(sightMax)
+    end
 end
 
 -- The slingshot on Aiming: the script's own terms back, so the engine adds Aiming's. No level here.
 local function scaleSlingshotAiming(weapon, weaponType)
     local arrow = RadArchery.loadedArrow(weapon)
+    local rangeMulti = arrow and arrow.rangeMulti or 1.0
     local hit, crit, range, perkHit, perkCrit, perkRange, perkAngle =
-        RadArchery.slingshotAimingStats(weaponType, arrow and arrow.hitBonus or 0,
-            arrow and arrow.rangeMulti or 1.0)
+        RadArchery.slingshotAimingStats(weaponType, arrow and arrow.hitBonus or 0, rangeMulti)
     if hit == nil then return end
     weapon:setHitChance(hit)
     weapon:setCriticalChance(crit)
     weapon:setMaxRange(range)
+    -- Level 0, no Archery term: the engine scales this band by Aiming (HandWeapon.java:1606).
+    local sightMin, sightMax = RadArchery.bowSightRange(weaponType, 0, rangeMulti)
+    weapon:setMinSightRange(sightMin)
+    weapon:setMaxSightRange(sightMax)
     weapon:setAimingPerkHitChanceModifier(perkHit)
     weapon:setAimingPerkCritModifier(perkCrit)
     weapon:setAimingPerkRangeModifier(perkRange)
@@ -69,6 +79,10 @@ local function scaleBow(weapon, character)
     weapon:setHitChance(mathFloor(scaling.hitChance + scaling.hitChancePerLevel * level + arrowHit))
     weapon:setCriticalChance(scaling.crit + RadArchery.archeryCritBonus(level))
     weapon:setMaxRange(RadArchery.effectiveBowRange(weapon:getType(), level, arrowRange))
+    -- The script's band is only the server copy's; an omitted key is 0 (Item.java:1642-1643).
+    local sightMin, sightMax = RadArchery.bowSightRange(weaponType, level, arrowRange)
+    weapon:setMinSightRange(sightMin)
+    weapon:setMaxSightRange(sightMax)
 
     weapon:setAimingPerkHitChanceModifier(0)
     weapon:setAimingPerkCritModifier(0)

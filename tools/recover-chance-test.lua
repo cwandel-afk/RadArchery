@@ -298,6 +298,88 @@ for bowType in pairs(RadArchery.Bows) do
     end
 end
 
+-- The sight band rides the range fold: 0.4 x effectiveBowRange, so the cap applies BEFORE the 0.4.
+print("bowSightRange -- min 2, max SightRangeFraction x effectiveBowRange:")
+local function checkBand(label, gotMin, gotMax, wantMin, wantMax, tol)
+    tol = tol or 1e-9
+    if type(gotMin) ~= "number" or type(gotMax) ~= "number"
+        or math.abs(gotMin - wantMin) > tol or math.abs(gotMax - wantMax) > tol then
+        fail(label, string.format("got %s / %s, want %s / %s", tostring(gotMin),
+                                  tostring(gotMax), tostring(wantMin), tostring(wantMax)))
+    else
+        print(string.format("      %-46s %.4f / %.4f", label, gotMin, gotMax))
+    end
+end
+local function checkNilBand(label, gotMin, gotMax)
+    check(label .. " (min)", gotMin, nil)
+    check(label .. " (max)", gotMax, nil)
+end
+do
+    local mn, mx = RadArchery.bowSightRange("RadCrudeCarvedBow", 0, 1.0)
+    checkBand("Crude A0, arrow x1.0", mn, mx, 2.0, 6.0)
+    mn, mx = RadArchery.bowSightRange("RadCarvedBow", 0, 1.0)
+    checkBand("Carved A0, arrow x1.0", mn, mx, 2.0, 7.2)
+    mn, mx = RadArchery.bowSightRange("RadCrudeCarvedBow", 0, 0.5)
+    checkBand("Crude A0, Carved Arrow x0.5", mn, mx, 2.0, 3.0)
+    mn, mx = RadArchery.bowSightRange("RadHeavyCompoundBow", 10, 1.0)
+    checkBand("Heavy A10, arrow x1.0 (the 40-tile cap)", mn, mx, 2.0, 16.0)
+    mn, mx = RadArchery.bowSightRange("RadHeavyCompoundBow", 10, 1.1)
+    checkBand("Heavy A10, arrow x1.1 (still the cap)", mn, mx, 2.0, 16.0)
+    local mn10, mx10 = RadArchery.bowSightRange("RadCarvedBow", 10, 1.0)
+    mn, mx = RadArchery.bowSightRange("RadCarvedBow", 99, 1.0)
+    checkBand("Carved A99 equals A10", mn, mx, mn10, mx10)
+    checkNilBand("unknown type -> nil", RadArchery.bowSightRange("NotABow", 0, 1.0))
+    checkNilBand("nil type -> nil", RadArchery.bowSightRange(nil, 0, 1.0))
+end
+
+print("bowSightRange -- every bow and the slingshot, every round, Archery 0..10:")
+do
+    local multis = {}
+    for _, row in pairs(RadArchery.BowArrows) do multis[#multis + 1] = row.rangeMulti end
+    for _, row in pairs(RadArchery.SlingshotAmmo) do multis[#multis + 1] = row.rangeMulti end
+    local cases, bad = 0, 0
+    for id in pairs(RadArchery.BowArcheryScaling) do
+        for _, multi in ipairs(multis) do
+            local prev = nil
+            for level = 0, 10 do
+                local mn, mx = RadArchery.bowSightRange(id, level, multi)
+                cases = cases + 1
+                if type(mx) ~= "number" or type(mn) ~= "number" or not (mx > mn)
+                    or (prev ~= nil and mx < prev) then
+                    bad = bad + 1
+                    fail(string.format("%s A%d x%s", id, level, tostring(multi)),
+                         string.format("band %s / %s after %s", tostring(mn), tostring(mx),
+                                       tostring(prev)))
+                end
+                prev = mx
+            end
+        end
+    end
+    check(string.format("%d cases: max a number, > min, never falls", cases), bad, 0)
+end
+
+print("crossbowSightRange -- OFF is the script's 2 / 10, ON mirrors Aiming's 1 -/+ L/30:")
+do
+    for _, lvl in ipairs({ 0, 5, 10 }) do
+        local mn, mx = RadArchery.crossbowSightRange("RadCrossbow", lvl, false)
+        checkBand("off, A" .. lvl, mn, mx, 2.0, 10.0)
+    end
+    local mn, mx = RadArchery.crossbowSightRange("RadCrossbow", 0, true)
+    checkBand("on, A0", mn, mx, 2.0, 10.0)
+    mn, mx = RadArchery.crossbowSightRange("RadCrossbow", 5, true)
+    checkBand("on, A5", mn, mx, 1.6667, 11.6667, 0.001)
+    mn, mx = RadArchery.crossbowSightRange("RadCrossbow", 10, true)
+    checkBand("on, A10", mn, mx, 1.3333, 13.3333, 0.001)
+    local mn10, mx10 = RadArchery.crossbowSightRange("RadCrossbow", 10, true)
+    mn, mx = RadArchery.crossbowSightRange("RadCrossbow", 99, true)
+    checkBand("on, A99 equals A10", mn, mx, mn10, mx10)
+    checkNilBand("unknown type -> nil", RadArchery.crossbowSightRange("NotACrossbow", 0, true))
+    checkNilBand("a bow id -> nil (never a crossbow row)",
+                 RadArchery.crossbowSightRange("RadCrudeCarvedBow", 0, true))
+    checkNilBand("the crossbow -> nil from bowSightRange",
+                 RadArchery.bowSightRange("RadCrossbow", 0, 1.0))
+end
+
 -- ARROW BREAK/REPAIR (2026-09-19-arrow-break-chance-plan.md). arrowRepairChance is the only
 -- offline-testable number the feature adds: the recipe OnCreate that consumes it needs a real
 -- CraftRecipeData, so the corners are pinned here instead.

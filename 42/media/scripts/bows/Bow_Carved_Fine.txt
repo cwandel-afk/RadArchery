@@ -26,6 +26,9 @@ module Base
         MaxDamage        = 0.65,
         MinRange         = 0.61,
         MaxRange         = 19.0,
+        /* Archery-0 sight band, 0.4 x MaxRange as vanilla Pistol. archery-skill-aiming.md */
+        MinSightRange    = 2,
+        MaxSightRange    = 7.6,
 
         /* Overridden per shot by the arrow's crit multiplier -- bow-damage-model.md. */
         CritDmgMultiplier = 3.0,

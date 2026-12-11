@@ -282,6 +282,7 @@ local MSR7T = {
     HitChance = 50, MaxRange = 40, MinRange = 0.61, RecoilDelay = 21,
     AimingPerkCritModifier = 6, AimingPerkHitChanceModifier = 4,
     AimingPerkMinAngleModifier = 0.01, AimingPerkRangeModifier = 0,
+    MinSightRange = 2, MaxSightRange = 10.0,
 }
 
 local function readCrossbowScript()
@@ -311,6 +312,10 @@ else
     check("script StrainModifier = 0 (the cock is the strain)", xb.StrainModifier, 0)
     checkNear("CrossbowRange.RadCrossbow = script MaxRange",
               RadArchery.CrossbowRange.RadCrossbow, xb.MaxRange)
+    checkNear("CrossbowSight.RadCrossbow.min = script",
+              RadArchery.CrossbowSight.RadCrossbow.min, xb.MinSightRange)
+    checkNear("CrossbowSight.RadCrossbow.max = script",
+              RadArchery.CrossbowSight.RadCrossbow.max, xb.MaxSightRange)
     checkNear("CrossbowCritChance.RadCrossbow = script CriticalChance",
               RadArchery.CrossbowCritChance.RadCrossbow, xb.CriticalChance)
     checkNear("CrossbowHitChance.RadCrossbow = script HitChance",
@@ -582,6 +587,130 @@ for _, id in ipairs(HIT_ORDER) do
         checkNear(id .. " script HitChance = registry", s.HitChance, scaling.hitChance)
     end
 end
+
+-- The same server-copy reason: an omitted sight key leaves the instance's band at 0 / 0
+-- (Item.java:1642-1643), the 2026-12-11 five-tile cliff. A missing key is the bug, so it fails.
+print("Sight band -- each bow's script = registry (Archery 0, no arrow):")
+for _, id in ipairs(HIT_ORDER) do
+    local file = BOW_FILE[id]
+    local scaling = RadArchery.BowArcheryScaling[id]
+    local s = file and readScript("bows/" .. file, { "MinSightRange", "MaxSightRange" })
+    if s == nil or s.MinSightRange == nil or s.MaxSightRange == nil then
+        fail(tostring(file) .. " Min/MaxSightRange", "not found -- the band is 0 / 0 on a server")
+    elseif scaling == nil then
+        fail(id .. " BowArcheryScaling row", "missing from the registry")
+    else
+        checkNear(id .. " script MaxSightRange = SightRangeFraction x MaxRange",
+                  s.MaxSightRange, RadArchery.SightRangeFraction * scaling.maxRange)
+        checkNear(id .. " script MinSightRange = SightRangeMin",
+                  s.MinSightRange, RadArchery.SightRangeMin)
+    end
+end
+
+-- Vanilla's Pistol (media/scripts/generated/items/weapon.txt: MinSightRange = 2,
+-- MaxSightRange = 6.0, MaxRange = 15.0) -- vanilla's literals, like MSR7T, not a copy of ours.
+print("Sight band -- the anchor:")
+do
+    local mn, mx = RadArchery.bowSightRange("RadCrudeCarvedBow", 0, 1.0)
+    checkNear("Crude Carved A0 band = vanilla Pistol 2/6 (min)", mn, 2.0)
+    checkNear("Crude Carved A0 band = vanilla Pistol 2/6 (max)", mx, 6.0)
+end
+
+-- A MIRROR of the decompile at 42.23 RC4, not the engine: re-check against the jar when the game
+-- updates. CombatManager.getDistanceModifierSightless (:2474), getDistanceModifier (:2503), max()
+-- of the two (:2736), the 95 start cap (:2647), int() and the 5..100 clamp (:2787-2789), with the
+-- combat/CombatConfigKey.java defaults. Aim delay 0, standing still, no moodles, dist >= 3.5.
+local PB, PB_DROP, SIGHTLESS_BASE, PB_BONUS = 3.5, 0.7, 15.0, 40.0
+local OPT_BONUS, OPT_DROP, OPT_INC = 15.0, 4.0, 0.3
+local function sightlessTerm(dist)
+    if dist > PB then
+        return (PB - dist) * (SIGHTLESS_BASE + (PB - dist) * -PB_DROP)
+    elseif dist < PB then
+        return (PB - dist) / PB * PB_BONUS
+    end
+    return 0.0
+end
+local function sightsTerm(dist, min, max)
+    if dist < min then
+        if dist > PB then return (dist - min) * (OPT_DROP + (dist - min) * -OPT_INC) end
+        return 0.0
+    elseif dist > max then
+        return -((dist - max) * (OPT_DROP + (dist - max) * OPT_INC))
+    end
+    local scale = (max - min) * 0.5
+    local off = dist - (min + scale)
+    local width = 2.0 * ((max - min) / 7.0)
+    return OPT_BONUS * math.exp(-(off * off) / (width * width))
+end
+local function distanceTerm(dist, min, max)
+    return math.max(sightlessTerm(dist), sightsTerm(dist, min, max))
+end
+local function trunc(x) if x < 0 then return math.ceil(x) end return math.floor(x) end
+local function hitAt(base, dist, min, max)
+    local h = trunc(math.min(base, 95) + distanceTerm(dist, min, max))
+    if h < 5 then return 5 end
+    if h > 100 then return 100 end
+    return h
+end
+
+print("Sight band -- the bug: today's 0 / 0 band falls off a cliff past ~5 tiles:")
+check("0/0 band, base 50, 4 tiles", hitAt(50, 4, 0, 0), 42)
+check("0/0 band, base 50, 6 tiles", hitAt(50, 6, 0, 0), 15)
+check("0/0 band, base 50, 8 tiles", hitAt(50, 8, 0, 0), 5)
+
+local function corners(label, base, mn, mx, dists, wants)
+    for i, d in ipairs(dists) do
+        check(string.format("%s at %d tiles", label, d), hitAt(base, d, mn, mx), wants[i])
+    end
+end
+
+print("Sight band -- the fix, per distance:")
+do
+    local crude = RadArchery.BowArcheryScaling.RadCrudeCarvedBow
+    local mn, mx = RadArchery.bowSightRange("RadCrudeCarvedBow", 0, 1.0)
+    corners("Crude A0 (base " .. crude.hitChance .. ")", crude.hitChance, mn, mx,
+            { 4, 6, 8, 10, 12, 15 }, { 65, 50, 40, 29, 15, 5 })
+
+    local heavy = RadArchery.BowArcheryScaling.RadHeavyCompoundBow
+    local heavyBase = math.floor(heavy.hitChance + heavy.hitChancePerLevel * 10)
+    check("Heavy A10 base hit chance", heavyBase, 114)
+    mn, mx = RadArchery.bowSightRange("RadHeavyCompoundBow", 10, 1.0)
+    corners("Heavy A10", heavyBase, mn, mx, { 4, 6, 10, 15, 20 }, { 98, 100, 100, 96, 74 })
+
+    local xbBase = RadArchery.CrossbowHitChance.RadCrossbow
+    mn, mx = RadArchery.crossbowSightRange("RadCrossbow", 0, false)
+    corners("Crossbow A0 / off (base " .. xbBase .. ")", xbBase, mn, mx,
+            { 4, 6, 10, 15 }, { 56, 65, 50, 22 })
+end
+
+print("Sight band -- no penalty inside 6 tiles, and the edge is the base, for every weapon:")
+for _, id in ipairs(HIT_ORDER) do
+    local scaling = RadArchery.BowArcheryScaling[id]
+    local mn, mx = RadArchery.bowSightRange(id, 0, 1.0)
+    if scaling == nil or mx == nil then
+        fail(id .. " sight band", "no BowArcheryScaling row")
+    else
+        local base = scaling.hitChance
+        check(id .. " at 6 tiles >= base", hitAt(base, 6, mn, mx) >= base, true)
+        check(id .. " at its sight edge = min(base, 95)", hitAt(base, mx, mn, mx),
+              math.min(base, 95))
+    end
+end
+do
+    local slScale = RadArchery.BowArcheryScaling.RadSlingshot
+    local mn, mx = RadArchery.bowSightRange("RadSlingshot", 0, 1.0)
+    check("RadSlingshot at its sight edge = min(base, 95)",
+          hitAt(slScale.hitChance, mx, mn, mx), math.min(slScale.hitChance, 95))
+    for _, on in ipairs({ false, true }) do
+        for _, lvl in ipairs({ 0, 10 }) do
+            mn, mx = RadArchery.crossbowSightRange("RadCrossbow", lvl, on)
+            local hit = RadArchery.crossbowAimingStats("RadCrossbow", lvl, on)
+            check(string.format("RadCrossbow %s A%d at its sight edge = min(base, 95)",
+                                on and "on" or "off", lvl),
+                  hitAt(hit, mx, mn, mx), math.min(hit, 95))
+        end
+    end
+end
 print("Hit chance at Archery 0 / 5 / 10, min(95, base + slope x L), no ammo bonus:")
 local HIT_ROWS = { "RadSlingshot" }
 for _, id in ipairs(HIT_ORDER) do HIT_ROWS[#HIT_ROWS + 1] = id end
@@ -601,7 +730,8 @@ print("Slingshot -- the registry duplicates of the script:")
 local sl = readScript("slingshots/Slingshot_Standard.txt",
                       { "MinDamage", "MaxDamage", "MaxRange", "HitChance", "CriticalChance",
                         "AimingPerkHitChanceModifier", "AimingPerkCritModifier",
-                        "AimingPerkRangeModifier", "AimingPerkMinAngleModifier" })
+                        "AimingPerkRangeModifier", "AimingPerkMinAngleModifier",
+                        "MinSightRange", "MaxSightRange" })
 local slScaling = RadArchery.BowArcheryScaling.RadSlingshot
 local marble = RadArchery.SlingshotAmmo and RadArchery.SlingshotAmmo.marble
 if sl == nil or sl.MinDamage == nil or sl.MaxDamage == nil then
@@ -623,6 +753,14 @@ else
               slPerk.range, sl.AimingPerkRangeModifier)
     checkNear("SlingshotAimingPerk.RadSlingshot.minAngle = script",
               slPerk.minAngle, sl.AimingPerkMinAngleModifier)
+    if sl.MinSightRange == nil or sl.MaxSightRange == nil then
+        fail("Slingshot_Standard.txt Min/MaxSightRange", "not found -- the band is 0 / 0 on a server")
+    else
+        checkNear("RadSlingshot script MaxSightRange = SightRangeFraction x MaxRange",
+                  sl.MaxSightRange, RadArchery.SightRangeFraction * slScaling.maxRange)
+        checkNear("RadSlingshot script MinSightRange = SightRangeMin",
+                  sl.MinSightRange, RadArchery.SightRangeMin)
+    end
 
     -- PINNED TO THE MODEL, not to play. 2026-10-22 in game, 150 HP zombies, the old 0.36/0.44
     -- killed in ~2 head shots where this model said 2.55: play runs ~1.28x stronger, cause not

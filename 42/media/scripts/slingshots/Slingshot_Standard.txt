@@ -30,6 +30,8 @@ module Base
         MaxDamage        = 0.27,
         MinRange         = 0.61,
         MaxRange         = 12.0,
+        MinSightRange    = 2,
+        MaxSightRange    = 4.8,
 
         /* Overridden per shot by the arrow's crit multiplier -- bow-damage-model.md. */
         CritDmgMultiplier = 2.0,

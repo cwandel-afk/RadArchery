@@ -349,6 +349,13 @@ recipe magazine and has no gate (`bowyer-magazines.md`).
   crossbow's weight: Fletched 4, Metal Tipped 2, Pinpoint Carbon 1 (`loot.md`).
 - **Repair:** one self-donor fixing block, `Maintenance = 1`, no Archery gate (`bow-repair.md`).
   Broken bolts repair through the Arrow Repair Modal via `BrokenToAmmo`.
+- **Sight band** (2026-12-11): the script ships the MSR7T's `MinSightRange = 2` /
+  `MaxSightRange = 10.0`; omitted, the instance's band was 0 / 0 and accuracy fell off past about
+  5 tiles. `scaleCrossbow` writes it every tick from `RadArchery.crossbowSightRange`: with
+  `CrossbowUsesArchery` on, Archery mirrors Aiming (`2 x (1 - L/30)` / `10 x (1 + L/30)`, so
+  1.67 / 11.67 at Archery 5, observed); off, the script's 2 / 10 is written back and the engine
+  scales it by Aiming as for the rifle. `RadArchery.CrossbowSight` duplicates the script and
+  `bow-balance-test.lua` pins both to vanilla (`archery-skill-aiming.md`, *Sight range*).
 
 ## The cock-interrupted message
 

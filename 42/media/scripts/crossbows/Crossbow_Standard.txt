@@ -34,6 +34,9 @@ module Base
         HitChance        = 50,
         MinRange         = 0.61,
         MaxRange         = 40.0,
+        /* Sight band: vanilla MSR7T_Rifle's; Lua rewrites it. archery-skill-aiming.md */
+        MinSightRange    = 2,
+        MaxSightRange    = 10.0,
         RecoilDelay      = 21,
         AimingPerkCritModifier = 6,
         AimingPerkHitChanceModifier = 4,

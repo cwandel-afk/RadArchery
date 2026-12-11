@@ -470,6 +470,22 @@ Magazine 3 (`Base.RadMagazineBowyerSpecialArrows`, id unchanged) was renamed fro
 Bowyer: Special Delivery" to **"Crackling Crackshots, by Ada Harding"** and given its first
 tooltip (`bowyer-magazines.md`).
 
+## Bows had no sight band (2026-12-11)
+
+Every one of the ten weapons (8 bows, the crossbow, the slingshot) had a **0 / 0 sight band** from
+the day it shipped: no script set `MinSightRange` / `MaxSightRange`, the engine copies the script's
+omitted 0 over `HandWeapon`'s 2 / 6, and this mod's rule page wrongly said the band could not be
+reached from Lua. Accuracy therefore fell to the 5% floor from about 5 tiles out, and crit chance
+sat on its 10 floor at range. Each script now ships an Archery-0 band (the server copy's) and
+`RadArcheryAiming.lua` writes the live one every tick from two pure registry functions: bows and the
+slingshot 0.4 x effective range (the vanilla Pistol's ratio), the crossbow the MSR7T's 2 / 10,
+mirrored on Archery behind `CrossbowUsesArchery`. **The builds differ in what the player saw:** on
+42.22 a failed zombie roll also did no damage, so the report read "no damage past about five
+tiles"; on 42.23 RC4 a failed zombie roll still damages, and the cliff showed as the crit floor, no
+`OnWeaponHitXp` and lost animal hits. Verified in SP on 42.23 RC4 (readouts exact, combat judged in
+game); the server check was waived. See `archery-skill-aiming.md`, `bow-damage-model.md`,
+`2026-12-11-bow-sight-range-plan.md`.
+
 ## Deleted handlers
 
 - `RadArcheryBowFireLock.lua` — deleted 2026-08-03 when the fire node moved to an upper-body mask.

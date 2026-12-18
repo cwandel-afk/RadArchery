@@ -69,6 +69,10 @@ stages it. Keep it in step with this page when items change.
 (`LICENSE`), so you can fork it, change it, or publish your own version. Pull requests are welcome,
 and good ones may be merged into the Workshop mod when time allows. See `CONTRIBUTING.md`.
 
+The MIT license covers everything in this repository - code, scripts, animations, models,
+textures, icons, sounds and text - except `library/Umbrella-42.17.0/` (third-party Umbrella type
+stubs, under their authors' own terms) and Project Zomboid itself.
+
 ## For modders
 
 - Item ids live in `module Base` and all start with `Rad` (`Base.RadCarvedArrow`).

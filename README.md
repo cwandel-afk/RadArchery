@@ -63,10 +63,18 @@ stages it. Keep it in step with this page when items change.
   **Brutal Hands** keep posing your hands.
 - Tested with **Hot Brass**, **Gunworks**, **Tactical Hold** and **3D Gun Racks**.
 
+## Project status
+
+**RadArchery Restrung is no longer actively developed.** The source is public and MIT-licensed
+(`LICENSE`), so you can fork it, change it, or publish your own version. Pull requests are welcome,
+and good ones may be merged into the Workshop mod when time allows. See `CONTRIBUTING.md`.
+
 ## For modders
 
 - Item ids live in `module Base` and all start with `Rad` (`Base.RadCarvedArrow`).
 - Arrows carry the tag `radarchery:arrow`, so a quiver or storage mod can match on it instead of a
   list of ids.
 - If you take anything from this mod - code, animations, models, textures, sounds or recipes -
-  please credit RadArchery Restrung and link back to the Workshop page.
+  keep the copyright notice from `LICENSE`, credit RadArchery Restrung, and link back to the
+  Workshop page. If you publish your own version, give it a different mod id and never enable it
+  alongside this one, because both define the same items.
